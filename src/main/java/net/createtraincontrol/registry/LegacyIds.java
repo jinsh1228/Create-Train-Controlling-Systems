@@ -24,6 +24,11 @@ public final class LegacyIds {
 
     private static final java.util.Set<String> MOVED = java.util.concurrent.ConcurrentHashMap.newKeySet();
 
+    /** An id saved by name outside a registry (Create's track points and schedule instructions) that moved with the same path. */
+    public static void moved(String path) {
+        MOVED.add(path);
+    }
+
     public static void moved(DeferredRegister<?> register, String path) {
         register.addAlias(old(path), CreateTrainControl.location(path));
         MOVED.add(path);

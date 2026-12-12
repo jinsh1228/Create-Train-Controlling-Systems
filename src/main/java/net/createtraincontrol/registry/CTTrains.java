@@ -75,8 +75,8 @@ public final class CTTrains {
         LegacyIds.moved(STORAGES, "underfloor_tank");
         LegacyIds.moved(BATTERIES, "underfloor_accumulator");
         for (String name : java.util.List.of("gto", "igbt", "sic")) LegacyIds.moved(SOUNDS, name);
-        // Create keeps edge point types in a plain map: old track graphs name the sign point by its CFS id.
-        com.simibubi.create.content.trains.graph.EdgePointType.TYPES.put(LegacyIds.old("speed_limit"), SPEED_LIMIT);
+        // Old track graphs and schedules name these by their CFS ids (see LegacyEdgePointMixin, LegacyScheduleInstructionMixin).
+        for (String name : java.util.List.of("speed_limit", "follow_dispatch", "rail_service_pattern", "direction")) LegacyIds.moved(name);
     }
 
     private CTTrains() { }
