@@ -4,7 +4,7 @@ Createの列車に、電車らしい動力・運転・保安・案内・運行�
 
 Create: Train Controlling Systems（CTCS）は [Create: Frontier Science](https://github.com/Chemi-Create-Team/Create-Frontier-Science)（CFS）のアドオンです。鉄道の機能はCFS 0.24.0でCFSからこのMODへ移しました。
 
-- [配布JAR（GitHub Releases v0.1.0）](https://github.com/jinsh1228/Create-Train-Controlling-Systems/releases/tag/v0.1.0)：クライアントとサーバーの両方に入れる
+- [配布JAR（GitHub Releases v0.1.1）](https://github.com/jinsh1228/Create-Train-Controlling-Systems/releases/tag/v0.1.1)：クライアントとサーバーの両方に入れる
 - [文書案内](docs/README.md)：機能別の操作・製法・設定値
 - [変更履歴](CHANGELOG.md)
 - [開発規約](AGENTS.md) · [デザイン指針](DESIGN.md)
