@@ -11,7 +11,9 @@
     "DispatchDestinationInstructionMixin",
     "DispatchSignalGroupMixin",
     "TrainDoorMixin",
-    "CarriageControlMixin"
+    "CarriageControlMixin",
+    "LegacyScheduleInstructionMixin",
+    "LegacyEdgePointMixin"
   ],
   "client": [
     "MasconControlsHandlerMixin",

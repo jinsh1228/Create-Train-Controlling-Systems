@@ -45,7 +45,30 @@ public final class LcdPresets {
     private final Path file;
 
     public LcdPresets(Path gameDirectory) {
-        file = gameDirectory.resolve("create_train_controlling_systems/lcd/presets.json");
+        file = legacyCopy(gameDirectory, "lcd/presets.json");
+    }
+
+    /**
+     * This mod's copy of a client file that CFS kept under create_frontier_science/ before the railway moved here. The old
+     * file is copied once, with the bundled screen ids it names pointed at this mod's screens, and left in place.
+     */
+    static Path legacyCopy(Path gameDirectory, String name) {
+        Path file = gameDirectory.resolve(net.createtraincontrol.CreateTrainControl.MOD_ID).resolve(name);
+        Path old = gameDirectory.resolve(net.createtraincontrol.registry.LegacyIds.FRONTIER).resolve(name);
+        if (Files.notExists(file) && Files.isRegularFile(old)) {
+            try {
+                String text = Files.readString(old);
+                for (String screen : net.createtraincontrol.lcd.TrainScreens.BUNDLED) {
+                    String id = net.createtraincontrol.registry.LegacyIds.FRONTIER + ":" + screen;
+                    text = text.replace('"' + id + '"', '"' + net.createtraincontrol.lcd.TrainScreens.current(id) + '"');
+                }
+                Files.createDirectories(file.getParent());
+                Files.writeString(file, text);
+            } catch (IOException exception) {
+                com.mojang.logging.LogUtils.getLogger().warn("Could not copy {} to {}", old, file, exception);
+            }
+        }
+        return file;
     }
 
     public static List<Preset> builtIns() {
