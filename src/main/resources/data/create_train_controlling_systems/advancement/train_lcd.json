@@ -1,0 +1,32 @@
+{
+  "display": {
+    "icon": {
+      "id": "create_train_controlling_systems:train_lcd"
+    },
+    "title": {
+      "translate": "advancements.create_train_controlling_systems.train_lcd.title"
+    },
+    "description": {
+      "translate": "advancements.create_train_controlling_systems.train_lcd.description"
+    },
+    "frame": "task"
+  },
+  "criteria": {
+    "train_lcd": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "create_train_controlling_systems:train_lcd"
+          }
+        ]
+      }
+    }
+  },
+  "requirements": [
+    [
+      "train_lcd"
+    ]
+  ],
+  "parent": "create_frontier_science:lcd"
+}

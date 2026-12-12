@@ -1,0 +1,17 @@
+pluginManagement {
+    repositories {
+        gradlePluginPortal()
+        maven { url = "https://maven.neoforged.net/releases" }
+    }
+}
+
+rootProject.name = "create-train-controlling-systems"
+
+// Create: Frontier Science is required and is built from source next to this repository; it builds
+// Create: Refinery 'n' Reactors (../Create-Plant) the same way.
+def frontier = file(providers.gradleProperty("frontierDir").getOrElse("../Create-Frontier-Science"))
+if (!frontier.directory) throw new GradleException("Create: Frontier Science sources are required at ${frontier}; clone it next to this repository or pass -PfrontierDir=<path>")
+def createPlant = file(providers.gradleProperty("createPlantDir").getOrElse("${frontier}/../Create-Plant"))
+if (!createPlant.directory) throw new GradleException("Create-Plant sources are required at ${createPlant}; clone Create-Plant next to Create: Frontier Science or pass -PcreatePlantDir=<path>")
+includeBuild(createPlant)
+includeBuild(frontier)

@@ -1,0 +1,46 @@
+{
+  "create_train_controlling_systems:welcome": {
+    "entry": "screens/welcome/main.jsx",
+    "template": "screens/flexible.html"
+  },
+  "create_train_controlling_systems:telemetry": {
+    "entry": "screens/telemetry/main.jsx",
+    "template": "screens/flexible.html"
+  },
+  "create_train_controlling_systems:images": {
+    "entry": "screens/images/main.jsx",
+    "template": "screens/flexible.html"
+  },
+  "create_train_controlling_systems:keihin_tohoku": {
+    "entry": "screens/keihin-tohoku/main.jsx",
+    "template": "screens/flexible.html"
+  },
+  "create_train_controlling_systems:west_vision": {
+    "entry": "screens/west-vision/main.jsx",
+    "template": "screens/flexible.html"
+  },
+  "create_train_controlling_systems:departures": {
+    "entry": "screens/departures/main.jsx",
+    "template": "screens/flexible.html"
+  },
+  "create_train_controlling_systems:jre_led_departures": {
+    "entry": "screens/jre-led/main.jsx",
+    "template": "screens/flexible.html"
+  },
+  "create_train_controlling_systems:jre_lcd_departures": {
+    "entry": "screens/jre-lcd/main.jsx",
+    "template": "screens/flexible.html"
+  },
+  "create_train_controlling_systems:jrw_led_departures": {
+    "entry": "screens/jrw-led/main.jsx",
+    "template": "screens/flexible.html"
+  },
+  "create_train_controlling_systems:jre_led_platform_departures": {
+    "entry": "screens/jre-led-platform/main.jsx",
+    "template": "screens/flexible.html"
+  },
+  "create_train_controlling_systems:clock": {
+    "entry": "screens/clock/main.jsx",
+    "template": "screens/flexible.html"
+  }
+}

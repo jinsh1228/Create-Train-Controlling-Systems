@@ -1,0 +1,43 @@
+{
+  "display": {
+    "icon": {
+      "id": "create_train_controlling_systems:speed_limit_sign"
+    },
+    "title": {
+      "translate": "advancements.create_train_controlling_systems.ats.title"
+    },
+    "description": {
+      "translate": "advancements.create_train_controlling_systems.ats.description"
+    },
+    "frame": "task"
+  },
+  "criteria": {
+    "speed_limit_sign": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "create_train_controlling_systems:speed_limit_sign"
+          }
+        ]
+      }
+    },
+    "underfloor_ats": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "create_train_controlling_systems:underfloor_ats"
+          }
+        ]
+      }
+    }
+  },
+  "requirements": [
+    [
+      "speed_limit_sign",
+      "underfloor_ats"
+    ]
+  ],
+  "parent": "create_train_controlling_systems:vvvf"
+}

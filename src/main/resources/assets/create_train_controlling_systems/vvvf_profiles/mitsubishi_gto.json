@@ -1,0 +1,110 @@
+{
+  "format": 2,
+  "model": "three_phase_pwm",
+  "pwm_levels": 3,
+  "hz_per_mps": 5.23,
+  "slip_hz": 1,
+  "attack_seconds": 0.04,
+  "release_seconds": 0.1,
+  "slew_hz_per_second": 140,
+  "gain": 0.45,
+  "motor_gain": 0.18,
+  "carrier_gain": 0.1,
+  "sideband_gain": 0.9,
+  "hysteresis_hz": 0.25,
+  "start_hz": 0,
+  "carrier_jitter_hz": 0,
+  "carrier_response_seconds": 0.003,
+  "bands": [
+    {
+      "from_hz": 0,
+      "carrier_hz": 20,
+      "slope": 0,
+      "pulses": 57,
+      "modulation": 0.02,
+      "modulation_slope": 0.01661
+    },
+    {
+      "from_hz": 9,
+      "carrier_hz": 20,
+      "slope": 0,
+      "pulses": 33,
+      "modulation": 0.167,
+      "modulation_slope": 0.01666
+    },
+    {
+      "from_hz": 19,
+      "carrier_hz": 20,
+      "slope": 0,
+      "pulses": 21,
+      "modulation": 0.322,
+      "modulation_slope": 0.01695
+    },
+    {
+      "from_hz": 29,
+      "carrier_hz": 20,
+      "slope": 0,
+      "pulses": 9,
+      "modulation": 0.494,
+      "modulation_slope": 0.01687
+    },
+    {
+      "from_hz": 45,
+      "carrier_hz": 20,
+      "slope": 0,
+      "pulses": 3,
+      "modulation": 0.695,
+      "modulation_slope": 0.01813
+    },
+    {
+      "from_hz": 53,
+      "carrier_hz": 20,
+      "slope": 0,
+      "pulses": 1
+    }
+  ],
+  "braking_bands": [
+    {
+      "from_hz": 0,
+      "carrier_hz": 20,
+      "slope": 0,
+      "pulses": 33,
+      "modulation": 0,
+      "modulation_slope": 0.01789
+    },
+    {
+      "from_hz": 19,
+      "carrier_hz": 20,
+      "slope": 0,
+      "pulses": 21,
+      "modulation": 0.3396,
+      "modulation_slope": 0.01787
+    },
+    {
+      "from_hz": 40,
+      "carrier_hz": 20,
+      "slope": 0,
+      "pulses": 9,
+      "modulation": 0.725,
+      "modulation_slope": 0.008
+    },
+    {
+      "from_hz": 49,
+      "carrier_hz": 20,
+      "slope": 0,
+      "pulses": 3,
+      "modulation": 0.7153,
+      "modulation_slope": 0.0146
+    },
+    {
+      "from_hz": 60,
+      "carrier_hz": 20,
+      "slope": 0,
+      "pulses": 1
+    }
+  ],
+  "evidence": {
+    "source": "https://github.com/VvvfGeeks/YAML-Files/blob/2f83dc2cd0466b35ce9720d5101164656064f70c/VVVF/JRE_209_MITSUBISHI.yaml",
+    "accuracy": "Community recreation of the control table (not a manufacturer specification); CHM modes approximated by synchronous sine-triangle PWM. Speed conversion and resonances are game calibration."
+  }
+}

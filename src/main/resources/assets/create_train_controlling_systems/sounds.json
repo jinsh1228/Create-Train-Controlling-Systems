@@ -1,0 +1,72 @@
+{
+  "vvvf_synth": {
+    "subtitle": "subtitle.create_train_controlling_systems.vvvf",
+    "sounds": []
+  },
+  "brake_release": {
+    "subtitle": "subtitle.create_train_controlling_systems.brake_release",
+    "sounds": [
+      "create_train_controlling_systems:train/brake_release"
+    ]
+  },
+  "ats_bell": {
+    "subtitle": "subtitle.create_train_controlling_systems.ats_bell",
+    "sounds": [
+      "create_train_controlling_systems:train/ats_bell"
+    ]
+  },
+  "handle_power_up": {
+    "subtitle": "subtitle.create_train_controlling_systems.handle",
+    "sounds": [
+      "create_train_controlling_systems:train/handle/power_up"
+    ]
+  },
+  "handle_power_down": {
+    "subtitle": "subtitle.create_train_controlling_systems.handle",
+    "sounds": [
+      "create_train_controlling_systems:train/handle/power_down"
+    ]
+  },
+  "handle_power_max": {
+    "subtitle": "subtitle.create_train_controlling_systems.handle",
+    "sounds": [
+      "create_train_controlling_systems:train/handle/power_max"
+    ]
+  },
+  "handle_power_min": {
+    "subtitle": "subtitle.create_train_controlling_systems.handle",
+    "sounds": [
+      "create_train_controlling_systems:train/handle/power_min"
+    ]
+  },
+  "handle_brake_apply": {
+    "subtitle": "subtitle.create_train_controlling_systems.handle",
+    "sounds": [
+      "create_train_controlling_systems:train/handle/brake_apply"
+    ]
+  },
+  "handle_brake_release": {
+    "subtitle": "subtitle.create_train_controlling_systems.handle",
+    "sounds": [
+      "create_train_controlling_systems:train/handle/brake_release"
+    ]
+  },
+  "handle_brake_max": {
+    "subtitle": "subtitle.create_train_controlling_systems.handle",
+    "sounds": [
+      "create_train_controlling_systems:train/handle/brake_max"
+    ]
+  },
+  "handle_brake_min": {
+    "subtitle": "subtitle.create_train_controlling_systems.handle",
+    "sounds": [
+      "create_train_controlling_systems:train/handle/brake_min"
+    ]
+  },
+  "handle_reverser": {
+    "subtitle": "subtitle.create_train_controlling_systems.handle",
+    "sounds": [
+      "create_train_controlling_systems:train/handle/reverser"
+    ]
+  }
+}

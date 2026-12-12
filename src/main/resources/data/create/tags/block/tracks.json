@@ -1,0 +1,9 @@
+{
+  "replace": false,
+  "values": [
+    {
+      "id": "create_train_controlling_systems:monorail_feed",
+      "required": false
+    }
+  ]
+}

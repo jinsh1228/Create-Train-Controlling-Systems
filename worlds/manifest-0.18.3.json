@@ -1,0 +1,362 @@
+{
+  "world": "cfs-railway-test-0.18.3",
+  "minecraft": "1.21.1",
+  "cfs": "0.18.3",
+  "create": "6.0.10",
+  "cee": "1.21.1-1.1.4",
+  "create_plant_ref": "19c70d79a143a86fb2c5c0bd38075a74e3f578a0",
+  "real_trains": 4,
+  "forced_route_chunks": 301,
+  "passenger_locations": 5,
+  "native_station_points": 14,
+  "double_track_stations": 3,
+  "unpowered_single_track_stations": 2,
+  "curves": 10,
+  "signal_blocks": 13,
+  "signal_blocks_on_terminal_branch": 1,
+  "catenary_spans": 330,
+  "ground_block_y": -61,
+  "catenary_holder_y": -51,
+  "catenary_height_above_ground_block": 10,
+  "catenary_holders": 335,
+  "assembly_performance_version": 3,
+  "straight_track_blocks_checked": 4938,
+  "sources": [
+    {
+      "position": [
+        -32,
+        -60,
+        24
+      ],
+      "device_volts": 3000.0,
+      "scroll_value": 3000000,
+      "setting_volts": 3000.0,
+      "settings_match_device": true,
+      "ac_frequency": 0.0
+    },
+    {
+      "position": [
+        -32,
+        -60,
+        40
+      ],
+      "device_volts": 3000.0,
+      "scroll_value": 3000000,
+      "setting_volts": 3000.0,
+      "settings_match_device": true,
+      "ac_frequency": 0.0
+    },
+    {
+      "position": [
+        -32,
+        -60,
+        56
+      ],
+      "device_volts": 3000.0,
+      "scroll_value": 3000000,
+      "setting_volts": 3000.0,
+      "settings_match_device": true,
+      "ac_frequency": 0.0
+    },
+    {
+      "position": [
+        -32,
+        -60,
+        104
+      ],
+      "device_volts": 3000.0,
+      "scroll_value": 3000000,
+      "setting_volts": 3000.0,
+      "settings_match_device": true,
+      "ac_frequency": 0.0
+    },
+    {
+      "position": [
+        -32,
+        -60,
+        116
+      ],
+      "device_volts": 3000.0,
+      "scroll_value": 3000000,
+      "setting_volts": 3000.0,
+      "settings_match_device": true,
+      "ac_frequency": 0.0
+    },
+    {
+      "position": [
+        263,
+        -60,
+        104
+      ],
+      "device_volts": 3000.0,
+      "scroll_value": 3000000,
+      "setting_volts": 3000.0,
+      "settings_match_device": true,
+      "ac_frequency": 0.0
+    },
+    {
+      "position": [
+        284,
+        -60,
+        104
+      ],
+      "device_volts": 3000.0,
+      "scroll_value": 3000000,
+      "setting_volts": 3000.0,
+      "settings_match_device": true,
+      "ac_frequency": 0.0
+    },
+    {
+      "position": [
+        295,
+        -60,
+        104
+      ],
+      "device_volts": 3000.0,
+      "scroll_value": 3000000,
+      "setting_volts": 3000.0,
+      "settings_match_device": true,
+      "ac_frequency": 0.0
+    },
+    {
+      "position": [
+        321,
+        -60,
+        104
+      ],
+      "device_volts": 3000.0,
+      "scroll_value": 3000000,
+      "setting_volts": 3000.0,
+      "settings_match_device": true,
+      "ac_frequency": 0.0
+    },
+    {
+      "position": [
+        416,
+        -60,
+        116
+      ],
+      "device_volts": 3000.0,
+      "scroll_value": 3000000,
+      "setting_volts": 3000.0,
+      "settings_match_device": true,
+      "ac_frequency": 0.0
+    },
+    {
+      "position": [
+        480,
+        -60,
+        104
+      ],
+      "device_volts": 3000.0,
+      "scroll_value": 3000000,
+      "setting_volts": 3000.0,
+      "settings_match_device": true,
+      "ac_frequency": 0.0
+    },
+    {
+      "position": [
+        480,
+        -60,
+        116
+      ],
+      "device_volts": 3000.0,
+      "scroll_value": 3000000,
+      "setting_volts": 3000.0,
+      "settings_match_device": true,
+      "ac_frequency": 0.0
+    },
+    {
+      "position": [
+        713,
+        -60,
+        476
+      ],
+      "device_volts": 3000.0,
+      "scroll_value": 3000000,
+      "setting_volts": 3000.0,
+      "settings_match_device": true,
+      "ac_frequency": 0.0
+    },
+    {
+      "position": [
+        714,
+        -60,
+        489
+      ],
+      "device_volts": 3000.0,
+      "scroll_value": 3000000,
+      "setting_volts": 3000.0,
+      "settings_match_device": true,
+      "ac_frequency": 0.0
+    },
+    {
+      "position": [
+        1222,
+        -60,
+        488
+      ],
+      "device_volts": 3000.0,
+      "scroll_value": 3000000,
+      "setting_volts": 3000.0,
+      "settings_match_device": true,
+      "ac_frequency": 0.0
+    },
+    {
+      "position": [
+        1224,
+        -60,
+        500
+      ],
+      "device_volts": 3000.0,
+      "scroll_value": 3000000,
+      "setting_volts": 3000.0,
+      "settings_match_device": true,
+      "ac_frequency": 0.0
+    },
+    {
+      "position": [
+        1734,
+        -60,
+        488
+      ],
+      "device_volts": 3000.0,
+      "scroll_value": 3000000,
+      "setting_volts": 3000.0,
+      "settings_match_device": true,
+      "ac_frequency": 0.0
+    },
+    {
+      "position": [
+        1735,
+        -60,
+        493
+      ],
+      "device_volts": 3000.0,
+      "scroll_value": 3000000,
+      "setting_volts": 3000.0,
+      "settings_match_device": true,
+      "ac_frequency": 0.0
+    },
+    {
+      "position": [
+        1782,
+        -60,
+        488
+      ],
+      "device_volts": 3000.0,
+      "scroll_value": 3000000,
+      "setting_volts": 3000.0,
+      "settings_match_device": true,
+      "ac_frequency": 0.0
+    },
+    {
+      "position": [
+        1783,
+        -60,
+        472
+      ],
+      "device_volts": 3000.0,
+      "scroll_value": 3000000,
+      "setting_volts": 3000.0,
+      "settings_match_device": true,
+      "ac_frequency": 0.0
+    }
+  ],
+  "trunk_feeder_spacing_blocks": "approximately 512 along the route; end and depot feeds are closer",
+  "verification": "Route graph, station points, schedules and depot positions preserved; raised catenary validated with native GTO/IGBT/SiC departures, braking, first-station stops and measured grid supply.",
+  "trains": [
+    {
+      "name": "CFS GTO test",
+      "id": [
+        -1555436860,
+        -1375124821,
+        -1982199807,
+        1356008661
+      ],
+      "paused": true,
+      "batteries": 4,
+      "charge": 4.0
+    },
+    {
+      "name": "CFS IGBT test",
+      "id": [
+        524517820,
+        1749437421,
+        -1757243385,
+        764923027
+      ],
+      "paused": true,
+      "batteries": 4,
+      "charge": 4.0
+    },
+    {
+      "name": "CFS Diesel test",
+      "id": [
+        -1130475817,
+        980830893,
+        -1570739919,
+        -1219925705
+      ],
+      "paused": true,
+      "batteries": 0,
+      "charge": 0.0
+    },
+    {
+      "name": "CFS SiC test",
+      "id": [
+        -545667983,
+        1094667763,
+        -1732331822,
+        -1116172465
+      ],
+      "paused": true,
+      "batteries": 4,
+      "charge": 4.0
+    }
+  ],
+  "zip_bytes": 2089944,
+  "sha256": "24f773ffee5894c20811ec0a2765c85c4b9cc7144822a08fe73c8165410fd31d",
+  "source_commit": "a2563b7e77e13e4bed8b1e612d584a32b77a5455",
+  "height_validation": {
+    "holders": 335,
+    "old_y": -54,
+    "new_y": -51,
+    "ground_block_y": -61,
+    "blocks_above_ground_block": 10,
+    "support_poles_extended": 321,
+    "arm_blocks_raised": 1006,
+    "roof_slabs_raised": 3705,
+    "electric_pantographs_raised": 3,
+    "device_positions_updated": 335,
+    "edited_chunks": 320,
+    "native_grid_readings": [
+      {
+        "train": "CFS GTO test",
+        "grid_volts": 2875.6661041112056,
+        "battery_charge": 4.0
+      },
+      {
+        "train": "CFS IGBT test",
+        "grid_volts": 2830.1736358116964,
+        "battery_charge": 4.0
+      },
+      {
+        "train": "CFS SiC test",
+        "grid_volts": 2961.4204305768862,
+        "battery_charge": 4.0
+      }
+    ],
+    "native_automatic_first_station": "GTO / IGBT / SiC all passed",
+    "route_graph_and_station_points": "unchanged",
+    "train_ids_schedules_depot_stops": "preserved",
+    "performance_version": 3
+  },
+  "cross_signal_boundaries": 1,
+  "full_route_validation": {
+    "source_commit": "03d17dce25730c0324509cf7cf4df23a12662231",
+    "order": "Diesel, GTO, IGBT, SiC, one train at a time",
+    "all_five_stations_and_return": "passed before height adjustment",
+    "rerun_for_height_adjustment": false
+  }
+}

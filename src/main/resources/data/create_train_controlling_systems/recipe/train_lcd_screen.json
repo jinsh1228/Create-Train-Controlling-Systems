@@ -1,0 +1,19 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "SMS"
+  ],
+  "key": {
+    "S": {
+      "item": "create_refinery_n_reactors:stainless_steel_sheet"
+    },
+    "M": {
+      "item": "create_frontier_science:lcd_module"
+    }
+  },
+  "result": {
+    "id": "create_train_controlling_systems:train_lcd_screen",
+    "count": 1
+  }
+}

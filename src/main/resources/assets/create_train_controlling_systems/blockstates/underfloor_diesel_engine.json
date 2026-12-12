@@ -1,0 +1,19 @@
+{
+  "variants": {
+    "facing=north": {
+      "model": "create_train_controlling_systems:block/underfloor_diesel_engine"
+    },
+    "facing=east": {
+      "model": "create_train_controlling_systems:block/underfloor_diesel_engine",
+      "y": 90
+    },
+    "facing=south": {
+      "model": "create_train_controlling_systems:block/underfloor_diesel_engine",
+      "y": 180
+    },
+    "facing=west": {
+      "model": "create_train_controlling_systems:block/underfloor_diesel_engine",
+      "y": 270
+    }
+  }
+}

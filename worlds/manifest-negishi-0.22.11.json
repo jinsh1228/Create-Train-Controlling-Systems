@@ -1,0 +1,202 @@
+{
+  "world": "cfs-negishi-railway-0.22.11",
+  "cfs": "0.22.11",
+  "source_revision": "ff501b5a83654451d01e9b2a24545083dbd9cabf",
+  "minecraft": "1.21.1",
+  "neoforge": "21.1.249",
+  "create": "6.0.10",
+  "cee": "1.21.1-1.1.4",
+  "framedblocks": "10.6.3",
+  "create_plant_ref": "a052d23762fbee510409b0d8b4c783b308987b44",
+  "station_names": [
+    {
+      "id": "JK12",
+      "name": "横浜",
+      "kana": "よこはま",
+      "english": "Yokohama",
+      "km": 0,
+      "rail_block": [
+        36,
+        -36,
+        104
+      ]
+    },
+    {
+      "id": "JK11",
+      "name": "桜木町",
+      "kana": "さくらぎちょう",
+      "english": "Sakuragichō",
+      "km": 2.0,
+      "rail_block": [
+        669,
+        -36,
+        19
+      ]
+    },
+    {
+      "id": "JK10",
+      "name": "関内",
+      "kana": "かんない",
+      "english": "Kannai",
+      "km": 3.0,
+      "rail_block": [
+        990,
+        -36,
+        -22
+      ]
+    },
+    {
+      "id": "JK09",
+      "name": "石川町",
+      "kana": "いしかわちょう",
+      "english": "Ishikawachō",
+      "km": 3.8,
+      "rail_block": [
+        1267,
+        -36,
+        -151
+      ]
+    },
+    {
+      "id": "JK08",
+      "name": "山手",
+      "kana": "やまて",
+      "english": "Yamate",
+      "km": 5.0,
+      "rail_block": [
+        1754,
+        -35,
+        -69
+      ]
+    },
+    {
+      "id": "JK07",
+      "name": "根岸",
+      "kana": "ねぎし",
+      "english": "Negishi",
+      "km": 7.1,
+      "rail_block": [
+        2023,
+        -37,
+        410
+      ]
+    },
+    {
+      "id": "JK06",
+      "name": "磯子",
+      "kana": "いそご",
+      "english": "Isogo",
+      "km": 9.5,
+      "rail_block": [
+        2358,
+        -37,
+        1173
+      ]
+    },
+    {
+      "id": "JK05",
+      "name": "新杉田",
+      "kana": "しんすぎた",
+      "english": "Shin-Sugita",
+      "km": 11.1,
+      "rail_block": [
+        2874,
+        -36,
+        1357
+      ]
+    },
+    {
+      "id": "JK04",
+      "name": "洋光台",
+      "kana": "ようこうだい",
+      "english": "Yōkōdai",
+      "km": 14.1,
+      "rail_block": [
+        2881,
+        -20,
+        2152
+      ]
+    },
+    {
+      "id": "JK03",
+      "name": "港南台",
+      "kana": "こうなんだい",
+      "english": "Kōnandai",
+      "km": 16.0,
+      "rail_block": [
+        2752,
+        -18,
+        2828
+      ]
+    },
+    {
+      "id": "JK02",
+      "name": "本郷台",
+      "kana": "ほんごうだい",
+      "english": "Hongōdai",
+      "km": 18.5,
+      "rail_block": [
+        2689,
+        -31,
+        3717
+      ]
+    },
+    {
+      "id": "JK01",
+      "name": "大船",
+      "kana": "おおふな",
+      "english": "Ōfuna",
+      "km": 22.1,
+      "rail_block": [
+        2959,
+        -36,
+        4450
+      ]
+    }
+  ],
+  "station_points": 24,
+  "signal_boundaries": 32,
+  "directional_speed_limits": 60,
+  "carriages": 4,
+  "carriage_width_blocks": 5,
+  "lcd_panels": 24,
+  "framed_roof_slabs": 136,
+  "station_clearance_cells_verified": 14064,
+  "catenary_nominal_volts": 1500,
+  "feeders": 88,
+  "round_trip": [
+    "桜木町",
+    "関内",
+    "石川町",
+    "山手",
+    "根岸",
+    "磯子",
+    "新杉田",
+    "洋光台",
+    "港南台",
+    "本郷台",
+    "大船",
+    "本郷台",
+    "港南台",
+    "洋光台",
+    "新杉田",
+    "磯子",
+    "根岸",
+    "山手",
+    "石川町",
+    "関内",
+    "桜木町",
+    "横浜"
+  ],
+  "verification": "22 stops [桜木町, 関内, 石川町, 山手, 根岸, 磯子, 新杉田, 洋光台, 港南台, 本郷台, 大船, 本郷台, 港南台, 洋光台, 新杉田, 磯子, 根岸, 山手, 石川町, 関内, 桜木町, 横浜], grid power true, peak 1497.7588507844212 V and 95.0 km/h, observed limits [60, 65, 70, 75, 80, 90, 95], largest excess 0.0",
+  "zip_bytes": 10486939,
+  "sha256": "94491955da810319ecc6e8a5dee310edc1a7959ab30fdba2887bbed98bc0d57c",
+  "archive_reopen": {
+    "station": "横浜",
+    "carriages": 4,
+    "schedule_paused": true,
+    "grid_volts": 1481.56,
+    "cee_min_voltage": 850,
+    "cfs_nominal_voltage": 1500
+  }
+}

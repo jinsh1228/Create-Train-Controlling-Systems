@@ -1,0 +1,164 @@
+{
+  "world": "cfs-hakone-railway-0.22.1",
+  "cfs": "0.22.1",
+  "source_revision": "b1f799637ad79adaf5a0ff3eeaab144919e184ae",
+  "minecraft": "1.21.1",
+  "neoforge": "21.1.249",
+  "create": "6.0.10",
+  "cee": "1.21.1-1.1.4",
+  "create_plant_ref": "a052d23762fbee510409b0d8b4c783b308987b44",
+  "station_spellings": {
+    "OH51 箱根湯本": [
+      "箱根湯本",
+      "はこねゆもと",
+      "Hakone-Yumoto"
+    ],
+    "OH52 塔ノ沢": [
+      "塔ノ沢",
+      "とうのさわ",
+      "Tonosawa"
+    ],
+    "OH53 大平台": [
+      "大平台",
+      "おおひらだい",
+      "Ohiradai"
+    ],
+    "出山信号場": [
+      "出山信号場",
+      "でやましんごうじょう",
+      "Deyama Signal Station"
+    ]
+  },
+  "catenary_volts": 10000,
+  "native_station_points": 5,
+  "signal_boundaries": 7,
+  "directional_speed_limits": 10,
+  "verified_track_clearance_cells": 55908,
+  "curves": 8,
+  "catenary_holders": 111,
+  "catenary_spans": 110,
+  "feeders": [
+    {
+      "position": [
+        -41,
+        -38,
+        -15
+      ],
+      "device_volts": 10000.0,
+      "scroll_value": 10000000,
+      "setting_volts": 10000.0,
+      "settings_match_device": true,
+      "ac_frequency": 0.0
+    },
+    {
+      "position": [
+        39,
+        -11,
+        -304
+      ],
+      "device_volts": 10000.0,
+      "scroll_value": 10000000,
+      "setting_volts": 10000.0,
+      "settings_match_device": true,
+      "ac_frequency": 0.0
+    },
+    {
+      "position": [
+        139,
+        -35,
+        -15
+      ],
+      "device_volts": 10000.0,
+      "scroll_value": 10000000,
+      "setting_volts": 10000.0,
+      "settings_match_device": true,
+      "ac_frequency": 0.0
+    },
+    {
+      "position": [
+        162,
+        -11,
+        -205
+      ],
+      "device_volts": 10000.0,
+      "scroll_value": 10000000,
+      "setting_volts": 10000.0,
+      "settings_match_device": true,
+      "ac_frequency": 0.0
+    },
+    {
+      "position": [
+        209,
+        -13,
+        -297
+      ],
+      "device_volts": 10000.0,
+      "scroll_value": 10000000,
+      "setting_volts": 10000.0,
+      "settings_match_device": true,
+      "ac_frequency": 0.0
+    },
+    {
+      "position": [
+        307,
+        -23,
+        -9
+      ],
+      "device_volts": 10000.0,
+      "scroll_value": 10000000,
+      "setting_volts": 10000.0,
+      "settings_match_device": true,
+      "ac_frequency": 0.0
+    },
+    {
+      "position": [
+        317,
+        -23,
+        -70
+      ],
+      "device_volts": 10000.0,
+      "scroll_value": 10000000,
+      "setting_volts": 10000.0,
+      "settings_match_device": true,
+      "ac_frequency": 0.0
+    },
+    {
+      "position": [
+        328,
+        -3,
+        -254
+      ],
+      "device_volts": 10000.0,
+      "scroll_value": 10000000,
+      "setting_volts": 10000.0,
+      "settings_match_device": true,
+      "ac_frequency": 0.0
+    },
+    {
+      "position": [
+        503,
+        5,
+        -295
+      ],
+      "device_volts": 10000.0,
+      "scroll_value": 10000000,
+      "setting_volts": 10000.0,
+      "settings_match_device": true,
+      "ac_frequency": 0.0
+    }
+  ],
+  "forced_route_chunks": 149,
+  "carriages": 2,
+  "assembly_mass_kg": 36534.857421875,
+  "round_trip": [
+    "OH52 塔ノ沢",
+    "出山信号場",
+    "OH53 大平台",
+    "出山信号場",
+    "OH52 塔ノ沢",
+    "OH51 箱根湯本"
+  ],
+  "verification": "[OH52 塔ノ沢, 出山信号場, OH53 大平台, 出山信号場, OH52 塔ノ沢, OH51 箱根湯本] stops, bridge both ways; [25, 40] km/h, peak 9999.84932515086 V and 39.99999999888237 km/h, largest excess 0.0 km/h",
+  "zip_bytes": 3579278,
+  "sha256": "de0c2c5db61803a2bd26f85681ff5fd0a3efa8379062701e89d7a4de9f59f0fa"
+}

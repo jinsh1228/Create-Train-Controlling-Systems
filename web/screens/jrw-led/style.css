@@ -1,0 +1,58 @@
+@import "../shared/fonts.css";
+
+* { box-sizing: border-box; }
+body { margin: 0; width: 100vw; height: 100vh; overflow: hidden; background: #0d0d0d; color: #fff;
+       font-family: "LCD Sans JP", "Meiryo UI", "Yu Gothic UI", "Hiragino Sans", sans-serif; font-weight: 700; }
+/* Fonts from resource packs chosen in the signage settings; without one the board's own font is used. */
+header, .labels { font-family: "trainlcd-heading", "LCD Sans JP", "Meiryo UI", "Yu Gothic UI", "Hiragino Sans", sans-serif; }
+header small, .labels small { font-family: "trainlcd-headingEn", "LCD Sans JP", "Meiryo UI", "Yu Gothic UI", "Hiragino Sans", sans-serif; }
+main { font-family: "trainlcd-rows", "LCD Sans JP", "Meiryo UI", "Yu Gothic UI", "Hiragino Sans", sans-serif; }
+/* The header alone, printed on the mount: laid out at the board's size and scaled up to the display. */
+.sign { display: flex; flex-direction: column; transform-origin: 0 0; flex-shrink: 0; }
+#app { position: relative; width: 100%; height: 100%; display: flex; flex-direction: column; }
+
+/* Black header: platform number, line symbol and names, through-line symbols, direction */
+header { position: relative; height: 50px; flex-shrink: 0; }
+header > div { position: absolute; }
+.number { left: 6px; top: 3px; width: 34px; text-align: center; line-height: 1; }
+.identity { left: 44px; top: 6px; }
+.symbol { position: absolute; left: 0; top: 0; width: 16px; height: 16px; border: 1px solid #fff; border-radius: 2px;
+          text-align: center; font-size: 11px; line-height: 14px; }
+.names { position: absolute; left: 21px; top: -1px; display: flex; flex-direction: column; white-space: nowrap; line-height: 1.05; }
+.names b { font-size: 9px; }
+.names small { font-size: 7px; color: #d8d8d8; }
+.through { position: absolute; left: 0; top: 20px; display: flex; }
+.through i { width: 10px; height: 10px; margin-right: 2px; font-style: normal; text-align: center; font-size: 7px; line-height: 10px; }
+.direction { top: 6px; right: 8px; display: flex; flex-direction: column; white-space: nowrap; line-height: 1.25; overflow: hidden; }
+.direction small { color: #e8e8e8; }
+
+/* Column titles, Japanese over English */
+.labels { height: 20px; flex-shrink: 0; display: flex; padding: 0 8px; }
+.labels div { display: flex; flex-direction: column; align-items: center; justify-content: center; line-height: 1.05; }
+.labels .text-label { align-items: flex-start; padding-left: 4px; }
+.labels b { font-size: 8px; }
+.labels small { font-size: 6px; color: #d8d8d8; }
+
+/* LED panel: dark with round dots, three colours */
+main { position: relative; flex: 1; min-height: 0; margin: 0 8px 6px; background: #2b221c; overflow: hidden; }
+.rows { position: relative; }
+.row { height: 32px; display: flex; align-items: center; white-space: nowrap; }
+.cell { flex-shrink: 0; overflow: hidden; display: flex; align-items: center; justify-content: center; height: 32px; }
+.cell span { display: inline-block; line-height: 1; white-space: nowrap; }
+.type { justify-content: flex-start; padding-left: 4px; }
+.type span { transform-origin: left center; }
+.destination { position: relative; justify-content: flex-start; padding-left: 4px; }
+.destination span { transform-origin: left center; }
+/* The small 方面 follows a loop train's next stops. */
+.destination small { position: absolute; bottom: 5px; font-size: 13px; line-height: 1; }
+.led { text-shadow: .5px 0 currentColor, -.5px 0 currentColor, 0 .5px currentColor, 0 -.5px currentColor; }
+.message { height: 128px; display: flex; align-items: center; justify-content: center; font-size: 24px; }
+.approach { position: absolute; left: 0; bottom: 4px; height: 30px; }
+.approach > * { position: absolute; }
+.box { top: 1px; height: 28px; color: #ff9a1a; }
+.box svg { position: absolute; left: 0; top: 0; }
+.box span { position: absolute; left: 4px; right: 12px; top: 0; bottom: 0; display: flex; align-items: center; justify-content: center;
+            white-space: nowrap; line-height: 1; text-shadow: .5px 0 currentColor, -.5px 0 currentColor; }
+.box.lit span { color: #2b221c; text-shadow: none; }
+.arrow { top: 5px; }
+.dots { position: absolute; left: 0; top: 0; }

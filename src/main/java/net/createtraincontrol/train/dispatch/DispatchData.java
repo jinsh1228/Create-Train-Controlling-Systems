@@ -1,0 +1,176 @@
+package net.createtraincontrol.train.dispatch;
+
+import java.util.HashMap;
+import java.util.HashSet;
+import java.util.Map;
+import java.util.Set;
+import java.util.UUID;
+
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.HolderLookup;
+import net.minecraft.nbt.CompoundTag;
+import net.minecraft.nbt.ListTag;
+import net.minecraft.nbt.Tag;
+import net.minecraft.server.MinecraftServer;
+import net.minecraft.world.level.saveddata.SavedData;
+
+final class DispatchData extends SavedData {
+    private static final Factory<DispatchData> FACTORY = new Factory<>(DispatchData::new, DispatchData::load);
+    final Map<UUID, Line> lines = new HashMap<>();
+    final Map<UUID, Double> spacing = new java.util.concurrent.ConcurrentHashMap<>();
+
+    static DispatchData get(MinecraftServer server) {
+        return server.overworld().getDataStorage().computeIfAbsent(FACTORY, "cfs_rail_dispatch");
+    }
+
+    static final class Line {
+        final UUID computer, owner;
+        final String dimension;
+        final BlockPos pos;
+        UUID route;
+        boolean admin, enabled, stopped;
+        volatile boolean powered;
+        int interval = 120;
+        /** Target stop time in seconds at every station without its own setting. */
+        int defaultDwell;
+        /** Station overrides of the target stop time in seconds, by call key. */
+        final Map<String, Integer> dwell = new HashMap<>();
+        final Set<UUID> held = new HashSet<>();
+        final Set<UUID> suspended = new HashSet<>();
+        final Set<UUID> closedBlocks = new HashSet<>();
+
+        Line(UUID computer, UUID owner, String dimension, BlockPos pos) {
+            this.computer = computer;
+            this.owner = owner;
+            this.dimension = dimension;
+            this.pos = pos.immutable();
+        }
+
+        int dwellOverride(LineDispatch.Call call) {
+            return dwell.getOrDefault(call.key(), dwell.getOrDefault(call.legacyScheduled(), dwell.getOrDefault(call.legacyLive(), -1)));
+        }
+
+        int dwellFor(LineDispatch.Call call) {
+            int override = dwellOverride(call);
+            return override < 0 ? defaultDwell : override;
+        }
+
+        boolean migrateDwell(LineDispatch.Call call) {
+            if (dwell.containsKey(call.key())) {
+                return false;
+            }
+            int override = dwellOverride(call);
+            if (override < 0) {
+                return false;
+            }
+            clearDwell(call);
+            dwell.put(call.key(), override);
+            return true;
+        }
+
+        void clearDwell(LineDispatch.Call call) {
+            dwell.remove(call.key());
+            dwell.remove(call.legacyScheduled());
+            dwell.remove(call.legacyLive());
+        }
+    }
+
+    static DispatchData load(CompoundTag root, HolderLookup.Provider lookup) {
+        var data = new DispatchData();
+        for (Tag value : root.getList("Spacing", Tag.TAG_COMPOUND)) {
+            var delay = (CompoundTag) value;
+            double ticks = delay.getDouble("Ticks");
+            if (delay.hasUUID("Train") && Double.isFinite(ticks) && ticks > 0) {
+                data.spacing.put(delay.getUUID("Train"), ticks);
+            }
+        }
+        for (Tag value : root.getList("Lines", Tag.TAG_COMPOUND)) {
+            if (!(value instanceof CompoundTag tag) || !tag.hasUUID("Computer") || !tag.hasUUID("Owner")) {
+                continue;
+            }
+            var line = new Line(tag.getUUID("Computer"), tag.getUUID("Owner"), tag.getString("Dimension"), BlockPos.of(tag.getLong("Pos")));
+            line.route = tag.hasUUID("Route") ? tag.getUUID("Route") : null;
+            line.admin = tag.getBoolean("Admin");
+            line.enabled = tag.getBoolean("Enabled");
+            line.stopped = tag.getBoolean("Stopped");
+            line.interval = Math.clamp(tag.getInt("Interval"), 15, 900);
+            line.defaultDwell = Math.clamp(tag.getInt("DefaultDwell"), 0, 300);
+            CompoundTag dwell = tag.getCompound("Dwell");
+            for (String key : dwell.getAllKeys()) {
+                line.dwell.put(key, Math.clamp(dwell.getInt(key), 0, 300));
+            }
+            for (Tag element : tag.getList("Held", Tag.TAG_COMPOUND)) {
+                if (element instanceof CompoundTag train && train.hasUUID("Id")) {
+                    line.held.add(train.getUUID("Id"));
+                }
+            }
+            for (Tag element : tag.getList("Suspended", Tag.TAG_COMPOUND)) {
+                if (element instanceof CompoundTag train && train.hasUUID("Id")) {
+                    line.suspended.add(train.getUUID("Id"));
+                }
+            }
+            for (Tag element : tag.getList("ClosedBlocks", Tag.TAG_COMPOUND)) {
+                if (element instanceof CompoundTag block && block.hasUUID("Id") && line.closedBlocks.size() < 256) {
+                    line.closedBlocks.add(block.getUUID("Id"));
+                }
+            }
+            data.lines.put(line.computer, line);
+        }
+        return data;
+    }
+
+    @Override
+    public CompoundTag save(CompoundTag root, HolderLookup.Provider lookup) {
+        ListTag entries = new ListTag();
+        for (Line line : lines.values()) {
+            CompoundTag tag = new CompoundTag();
+            tag.putUUID("Computer", line.computer);
+            tag.putUUID("Owner", line.owner);
+            tag.putString("Dimension", line.dimension);
+            tag.putLong("Pos", line.pos.asLong());
+            if (line.route != null) {
+                tag.putUUID("Route", line.route);
+            }
+            tag.putBoolean("Admin", line.admin);
+            tag.putBoolean("Enabled", line.enabled);
+            tag.putBoolean("Stopped", line.stopped);
+            tag.putInt("Interval", line.interval);
+            tag.putInt("DefaultDwell", line.defaultDwell);
+            CompoundTag dwell = new CompoundTag();
+            line.dwell.forEach(dwell::putInt);
+            tag.put("Dwell", dwell);
+            ListTag held = new ListTag();
+            for (UUID id : line.held) {
+                CompoundTag train = new CompoundTag();
+                train.putUUID("Id", id);
+                held.add(train);
+            }
+            tag.put("Held", held);
+            ListTag suspended = new ListTag();
+            for (UUID id : line.suspended) {
+                CompoundTag train = new CompoundTag();
+                train.putUUID("Id", id);
+                suspended.add(train);
+            }
+            tag.put("Suspended", suspended);
+            ListTag closed = new ListTag();
+            for (UUID id : line.closedBlocks) {
+                var block = new CompoundTag();
+                block.putUUID("Id", id);
+                closed.add(block);
+            }
+            tag.put("ClosedBlocks", closed);
+            entries.add(tag);
+        }
+        root.put("Lines", entries);
+        ListTag delays = new ListTag();
+        spacing.forEach((train, ticks) -> {
+            var delay = new CompoundTag();
+            delay.putUUID("Train", train);
+            delay.putDouble("Ticks", ticks);
+            delays.add(delay);
+        });
+        root.put("Spacing", delays);
+        return root;
+    }
+}

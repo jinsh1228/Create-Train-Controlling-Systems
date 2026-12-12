@@ -1,0 +1,82 @@
+* { box-sizing: border-box; }
+body { margin: 0; width: 100vw; height: 100vh; overflow: hidden; background: #f5f7f9; color: #000;
+       font-family: "Meiryo UI", Meiryo, "Yu Gothic UI", "Yu Gothic", sans-serif; }
+#app { position: relative; width: 100%; height: 100%; }
+section { position: absolute; left: 0; width: 100%; }
+.en { font-family: Arial, Helvetica, sans-serif; }
+
+/* Upper area: train type, destination, next station */
+.main { top: 0; height: 89px; background: #d3d8de; border-bottom: 1px solid #808080; }
+.main > div { position: absolute; }
+.type { left: 6px; top: 2px; font-size: 24px; font-weight: bold; white-space: nowrap;
+        text-shadow: -1.5px -1.5px 0 #fff, 1.5px -1.5px 0 #fff, -1.5px 1.5px 0 #fff, 1.5px 1.5px 0 #fff,
+                     0 -1.5px 0 #fff, 0 1.5px 0 #fff, -1.5px 0 0 #fff, 1.5px 0 0 #fff; }
+.type.en { font-style: italic; }
+.destination { left: 124px; top: 5px; font-size: 18px; font-weight: bold; font-family: Arial, sans-serif; white-space: nowrap; }
+.car { right: 6px; top: 3px; display: flex; flex-direction: column; align-items: flex-end; }
+.car b { width: 30px; height: 26px; background: #fff; border-radius: 4px; text-align: center; font: bold 22px/26px Arial, sans-serif; }
+.car small { font-size: 10px; font-weight: bold; }
+.clock { right: 6px; bottom: 3px; width: 56px; display: flex; flex-direction: column; align-items: center; }
+.clock small { font-size: 10px; font-weight: bold; }
+.clock b { width: 56px; background: #fff; border-radius: 4px; text-align: center; font: 18px/22px Arial, sans-serif; }
+.before { left: 0; bottom: 4px; width: 112px; text-align: right; font-size: 20px; font-weight: bold; line-height: 1.05; }
+.before.en { font-size: 16px; }
+.station { left: 116px; bottom: 2px; width: calc(100vw - 212px); height: 56px; background: #fff; border: 2px solid;
+           border-color: #fff #777 #000 #777; display: flex; align-items: center; }
+.numbering { margin-left: 3px; display: flex; flex-direction: column; align-items: center; border-radius: 4px; }
+.numbering.coded { background: #000; padding: 0 3px 3px; }
+.code { color: #fff; font: 11px/12px Arial, sans-serif; }
+.badge { width: 32px; height: 30px; border-radius: 3px; display: flex; align-items: center; justify-content: center; }
+.badge div { width: 25px; height: 23px; background: #fff; border-radius: 1px; display: flex; flex-direction: column; align-items: center;
+             font-family: Arial, sans-serif; line-height: 1; }
+.badge small { font-size: 9px; font-weight: bold; margin-top: 1px; }
+.badge b { font-size: 13px; }
+.name { flex: 1; color: #009000; font-weight: bold; text-align: center; white-space: nowrap; line-height: 1; }
+.name.wide { letter-spacing: .7em; padding-left: .7em; }
+.after { left: calc(100vw - 92px); bottom: 4px; font-size: 20px; font-weight: bold; }
+
+/* Lower area: detailed route map, centred in the height below the upper area */
+.route { top: calc(50vh - 39px); height: 167px; }
+.route > * { position: absolute; }
+.stop { top: 0; width: 56px; height: 114px; }
+.label { position: absolute; top: 4px; left: 0; width: 56px; height: 94px; display: flex; flex-direction: column;
+         align-items: center; justify-content: flex-end; font-weight: bold; line-height: 1.02; }
+.label.en { display: block; }
+.label.en span { position: absolute; left: -19px; top: 19px; width: 94px; height: 56px; transform: rotate(90deg);
+                 display: flex; align-items: center; justify-content: flex-end; white-space: nowrap; font-weight: normal; }
+.jk { position: absolute; top: 100px; width: 56px; text-align: center; font: 10px Arial, sans-serif; }
+.passed .label, .passed .jk { color: #c0c0c0; }
+.pass .label, .pass .jk { color: #a0a0a0; }
+.bar { top: 116px; height: 24px; }
+.bar.passed { left: 0; background: #d0d0d0; }
+.end { right: 0; top: 116px; }
+.chevron { top: 121px; }
+.minutes { top: 119px; width: 26px; height: 18px; background: #fff; text-align: center; font: bold 15px/18px Arial, sans-serif; }
+.min { top: 123px; color: #fff; font-size: 8px; }
+.marker { top: 113px; }
+.caption { right: 8px; bottom: 4px; font-size: 9px; }
+
+/* Lower area: door guidance while arriving */
+.doors { top: calc(50vh - 39px); height: 167px; color: #f00; text-align: center; font-weight: bold; }
+.door-ja { margin-top: 4px; font-size: 20px; }
+.door-en { font: bold 16px Arial, sans-serif; }
+.door-row { height: 108px; display: flex; align-items: center; justify-content: center; }
+.arrow { margin: 0 6px; animation: blink 6s step-end infinite; }
+.opposite .arrow { visibility: hidden; }
+.car-side { position: relative; width: 300px; height: 100px; background: #9fb0c0; border-radius: 6px; }
+.car-side > div { position: absolute; }
+.rail { left: 30px; width: 240px; height: 4px; background: #fff; border-radius: 2px; }
+.rail.top { top: 9px; }
+.rail.bottom { top: 87px; }
+.opening { left: 100px; top: 12px; width: 100px; height: 76px; background: #fff; }
+.leaves { top: 6px; left: 100px; width: 100px; height: 88px; display: flex; justify-content: space-between;
+          animation: open 6s step-end infinite; }
+.leaf { width: 50px; height: 88px; background: #e6ebf0; border: 3px solid #000; border-radius: 3px; display: flex; justify-content: center; }
+.leaf div { width: 30px; height: 46px; margin-top: 4px; background: #f4f6f6; border: 3px solid #000; border-radius: 3px; }
+@keyframes open {
+  0% { left: 100px; width: 100px; }
+  25% { left: 86px; width: 128px; }
+  50% { left: 70px; width: 160px; }
+  67% { left: 54px; width: 192px; }
+}
+@keyframes blink { 0% { opacity: 1; } 67% { opacity: 0; } }

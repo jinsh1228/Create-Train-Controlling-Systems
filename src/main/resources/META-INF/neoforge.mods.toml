@@ -1,0 +1,102 @@
+modLoader = "javafml"
+loaderVersion = "[0,)"
+license = "${mod_license}"
+
+[[mods]]
+modId = "${mod_id}"
+version = "${mod_version}"
+displayName = "${mod_name}"
+authors = "${mod_authors}"
+description = '''${mod_description}'''
+
+[[mixins]]
+config = "create_train_controlling_systems.mixins.json"
+
+[[dependencies."${mod_id}"]]
+modId = "neoforge"
+type = "required"
+versionRange = "[${neo_version},)"
+ordering = "NONE"
+side = "BOTH"
+
+[[dependencies."${mod_id}"]]
+modId = "minecraft"
+type = "required"
+versionRange = "[${minecraft_version}]"
+ordering = "NONE"
+side = "BOTH"
+
+# The control computer, LCD display board, native screen renderer, parts and recipes' materials come from CFS.
+[[dependencies."${mod_id}"]]
+modId = "create_frontier_science"
+type = "required"
+versionRange = "[${frontier_version},)"
+ordering = "AFTER"
+side = "BOTH"
+
+[[dependencies."${mod_id}"]]
+modId = "create"
+type = "required"
+versionRange = "[6.0.10,6.0.11)"
+ordering = "AFTER"
+side = "BOTH"
+
+[[dependencies."${mod_id}"]]
+modId = "electroenergetics"
+type = "required"
+versionRange = "[1.21.1-1.1.4,)"
+ordering = "AFTER"
+side = "BOTH"
+
+# The underfloor diesel engine sounds and runs like a Create Diesel Generators engine.
+[[dependencies."${mod_id}"]]
+modId = "createdieselgenerators"
+type = "required"
+versionRange = "[1.21.1-1.3.15,)"
+ordering = "AFTER"
+side = "BOTH"
+
+# The train LCD takes the line, category, destination and station departure boards from Create Railways Navigator.
+[[dependencies."${mod_id}"]]
+modId = "createrailwaysnavigator"
+type = "required"
+versionRange = "[1.21.1-beta-0.10.0-C6,)"
+ordering = "AFTER"
+side = "BOTH"
+
+[[dependencies."${mod_id}"]]
+modId = "dragonlib"
+type = "required"
+versionRange = "[0,)"
+ordering = "AFTER"
+side = "BOTH"
+
+# Steam 'n' Rails monorails get a feed block; without it the block is not registered.
+[[dependencies."${mod_id}"]]
+modId = "railways"
+type = "optional"
+versionRange = "[0.2.1,)"
+ordering = "AFTER"
+side = "BOTH"
+
+# Train mass counts blocks from these mods when they are present.
+[[dependencies."${mod_id}"]]
+modId = "sable"
+type = "optional"
+versionRange = "[0,)"
+ordering = "AFTER"
+side = "BOTH"
+
+[[dependencies."${mod_id}"]]
+modId = "framedblocks"
+type = "optional"
+versionRange = "[0,)"
+ordering = "AFTER"
+side = "BOTH"
+
+[[dependencies."${mod_id}"]]
+modId = "copycats"
+type = "optional"
+versionRange = "[0,)"
+ordering = "AFTER"
+side = "BOTH"

@@ -1,0 +1,24 @@
+{
+  "replace": false,
+  "values": [
+    "create_train_controlling_systems:underfloor_diesel_engine",
+    "create_train_controlling_systems:underfloor_gto_vvvf",
+    "create_train_controlling_systems:underfloor_igbt_vvvf",
+    "create_train_controlling_systems:underfloor_sic_vvvf",
+    "create_train_controlling_systems:underfloor_fuel_tank",
+    "create_train_controlling_systems:underfloor_accumulator",
+    "create_train_controlling_systems:underfloor_motor",
+    "create_train_controlling_systems:underfloor_ats",
+    "create_train_controlling_systems:underfloor_compressor",
+    "create_train_controlling_systems:underfloor_resistance_controller",
+    "create_train_controlling_systems:train_monitor",
+    "create_train_controlling_systems:speed_limit_sign",
+    "create_train_controlling_systems:rail_dispatch_computer",
+    "create_train_controlling_systems:train_lcd",
+    "create_train_controlling_systems:train_lcd_base",
+    {
+      "id": "create_train_controlling_systems:monorail_feed",
+      "required": false
+    }
+  ]
+}

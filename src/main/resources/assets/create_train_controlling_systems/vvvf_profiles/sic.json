@@ -1,0 +1,31 @@
+{
+  "format": 1,
+  "model": "three_phase_pwm",
+  "hz_per_mps": 4.266,
+  "slip_hz": 0.7,
+  "attack_seconds": 0.03,
+  "release_seconds": 0.08,
+  "slew_hz_per_second": 180,
+  "gain": 0.4,
+  "motor_gain": 0.14,
+  "carrier_gain": 0.04,
+  "sideband_gain": 0.6,
+  "hysteresis_hz": 0.8,
+  "start_hz": 0.65,
+  "carrier_jitter_hz": 28,
+  "bands": [
+    {
+      "from_hz": 0,
+      "carrier_hz": 1200,
+      "slope": 0,
+      "pulses": 0
+    },
+    {
+      "from_hz": 39,
+      "carrier_hz": 1200,
+      "slope": 0,
+      "pulses": 27
+    }
+  ],
+  "pwm_levels": 2
+}

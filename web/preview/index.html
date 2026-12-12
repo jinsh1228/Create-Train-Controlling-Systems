@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="ja">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>TrainLCD 開発プレビュー</title>
+  <style>
+    * { box-sizing: border-box; }
+    body { margin: 0 auto; padding: 24px; max-width: 1440px; background: #142321; color: #edf2e8; font: 16px/1.6 system-ui,sans-serif; }
+    h1 { margin: 0; font-size: 26px; } p { color: #b7ccc4; }
+    .layout { display: flex; flex-wrap: wrap; gap: 24px; align-items: flex-start; }
+    .display { max-width: 100%; }
+    .preview-scroll { max-width: 100%; overflow-x: auto; margin-top: 16px; }
+    #frame { display: flex; justify-content: center; align-items: center; width: 512px; height: 256px; background: #000; outline: 1px solid #5e796c; }
+    iframe { display: block; width: 512px; height: 256px; flex-shrink: 0; border: 0; background: #000; }
+    select, button, textarea { background: #263c35; color: inherit; border: 1px solid #6d8e7d; border-radius: 4px; padding: 8px; font: inherit; }
+    button { cursor: pointer; } select { min-width: 260px; } textarea { width: 100%; height: 340px; font: 13px/1.5 monospace; }
+    label { display: block; margin: 10px 0 6px; } .editor { flex: 1; min-width: 280px; } #error { color: #ffbc9f; white-space: pre-wrap; }
+    .note { font-size: 14px; max-width: 760px; } a { color: #efc974; }
+  </style>
+</head>
+<body>
+  <h1>TrainLCD 開発プレビュー</h1>
+  <p>ファイルを保存すると、プレビューと runClient のLCDが更新されます。</p>
+  <div class="layout">
+    <section class="display">
+      <label for="screen">画面</label><select id="screen"></select>
+      <label for="viewport">LCDの縦横比</label><select id="viewport"><option value="512x256">512 × 256（2:1）</option><option value="1024x256">1024 × 256（4:1）</option><option value="512x512">512 × 512（1:1）</option></select>
+      <div class="preview-scroll"><div id="frame"><iframe id="preview" title="512 × 256 LCD プレビュー"></iframe></div></div>
+      <p class="note">すべてモック情報です。ゲームの列車・駅の情報には接続しません。固定サイズの画面は黒帯を付けて表示します。ブラウザーとBlitzではCSSの対応範囲が異なるため、仕上げはゲーム内でも確認してください。</p>
+      <label for="scenario">データプリセット（編集内容を置き換えます）</label><select id="scenario"></select>
+      <label for="clock">プレビューの時計</label><select id="clock"><option value="pc">PCの現地時刻</option><option value="sample">Navigator時刻の固定サンプル 08:00:00</option><option value="json" disabled>JSONで指定した時計</option></select>
+    </section>
+    <section class="editor">
+      <label for="data">プレビュー情報（data / train / station / clock）</label>
+      <textarea id="data" spellcheck="false"></textarea>
+      <button id="apply">プレビューへ反映</button>
+      <div id="error" role="alert"></div>
+    </section>
+  </div>
+  <script type="module" src="/preview.js"></script>
+</body>
+</html>

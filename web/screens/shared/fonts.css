@@ -1,0 +1,4 @@
+/* Fonts shared by the bundled Japanese railway screens. The renderer would otherwise pick whichever CJK system font
+   it finds, often with Chinese glyph forms, so screens embed Noto Sans JP Bold (OFL, JIS X 0208 subset built by
+   tools/build_lcd_fonts.py). Blitz reads an embedded font only with the unquoted format(truetype) keyword. */
+@font-face { font-family: "LCD Sans JP"; font-weight: 700; src: url("./fonts/noto-sans-jp-bold.ttf") format(truetype); }

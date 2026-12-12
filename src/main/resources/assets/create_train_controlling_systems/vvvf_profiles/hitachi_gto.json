@@ -1,0 +1,166 @@
+{
+  "format": 2,
+  "model": "three_phase_pwm",
+  "pwm_levels": 2,
+  "hz_per_mps": 4.49,
+  "slip_hz": 1,
+  "attack_seconds": 0.04,
+  "release_seconds": 0.1,
+  "slew_hz_per_second": 140,
+  "gain": 0.45,
+  "motor_gain": 0.2,
+  "carrier_gain": 0.1,
+  "sideband_gain": 0.9,
+  "hysteresis_hz": 0.25,
+  "start_hz": 0,
+  "carrier_jitter_hz": 0,
+  "carrier_response_seconds": 0.003,
+  "bands": [
+    {
+      "from_hz": 0,
+      "carrier_hz": 200,
+      "slope": 0,
+      "pulses": 0,
+      "modulation": 0,
+      "modulation_slope": 0.02467
+    },
+    {
+      "from_hz": 6,
+      "carrier_hz": 200,
+      "slope": 0,
+      "pulses": 45,
+      "modulation": 0.148,
+      "modulation_slope": 0.024
+    },
+    {
+      "from_hz": 7,
+      "carrier_hz": 200,
+      "slope": 0,
+      "pulses": 27,
+      "modulation": 0.174,
+      "modulation_slope": 0.02478
+    },
+    {
+      "from_hz": 16,
+      "carrier_hz": 200,
+      "slope": 0,
+      "pulses": 15,
+      "modulation": 0.397,
+      "modulation_slope": 0.025
+    },
+    {
+      "from_hz": 28,
+      "carrier_hz": 200,
+      "slope": 0,
+      "pulses": 9,
+      "modulation": 0.664,
+      "modulation_slope": 0.02362
+    },
+    {
+      "from_hz": 36,
+      "carrier_hz": 200,
+      "slope": 0,
+      "pulses": 5,
+      "modulation": 0.707,
+      "modulation_slope": 0.01943
+    },
+    {
+      "from_hz": 43,
+      "carrier_hz": 200,
+      "slope": 0,
+      "pulses": 3,
+      "modulation": 0.851,
+      "modulation_slope": 0.01855
+    },
+    {
+      "from_hz": 48.5,
+      "carrier_hz": 200,
+      "slope": 0,
+      "pulses": 3,
+      "modulation": 1.05,
+      "modulation_slope": 0.1
+    },
+    {
+      "from_hz": 51,
+      "carrier_hz": 200,
+      "slope": 0,
+      "pulses": 1
+    }
+  ],
+  "braking_bands": [
+    {
+      "from_hz": 0,
+      "carrier_hz": 200,
+      "slope": 0,
+      "pulses": 0,
+      "modulation": 0.08,
+      "modulation_slope": 0.00683
+    },
+    {
+      "from_hz": 6,
+      "carrier_hz": 200,
+      "slope": 0,
+      "pulses": 45,
+      "modulation": 0.121,
+      "modulation_slope": 0.0205
+    },
+    {
+      "from_hz": 8,
+      "carrier_hz": 200,
+      "slope": 0,
+      "pulses": 27,
+      "modulation": 0.164,
+      "modulation_slope": 0.02038
+    },
+    {
+      "from_hz": 16,
+      "carrier_hz": 200,
+      "slope": 0,
+      "pulses": 15,
+      "modulation": 0.326,
+      "modulation_slope": 0.02055
+    },
+    {
+      "from_hz": 27,
+      "carrier_hz": 200,
+      "slope": 0,
+      "pulses": 9,
+      "modulation": 0.526,
+      "modulation_slope": 0.01953
+    },
+    {
+      "from_hz": 42,
+      "carrier_hz": 200,
+      "slope": 0,
+      "pulses": 5,
+      "modulation": 0.679,
+      "modulation_slope": 0.016
+    },
+    {
+      "from_hz": 52,
+      "carrier_hz": 200,
+      "slope": 0,
+      "pulses": 3,
+      "modulation": 0.847,
+      "modulation_slope": 0.01511
+    },
+    {
+      "from_hz": 56.5,
+      "carrier_hz": 200,
+      "slope": 0,
+      "pulses": 3,
+      "modulation": 1.05,
+      "modulation_slope": 0.04545
+    },
+    {
+      "from_hz": 62,
+      "carrier_hz": 200,
+      "slope": 0,
+      "pulses": 1
+    }
+  ],
+  "evidence": {
+    "source": "https://github.com/VvvfGeeks/YAML-Files/blob/2f83dc2cd0466b35ce9720d5101164656064f70c/VVVF/TOKYU_9000_HITACHI_GTO.yaml",
+    "accuracy": "Community recreation of the control table (not a manufacturer specification); CHM modes approximated by synchronous sine-triangle PWM. Speed conversion and resonances are game calibration."
+  }
+}

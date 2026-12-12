@@ -1,0 +1,19 @@
+candidate_id,generation,manufacturer,vehicle_and_revision,topology_candidate,priority,equipment_evidence,audio_evidence,remaining_work,status
+mitsubishi_gto,gto,mitsubishi,209系更新前,3step_npc,P1,S3,YAML-Files 2f83dc2c: JRE_209_MITSUBISHI.yaml,3レベル同期57→33→21→9→3→1Pの力行/制動表を実装。コミュニティ再現表で実測照合なし・速度換算はゲーム校正,implemented_recreation_table
+mitsubishi_igbt_3level,igbt,mitsubishi,E231系0番台更新前SC60A候補,3level,P1,M2のみ・機器一次照合待ち,M2: JRE_E231-0_3LVIGBT_A_1.png / B_1.png,3レベル力行/制動表とダイポーラ→ユニポーラ切替を実装。注記キャリアは参考値・16Hz未満の境界は外挿±3Hz・ダイポーラ振幅/拡散/速度換算はゲーム校正,implemented_measured_pattern
+mitsubishi_sic_e235_sc104,sic,mitsubishi,E235系SC104系列候補,2level_full_sic,P2,S4/S5・メーカー対応を系列別に照合,未収集,対象ソフト版・録音・メーカー型式を確定,hold_insufficient_control_data
+hitachi_gto_kintetsu_6400,gto,hitachi,近鉄6400系GTO世代候補,要照合,P1,S6,未収集,1986年装置とソフト更新後の録音を混同しない,hold_insufficient_control_data
+hitachi_gto,gto,hitachi,東急9000系 日立GTO初期型,2level,P0,YAML-Files 2f83dc2c: TOKYU_9000_HITACHI_GTO.yaml,所有者提供のWaveToneスペクトル Tokyu_9000_A_1/B_1（力行・制動の切替点の比が約3%以内で一致）・vvvf21851の解析（非同期200Hz）,非同期200Hz→45/27/15/9/5/3P→広域3P→1Pを実装。広域3Pは過変調の3パルスで近似,implemented_recreation_table
+hitachi_igbt,igbt,hitachi,E231系1000番台SC59A更新前・墜落系,2level,P0,S1,YAML-Files 2f83dc2c: JRE_E231_HITACHI.yaml・M1のH2I-2記述・Tobu_50050_A_1/B_1と照合,非同期1045Hz→墜落→急上昇→広域3P→1Pの力行/制動表を実装。再現表の境界は東武50050系実測と数Hz以内で一致,implemented_recreation_table
+hitachi_sic_273,sic,hitachi,273系,full_sic,P2,S7,未収集,基本周波数対応と原録音・制御表を収集,hold_insufficient_control_data
+toshiba_gto_255_original,gto,toshiba,255系更新前,要照合,P1,機器一次照合待ち,M5,装置型式・レベル数・制御版を一次照合,hold_insufficient_control_data
+toshiba_igbt,igbt,toshiba,313系1・2次車,3level,P1,S8・レベル数はM3で要一次照合,M3: JRC_313_Type1_A_1.PNG / B_1.PNG,3レベル力行/制動表（ダイポーラ→ユニポーラ非同期→1P）を実装。中心周波数±15%・ダイポーラ振幅/拡散/速度換算はゲーム校正,implemented_measured_pattern
+toshiba_sic_315,sic,toshiba,315系,hybrid_sic,P2,S9,未収集,フルSiCと区別・制御表と原録音を収集,hold_insufficient_control_data
+toyo_gto,gto,toyo,京急1500形120kW系RG627A/B候補,2level,P1,M4のみ・機器一次照合待ち,M4: Keikyu_600_Y_120_A_1.png / B_1.png,力行/制動表（非同期→9P→5P→3P→広域3P→1P）を実装。境界±1.5Hz・広域3Pは高変調3Pで近似・速度換算/変調率はゲーム校正,implemented_measured_pattern
+toyo_igbt,igbt,toyo,京急2100形更新後RG6008A-M候補,2level,P1,M4のみ・機器一次照合待ち,M4: Keikyu_2100_A_1.PNG / B_1.PNG,力行/制動表を実装。図読取り±5Hz・速度換算/変調率/共振はゲーム校正。実車空気音の厳密校正は未完,implemented_measured_pattern
+toyo_sic_keihan_13074_trial,sic,toyo,京阪13000系13074号車試験搭載,full_sic,P2,S10,未収集,同一編成のIGBT号車との録音混同を防ぐ,hold_insufficient_control_data
+siemens_gto_keikyu_2100_original,gto,siemens,京急2100形更新前ドレミファ系,要機器照合,P0,S11・装置型式一次照合待ち,未収集,音階と切替基本周波数・回生時の別系列を抽出,hold_insufficient_control_data
+siemens_igbt,igbt,siemens,京急新1000形Siemens IGBT搭載車・更新前,要照合,P1,未収集,YAML-Files 2f83dc2c: N1000_SIEMENS_IGBT.yaml,非同期600→1000Hz→CHM11/9/7/5(3)→1Pを実装。CHMは同数パルスの同期PWMで近似・実測照合なし,implemented_recreation_table
+siemens_sic_avenio_trial,sic,siemens,ミュンヘンAvenio SiC試験搭載仕様,sic_details_pending,P2,S12,未収集,号車・装置型式・素子構成・原録音の追加調査,hold_insufficient_control_data
+mitsubishi_igbt_2level,igbt,mitsubishi,E233系1000番台SC85・三菱タイプ,2level,P1,M2の三菱タイプ表記・メーカー公表の完全制御表ではない,M2: JRE_E233-1000_A_1.PNG / B_1.PNG,力行/制動表を実装。境界±5Hz・速度換算/変調率/共振はゲーム校正。実車空気音の厳密校正は未完,implemented_measured_pattern
+siemens_gto,gto,siemens,京急新1000形1・2次車GTO更新前（ドレミファ）,2level,P0,YAML-Files 2f83dc2c: N1000_SIEMENS_GTO.yaml,Wikimedia Commons Keikyun1000.ogg・Keikyu2100.ogg（2Fcの音階175～400Hzを照合）,9段音階→非同期390Hz→同期17/15/11/9P→1P（制動は5Pを含む6段）を実装。音程と切替点はhayabusa255氏のV8音響モデルに合わせた。CHMは同期PWMで近似。2100形は別ソフトのため未実装,implemented_recreation_table

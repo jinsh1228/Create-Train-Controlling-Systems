@@ -1,0 +1,64 @@
+# Build output
+build/
+bin/
+out/
+.gradle/
+.gradletasknamecache
+*.class
+*.jar
+!gradle/wrapper/gradle-wrapper.jar
+!dist/*.jar
+hs_err_pid*
+replay_pid*
+
+# IDE
+.idea/
+*.iml
+*.ipr
+*.iws
+.vscode/
+.settings/
+.project
+.classpath
+.factorypath
+
+# Minecraft run data
+run/
+run-manufacturing/
+run-dispatch/
+run-cosmonautics/
+run-jump-client/
+run-omni-client*/
+run-koya/
+run-koya-client/
+run-antimatter/
+
+# Python caches
+__pycache__/
+*.py[cod]
+
+# Misc
+.DS_Store
+*.log
+*.log.gz
+*.tmp
+*.bak
+*.swp
+local.properties
+
+# Local environment
+.claude/
+.env
+*.hprof
+crash-reports/
+.vs/
+.nvim/
+.fleet/
+
+# Train LCD renderer and screen workspace
+native/target/
+node_modules/
+
+# Opt-in Frontier GameTest fixture worlds and fake player saves
+/run-frontier-tests/
+__pycache__/

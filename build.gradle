@@ -1,0 +1,214 @@
+plugins {
+    id "java-library"
+    id "idea"
+    id "net.neoforged.moddev" version "2.0.141"
+}
+
+group = mod_group_id
+version = mod_version
+
+java.toolchain.languageVersion = JavaLanguageVersion.of(21)
+
+// Client and server checks: -P<name>[=value] becomes the system property createtraincontrol.<name>.
+// Each check is described in docs/ and AGENTS.md; implied lists the switches a check turns on with it.
+def clientChecks = [
+    clientCheck: [], frontEndCheck: ["clientCheck"], trainCheck: ["clientCheck", "frontEndCheck"],
+    railwayWorld: ["clientCheck", "frontEndCheck", "trainCheck"],
+    cabCheck: ["clientCheck", "frontEndCheck", "trainCheck", "railwayWorld"],
+    longRailwayWorld: ["clientCheck", "frontEndCheck", "trainCheck", "railwayWorld"], longRailwayVerify: [],
+    capacityCheck: ["clientCheck", "frontEndCheck", "trainCheck", "railwayWorld"],
+    soundCheck: ["clientCheck", "frontEndCheck", "trainCheck"], sicCheck: ["clientCheck", "frontEndCheck", "trainCheck", "soundCheck"],
+    regenCheck: [], maintenanceCheck: [], maintenanceReloadCheck: [], liveSoundCheck: [], soundCheckExit: [],
+    dispatchBoardCheck: [], dispatchTestWorld: [], dispatchTestWorldShot: [], lcdUiCheck: [], lcdDev: [], lcdCheck: [], hudCheck: [],
+    stationNamesCheck: [], wireRenderCheck: [], koyaShots: []
+]
+def quickPlay = [dispatchTestWorldShot: "ctcs-dispatch-test-shot", lcdUiCheck: "ctcs-lcd-ui-check", wireRenderCheck: "ctcs-wire-render-check",
+    koyaShots: "ctcs-koya"]
+def serverChecks = [koyaWorld: [], dispatchProving: []]
+def passThrough = ["lcdCheck.screen", "handlePack", "koyaDesign", "koyaTest.parked", "koyaTest.maxTicks", "dispatchProving.rate",
+    "dispatchTestWorld.rate", "koyaShots.distance", "koyaShots.wait", "koyaTest.laps", "koyaTest.rate", "koyaReport"]
+
+neoForge {
+    version = providers.gradleProperty("neoVersion").getOrElse(neo_version)
+
+    mods {
+        "${mod_id}" {
+            sourceSet(sourceSets.main)
+        }
+    }
+
+    unitTest {
+        enable()
+        testedMod = mods."${mod_id}"
+    }
+
+    runs {
+        configureEach {
+            systemProperty "forge.logging.markers", "REGISTRIES"
+            passThrough.each { name ->
+                if (providers.gradleProperty(name).isPresent()) systemProperty "createtraincontrol.${name}", providers.gradleProperty(name).get()
+            }
+        }
+
+        client {
+            client()
+            def asked = clientChecks.keySet().findAll { providers.gradleProperty(it).isPresent() }
+            if (!asked.isEmpty()) programArguments.addAll("--width", "1280", "--height", "720")
+            asked.each { name ->
+                clientChecks[name].each { systemProperty "createtraincontrol.${it}", "true" }
+                def value = providers.gradleProperty(name).get()
+                systemProperty "createtraincontrol.${name}", value.isEmpty() ? "true" : value
+                if (quickPlay[name]) programArguments.addAll("--quickPlaySingleplayer", quickPlay[name])
+            }
+            if (asked.contains("koyaShots")) {
+                gameDirectory = file("run-koya-client")
+                jvmArguments.add("-Xmx5G")
+            }
+        }
+
+        server {
+            server()
+            if (providers.gradleProperty("koyaWorld").isPresent()) {
+                systemProperty "createtraincontrol.koyaWorld", providers.gradleProperty("koyaWorld").get()
+                if (!providers.gradleProperty("koyaDesign").isPresent()) systemProperty "createtraincontrol.koyaDesign", "tools/koya/design.json"
+                gameDirectory = file("run-koya")
+                jvmArguments.add("-Xmx6G")
+            }
+            // Dispatch proving run: -PdispatchProving builds a loop with three trains in a fresh flat world and measures intervals.
+            if (providers.gradleProperty("dispatchProving").isPresent()) {
+                systemProperty "createtraincontrol.dispatchProving", "true"
+                gameDirectory = file("run-dispatch")
+            }
+            programArgument "--nogui"
+        }
+
+        gameTestServer {
+            type = "gameTestServer"
+            // CFS GameTests can run beside these with -PwithFrontierTests.
+            systemProperty "neoforge.enabledGameTestNamespaces",
+                providers.gradleProperty("withFrontierTests").isPresent() ? "${mod_id},create_frontier_science" : mod_id
+            systemProperty "createaerospace.probeTargets", "minecraft:the_nether"
+        }
+    }
+}
+
+repositories {
+    maven { url = "https://maven.blamejared.com" }
+    maven { url = "https://api.modrinth.com/maven" }
+}
+
+configurations {
+    sableDistribution { canBeConsumed = false }
+    createDistribution { canBeConsumed = false }
+    implementation.extendsFrom(createDistribution)
+}
+
+def frontierDir = file(providers.gradleProperty("frontierDir").getOrElse("../Create-Frontier-Science"))
+def frontierBuild = gradle.includedBuilds.find { it.projectDir.canonicalFile == frontierDir.canonicalFile }
+def rnrDir = file(providers.gradleProperty("createPlantDir").getOrElse("${frontierDir}/../Create-Plant"))
+def rnrVersion = new Properties().with { p -> rnrDir.toPath().resolve("gradle.properties").withInputStream { p.load(it) }; p.getProperty("mod_version") }
+def rnrBuild = gradle.includedBuilds.find { it.projectDir.canonicalFile == rnrDir.canonicalFile }
+def rnrAtomicsJar = new File(rnrDir, "build/libs/create_rnr_atomics-${rnrVersion}.jar")
+def rnrApiJar = new File(rnrDir, "build/libs/create_refinery_n_reactors-api-${rnrVersion}.jar")
+tasks.withType(JavaCompile).configureEach { dependsOn rnrBuild.task(":atomicsJar"), rnrBuild.task(":apiJar") }
+tasks.matching { it.name.startsWith("prepare") || it.name.startsWith("run") }.configureEach { dependsOn rnrBuild.task(":atomicsJar") }
+
+dependencies {
+    // Substituted by the included build of ../Create-Frontier-Science (settings.gradle).
+    implementation("net.createfrontier:create-frontier-science:${frontier_version}") { transitive = false }
+    // CFS's jar carries the xz decoder for its native screen renderer as jar-in-jar; FML loads it from there.
+    // Adding xz to the runtime classpath again makes two org.tukaani.xz modules.
+    implementation("net.createplant:create-refinery-n-reactors:${rnrVersion}") { transitive = false }
+    implementation(files(rnrAtomicsJar))
+    compileOnly(files(rnrApiJar))
+    implementation("maven.modrinth:create-diesel-generators:${cdg_version_id}") { transitive = false }
+    createDistribution("maven.modrinth:create:${create_version_id}") { transitive = false }
+    compileOnly(files(provider {
+        zipTree(configurations.createDistribution.singleFile).matching { include "META-INF/jarjar/*.jar" }.files
+    }))
+    implementation("maven.modrinth:create-electro-energetics:${electroenergetics_version}") { transitive = false }
+    compileOnly("maven.modrinth:create-steam-n-rails-1.21.1:${steam_n_rails_version_id}") { transitive = false }
+    if (providers.gradleProperty("withSteamNRails").isPresent()) {
+        runtimeOnly("maven.modrinth:create-steam-n-rails-1.21.1:${steam_n_rails_version_id}") { transitive = false }
+    }
+    sableDistribution("maven.modrinth:sable:${sable_version_id}") { transitive = false }
+    compileOnly("maven.modrinth:sable:${sable_version_id}") { transitive = false }
+    compileOnly(files(provider { zipTree(configurations.sableDistribution.singleFile).matching { include "META-INF/jarjar/*.jar" }.files }))
+    compileOnly("maven.modrinth:framedblocks:${framedblocks_version_id}") { transitive = false }
+    compileOnly("maven.modrinth:copycats:${copycats_version_id}") { transitive = false }
+    if (providers.gradleProperty("withTrainCompat").isPresent()) {
+        runtimeOnly("maven.modrinth:framedblocks:${framedblocks_version_id}") { transitive = false }
+        runtimeOnly("maven.modrinth:copycats:${copycats_version_id}") { transitive = false }
+    }
+    if (providers.gradleProperty("withSable").isPresent()) {
+        runtimeOnly("maven.modrinth:sable:${sable_version_id}") { transitive = false }
+    }
+    // Create Railways Navigator and its library DragonLib are required: the train LCD takes the line, category,
+    // destination and station departure boards from them.
+    implementation("maven.modrinth:create-railways-navigator:${navigator_version_id}") { transitive = false }
+    implementation("maven.modrinth:dragonlib:${dragonlib_version_id}") { transitive = false }
+    testCompileOnly(files(provider {
+        zipTree(configurations.createDistribution.singleFile).matching { include "META-INF/jarjar/*.jar" }.files
+    }))
+    testImplementation platform("org.junit:junit-bom:5.11.4")
+    testImplementation "org.junit.jupiter:junit-jupiter"
+    testRuntimeOnly "org.junit.platform:junit-platform-launcher"
+}
+
+tasks.named("test", Test) {
+    useJUnitPlatform()
+    // The bundled screen tests start CFS's native renderer.
+    maxHeapSize = "2g"
+}
+
+tasks.named("processResources", ProcessResources).configure {
+    def replaceProperties = [
+        mod_id: mod_id,
+        mod_name: mod_name,
+        mod_version: mod_version,
+        mod_authors: mod_authors,
+        mod_license: mod_license,
+        mod_description: mod_description,
+        minecraft_version: minecraft_version,
+        neo_version: neo_version,
+        frontier_version: frontier_version
+    ]
+    inputs.properties replaceProperties
+    filesMatching("META-INF/neoforge.mods.toml") {
+        expand replaceProperties
+    }
+    from("docs/third-party-vvvf.md") {
+        into("META-INF")
+    }
+}
+
+tasks.withType(JavaCompile).configureEach {
+    options.encoding = "UTF-8"
+}
+
+def vvvfCheckClasses = layout.buildDirectory.dir("vvvf-check")
+tasks.register("compileVvvfAudioCheck", JavaCompile) {
+    dependsOn(tasks.named("classes"))
+    source = files("tools/VvvfAudioCheck.java")
+    classpath = sourceSets.main.runtimeClasspath
+    destinationDirectory = vvvfCheckClasses
+}
+
+tasks.register("vvvfAudioCheck", JavaExec) {
+    dependsOn(tasks.named("compileVvvfAudioCheck"))
+    classpath = files(vvvfCheckClasses) + sourceSets.main.runtimeClasspath
+    mainClass = "VvvfAudioCheck"
+    javaLauncher = javaToolchains.launcherFor { languageVersion = JavaLanguageVersion.of(21) }
+    args providers.gradleProperty("audioOutput").getOrElse(layout.buildDirectory.dir("vvvf-audio").get().asFile.absolutePath)
+    args "src/main/resources/assets/create_train_controlling_systems/vvvf_profiles/toyo_igbt.json",
+        "src/main/resources/assets/create_train_controlling_systems/vvvf_profiles/mitsubishi_igbt_2level.json",
+        "src/main/resources/assets/create_train_controlling_systems/vvvf_profiles/toyo_gto.json",
+        "src/main/resources/assets/create_train_controlling_systems/vvvf_profiles/mitsubishi_igbt_3level.json",
+        "src/main/resources/assets/create_train_controlling_systems/vvvf_profiles/toshiba_igbt.json",
+        "src/main/resources/assets/create_train_controlling_systems/vvvf_profiles/siemens_gto.json",
+        "src/main/resources/assets/create_train_controlling_systems/vvvf_profiles/hitachi_gto.json",
+        "src/main/resources/assets/create_train_controlling_systems/vvvf_profiles/siemens_gto_table.json",
+        "src/main/resources/assets/create_train_controlling_systems/vvvf_profiles/mitsubishi_gto.json",
+        "src/main/resources/assets/create_train_controlling_systems/vvvf_profiles/siemens_igbt.json",
+        "src/main/resources/assets/create_train_controlling_systems/vvvf_profiles/hitachi_igbt.json"
+}

@@ -1,0 +1,190 @@
+{
+  "format": 2,
+  "model": "three_phase_pwm",
+  "pwm_levels": 2,
+  "hz_per_mps": 4.4265,
+  "slip_hz": 0,
+  "attack_seconds": 0.04,
+  "release_seconds": 0.1,
+  "slew_hz_per_second": 140,
+  "gain": 0.45,
+  "motor_gain": 0.2,
+  "carrier_gain": 0.1,
+  "sideband_gain": 0.9,
+  "hysteresis_hz": 0.25,
+  "start_hz": 0,
+  "carrier_jitter_hz": 0,
+  "carrier_response_seconds": 0.003,
+  "bands": [
+    {
+      "from_hz": 0,
+      "carrier_hz": 170.6,
+      "slope": 0,
+      "pulses": 0,
+      "modulation": 0.1,
+      "modulation_slope": 0.01933
+    },
+    {
+      "from_hz": 0.93,
+      "carrier_hz": 191.6,
+      "slope": 0,
+      "pulses": 0,
+      "modulation": 0.118,
+      "modulation_slope": 0.01933
+    },
+    {
+      "from_hz": 1.68,
+      "carrier_hz": 217.4,
+      "slope": 0,
+      "pulses": 0,
+      "modulation": 0.1325,
+      "modulation_slope": 0.01933
+    },
+    {
+      "from_hz": 2.4,
+      "carrier_hz": 227.7,
+      "slope": 0,
+      "pulses": 0,
+      "modulation": 0.1464,
+      "modulation_slope": 0.01933
+    },
+    {
+      "from_hz": 3.09,
+      "carrier_hz": 255.4,
+      "slope": 0,
+      "pulses": 0,
+      "modulation": 0.1597,
+      "modulation_slope": 0.01933
+    },
+    {
+      "from_hz": 3.96,
+      "carrier_hz": 287.6,
+      "slope": 0,
+      "pulses": 0,
+      "modulation": 0.1765,
+      "modulation_slope": 0.01933
+    },
+    {
+      "from_hz": 4.76,
+      "carrier_hz": 304.2,
+      "slope": 0,
+      "pulses": 0,
+      "modulation": 0.192,
+      "modulation_slope": 0.01933
+    },
+    {
+      "from_hz": 5.5,
+      "carrier_hz": 341.2,
+      "slope": 0,
+      "pulses": 0,
+      "modulation": 0.2063,
+      "modulation_slope": 0.01933
+    },
+    {
+      "from_hz": 6.84,
+      "carrier_hz": 390,
+      "slope": 0,
+      "pulses": 0,
+      "modulation": 0.2322,
+      "modulation_slope": 0.01933
+    },
+    {
+      "from_hz": 22.43,
+      "carrier_hz": 390,
+      "slope": 0,
+      "pulses": 17,
+      "modulation": 0.5336,
+      "modulation_slope": 0.01933
+    },
+    {
+      "from_hz": 25.94,
+      "carrier_hz": 390,
+      "slope": 0,
+      "pulses": 15,
+      "modulation": 0.6014,
+      "modulation_slope": 0.01933
+    },
+    {
+      "from_hz": 29.84,
+      "carrier_hz": 390,
+      "slope": 0,
+      "pulses": 11,
+      "modulation": 0.6768,
+      "modulation_slope": 0.01933
+    },
+    {
+      "from_hz": 37.25,
+      "carrier_hz": 390,
+      "slope": 0,
+      "pulses": 9,
+      "modulation": 0.82,
+      "modulation_slope": 0.01933
+    },
+    {
+      "from_hz": 52.06,
+      "carrier_hz": 390,
+      "slope": 0,
+      "pulses": 1
+    }
+  ],
+  "braking_bands": [
+    {
+      "from_hz": 0,
+      "carrier_hz": 390,
+      "slope": 0,
+      "pulses": 0,
+      "modulation": 0.1,
+      "modulation_slope": 0.0135
+    },
+    {
+      "from_hz": 21.84,
+      "carrier_hz": 390,
+      "slope": 0,
+      "pulses": 17,
+      "modulation": 0.3948,
+      "modulation_slope": 0.0135
+    },
+    {
+      "from_hz": 25.54,
+      "carrier_hz": 390,
+      "slope": 0,
+      "pulses": 15,
+      "modulation": 0.4448,
+      "modulation_slope": 0.0135
+    },
+    {
+      "from_hz": 29.05,
+      "carrier_hz": 390,
+      "slope": 0,
+      "pulses": 11,
+      "modulation": 0.4922,
+      "modulation_slope": 0.0135
+    },
+    {
+      "from_hz": 41.34,
+      "carrier_hz": 390,
+      "slope": 0,
+      "pulses": 9,
+      "modulation": 0.6581,
+      "modulation_slope": 0.0135
+    },
+    {
+      "from_hz": 51.09,
+      "carrier_hz": 390,
+      "slope": 0,
+      "pulses": 5,
+      "modulation": 0.7897,
+      "modulation_slope": 0.0135
+    },
+    {
+      "from_hz": 56.16,
+      "carrier_hz": 390,
+      "slope": 0,
+      "pulses": 1
+    }
+  ],
+  "evidence": {
+    "source": "hayabusa255 Keikyu N1000 Siemens GTO V8 acoustic fit; pulse modes after YAML-Files N1000_SIEMENS_GTO.yaml",
+    "accuracy": "Community recreation of the control table (not a manufacturer specification); CHM modes approximated by synchronous sine-triangle PWM. Speed conversion and resonances are game calibration."
+  }
+}

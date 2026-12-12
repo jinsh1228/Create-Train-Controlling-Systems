@@ -1,0 +1,56 @@
+{
+  "data": { "service": "LOCAL" },
+  "train": {
+    "id": "00000000-0000-0000-0000-000000000001",
+    "name": "TrainLCD Loop 01",
+    "service": { "source": "createrailwaysnavigator", "id": "00000000-0000-0000-0000-000000000002", "name": "快速", "color": "#ee8800ff" },
+    "line": { "id": "00000000-0000-0000-0000-000000000003", "name": "Loop Line", "color": "#00c8ffff" },
+    "destination": { "name": "Central", "label": "Central", "platform": "2", "custom": false },
+    "direction": null,
+    "display": { "side": "left", "travelSide": "left" },
+    "status": "travelling",
+    "speedMps": 7,
+    "speedKmh": 25.2,
+    "signedSpeedMps": 7,
+    "targetSpeedMps": 7,
+    "maxSpeedMps": 28,
+    "throttle": 0.25,
+    "reversing": false,
+    "derailed": false,
+    "stalled": false,
+    "automated": true,
+    "forwardConductor": true,
+    "backwardConductor": false,
+    "carriageCount": 1,
+    "lengthMeters": 11,
+    "playerPassengers": 1,
+    "currentStation": null,
+    "nextStation": { "id": "foundry", "name": "Foundry", "filter": "Foundry", "resolved": true, "doors": { "mode": "east", "side": "left", "source": "live" } },
+    "lastArrival": null,
+    "lastDeparture": { "sequence": 1, "gameTick": 1200, "station": { "id": "central", "name": "Central", "filter": "Central", "resolved": true, "doors": { "mode": "north", "side": "left", "source": "cached" } } },
+    "distanceMeters": 420,
+    "arrivalSeconds": 62,
+    "arrivalEstimateSource": "create",
+    "departureSeconds": null,
+    "signal": { "waiting": false, "distanceMeters": null, "waitSeconds": 0 },
+    "schedule": {
+      "present": true, "paused": false, "completed": false, "cyclic": true, "automatic": false,
+      "state": "in_transit", "entryIndex": 1, "title": "Local Loop",
+      "stops": [
+        { "entryIndex": 0, "filter": "Central", "learnedTravelSeconds": 90, "doors": { "mode": "north", "side": "left", "source": "cached" } },
+        { "entryIndex": 1, "filter": "Foundry", "learnedTravelSeconds": 90, "doors": { "mode": "east", "side": "left", "source": "live" } },
+        { "entryIndex": 2, "filter": "Harbour", "learnedTravelSeconds": 45, "doors": { "mode": "north", "side": "right", "source": "cached" } },
+        { "entryIndex": 3, "filter": "Grove", "learnedTravelSeconds": 50, "doors": { "mode": "east", "side": "right", "source": "cached" } }
+      ],
+      "totalStops": 4, "truncated": false
+    },
+    "stationNames": {
+      "Central": { "kanji": "中央", "kana": "ちゅうおう", "en": "Central" },
+      "Foundry": { "kanji": "鋳造所", "kana": "ちゅうぞうしょ", "en": null }
+    },
+    "carriage": { "index": 0, "number": 1, "passengers": 1, "x": 110, "y": -59, "z": 0, "dimension": "minecraft:overworld" },
+    "gameTick": 1600,
+    "dayTime": 1000,
+    "tickRate": 20
+  }
+}

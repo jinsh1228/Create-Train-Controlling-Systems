@@ -1,0 +1,33 @@
+* { box-sizing: border-box; }
+body { margin: 0; width: 100vw; height: 100vh; overflow: hidden; background: #09191f; color: #edf4f2; font-family: sans-serif; }
+#app { width: 100%; height: 100%; display: flex; flex-direction: column; }
+header { height: 52px; flex-shrink: 0; display: flex; align-items: center; justify-content: space-between; padding: 5px 12px; background: #174550; border-bottom: 2px solid #62c4cc; }
+.heading { flex: 1; min-width: 0; }
+header small { display: block; font-size: 10px; color: #b9d7dc; }
+h1 { margin: 1px 0 0; font-size: 23px; line-height: 26px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.clock { flex-shrink: 0; margin-left: 12px; text-align: right; }
+.clock b { display: block; font: bold 22px/25px monospace; }
+main { flex: 1; min-height: 0; display: flex; flex-direction: column; }
+.columns, .entry { display: flex; align-items: center; padding: 0 12px; }
+.columns { height: 23px; flex-shrink: 0; background: #102b34; color: #a7c1c9; font-size: 10px; }
+.time { width: 15%; flex-shrink: 0; }
+.service { width: 17%; flex-shrink: 0; padding-right: 6px; }
+.destination { flex: 1; min-width: 0; padding-right: 6px; }
+.platform { width: 11%; flex-shrink: 0; text-align: center; }
+.status { width: 15%; flex-shrink: 0; text-align: center; }
+.entries { flex: 1; min-height: 0; }
+.entry { height: 39px; border-bottom: 1px solid #24404a; font-size: 16px; }
+.entry:nth-child(even) { background: #0d2129; }
+.entry > div { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.entry .time b { display: block; font: bold 20px/21px monospace; }
+.entry small { display: block; font-size: 9px; line-height: 11px; color: #9db5bd; }
+.entry .service { font-size: 15px; font-weight: bold; }
+.entry .destination b { font-size: 18px; line-height: 21px; }
+.entry .status { font-size: 13px; color: #b5cacf; }
+.entry.delayed .status, .entry.delayed .time b { color: #ffd580; }
+.entry.cancelled .status { color: #ff9e96; }
+.entry.cancelled .destination, .entry.cancelled .time { color: #a9b3b7; }
+.message { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 12px; text-align: center; }
+.message strong { font-size: 22px; }
+.message span { margin-top: 8px; font-size: 12px; color: #a7c1c9; }
+footer { height: 25px; flex-shrink: 0; display: flex; align-items: center; justify-content: space-between; padding: 0 12px; font-size: 9px; color: #8daab4; background: #10262e; }

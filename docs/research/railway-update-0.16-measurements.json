@@ -1,0 +1,48 @@
+{
+  "audio": {
+    "toyo_igbt_keikyu_2100_updated": {
+      "frames": 1323000,
+      "sample_rate": 44100,
+      "peak": 0.452362060546875,
+      "rms_power": 0.16400262906764201,
+      "rms_braking": 0.18011511017317858,
+      "last_half_second_peak": 0.0,
+      "largest_sample_step": 0.072052001953125
+    },
+    "mitsubishi_igbt_e233_1000": {
+      "frames": 1323000,
+      "sample_rate": 44100,
+      "peak": 0.44775390625,
+      "rms_power": 0.16669265308724437,
+      "rms_braking": 0.1825385418212796,
+      "last_half_second_peak": 0.0,
+      "largest_sample_step": 0.071685791015625
+    }
+  },
+  "native_512_route_5_second_samples": {
+    "Diesel": {
+      "samples": 18,
+      "peak_speed_kmh": 69.88539207405454,
+      "lowest_positive_voltage": 0,
+      "peak_input_watts": 0.0
+    },
+    "GTO": {
+      "samples": 18,
+      "peak_speed_kmh": 68.9705921607887,
+      "lowest_positive_voltage": 2642.331086672468,
+      "peak_input_watts": 348537.78482822125
+    },
+    "IGBT": {
+      "samples": 18,
+      "peak_speed_kmh": 76.85517243314672,
+      "lowest_positive_voltage": 2614.9830525836787,
+      "peak_input_watts": 550507.31631008
+    },
+    "SiC": {
+      "samples": 18,
+      "peak_speed_kmh": 76.27447454008643,
+      "lowest_positive_voltage": 2565.092881433516,
+      "peak_input_watts": 753819.1496110536
+    }
+  }
+}

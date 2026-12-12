@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="360" viewBox="0 0 1200 360"><rect width="1200" height="360" fill="#202b34"/><style>text{font-family:sans-serif;fill:#e6edf3;font-size:16px}.label{font-size:13px;fill:#b9c8d2}.electric{fill:none;stroke:#6cc5fa;stroke-width:4}.branch{stroke:#eab76b;stroke-width:4;fill:none}</style><text x="26" y="34" font-size="22">CFS 0.18.3　車両基地 → 電化複線3駅 → 無電化単線2駅</text><g transform="translate(50,75) scale(.36)">
+<path class="electric" d="M -32 0 H 96 C 180 0 172 96 256 96"/>
+<path class="electric" d="M -32 16 H 96 C 180 16 172 96 272 96"/>
+<path class="electric" d="M -32 32 H 96 C 180 32 172 96 288 96"/>
+<path class="electric" d="M -32 48 H 96 C 180 48 172 96 304 96"/>
+<path class="electric" d="M -32 96 H 512 C 583 96 640 153 640 224 V 352 C 640 423 697 480 768 480 H 1792"/>
+<path class="electric" d="M -32 108 H 512 C 576 108 628 160 628 224 V 352 C 628 429 691 492 768 492 H 1664 C 1707 492 1749 480 1792 480"/>
+<path class="electric" d="M 416 108 C 384 108 352 96 320 96"/>
+<path class="branch" d="M 1792 480 H 2944"/>
+</g>
+<circle cx="50" cy="85" r="6" fill="#f0f5f9"/><text x="50" y="58" text-anchor="middle">車両基地</text><text class="label" x="26" y="128" text-anchor="start">Diesel / GTO / IGBT / SiC</text>
+<circle cx="211" cy="110" r="6" fill="#f0f5f9"/><text x="211" y="80" text-anchor="middle">01 Central</text><text class="label" x="211" y="100" text-anchor="middle">電化・複線</text>
+<circle cx="419" cy="248" r="6" fill="#f0f5f9"/><text x="419" y="281" text-anchor="middle">02 Riverside</text><text class="label" x="419" y="301" text-anchor="middle">電化・複線</text>
+<circle cx="603" cy="248" r="6" fill="#f0f5f9"/><text x="603" y="281" text-anchor="middle">03 Junction</text><text class="label" x="603" y="301" text-anchor="middle">電化・複線</text>
+<circle cx="833" cy="248" r="6" fill="#f0f5f9"/><text x="833" y="281" text-anchor="middle">04 Hill Halt</text><text class="label" x="833" y="301" text-anchor="middle">単線・無電化</text>
+<circle cx="1087" cy="248" r="6" fill="#f0f5f9"/><text x="1087" y="281" text-anchor="middle">05 Forest Terminal</text><text class="label" x="1087" y="301" text-anchor="middle">単線・無電化・折返し</text>
+<path d="M 695 212 V 256" stroke="#eab76b" stroke-width="2"/><text x="695" y="197" text-anchor="middle" class="label">架線終端・複線から単線へ</text><text x="26" y="340" class="label">概略図・縮尺は目安。正確な座標、給電、信号、操作手順はREADMEを参照してください。</text></svg>

@@ -1,0 +1,53 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1040 520" role="img" aria-labelledby="title desc">
+  <title id="title">箱根登山電車 — 箱根湯本から大平台</title>
+  <desc id="desc">箱根湯本から塔ノ沢、早川橋梁を通り、出山信号場で折り返して大平台へ至るCFSワールドの配線略図。</desc>
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto">
+      <path d="M0 1 9 5 0 9" fill="none" stroke="#a33334" stroke-width="1.6"/>
+    </marker>
+  </defs>
+  <rect width="1040" height="520" rx="20" fill="#f7f3e9"/>
+  <g font-family="system-ui, 'Noto Sans CJK JP', 'Yu Gothic', sans-serif" fill="#252c2c">
+    <text x="50" y="58" font-size="15" font-weight="700" letter-spacing="2" fill="#a33334">HAKONE TOZAN RAILWAY</text>
+    <text x="50" y="112" font-size="42" font-weight="750">箱根湯本 — 大平台</text>
+    <text x="990" y="104" text-anchor="end" font-size="17" fill="#4d5d5a">CFSワールド · 配線略図</text>
+
+    <g fill="none" stroke-linecap="round">
+      <path d="M535 165C579 200 515 256 561 283S672 292 665 360 595 397 617 443" stroke="#b4d8dc" stroke-width="22"/>
+      <path d="M92 353H481Q522 353 537 324L566 255Q582 228 616 228H670" stroke="#a33334" stroke-width="8"/>
+      <path d="M670 228H818" stroke="#a33334" stroke-width="8"/>
+      <path d="M670 228C708 228 728 170 782 170H947" stroke="#a33334" stroke-width="8"/>
+      <path d="M271 353Q289 353 309 377H391Q412 377 431 353" stroke="#a33334" stroke-width="5"/>
+      <path d="M537 319 553 280" stroke="#202f33" stroke-width="12" stroke-dasharray="3 7"/>
+      <path d="M537 319 553 280" stroke="#f7f3e9" stroke-width="3"/>
+      <path d="M175 325H229M709 247H765M779 208H730M718 192Q733 173 754 166" stroke="#a33334" stroke-width="2" marker-end="url(#arrow)"/>
+    </g>
+
+    <g fill="#f7f3e9" stroke="#a33334" stroke-width="5">
+      <circle cx="124" cy="353" r="11"/>
+      <circle cx="351" cy="353" r="11"/>
+      <circle cx="351" cy="377" r="8"/>
+      <circle cx="799" cy="228" r="11"/>
+      <circle cx="909" cy="170" r="11"/>
+    </g>
+    <g font-size="24" font-weight="700">
+      <text x="124" y="406" text-anchor="middle">箱根湯本</text>
+      <text x="351" y="406" text-anchor="middle">塔ノ沢</text>
+      <text x="799" y="281" text-anchor="middle">出山信号場</text>
+      <text x="909" y="218" text-anchor="middle">大平台</text>
+    </g>
+    <g font-size="15" fill="#4d5d5a">
+      <text x="124" y="430" text-anchor="middle">OH51 · Hakone-Yumoto</text>
+      <text x="351" y="430" text-anchor="middle">OH52 · Tonosawa</text>
+      <text x="799" y="306" text-anchor="middle">折り返し / 乗降なし</text>
+      <text x="909" y="242" text-anchor="middle">OH53 · Ohiradai</text>
+      <text x="504" y="260" text-anchor="end">早川橋梁</text>
+      <text x="635" y="399" text-anchor="end" fill="#306269">早川</text>
+      <text x="213" y="300" text-anchor="middle">登り</text>
+    </g>
+
+    <path d="M50 463H990" stroke="#d9d3c6"/>
+    <text x="50" y="491" font-size="15" font-weight="650">単線 · 直流10,000 V（ゲーム内） · 2両編成</text>
+    <text x="990" y="491" text-anchor="end" font-size="15" fill="#4d5d5a">矢印は大平台方面の運転順</text>
+  </g>
+</svg>

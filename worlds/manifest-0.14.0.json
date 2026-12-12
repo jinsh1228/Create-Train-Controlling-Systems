@@ -1,0 +1,112 @@
+{
+  "world": "cfs-railway-test-0.14.0",
+  "minecraft": "1.21.1",
+  "cfs": "0.14.0",
+  "neoforge": "21.1.228",
+  "create": "6.0.10",
+  "cee": "1.21.1-1.1.4",
+  "cdg": "1.21.1-1.3.15",
+  "create_plant_ref": "3c7203c5c8e960f8551f78588eac6e0070ccd74e",
+  "real_trains": 4,
+  "catenary_spans": 48,
+  "verification": "All four native trains completed FAR and returned HOME; schedules paused.",
+  "battery_test": "Native scheduled battery traction with both shared CEE sources disconnected",
+  "trains": [
+    {
+      "name": "CFS Diesel test",
+      "id": [
+        187791416,
+        -1517860483,
+        -1768997775,
+        316815324
+      ],
+      "paused": true,
+      "battery_count": 2,
+      "charge": 0.8758333333333855
+    },
+    {
+      "name": "CFS IGBT test",
+      "id": [
+        -364057412,
+        1333674899,
+        -1752230766,
+        -821460435
+      ],
+      "paused": true,
+      "battery_count": 2,
+      "charge": 2.0
+    },
+    {
+      "name": "CFS SiC test",
+      "id": [
+        -1702352309,
+        -703380556,
+        -1470187079,
+        -1791533360
+      ],
+      "paused": true,
+      "battery_count": 2,
+      "charge": 2.0
+    },
+    {
+      "name": "CFS GTO test",
+      "id": [
+        -840750928,
+        -1127527156,
+        -1943127301,
+        -977221336
+      ],
+      "paused": true,
+      "battery_count": 2,
+      "charge": 2.0
+    }
+  ],
+  "assemblies": [
+    {
+      "id": [
+        187791416,
+        -1517860483,
+        -1768997775,
+        316815324
+      ],
+      "mass_kg": 18875.0,
+      "rated_watts": 300000.0,
+      "mass_source": "sable"
+    },
+    {
+      "id": [
+        -364057412,
+        1333674899,
+        -1752230766,
+        -821460435
+      ],
+      "mass_kg": 20750.0,
+      "rated_watts": 600000.0,
+      "mass_source": "sable"
+    },
+    {
+      "id": [
+        -1702352309,
+        -703380556,
+        -1470187079,
+        -1791533360
+      ],
+      "mass_kg": 20750.0,
+      "rated_watts": 1000000.0,
+      "mass_source": "sable"
+    },
+    {
+      "id": [
+        -840750928,
+        -1127527156,
+        -1943127301,
+        -977221336
+      ],
+      "mass_kg": 20750.0,
+      "rated_watts": 300000.0,
+      "mass_source": "sable"
+    }
+  ],
+  "zip_bytes": 699328,
+  "sha256": "3811f5adf72ae33b9d64d18a682f2c393ad928706d0e679bf16afb38750102ec"
+}

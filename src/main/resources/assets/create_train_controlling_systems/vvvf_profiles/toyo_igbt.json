@@ -1,0 +1,66 @@
+{
+  "format": 2,
+  "model": "three_phase_pwm",
+  "pwm_levels": 2,
+  "hz_per_mps": 4.4,
+  "slip_hz": 1,
+  "attack_seconds": 0.04,
+  "release_seconds": 0.1,
+  "slew_hz_per_second": 140,
+  "gain": 0.45,
+  "motor_gain": 0.18,
+  "carrier_gain": 0.1,
+  "sideband_gain": 0.9,
+  "hysteresis_hz": 0.25,
+  "start_hz": 0,
+  "carrier_jitter_hz": 0,
+  "carrier_response_seconds": 0.003,
+  "bands": [
+    {
+      "from_hz": 0,
+      "carrier_hz": 1050,
+      "slope": 0,
+      "pulses": 0
+    },
+    {
+      "from_hz": 33.5,
+      "carrier_hz": 1050,
+      "slope": 0,
+      "pulses": 9,
+      "modulation": 0.85,
+      "modulation_slope": 0.02
+    },
+    {
+      "from_hz": 55,
+      "carrier_hz": 1050,
+      "slope": 0,
+      "pulses": 1
+    }
+  ],
+  "braking_bands": [
+    {
+      "from_hz": 0,
+      "carrier_hz": 1050,
+      "slope": 0,
+      "pulses": 0
+    },
+    {
+      "from_hz": 33,
+      "carrier_hz": 1050,
+      "slope": 0,
+      "pulses": 9,
+      "modulation": 0.85,
+      "modulation_slope": 0.02
+    },
+    {
+      "from_hz": 68,
+      "carrier_hz": 1050,
+      "slope": 0,
+      "pulses": 1
+    }
+  ],
+  "evidence": {
+    "source": "https://vvvfdb.stars.ne.jp/vvvf_data/keikyu.html#2100",
+    "accuracy": "Measured-pattern acoustic model; unannotated cutovers estimated +/-5 Hz. Speed conversion, modulation and resonances are game calibration."
+  }
+}

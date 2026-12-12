@@ -1,0 +1,6 @@
+body { margin: 0; width: 100vw; height: 100vh; overflow: hidden; background: #102726; color: #e6eace; font-family: sans-serif; }
+header { padding: 10px 20px; background: #36564b; font-size: 20px; }
+main { padding: 10px 20px; }
+.speed { float: right; font-size: 56px; color: #dbad58; }
+small { font-size: 18px; }
+p { margin: 5px 0 12px; font-size: 18px; }

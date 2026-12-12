@@ -1,0 +1,14 @@
+* { box-sizing: border-box; }
+body { margin: 0; background: #102b28; color: #f1e4c8; font: 13px sans-serif; }
+main { padding: 14px 16px; }
+header { display: flex; justify-content: space-between; height: 32px; border-bottom: 2px solid #b8975a; }
+header b { font-size: 18px; }
+header span { color: #9cbbb1; }
+section { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin-top: 12px; }
+article { height: 66px; padding: 7px; background: #183a35; border-radius: 4px; }
+small { display: block; color: #b7cdc2; font-size: 11px; }
+article img { display: block; max-width: 100%; object-fit: contain; }
+.background { background-image: url('./assets/route.svg'); background-repeat: no-repeat; background-position: center 25px; background-size: 96px 32px; }
+footer { display: flex; align-items: center; gap: 14px; margin-top: 10px; color: #9cbbb1; font-size: 11px; }
+.moving { width: 96px; height: 32px; animation: drift 2s ease-in-out infinite alternate; }
+@keyframes drift { from { transform: translateX(0) scale(.85); opacity: .45; } to { transform: translateX(8px) scale(1); opacity: 1; } }

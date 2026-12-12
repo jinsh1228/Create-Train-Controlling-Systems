@@ -1,0 +1,50 @@
+{
+  "IGBT": [
+    {
+      "tick": 420,
+      "kmh": 71.26700006120535,
+      "voltage": 0.0,
+      "charge": 1.0846583333333517,
+      "regeneration_watts": 552000.0
+    },
+    {
+      "tick": 440,
+      "kmh": 60.46700030260416,
+      "voltage": 0.0,
+      "charge": 1.098713888888906,
+      "regeneration_watts": 552000.0
+    }
+  ],
+  "SiC": [
+    {
+      "tick": 380,
+      "kmh": 84.30306098457062,
+      "voltage": 0.0,
+      "charge": 1.105000000000016,
+      "regeneration_watts": 0.0
+    },
+    {
+      "tick": 400,
+      "kmh": 76.01641035736709,
+      "voltage": 0.0,
+      "charge": 1.1144458666666837,
+      "regeneration_watts": 980000.0
+    }
+  ],
+  "GTO": [
+    {
+      "tick": 480,
+      "kmh": 59.749759217458596,
+      "voltage": 0.0,
+      "charge": 1.0302766666666907,
+      "regeneration_watts": 240000.0
+    },
+    {
+      "tick": 500,
+      "kmh": 48.94975945885741,
+      "voltage": 0.0,
+      "charge": 1.0382100000000227,
+      "regeneration_watts": 240000.0
+    }
+  ]
+}

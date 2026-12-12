@@ -1,0 +1,176 @@
+export const SCREEN_NAMES = {
+  'create_train_controlling_systems:welcome': '標準車内案内', 'create_train_controlling_systems:keihin_tohoku': '京浜東北線 E233系',
+  'create_train_controlling_systems:west_vision': 'JR西日本 WESTビジョン風',
+  'create_train_controlling_systems:telemetry': '車両情報', 'create_train_controlling_systems:images': '画像サンプル',
+  'create_train_controlling_systems:clock': '時計', 'create_train_controlling_systems:departures': '駅の発車案内',
+  'create_train_controlling_systems:jre_led_departures': 'JR東日本 LED発車標風',
+  'create_train_controlling_systems:jre_lcd_departures': 'JR東日本 フルカラー発車標風',
+  'create_train_controlling_systems:jrw_led_departures': 'JR西日本 LED発車標風',
+  'create_train_controlling_systems:jre_led_platform_departures': 'JR東日本 LED発車標風（番線入り）',
+};
+
+export const PRESETS = [
+  { id: 'moving', label: '走行中', group: '車内案内' },
+  { id: 'stopped', label: '駅に停車', group: '車内案内' },
+  { id: 'arriving', label: '駅に接近', group: '車内案内' },
+  { id: 'reversing', label: '逆走', group: '車内案内' },
+  { id: 'signal', label: '信号待ち', group: '車内案内' },
+  { id: 'unlinked', label: '列車なし', group: '車内案内' },
+  { id: 'keihin', label: '京浜東北線の走行例', group: '車内案内', screen: 'create_train_controlling_systems:keihin_tohoku' },
+  { id: 'west-vision', label: 'WESTビジョン風の走行例', group: '車内案内', screen: 'create_train_controlling_systems:west_vision' },
+  { id: 'departures', label: '通常・遅延・運休', group: '駅の発車案内', screen: 'create_train_controlling_systems:departures' },
+  { id: 'departures-empty', label: '発車予定なし', group: '駅の発車案内', screen: 'create_train_controlling_systems:departures' },
+  { id: 'departures-loading', label: '読み込み中', group: '駅の発車案内', screen: 'create_train_controlling_systems:departures' },
+  { id: 'departures-missing', label: '駅が見つからない', group: '駅の発車案内', screen: 'create_train_controlling_systems:departures' },
+  { id: 'departures-inactive', label: '運行情報を利用できない', group: '駅の発車案内', screen: 'create_train_controlling_systems:departures' },
+  { id: 'departures-error', label: '取得エラー', group: '駅の発車案内', screen: 'create_train_controlling_systems:departures' },
+  { id: 'jre-led', label: 'LED発車標風（高崎線の例）', group: '駅の発車案内', screen: 'create_train_controlling_systems:jre_led_departures' },
+  { id: 'jre-lcd', label: 'フルカラー発車標風（京浜東北線 蒲田の例）', group: '駅の発車案内', screen: 'create_train_controlling_systems:jre_lcd_departures' },
+  { id: 'jrw-led', label: 'JR西日本 LED発車標風（大阪環状線 大阪の例）', group: '駅の発車案内', screen: 'create_train_controlling_systems:jrw_led_departures' },
+  { id: 'jre-led-platform', label: 'JR東日本 LED発車標風・番線入り（東海道線 東京の例）', group: '駅の発車案内',
+    screen: 'create_train_controlling_systems:jre_led_platform_departures' },
+];
+
+export const SAMPLE_CLOCK = { source: 'createrailwaysnavigator', hour: 8, minute: 0, second: 0,
+  text: '08:00:00', navigatorTicks: 12000, timeZone: null };
+
+/**
+ * Reproduces the game's fixed viewport or opt-in panel-shaped viewport: 512x256, with either the width or the height
+ * grown up to 2048 in steps of 8.
+ */
+export function previewViewport(html, requestedWidth = 512, requestedHeight = 256) {
+  const flexible = (html.match(/<meta\s[^>]*>/gi) ?? []).some(tag =>
+    /name\s*=\s*["']?trainlcd-viewport["'\s/>]/i.test(tag)
+    && /content\s*=\s*["']?flexible["'\s/>]/i.test(tag));
+  const width = Number(requestedWidth), height = Number(requestedHeight);
+  const valid = (value, least) => Number.isInteger(value) && value >= least && value <= 2048 && value % 8 === 0;
+  return flexible && valid(width, 512) && valid(height, 256) && (width === 512 || height === 256)
+    ? { width, height, flexible } : { width: 512, height: 256, flexible };
+}
+
+const entry = (index, fields) => ({ trainId: `preview-${index}`, name: null, service: '普通', serviceColor: null,
+  platform: '1', delayed: false, cancelled: false, line: null, carriages: null, via: [], approach: null, ...fields });
+
+/** Departures shaped after the reference photographs of the two JR East style boards. */
+const JRE_SAMPLES = {
+  'jre-led': () => ({
+    data: { station: { kind: 'name', value: '大宮', platform: '1' },
+      line: { name: '高崎線', en: 'Takasaki Line', color: '#f68b1e' },
+      direction: '大宮・東京・新宿・横浜方面', directionEn: 'for Ōmiya, Tōkyō, Shinjuku & Yokohama' },
+    train: null, clock: { ...SAMPLE_CLOCK, hour: 20, minute: 0, text: '20:00:00' },
+    station: { target: { key: 'n:大宮', label: '大宮' }, now: 12000, status: 'ok', entries: [
+      entry(0, { destination: '熱海', service: '普通', platform: '2', scheduledTime: '20:04', departureTime: '20:04', departureTick: 12800,
+        line: { name: '湘南新宿ライン', color: '#f15a22ff' }, carriages: 10 }),
+      entry(1, { destination: '小田原', service: '普通', platform: '7', scheduledTime: '20:12', departureTime: '20:12', departureTick: 14400,
+        line: { name: '上野東京ライン', color: '#3cb371ff' }, carriages: 10 }),
+      entry(2, { destination: '平塚', service: '普通', platform: '7', scheduledTime: '20:24', departureTime: '20:24', departureTick: 16800,
+        line: { name: '湘南新宿ライン', color: '#f15a22ff' }, carriages: 10 }),
+    ] },
+  }),
+  'jrw-led': () => ({
+    data: { station: { kind: 'name', value: '大阪', platform: '1' },
+      line: { name: '大阪環状線（内回り）', en: 'Ōsaka Loop Line', letter: 'O', color: '#e60012' },
+      through: [{ letter: 'P', color: '#1d4fa0' }, { letter: 'Q', color: '#00a050' }, { letter: 'R', color: '#f08300' },
+        { letter: 'S', color: '#0075c2' }],
+      direction: '西九条・新今宮・天王寺・ユニバーサルシティ・奈良・関西空港・和歌山 方面',
+      directionEn: 'for Nishikujō, Shin-Imamiya, Tennōji, Universal-city, Nara, Kansai-airport, Wakayama' },
+    train: null, clock: { ...SAMPLE_CLOCK, hour: 6, minute: 0, text: '06:00:00' },
+    station: { target: { key: 'n:大阪', label: '大阪' }, now: 12000, status: 'ok', entries: [
+      entry(0, { destination: '関西空港・海南', service: '関空/紀州路快速', serviceColor: '#f39800ff', scheduledTime: '06:06',
+        departureTime: '06:06', departureTick: 12600, carriages: 8, via: ['西九条', '天王寺'],
+        approach: { stations: ['天満', '桜ノ宮', '京橋'], position: 2 } }),
+      entry(1, { destination: '大阪', service: '普通', serviceColor: '#ffffffff', scheduledTime: '06:09', departureTime: '06:09',
+        departureTick: 13200, carriages: 8, via: ['西九条', '新今宮', '天王寺'] }),
+      entry(2, { destination: '大阪', service: '普通', serviceColor: '#ffffffff', scheduledTime: '06:15', departureTime: '06:17',
+        departureTick: 14400, delayed: true, carriages: 8, via: ['西九条', '新今宮', '天王寺'] }),
+      entry(3, { destination: '奈良', service: '区間快速', serviceColor: '#f39800ff', scheduledTime: '06:22', departureTime: '06:22',
+        departureTick: 15600, carriages: 8, via: ['天王寺'] }),
+    ] },
+  }),
+  'jre-led-platform': () => ({
+    data: { station: { kind: 'name', value: '東京', platform: '1' }, platform: '10',
+      line: { name: '東海道線', en: 'Tōkaidō Line', letter: 'JT', color: '#f68b1e' },
+      direction: '横浜・小田原・熱海・伊東方面／踊り子',
+      directionEn: 'for Yokohama, Odawara, Atami & Itō / Limited Express Odoriko' },
+    train: null, clock: { ...SAMPLE_CLOCK, hour: 12, minute: 10, text: '12:10:00' },
+    station: { target: { key: 'n:東京', label: '東京' }, now: 12000, status: 'ok', entries: [
+      entry(0, { name: 'ときわ64号', destination: '品川', service: '特急', serviceColor: '#e60012ff', platform: '10',
+        scheduledTime: '12:14', departureTime: '12:14', departureTick: 12600, carriages: 10 }),
+      entry(1, { name: 'Unnamed Train', destination: '平塚', service: '普通', serviceColor: '#ff3030ff', platform: '10',
+        scheduledTime: '12:17', departureTime: '12:17', departureTick: 13600, carriages: 15 }),
+    ] },
+  }),
+  'jre-lcd': () => ({
+    data: { station: { kind: 'name', value: '蒲田', platform: '1' } },
+    train: null, clock: { ...SAMPLE_CLOCK, hour: 9, minute: 40, text: '09:40:00' },
+    station: { target: { key: 'n:蒲田', label: '蒲田' }, now: 12000, status: 'ok', entries: [
+      entry(0, { destination: '磯子', service: '各駅停車', scheduledTime: '09:43', departureTime: '09:43', departureTick: 12600,
+        line: { name: '京浜東北線', color: '#00b2e5ff' }, carriages: 10, via: ['川崎', '横浜', '桜木町', '関内'],
+        approach: { stations: ['大森', '大井町', '品川'], position: 1 } }),
+      entry(1, { destination: '大船', service: '各駅停車', scheduledTime: '09:47', departureTime: '09:48', departureTick: 13600,
+        delayed: true, line: { name: '京浜東北線', color: '#00b2e5ff' }, carriages: 10, via: ['川崎', '横浜', '桜木町', '関内'],
+        approach: { stations: ['大森', '大井町', '品川'], position: 2.5 } }),
+    ] },
+  }),
+};
+
+/** Each preset starts clean, so switching modes never keeps another station's response. */
+export function makeMock(initial, preset, screen = '') {
+  if (JRE_SAMPLES[preset]) return JRE_SAMPLES[preset]();
+  if (preset.startsWith('departures')) {
+    const entries = [
+      { name: '快速101', destination: '港', service: '快速', serviceColor: '#f6b85b', platform: '1',
+        scheduledTime: '08:03', departureTime: '08:03', departureTick: 15600, cancelled: false, delayed: false },
+      { name: '普通103', destination: '鋳造所', service: '普通', serviceColor: '#92d8e2', platform: '2',
+        scheduledTime: '08:05', departureTime: '08:08', departureTick: 21600, cancelled: false, delayed: true },
+      { name: '急行105', destination: '中央', service: '急行', serviceColor: '#b8c4ff', platform: '3',
+        scheduledTime: '08:10', departureTime: '08:10', departureTick: 24000, cancelled: true, delayed: false },
+      { name: '普通107', destination: '森', service: '普通', serviceColor: '#92d8e2', platform: null,
+        scheduledTime: '08:15', departureTime: null, departureTick: 30000, cancelled: false, delayed: false },
+    ].map((entry, index) => ({ trainId: `preview-${index}`, ...entry }));
+    const status = preset === 'departures' || preset === 'departures-empty' ? 'ok' : preset.slice('departures-'.length);
+    return { data: { station: { kind: 'name', value: '中央駅', platform: '1' } }, train: null, clock: { ...SAMPLE_CLOCK },
+      station: status === 'loading' ? null : { target: { key: 'n:中央駅', label: '中央駅' }, now: 12000,
+        status, entries: preset === 'departures' ? entries : [] } };
+  }
+  if (preset === 'unlinked') return { data: {}, train: null, station: null };
+  const mock = structuredClone(initial);
+  mock.station = null;
+  const train = mock.train;
+  const keihin = preset === 'keihin' || screen === 'create_train_controlling_systems:keihin_tohoku';
+  const west = preset === 'west-vision' || screen === 'create_train_controlling_systems:west_vision';
+  if (keihin || west) {
+    const names = keihin ? { Central: '田町', Foundry: '浜松町', Harbour: '東京', Grove: '上野' }
+      : { Central: '大阪', Foundry: '新大阪', Harbour: '高槻', Grove: '京都' };
+    if (west) Object.assign(train, { destination: { name: '米原', label: '米原', platform: '5' }, line: { ...train.line, color: '#0072bcff' } });
+    for (const station of [train.currentStation, train.nextStation, train.lastArrival?.station, train.lastDeparture?.station]) {
+      if (!station) continue;
+      station.name = names[station.name] ?? station.name;
+      station.filter = names[station.filter] ?? station.filter;
+    }
+    for (const stop of train.schedule.stops) stop.filter = names[stop.filter] ?? stop.filter;
+  }
+  if (preset === 'stopped') {
+    const current = train.nextStation;
+    const next = train.schedule.stops.find(stop => stop.entryIndex > train.schedule.entryIndex);
+    Object.assign(train, { status: 'at_station', speedKmh: 0, speedMps: 0, signedSpeedMps: 0,
+      currentStation: current, nextStation: { id: null, name: next.filter, filter: next.filter, resolved: false, doors: next.doors },
+      lastArrival: { sequence: (train.lastDeparture?.sequence ?? 0) + 1, gameTick: train.gameTick, station: current },
+      distanceMeters: null, arrivalSeconds: null, arrivalEstimateSource: null, departureSeconds: 15 });
+    train.schedule.state = 'post_transit';
+    train.display.travelSide = null;
+  } else if (preset === 'arriving') {
+    Object.assign(train, { status: 'arriving', distanceMeters: 18, arrivalSeconds: 12,
+      speedMps: 2.5, signedSpeedMps: 2.5, speedKmh: 9 });
+  } else if (preset === 'reversing') {
+    train.reversing = true;
+    train.signedSpeedMps = -Math.abs(train.speedMps);
+    train.display.travelSide = train.display.side === 'left' ? 'right' : 'left';
+  } else if (preset === 'signal') {
+    Object.assign(train, { status: 'waiting_signal', speedKmh: 0, speedMps: 0, signedSpeedMps: 0,
+      arrivalSeconds: null, arrivalEstimateSource: null });
+    train.signal = { waiting: true, distanceMeters: 12, waitSeconds: 20 };
+    train.display.travelSide = null;
+  }
+  return mock;
+}

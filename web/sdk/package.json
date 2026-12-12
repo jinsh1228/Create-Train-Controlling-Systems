@@ -1,0 +1,9 @@
+{
+  "name": "@trainlcd/sdk",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "license": "MIT",
+  "exports": { ".": { "types": "./index.d.ts", "default": "./index.js" } },
+  "peerDependencies": { "preact": "^10.29.8" }
+}

@@ -1,0 +1,27 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "SSS",
+    "PBP",
+    "CCC"
+  ],
+  "key": {
+    "S": {
+      "item": "create_refinery_n_reactors:stainless_steel_sheet"
+    },
+    "P": {
+      "item": "create_frontier_science:sic_power_module"
+    },
+    "B": {
+      "item": "create_frontier_science:electronic_control_board"
+    },
+    "C": {
+      "item": "create:copper_sheet"
+    }
+  },
+  "result": {
+    "id": "create_train_controlling_systems:underfloor_sic_vvvf",
+    "count": 1
+  }
+}

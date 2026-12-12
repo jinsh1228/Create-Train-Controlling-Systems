@@ -1,0 +1,460 @@
+{
+  "world": "cfs-nankai-koya-semboku-0.3",
+  "cfs": "0.3",
+  "minecraft": "1.21.1",
+  "neoforge": "21.1.249",
+  "create": "6.0.10",
+  "cee": "1.21.1-1.1.4",
+  "create_plant_ref": "a052d23762fbee510409b0d8b4c783b308987b44",
+  "catenary_volts": 10000,
+  "platform_tracks": 50,
+  "signal_boundaries": 124,
+  "catenary_spans": 3029,
+  "feeders": 62,
+  "catenary_holders": 2615,
+  "trains_in_save": 0,
+  "stations": [
+    {
+      "name": "三国ヶ丘 1番線",
+      "spellings": [
+        "三国ヶ丘",
+        "みくにがおか",
+        "Mikunigaoka"
+      ]
+    },
+    {
+      "name": "三国ヶ丘 2番線",
+      "spellings": [
+        "三国ヶ丘",
+        "みくにがおか",
+        "Mikunigaoka"
+      ]
+    },
+    {
+      "name": "中百舌鳥 1番線",
+      "spellings": [
+        "中百舌鳥",
+        "なかもず",
+        "Nakamozu"
+      ]
+    },
+    {
+      "name": "中百舌鳥 2番線",
+      "spellings": [
+        "中百舌鳥",
+        "なかもず",
+        "Nakamozu"
+      ]
+    },
+    {
+      "name": "中百舌鳥 3番線",
+      "spellings": [
+        "中百舌鳥",
+        "なかもず",
+        "Nakamozu"
+      ]
+    },
+    {
+      "name": "中百舌鳥 4番線",
+      "spellings": [
+        "中百舌鳥",
+        "なかもず",
+        "Nakamozu"
+      ]
+    },
+    {
+      "name": "光明池 1番線",
+      "spellings": [
+        "光明池",
+        "こうみょういけ",
+        "Komyoike"
+      ]
+    },
+    {
+      "name": "光明池 2番線",
+      "spellings": [
+        "光明池",
+        "こうみょういけ",
+        "Komyoike"
+      ]
+    },
+    {
+      "name": "初芝 1番線",
+      "spellings": [
+        "初芝",
+        "はつしば",
+        "Hatsushiba"
+      ]
+    },
+    {
+      "name": "初芝 2番線",
+      "spellings": [
+        "初芝",
+        "はつしば",
+        "Hatsushiba"
+      ]
+    },
+    {
+      "name": "北野田 1番線",
+      "spellings": [
+        "北野田",
+        "きたのだ",
+        "Kitanoda"
+      ]
+    },
+    {
+      "name": "北野田 2番線",
+      "spellings": [
+        "北野田",
+        "きたのだ",
+        "Kitanoda"
+      ]
+    },
+    {
+      "name": "北野田 3番線",
+      "spellings": [
+        "北野田",
+        "きたのだ",
+        "Kitanoda"
+      ]
+    },
+    {
+      "name": "北野田 4番線",
+      "spellings": [
+        "北野田",
+        "きたのだ",
+        "Kitanoda"
+      ]
+    },
+    {
+      "name": "千代田 1番線",
+      "spellings": [
+        "千代田",
+        "ちよだ",
+        "Chiyoda"
+      ]
+    },
+    {
+      "name": "千代田 2番線",
+      "spellings": [
+        "千代田",
+        "ちよだ",
+        "Chiyoda"
+      ]
+    },
+    {
+      "name": "和泉中央 1番線",
+      "spellings": [
+        "和泉中央",
+        "いずみちゅうおう",
+        "Izumichuo"
+      ]
+    },
+    {
+      "name": "和泉中央 2番線",
+      "spellings": [
+        "和泉中央",
+        "いずみちゅうおう",
+        "Izumichuo"
+      ]
+    },
+    {
+      "name": "堺東 1番線",
+      "spellings": [
+        "堺東",
+        "さかいひがし",
+        "Sakaihigashi"
+      ]
+    },
+    {
+      "name": "堺東 2番線",
+      "spellings": [
+        "堺東",
+        "さかいひがし",
+        "Sakaihigashi"
+      ]
+    },
+    {
+      "name": "堺東 3番線",
+      "spellings": [
+        "堺東",
+        "さかいひがし",
+        "Sakaihigashi"
+      ]
+    },
+    {
+      "name": "堺東 4番線",
+      "spellings": [
+        "堺東",
+        "さかいひがし",
+        "Sakaihigashi"
+      ]
+    },
+    {
+      "name": "大阪狭山市 1番線",
+      "spellings": [
+        "大阪狭山市",
+        "おおさかさやまし",
+        "Osakasayamashi"
+      ]
+    },
+    {
+      "name": "大阪狭山市 2番線",
+      "spellings": [
+        "大阪狭山市",
+        "おおさかさやまし",
+        "Osakasayamashi"
+      ]
+    },
+    {
+      "name": "栂・美木多 1番線",
+      "spellings": [
+        "栂・美木多",
+        "とが・みきた",
+        "Toga-Mikita"
+      ]
+    },
+    {
+      "name": "栂・美木多 2番線",
+      "spellings": [
+        "栂・美木多",
+        "とが・みきた",
+        "Toga-Mikita"
+      ]
+    },
+    {
+      "name": "河内長野 1番線",
+      "spellings": [
+        "河内長野",
+        "かわちながの",
+        "Kawachinagano"
+      ]
+    },
+    {
+      "name": "河内長野 2番線",
+      "spellings": [
+        "河内長野",
+        "かわちながの",
+        "Kawachinagano"
+      ]
+    },
+    {
+      "name": "河内長野 3番線",
+      "spellings": [
+        "河内長野",
+        "かわちながの",
+        "Kawachinagano"
+      ]
+    },
+    {
+      "name": "河内長野 4番線",
+      "spellings": [
+        "河内長野",
+        "かわちながの",
+        "Kawachinagano"
+      ]
+    },
+    {
+      "name": "泉ケ丘 1番線",
+      "spellings": [
+        "泉ケ丘",
+        "いずみがおか",
+        "Izumigaoka"
+      ]
+    },
+    {
+      "name": "泉ケ丘 2番線",
+      "spellings": [
+        "泉ケ丘",
+        "いずみがおか",
+        "Izumigaoka"
+      ]
+    },
+    {
+      "name": "深井 1番線",
+      "spellings": [
+        "深井",
+        "ふかい",
+        "Fukai"
+      ]
+    },
+    {
+      "name": "深井 2番線",
+      "spellings": [
+        "深井",
+        "ふかい",
+        "Fukai"
+      ]
+    },
+    {
+      "name": "滝谷 1番線",
+      "spellings": [
+        "滝谷",
+        "たきだに",
+        "Takidani"
+      ]
+    },
+    {
+      "name": "滝谷 2番線",
+      "spellings": [
+        "滝谷",
+        "たきだに",
+        "Takidani"
+      ]
+    },
+    {
+      "name": "狭山 1番線",
+      "spellings": [
+        "狭山",
+        "さやま",
+        "Sayama"
+      ]
+    },
+    {
+      "name": "狭山 2番線",
+      "spellings": [
+        "狭山",
+        "さやま",
+        "Sayama"
+      ]
+    },
+    {
+      "name": "白鷺 1番線",
+      "spellings": [
+        "白鷺",
+        "しらさぎ",
+        "Shirasagi"
+      ]
+    },
+    {
+      "name": "白鷺 2番線",
+      "spellings": [
+        "白鷺",
+        "しらさぎ",
+        "Shirasagi"
+      ]
+    },
+    {
+      "name": "白鷺 3番線",
+      "spellings": [
+        "白鷺",
+        "しらさぎ",
+        "Shirasagi"
+      ]
+    },
+    {
+      "name": "白鷺 4番線",
+      "spellings": [
+        "白鷺",
+        "しらさぎ",
+        "Shirasagi"
+      ]
+    },
+    {
+      "name": "百舌鳥八幡 1番線",
+      "spellings": [
+        "百舌鳥八幡",
+        "もずはちまん",
+        "Mozuhachiman"
+      ]
+    },
+    {
+      "name": "百舌鳥八幡 2番線",
+      "spellings": [
+        "百舌鳥八幡",
+        "もずはちまん",
+        "Mozuhachiman"
+      ]
+    },
+    {
+      "name": "萩原天神 1番線",
+      "spellings": [
+        "萩原天神",
+        "はぎはらてんじん",
+        "Hagiharatenjin"
+      ]
+    },
+    {
+      "name": "萩原天神 2番線",
+      "spellings": [
+        "萩原天神",
+        "はぎはらてんじん",
+        "Hagiharatenjin"
+      ]
+    },
+    {
+      "name": "金剛 1番線",
+      "spellings": [
+        "金剛",
+        "こんごう",
+        "Kongo"
+      ]
+    },
+    {
+      "name": "金剛 2番線",
+      "spellings": [
+        "金剛",
+        "こんごう",
+        "Kongo"
+      ]
+    },
+    {
+      "name": "金剛 3番線",
+      "spellings": [
+        "金剛",
+        "こんごう",
+        "Kongo"
+      ]
+    },
+    {
+      "name": "金剛 4番線",
+      "spellings": [
+        "金剛",
+        "こんごう",
+        "Kongo"
+      ]
+    }
+  ],
+  "verification": {
+    "ticks": 9001,
+    "wallSeconds": 273,
+    "worstAverageMspt": 62,
+    "scope": "Short run with the 124 signals registered: 4 trains, 9,000 ticks. The earlier full-loop run (41,166 ticks, every stop of every loop) was made before the signals were registered (see worlds/koya.md).",
+    "trains": [
+      {
+        "name": "高野線A",
+        "distinctStops": 7,
+        "minVoltageWhileMoving": 9895,
+        "maxSpeedKmh": 125,
+        "longestStandstillTicks": 3
+      },
+      {
+        "name": "高野線B",
+        "distinctStops": 6,
+        "minVoltageWhileMoving": 9892,
+        "maxSpeedKmh": 138,
+        "longestStandstillTicks": 3
+      },
+      {
+        "name": "泉北線C",
+        "distinctStops": 4,
+        "minVoltageWhileMoving": 9864,
+        "maxSpeedKmh": 154,
+        "longestStandstillTicks": 3
+      },
+      {
+        "name": "泉北線D",
+        "distinctStops": 3,
+        "minVoltageWhileMoving": 9864,
+        "maxSpeedKmh": 154,
+        "longestStandstillTicks": 1207
+      }
+    ],
+    "platformFit": "not re-measured with the 12-block cars (13-block cars were 1 block over)",
+    "failures": [
+      "loop not completed within the 9,000-tick window (intentional short run)"
+    ]
+  },
+  "zip_bytes": 17620283,
+  "sha256": "cc0469293737904bfe385ac9542bc9532d9e0b71881fe7176944e74595bc526f"
+}

@@ -1,0 +1,26 @@
+{
+  "name": "create-train-control-screens",
+  "private": true,
+  "type": "module",
+  "workspaces": [
+    "web/sdk"
+  ],
+  "scripts": {
+    "dev": "node web/tools/dev.mjs",
+    "build": "node web/tools/build.mjs",
+    "build:mod": "node web/tools/build.mjs --mod",
+    "test": "node --test web/test/*.test.mjs"
+  },
+  "engines": {
+    "node": ">=22"
+  },
+  "devDependencies": {
+    "esbuild": "0.28.2",
+    "parse5": "8.1.0",
+    "postcss-value-parser": "4.2.0"
+  },
+  "dependencies": {
+    "@trainlcd/sdk": "*",
+    "preact": "10.29.8"
+  }
+}

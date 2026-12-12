@@ -1,0 +1,103 @@
+{
+  "world": "cfs-railway-test-0.13.0",
+  "minecraft": "1.21.1",
+  "cfs": "0.13.0",
+  "neoforge": "21.1.228",
+  "create": "6.0.10",
+  "cee": "1.21.1-1.1.4",
+  "cdg": "1.21.1-1.3.15",
+  "create_plant_ref": "3c7203c5c8e960f8551f78588eac6e0070ccd74e",
+  "real_trains": 4,
+  "catenary_spans": 48,
+  "verification": "All four native trains completed FAR and returned HOME; schedules paused.",
+  "trains": [
+    {
+      "name": "CFS GTO test",
+      "id": [
+        -1237083522,
+        -1060093910,
+        -1361190029,
+        -1959330019
+      ],
+      "paused": true
+    },
+    {
+      "name": "CFS IGBT test",
+      "id": [
+        -791617576,
+        1350388651,
+        -1089854253,
+        774850490
+      ],
+      "paused": true
+    },
+    {
+      "name": "CFS SiC test",
+      "id": [
+        1010708058,
+        111298583,
+        -1331234338,
+        875192983
+      ],
+      "paused": true
+    },
+    {
+      "name": "CFS Diesel test",
+      "id": [
+        1917655865,
+        1704611113,
+        -1677644645,
+        -20752876
+      ],
+      "paused": true
+    }
+  ],
+  "assemblies": [
+    {
+      "id": [
+        -1237083522,
+        -1060093910,
+        -1361190029,
+        -1959330019
+      ],
+      "mass_kg": 18562.5,
+      "rated_watts": 300000.0,
+      "mass_source": "sable"
+    },
+    {
+      "id": [
+        -791617576,
+        1350388651,
+        -1089854253,
+        774850490
+      ],
+      "mass_kg": 18562.5,
+      "rated_watts": 600000.0,
+      "mass_source": "sable"
+    },
+    {
+      "id": [
+        1010708058,
+        111298583,
+        -1331234338,
+        875192983
+      ],
+      "mass_kg": 18562.5,
+      "rated_watts": 1000000.0,
+      "mass_source": "sable"
+    },
+    {
+      "id": [
+        1917655865,
+        1704611113,
+        -1677644645,
+        -20752876
+      ],
+      "mass_kg": 16687.5,
+      "rated_watts": 300000.0,
+      "mass_source": "sable"
+    }
+  ],
+  "zip_bytes": 690982,
+  "sha256": "4c8015b2bdf4254242f36299e00a71119f464ec4c72564e0c05668d49ebab124"
+}

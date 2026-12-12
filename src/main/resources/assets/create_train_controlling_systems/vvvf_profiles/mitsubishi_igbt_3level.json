@@ -1,0 +1,114 @@
+{
+  "format": 2,
+  "model": "three_phase_pwm",
+  "pwm_levels": 3,
+  "hz_per_mps": 5.49,
+  "slip_hz": 1,
+  "attack_seconds": 0.04,
+  "release_seconds": 0.1,
+  "slew_hz_per_second": 140,
+  "gain": 0.45,
+  "motor_gain": 0.18,
+  "carrier_gain": 0.1,
+  "sideband_gain": 0.9,
+  "hysteresis_hz": 0.25,
+  "start_hz": 0,
+  "carrier_jitter_hz": 60,
+  "carrier_response_seconds": 0.003,
+  "bands": [
+    {
+      "from_hz": 0,
+      "carrier_hz": 197,
+      "slope": 0,
+      "pulses": 0,
+      "dipolar": 0.75
+    },
+    {
+      "from_hz": 9.5,
+      "carrier_hz": 197,
+      "slope": 37.7,
+      "pulses": 0,
+      "dipolar": 0.75
+    },
+    {
+      "from_hz": 15.5,
+      "carrier_hz": 423,
+      "slope": 23.3,
+      "pulses": 0
+    },
+    {
+      "from_hz": 35.2,
+      "carrier_hz": 880,
+      "slope": 0,
+      "pulses": 0
+    },
+    {
+      "from_hz": 38.5,
+      "carrier_hz": 20,
+      "slope": 0,
+      "pulses": 3,
+      "modulation": 0.8,
+      "modulation_slope": 0.02
+    },
+    {
+      "from_hz": 50,
+      "carrier_hz": 20,
+      "slope": 0,
+      "pulses": 3,
+      "modulation": 1,
+      "modulation_slope": 0.03
+    },
+    {
+      "from_hz": 62.5,
+      "carrier_hz": 20,
+      "slope": 0,
+      "pulses": 1
+    }
+  ],
+  "braking_bands": [
+    {
+      "from_hz": 0,
+      "carrier_hz": 372,
+      "slope": 0,
+      "pulses": 0
+    },
+    {
+      "from_hz": 14,
+      "carrier_hz": 372,
+      "slope": 24.4,
+      "pulses": 0
+    },
+    {
+      "from_hz": 40.5,
+      "carrier_hz": 1000,
+      "slope": 0,
+      "pulses": 0
+    },
+    {
+      "from_hz": 47.5,
+      "carrier_hz": 20,
+      "slope": 0,
+      "pulses": 3,
+      "modulation": 0.85,
+      "modulation_slope": 0.02
+    },
+    {
+      "from_hz": 56.5,
+      "carrier_hz": 20,
+      "slope": 0,
+      "pulses": 3,
+      "modulation": 1,
+      "modulation_slope": 0.03
+    },
+    {
+      "from_hz": 68.5,
+      "carrier_hz": 20,
+      "slope": 0,
+      "pulses": 1
+    }
+  ],
+  "evidence": {
+    "source": "https://vvvfdb.stars.ne.jp/vvvf_data/jre.html#E231",
+    "accuracy": "Measured-pattern acoustic model from JRE_E231-0_3LVIGBT_A_1/B_1; annotated carriers are reference values, ramps +/-15%. Dipolar amplitude, spread, speed conversion and modulation are game calibration."
+  }
+}

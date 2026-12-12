@@ -1,0 +1,191 @@
+{
+  "world": "cfs-railway-test-0.16.0",
+  "minecraft": "1.21.1",
+  "cfs": "0.16.0",
+  "neoforge": "21.1.228",
+  "create": "6.0.10",
+  "cee": "1.21.1-1.1.4",
+  "cdg": "1.21.1-1.3.15",
+  "create_plant_ref": "19c70d79a143a86fb2c5c0bd38075a74e3f578a0",
+  "real_trains": 4,
+  "catenary_spans": 99,
+  "verification": "All four native trains completed FAR and returned HOME; 512-block high-capacity feeder spacing; no onboard batteries; schedules paused.",
+  "battery_test": null,
+  "trains": [
+    {
+      "name": "CFS GTO test",
+      "id": [
+        -1162579176,
+        1624720118,
+        -1182164799,
+        1469860363
+      ],
+      "paused": true,
+      "battery_count": 0,
+      "charge": 0.0
+    },
+    {
+      "name": "CFS SiC test",
+      "id": [
+        862731173,
+        -149861950,
+        -1877629908,
+        -1413190625
+      ],
+      "paused": true,
+      "battery_count": 0,
+      "charge": 0.0
+    },
+    {
+      "name": "CFS IGBT test",
+      "id": [
+        1802088164,
+        -2090906236,
+        -1417560268,
+        931752851
+      ],
+      "paused": true,
+      "battery_count": 0,
+      "charge": 0.0
+    },
+    {
+      "name": "CFS Diesel test",
+      "id": [
+        -1731504809,
+        634866432,
+        -1348817219,
+        -1842047835
+      ],
+      "paused": true,
+      "battery_count": 0,
+      "charge": 0.0
+    }
+  ],
+  "assemblies": [
+    {
+      "id": [
+        -1162579176,
+        1624720118,
+        -1182164799,
+        1469860363
+      ],
+      "mass_kg": 19562.5,
+      "rated_watts": 300000.0,
+      "mass_source": "sable",
+      "performance_version": 2,
+      "seconds_to_95_percent": 56.26114930633194,
+      "sound_profiles": [
+        "gto"
+      ]
+    },
+    {
+      "id": [
+        862731173,
+        -149861950,
+        -1877629908,
+        -1413190625
+      ],
+      "mass_kg": 19562.5,
+      "rated_watts": 1000000.0,
+      "mass_source": "sable",
+      "performance_version": 2,
+      "seconds_to_95_percent": 46.04057445111597,
+      "sound_profiles": [
+        "sic"
+      ]
+    },
+    {
+      "id": [
+        1802088164,
+        -2090906236,
+        -1417560268,
+        931752851
+      ],
+      "mass_kg": 19562.5,
+      "rated_watts": 600000.0,
+      "mass_source": "sable",
+      "performance_version": 2,
+      "seconds_to_95_percent": 52.183329516780674,
+      "sound_profiles": [
+        "toyo_igbt_keikyu_2100_updated"
+      ]
+    },
+    {
+      "id": [
+        -1731504809,
+        634866432,
+        -1348817219,
+        -1842047835
+      ],
+      "mass_kg": 17687.5,
+      "rated_watts": 300000.0,
+      "mass_source": "sable",
+      "performance_version": 2,
+      "seconds_to_95_percent": 52.30337451112069,
+      "sound_profiles": [
+        ""
+      ]
+    }
+  ],
+  "source_settings": [
+    {
+      "position": [
+        -496,
+        -60,
+        22
+      ],
+      "device_volts": 3000.0,
+      "scroll_value": 3000000,
+      "setting_volts": 3000.0,
+      "settings_match_device": true,
+      "ac_frequency": 0.0
+    },
+    {
+      "position": [
+        -496,
+        -60,
+        38
+      ],
+      "device_volts": 3000.0,
+      "scroll_value": 3000000,
+      "setting_volts": 3000.0,
+      "settings_match_device": true,
+      "ac_frequency": 0.0
+    },
+    {
+      "position": [
+        -496,
+        -60,
+        54
+      ],
+      "device_volts": 3000.0,
+      "scroll_value": 3000000,
+      "setting_volts": 3000.0,
+      "settings_match_device": true,
+      "ac_frequency": 0.0
+    },
+    {
+      "position": [
+        20,
+        -60,
+        32
+      ],
+      "device_volts": 3000.0,
+      "scroll_value": 3000000,
+      "setting_volts": 3000.0,
+      "settings_match_device": true,
+      "ac_frequency": 0.0
+    }
+  ],
+  "feeder_spacing_blocks": 512,
+  "continuous_track_blocks_checked": 2116,
+  "final_max_wire_heat_index": 0.0,
+  "wire": {
+    "type": "create_frontier_science:high_capacity",
+    "copper_resistance_multiplier": 0.5,
+    "continuous_amperes": 2000,
+    "operating_limit_volts": 30000
+  },
+  "zip_bytes": 910498,
+  "sha256": "3288faadf0cff91ba5ed78cf7b55e35b911b985a46d20997953196bcd57eb5a0"
+}

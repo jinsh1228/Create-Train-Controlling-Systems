@@ -1,0 +1,151 @@
+import { mount, useLcd } from '@trainlcd/sdk';
+import { boardFor } from '../departures/board.js';
+import { LED, directionOf, headerLine, numberingOf } from '../shared/jre-board.js';
+import { Dots, condense } from '../shared/led.jsx';
+import { approachGeometry, approachLine, delayOf, destinationOf, layoutOf, typeColor } from './board.js';
+import './style.css';
+
+// Departure board after JR West's three-colour LED boards: black header with the platform number, line symbol and
+// direction, bilingual column titles, and an LED panel for type, time, destination and delay.
+// The bottom line shows where the first train is among the stations before this one.
+// With `part` set, one display shows only the header (printed on the mount, see layoutOf) or only the LED panel.
+// Fonts chosen in the signage settings arrive as the families trainlcd-heading, trainlcd-headingEn and trainlcd-rows.
+const HEADER = 50;
+const LABELS = 20;
+const ROW = 32;
+const LINE = 38;
+const FONT = 26;
+
+const MESSAGES = {
+  unconfigured: '駅名か、駅タグと番線を設定してください',
+  loading: '運行情報を読み込み中です',
+  empty: '発車予定はありません',
+  missing: '駅が見つかりません',
+  inactive: '運行情報を利用できません',
+  error: '運行情報を取得できません',
+};
+const COLUMNS = [['type', '種　別', 'Type', 0.26], ['time', '時　刻', 'Departure Time', 0.17],
+  ['destination', '行　先', 'Destination', 0.43], ['delay', '遅　れ', 'Delay', 0.14]];
+
+const fit = (text, width, max, ratio = 1) => Math.min(max, width / Math.max(1, [...text].length * ratio));
+const spaced = name => ([...name].length === 2 ? [...name].join('　') : name);
+
+/** Text at the LED height, narrowed to its column when it is too long. */
+function Led({ text, width, color, size = FONT, cls = '' }) {
+  return <div class={`cell ${cls}`} style={{ color, width: `${width}px` }}>
+    <span style={{ fontSize: `${size}px`, transform: `scaleX(${condense(text, width - 6, size)})` }}>{text}</span>
+  </div>;
+}
+
+function Row({ row, widths, here }) {
+  const service = row.service === '—' ? '' : spaced(row.service);
+  const destination = destinationOf(row, here);
+  const delay = delayOf(row);
+  const time = row.time.replace(/^0(\d)/, '$1').replace(':', '：');
+  const shown = destination.direction ? destination.name : spaced(destination.name);
+  const scale = condense(shown, widths.destination - (destination.direction ? 34 : 6), FONT);
+  return <div class="row led">
+    <Led text={service} width={widths.type} color={typeColor(row)} cls="type" />
+    <Led text={time} width={widths.time} color={LED.orange} />
+    <div class="cell destination" style={{ width: `${widths.destination}px`, color: LED.green }}>
+      <span style={{ fontSize: `${FONT}px`, transform: `scaleX(${scale})` }}>{shown}</span>
+      {destination.direction && <small style={{ left: `${6 + [...shown].length * FONT * scale}px` }}>方面</small>}
+    </div>
+    <Led text={delay} width={widths.delay} color={LED.red} size={20} />
+  </div>;
+}
+
+/** A pentagon pointing right, outlined, or filled where the train is. */
+function Box({ label, x, width, lit }) {
+  const h = 28, tip = 10;
+  return <div class={`box${lit ? ' lit' : ''}`} style={{ left: `${x}px`, width: `${width}px` }}>
+    <svg width={width} height={h} viewBox={`0 0 ${width} ${h}`}>
+      <polygon points={`1,1 ${width - tip},1 ${width - 1},${h / 2} ${width - tip},${h - 1} 1,${h - 1}`}
+        fill={lit ? LED.orange : 'none'} stroke={LED.orange} stroke-width="2" />
+    </svg>
+    <span style={{ fontSize: `${fit(label, width - tip - 8, 20)}px` }}>{label}</span>
+  </div>;
+}
+
+/** The hollow arrow between two boxes, filled while the train runs between them. */
+function Arrow({ x, width, lit }) {
+  return <svg class="arrow" style={{ left: `${x}px` }} width={width} height="20" viewBox="0 0 30 20">
+    <polygon points="1,6 16,6 16,1 29,10 16,19 16,14 1,14" fill={lit ? LED.orange : 'none'} stroke={LED.orange} stroke-width="1.8"
+      stroke-linejoin="round" />
+  </svg>;
+}
+
+function Approach({ rows, width }) {
+  const { stations, lit } = approachLine(rows);
+  if (lit == null || !stations.length) return null;
+  const labels = [...stations.map(spaced), '当　駅'];
+  const geometry = approachGeometry(width, labels.length);
+  return <div class="approach" style={{ width: `${width}px` }}>
+    {labels.map((label, index) => {
+      const { x, box, arrow, arrowX } = geometry[index];
+      return <>
+        <Box label={label} x={x} width={box} lit={lit === index} />
+        {index < labels.length - 1 && <Arrow x={arrowX} width={arrow} lit={lit === index + 0.5} />}
+      </>;
+    })}
+  </div>;
+}
+
+function Board() {
+  const { data, station, width: screenWidth, height } = useLcd();
+  const layout = layoutOf(data.part, screenWidth, height, HEADER + LABELS);
+  const width = layout.layoutWidth;
+  // A printed header shows the mount through everything it does not draw.
+  document.body.style.background = layout.part === 'sign' ? 'transparent' : '';
+  const rows = Math.max(1, Math.floor((layout.part === 'sign' ? 256 : layout.ledHeight - LINE - 2) / ROW));
+  const board = boardFor(data, station, rows);
+  const header = headerLine(data, board.rows, station);
+  const names = station?.stationNames;
+  const direction = directionOf(data, board.rows, 6, name => numberingOf(data, name, names)?.en);
+  const platform = (data.platform || station?.target?.platform || board.rows[0]?.platform)?.replace(/番線$/, '');
+  const through = Array.isArray(data.through) ? data.through.filter(item => item?.letter) : [];
+  const inner = width - 16;
+  const widths = Object.fromEntries(COLUMNS.map(([key, , , share]) => [key, Math.floor(inner * share)]));
+  widths.destination += inner - widths.type - widths.time - widths.destination - widths.delay;
+  const here = station?.target?.label;
+  const left = 44 + Math.max(110, 9 * [...header.name].length + 22);
+
+  const heading = <>
+    <header>
+      <div class="number" style={{ fontSize: `${fit(platform ?? '', 34, 38, 0.6)}px` }}>{platform && platform !== '—' ? platform : ''}</div>
+      <div class="identity">
+        <div class="symbol" style={{ background: header.color ?? '#e60012' }}>{header.letter ?? ''}</div>
+        <div class="names"><b>{header.name}</b>{header.en && <small>{header.en}</small>}</div>
+        {through.length > 0 && <div class="through">{through.map(item =>
+          <i style={{ background: item.color ?? '#555' }}>{item.letter}</i>)}</div>}
+      </div>
+      <div class="direction" style={{ left: `${left}px` }}>
+        {direction.ja && <b style={{ fontSize: `${fit(direction.ja, width - left - 10, 12)}px` }}>{direction.ja}</b>}
+        {direction.en && <small style={{ fontSize: `${fit(direction.en, width - left - 10, 8, 0.52)}px` }}>{direction.en}</small>}
+      </div>
+    </header>
+    <div class="labels">
+      {COLUMNS.map(([key, ja, en]) => <div class={key === 'type' || key === 'destination' ? 'text-label' : ''}
+        style={{ width: `${widths[key]}px` }}><b>{ja}</b><small>{en}</small></div>)}
+    </div>
+  </>;
+  if (layout.part === 'sign') {
+    return <div class="sign" style={{ width: `${width}px`, height: `${HEADER + LABELS}px`, transform: `scale(${layout.scale})` }}>
+      {heading}
+    </div>;
+  }
+  return <>
+    {layout.part === 'all' && heading}
+    <main style={layout.part === 'led' ? { marginTop: '6px' } : {}}>
+      <div class="rows">
+        {board.state !== 'ok'
+          ? <div class="message led" style={{ color: LED.orange }}>{MESSAGES[board.state]}</div>
+          : board.rows.map(row => <Row key={row.key} row={row} widths={widths} here={here} />)}
+      </div>
+      <Approach rows={board.rows} width={inner} />
+      <Dots width={inner} height={layout.ledHeight} color="#0b0805" id="jrw" />
+    </main>
+  </>;
+}
+
+mount(Board);

@@ -1,0 +1,32 @@
+{
+  "display": {
+    "icon": {
+      "id": "create_train_controlling_systems:rail_dispatch_computer"
+    },
+    "title": {
+      "translate": "advancements.create_train_controlling_systems.dispatch.title"
+    },
+    "description": {
+      "translate": "advancements.create_train_controlling_systems.dispatch.description"
+    },
+    "frame": "goal"
+  },
+  "criteria": {
+    "rail_dispatch_computer": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "create_train_controlling_systems:rail_dispatch_computer"
+          }
+        ]
+      }
+    }
+  },
+  "requirements": [
+    [
+      "rail_dispatch_computer"
+    ]
+  ],
+  "parent": "create_train_controlling_systems:ats"
+}

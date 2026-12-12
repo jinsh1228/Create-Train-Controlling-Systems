@@ -1,0 +1,126 @@
+{
+  "format": 2,
+  "model": "three_phase_pwm",
+  "pwm_levels": 2,
+  "hz_per_mps": 4.5,
+  "slip_hz": 1.2,
+  "attack_seconds": 0.05,
+  "release_seconds": 0.12,
+  "slew_hz_per_second": 120,
+  "gain": 0.45,
+  "motor_gain": 0.22,
+  "carrier_gain": 0.2,
+  "sideband_gain": 0.9,
+  "hysteresis_hz": 0.25,
+  "start_hz": 0,
+  "carrier_jitter_hz": 6,
+  "carrier_response_seconds": 0.003,
+  "bands": [
+    {
+      "from_hz": 0,
+      "carrier_hz": 260,
+      "slope": 0,
+      "pulses": 0
+    },
+    {
+      "from_hz": 9.5,
+      "carrier_hz": 260,
+      "slope": 6.5,
+      "pulses": 0
+    },
+    {
+      "from_hz": 27,
+      "carrier_hz": 260,
+      "slope": 0,
+      "pulses": 9,
+      "modulation": 0.5,
+      "modulation_slope": 0.02
+    },
+    {
+      "from_hz": 39,
+      "carrier_hz": 260,
+      "slope": 0,
+      "pulses": 5,
+      "modulation": 0.74,
+      "modulation_slope": 0.02
+    },
+    {
+      "from_hz": 43,
+      "carrier_hz": 260,
+      "slope": 0,
+      "pulses": 3,
+      "modulation": 0.82,
+      "modulation_slope": 0.03
+    },
+    {
+      "from_hz": 46,
+      "carrier_hz": 260,
+      "slope": 0,
+      "pulses": 3,
+      "modulation": 0.95,
+      "modulation_slope": 0.04
+    },
+    {
+      "from_hz": 52,
+      "carrier_hz": 260,
+      "slope": 0,
+      "pulses": 1
+    }
+  ],
+  "braking_bands": [
+    {
+      "from_hz": 0,
+      "carrier_hz": 260,
+      "slope": 0,
+      "pulses": 0
+    },
+    {
+      "from_hz": 14,
+      "carrier_hz": 260,
+      "slope": 11.8,
+      "pulses": 0
+    },
+    {
+      "from_hz": 23.5,
+      "carrier_hz": 260,
+      "slope": 0,
+      "pulses": 9,
+      "modulation": 0.45,
+      "modulation_slope": 0.02
+    },
+    {
+      "from_hz": 38.5,
+      "carrier_hz": 260,
+      "slope": 0,
+      "pulses": 5,
+      "modulation": 0.74,
+      "modulation_slope": 0.02
+    },
+    {
+      "from_hz": 45.5,
+      "carrier_hz": 260,
+      "slope": 0,
+      "pulses": 3,
+      "modulation": 0.87,
+      "modulation_slope": 0.03
+    },
+    {
+      "from_hz": 50.5,
+      "carrier_hz": 260,
+      "slope": 0,
+      "pulses": 3,
+      "modulation": 1,
+      "modulation_slope": 0.04
+    },
+    {
+      "from_hz": 55.5,
+      "carrier_hz": 260,
+      "slope": 0,
+      "pulses": 1
+    }
+  ],
+  "evidence": {
+    "source": "https://vvvfdb.stars.ne.jp/vvvf_data/keikyu.html#1500",
+    "accuracy": "Measured-pattern acoustic model from Keikyu_600_Y_120_A_1/B_1; cutovers +/-1.5 Hz, carrier ramps +/-15 Hz. Low-speed spread, speed conversion and modulation are game calibration."
+  }
+}

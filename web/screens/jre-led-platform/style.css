@@ -1,0 +1,40 @@
+@import "../shared/fonts.css";
+
+* { box-sizing: border-box; }
+body { margin: 0; width: 100vw; height: 100vh; overflow: hidden; background: #1d1f21; color: #fff;
+       font-family: "LCD Sans JP", "Meiryo UI", "Yu Gothic UI", "Hiragino Sans", sans-serif; font-weight: 700; }
+#app { position: relative; width: 100%; height: 100%; }
+/* Fonts from resource packs chosen in the signage settings; without one the board's own font is used. */
+header { font-family: "trainlcd-heading", "LCD Sans JP", "Meiryo UI", "Yu Gothic UI", "Hiragino Sans", sans-serif; }
+header small { font-family: "trainlcd-headingEn", "LCD Sans JP", "Meiryo UI", "Yu Gothic UI", "Hiragino Sans", sans-serif; }
+main { font-family: "trainlcd-rows", "LCD Sans JP", "Meiryo UI", "Yu Gothic UI", "Hiragino Sans", sans-serif; }
+
+/* The board laid out at the photo's size (board.js) and scaled to the display from its top left corner. */
+.board { position: absolute; left: 0; top: 0; transform-origin: 0 0; }
+.housing { background: #1d1f21; }
+.housing header { background: #34383b; }
+
+/* Header: platform number, line names right of it, symbol over the line-colour bar, direction */
+header { position: relative; height: 80px; }
+header > div { position: absolute; }
+.number { top: 4px; width: 68px; height: 52px; display: flex; align-items: center; justify-content: center;
+          line-height: 1; font-weight: 500; }
+.names { top: 18px; display: flex; flex-direction: column; align-items: flex-end; white-space: nowrap; line-height: 1.1; }
+.names small { margin-top: 2px; color: #e8e8e8; font-weight: 500; }
+.bar { top: 52px; width: 20px; height: 28px; }
+.symbol { top: 30px; width: 20px; height: 20px; border: 3px solid; border-radius: 3px; background: #fff; color: #111;
+          display: flex; align-items: center; justify-content: center; line-height: 1; }
+.direction { top: 30px; display: flex; flex-direction: column; white-space: nowrap; line-height: 1.25; overflow: hidden; }
+.direction b { line-height: 1.15; margin-bottom: 2px; }
+.direction small { color: #f0f0f0; font-weight: 500; }
+
+/* LED panel: near black with round dots, three colours */
+.frame { position: absolute; }
+main { position: relative; background: #141414; overflow: hidden; }
+.rows { position: absolute; left: 0; width: 100%; }
+.row { position: absolute; left: 0; width: 100%; height: 48px; white-space: nowrap; font-size: 40px; }
+.cell { position: absolute; top: 0; height: 48px; display: flex; align-items: center; overflow: hidden; line-height: 1; }
+.cell span { white-space: nowrap; }
+.led { text-shadow: .5px 0 currentColor, -.5px 0 currentColor, 0 .5px currentColor, 0 -.5px currentColor; }
+.message { width: 100%; display: flex; align-items: center; justify-content: center; font-size: 28px; }
+.dots { position: absolute; left: 0; top: 0; }

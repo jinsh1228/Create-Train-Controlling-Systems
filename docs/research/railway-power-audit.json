@@ -1,0 +1,1496 @@
+{
+  "scope": "CFS 0.16.0 acceleration/capacity update / CEE 1.21.1-1.1.4 / RnR 19c70d79 (generation unchanged at 108ef153). Feeder sweep uses FULL rated loads, not the new demand-limited driving measurements.",
+  "world_audits": [
+    {
+      "file": "cfs-railway-test-0.13.0.zip",
+      "sha256": "4c8015b2bdf4254242f36299e00a71119f464ec4c72564e0c05668d49ebab124",
+      "sources": [
+        {
+          "position": [
+            -208,
+            -60,
+            22
+          ],
+          "device_volts": 3000.0,
+          "scroll_value": 300000,
+          "setting_volts": 300.0,
+          "settings_match_device": false,
+          "ac_frequency": 0.0
+        },
+        {
+          "position": [
+            -208,
+            -60,
+            38
+          ],
+          "device_volts": 3000.0,
+          "scroll_value": 300000,
+          "setting_volts": 300.0,
+          "settings_match_device": false,
+          "ac_frequency": 0.0
+        },
+        {
+          "position": [
+            -208,
+            -60,
+            54
+          ],
+          "device_volts": 3000.0,
+          "scroll_value": 300000,
+          "setting_volts": 300.0,
+          "settings_match_device": false,
+          "ac_frequency": 0.0
+        },
+        {
+          "position": [
+            20,
+            -60,
+            32
+          ],
+          "device_volts": 3000.0,
+          "scroll_value": 300000,
+          "setting_volts": 300.0,
+          "settings_match_device": false,
+          "ac_frequency": 0.0
+        }
+      ],
+      "trains": [
+        {
+          "name": "CFS GTO test",
+          "mass_kg": 18562.5,
+          "rated_mechanical_watts": 300000.0,
+          "rated_electric_mechanical_watts": 300000.0,
+          "efficiency": 0.8,
+          "battery_count": 0,
+          "battery_charge": 0.0
+        },
+        {
+          "name": "CFS IGBT test",
+          "mass_kg": 18562.5,
+          "rated_mechanical_watts": 600000.0,
+          "rated_electric_mechanical_watts": 600000.0,
+          "efficiency": 0.92,
+          "battery_count": 0,
+          "battery_charge": 0.0
+        },
+        {
+          "name": "CFS SiC test",
+          "mass_kg": 18562.5,
+          "rated_mechanical_watts": 1000000.0,
+          "rated_electric_mechanical_watts": 1000000.0,
+          "efficiency": 0.98,
+          "battery_count": 0,
+          "battery_charge": 0.0
+        },
+        {
+          "name": "CFS Diesel test",
+          "mass_kg": 16687.5,
+          "rated_mechanical_watts": 300000.0,
+          "rated_electric_mechanical_watts": 0.0,
+          "efficiency": 0.8,
+          "battery_count": 0,
+          "battery_charge": 0.0
+        }
+      ]
+    },
+    {
+      "file": "cfs-railway-test-0.14.0.zip",
+      "sha256": "3811f5adf72ae33b9d64d18a682f2c393ad928706d0e679bf16afb38750102ec",
+      "sources": [
+        {
+          "position": [
+            -208,
+            -60,
+            22
+          ],
+          "device_volts": 3000.0,
+          "scroll_value": 300000,
+          "setting_volts": 300.0,
+          "settings_match_device": false,
+          "ac_frequency": 0.0
+        },
+        {
+          "position": [
+            -208,
+            -60,
+            38
+          ],
+          "device_volts": 3000.0,
+          "scroll_value": 300000,
+          "setting_volts": 300.0,
+          "settings_match_device": false,
+          "ac_frequency": 0.0
+        },
+        {
+          "position": [
+            -208,
+            -60,
+            54
+          ],
+          "device_volts": 3000.0,
+          "scroll_value": 300000,
+          "setting_volts": 300.0,
+          "settings_match_device": false,
+          "ac_frequency": 0.0
+        },
+        {
+          "position": [
+            20,
+            -60,
+            32
+          ],
+          "device_volts": 3000.0,
+          "scroll_value": 300000,
+          "setting_volts": 300.0,
+          "settings_match_device": false,
+          "ac_frequency": 0.0
+        }
+      ],
+      "trains": [
+        {
+          "name": "CFS Diesel test",
+          "mass_kg": 18875.0,
+          "rated_mechanical_watts": 300000.0,
+          "rated_electric_mechanical_watts": 0.0,
+          "efficiency": 0.8,
+          "battery_count": 2,
+          "battery_charge": 0.8758333333333855
+        },
+        {
+          "name": "CFS IGBT test",
+          "mass_kg": 20750.0,
+          "rated_mechanical_watts": 600000.0,
+          "rated_electric_mechanical_watts": 600000.0,
+          "efficiency": 0.92,
+          "battery_count": 2,
+          "battery_charge": 2.0
+        },
+        {
+          "name": "CFS SiC test",
+          "mass_kg": 20750.0,
+          "rated_mechanical_watts": 1000000.0,
+          "rated_electric_mechanical_watts": 1000000.0,
+          "efficiency": 0.98,
+          "battery_count": 2,
+          "battery_charge": 2.0
+        },
+        {
+          "name": "CFS GTO test",
+          "mass_kg": 20750.0,
+          "rated_mechanical_watts": 300000.0,
+          "rated_electric_mechanical_watts": 300000.0,
+          "efficiency": 0.8,
+          "battery_count": 2,
+          "battery_charge": 2.0
+        }
+      ]
+    },
+    {
+      "file": "cfs-railway-test-0.15.0.zip",
+      "sha256": "9451e66c4faf6189ffa22b530676bd4bdd831dccb5729afe958410edab95e089",
+      "sources": [
+        {
+          "position": [
+            -208,
+            -60,
+            22
+          ],
+          "device_volts": 3000.0,
+          "scroll_value": 300000,
+          "setting_volts": 300.0,
+          "settings_match_device": false,
+          "ac_frequency": 0.0
+        },
+        {
+          "position": [
+            -208,
+            -60,
+            38
+          ],
+          "device_volts": 3000.0,
+          "scroll_value": 300000,
+          "setting_volts": 300.0,
+          "settings_match_device": false,
+          "ac_frequency": 0.0
+        },
+        {
+          "position": [
+            -208,
+            -60,
+            54
+          ],
+          "device_volts": 3000.0,
+          "scroll_value": 300000,
+          "setting_volts": 300.0,
+          "settings_match_device": false,
+          "ac_frequency": 0.0
+        },
+        {
+          "position": [
+            20,
+            -60,
+            32
+          ],
+          "device_volts": 3000.0,
+          "scroll_value": 300000,
+          "setting_volts": 300.0,
+          "settings_match_device": false,
+          "ac_frequency": 0.0
+        }
+      ],
+      "trains": [
+        {
+          "name": "CFS Diesel test",
+          "mass_kg": 18875.0,
+          "rated_mechanical_watts": 300000.0,
+          "rated_electric_mechanical_watts": 0.0,
+          "efficiency": 0.8,
+          "battery_count": 2,
+          "battery_charge": 0.8758333333333855
+        },
+        {
+          "name": "CFS IGBT test",
+          "mass_kg": 20750.0,
+          "rated_mechanical_watts": 600000.0,
+          "rated_electric_mechanical_watts": 600000.0,
+          "efficiency": 0.92,
+          "battery_count": 2,
+          "battery_charge": 2.0
+        },
+        {
+          "name": "CFS SiC test",
+          "mass_kg": 20750.0,
+          "rated_mechanical_watts": 1000000.0,
+          "rated_electric_mechanical_watts": 1000000.0,
+          "efficiency": 0.98,
+          "battery_count": 2,
+          "battery_charge": 2.0
+        },
+        {
+          "name": "CFS GTO test",
+          "mass_kg": 20750.0,
+          "rated_mechanical_watts": 300000.0,
+          "rated_electric_mechanical_watts": 300000.0,
+          "efficiency": 0.8,
+          "battery_count": 2,
+          "battery_charge": 2.0
+        }
+      ]
+    },
+    {
+      "file": "cfs-railway-test-0.16.0.zip",
+      "sha256": "3288faadf0cff91ba5ed78cf7b55e35b911b985a46d20997953196bcd57eb5a0",
+      "sources": [
+        {
+          "position": [
+            -496,
+            -60,
+            22
+          ],
+          "device_volts": 3000.0,
+          "scroll_value": 3000000,
+          "setting_volts": 3000.0,
+          "settings_match_device": true,
+          "ac_frequency": 0.0
+        },
+        {
+          "position": [
+            -496,
+            -60,
+            38
+          ],
+          "device_volts": 3000.0,
+          "scroll_value": 3000000,
+          "setting_volts": 3000.0,
+          "settings_match_device": true,
+          "ac_frequency": 0.0
+        },
+        {
+          "position": [
+            -496,
+            -60,
+            54
+          ],
+          "device_volts": 3000.0,
+          "scroll_value": 3000000,
+          "setting_volts": 3000.0,
+          "settings_match_device": true,
+          "ac_frequency": 0.0
+        },
+        {
+          "position": [
+            20,
+            -60,
+            32
+          ],
+          "device_volts": 3000.0,
+          "scroll_value": 3000000,
+          "setting_volts": 3000.0,
+          "settings_match_device": true,
+          "ac_frequency": 0.0
+        }
+      ],
+      "trains": [
+        {
+          "name": "CFS GTO test",
+          "mass_kg": 19562.5,
+          "rated_mechanical_watts": 300000.0,
+          "rated_electric_mechanical_watts": 300000.0,
+          "efficiency": 0.8,
+          "battery_count": 0,
+          "battery_charge": 0.0
+        },
+        {
+          "name": "CFS SiC test",
+          "mass_kg": 19562.5,
+          "rated_mechanical_watts": 1000000.0,
+          "rated_electric_mechanical_watts": 1000000.0,
+          "efficiency": 0.98,
+          "battery_count": 0,
+          "battery_charge": 0.0
+        },
+        {
+          "name": "CFS IGBT test",
+          "mass_kg": 19562.5,
+          "rated_mechanical_watts": 600000.0,
+          "rated_electric_mechanical_watts": 600000.0,
+          "efficiency": 0.92,
+          "battery_count": 0,
+          "battery_charge": 0.0
+        },
+        {
+          "name": "CFS Diesel test",
+          "mass_kg": 17687.5,
+          "rated_mechanical_watts": 300000.0,
+          "rated_electric_mechanical_watts": 0.0,
+          "efficiency": 0.8,
+          "battery_count": 0,
+          "battery_charge": 0.0
+        }
+      ]
+    }
+  ],
+  "calculations": {
+    "assumptions": {
+      "nominal_volts": 3000.0,
+      "copper_ohms_per_metre": 0.005,
+      "copper_max_heat_index": 5000.0,
+      "cooling_per_finishSimulation": 33.3,
+      "steady_current_at_copper_max_heat_amps": 199.79999999999998,
+      "thermal_current_clamp_amps": 1000,
+      "existing_substation_34_sink_cooling_indicator_watts": 1550571.9115081697,
+      "cee_fuse_default_max_amperage": 500,
+      "warning": "Reduced constant-resistance DC calculation; not measured Minecraft driving or generator output."
+    },
+    "one_car_loads": [
+      {
+        "kind": "GTO",
+        "mechanical_watts": 300000,
+        "efficiency": 0.8,
+        "electrical_drive_watts": 375000.0,
+        "one_car_auxiliary_watts": 2000,
+        "total_watts_no_charge": 377000.0,
+        "amps_at_3000v_no_charge": 125.66666666666667,
+        "amps_at_3000v_with_charge": 139.0,
+        "watts_at_300v_same_resistance": 3770.0,
+        "cee_acceleration_40000w_multiple": 9.425
+      },
+      {
+        "kind": "IGBT",
+        "mechanical_watts": 600000,
+        "efficiency": 0.92,
+        "electrical_drive_watts": 652173.9130434783,
+        "one_car_auxiliary_watts": 2000,
+        "total_watts_no_charge": 654173.9130434783,
+        "amps_at_3000v_no_charge": 218.05797101449275,
+        "amps_at_3000v_with_charge": 231.3913043478261,
+        "watts_at_300v_same_resistance": 6541.739130434783,
+        "cee_acceleration_40000w_multiple": 16.354347826086958
+      },
+      {
+        "kind": "SiC",
+        "mechanical_watts": 1000000,
+        "efficiency": 0.98,
+        "electrical_drive_watts": 1020408.1632653062,
+        "one_car_auxiliary_watts": 2000,
+        "total_watts_no_charge": 1022408.1632653062,
+        "amps_at_3000v_no_charge": 340.80272108843536,
+        "amps_at_3000v_with_charge": 354.1360544217687,
+        "watts_at_300v_same_resistance": 10224.081632653062,
+        "cee_acceleration_40000w_multiple": 25.560204081632655
+      }
+    ],
+    "cee_alternators_default_config": [
+      {
+        "rotors": 1,
+        "magnets_per_rotor": 12,
+        "rpm": 256,
+        "rated_electrical_watts": 147456,
+        "open_circuit_volts": 1474.56,
+        "mechanical_stress_su": 148992.0
+      },
+      {
+        "rotors": 2,
+        "magnets_per_rotor": 12,
+        "rpm": 256,
+        "rated_electrical_watts": 294912,
+        "open_circuit_volts": 2949.12,
+        "mechanical_stress_su": 297984.0
+      },
+      {
+        "rotors": 4,
+        "magnets_per_rotor": 12,
+        "rpm": 256,
+        "rated_electrical_watts": 589824,
+        "open_circuit_volts": 5898.24,
+        "mechanical_stress_su": 595968.0
+      },
+      {
+        "rotors": 8,
+        "magnets_per_rotor": 12,
+        "rpm": 256,
+        "rated_electrical_watts": 1179648,
+        "open_circuit_volts": 11796.48,
+        "mechanical_stress_su": 1191936.0
+      },
+      {
+        "rotors": 16,
+        "magnets_per_rotor": 12,
+        "rpm": 128,
+        "rated_electrical_watts": 1179648,
+        "open_circuit_volts": 11796.48,
+        "mechanical_stress_su": 1191936.0
+      },
+      {
+        "rotors": 13,
+        "magnets_per_rotor": 12,
+        "rpm": 256,
+        "rated_electrical_watts": 1916928,
+        "open_circuit_volts": 19169.28,
+        "mechanical_stress_su": 1936896.0
+      },
+      {
+        "rotors": 16,
+        "magnets_per_rotor": 12,
+        "rpm": 256,
+        "rated_electrical_watts": 2359296,
+        "open_circuit_volts": 23592.96,
+        "mechanical_stress_su": 2383872.0
+      }
+    ],
+    "two_ended_feeder_sweep": [
+      {
+        "station_spacing_m": 200,
+        "trains": 1,
+        "kind": "GTO",
+        "charging": false,
+        "wire_ohms_per_metre": 0.005,
+        "position_fraction": null,
+        "lowest_train_volts": 2956.6521936716695,
+        "largest_station_branch_amps": 61.925437611900634,
+        "largest_train_amps": 123.85087522380215,
+        "source_watts": 371552.62567140383,
+        "load_watts": 366183.96191861085,
+        "line_and_return_loss_watts": 5368.663752792985
+      },
+      {
+        "station_spacing_m": 200,
+        "trains": 1,
+        "kind": "IGBT",
+        "charging": false,
+        "wire_ohms_per_metre": 0.005,
+        "position_fraction": null,
+        "lowest_train_volts": 2925.5731367373314,
+        "largest_station_branch_amps": 106.32409037524121,
+        "largest_train_amps": 212.64818075048254,
+        "source_watts": 637944.5422514472,
+        "load_watts": 622117.8051796762,
+        "line_and_return_loss_watts": 15826.737071771058
+      },
+      {
+        "station_spacing_m": 200,
+        "trains": 1,
+        "kind": "SiC",
+        "charging": false,
+        "wire_ohms_per_metre": 0.005,
+        "position_fraction": null,
+        "lowest_train_volts": 2885.2803378067897,
+        "largest_station_branch_amps": 163.88523170458575,
+        "largest_train_amps": 327.7704634091713,
+        "source_watts": 983311.3902275146,
+        "load_watts": 945709.673388302,
+        "line_and_return_loss_watts": 37601.716839212575
+      },
+      {
+        "station_spacing_m": 200,
+        "trains": 4,
+        "kind": "GTO",
+        "charging": false,
+        "wire_ohms_per_metre": 0.005,
+        "position_fraction": null,
+        "lowest_train_volts": 2926.2927194805657,
+        "largest_station_branch_amps": 246.43662252395006,
+        "largest_train_amps": 123.85747194126368,
+        "source_watts": 1478619.7351437004,
+        "load_watts": 1449850.8945320072,
+        "line_and_return_loss_watts": 28768.840611693216
+      },
+      {
+        "station_spacing_m": 200,
+        "trains": 4,
+        "kind": "IGBT",
+        "charging": false,
+        "wire_ohms_per_metre": 0.005,
+        "position_fraction": null,
+        "lowest_train_volts": 2874.181265186454,
+        "largest_station_branch_amps": 421.5942858282506,
+        "largest_train_amps": 212.6815741567741,
+        "source_watts": 2529565.7149694925,
+        "load_watts": 2445532.424343028,
+        "line_and_return_loss_watts": 84033.29062646441
+      },
+      {
+        "station_spacing_m": 200,
+        "trains": 4,
+        "kind": "SiC",
+        "charging": false,
+        "wire_ohms_per_metre": 0.005,
+        "position_fraction": null,
+        "lowest_train_volts": 2807.5184951382703,
+        "largest_station_branch_amps": 646.8294257545531,
+        "largest_train_amps": 327.89277820480305,
+        "source_watts": 3880976.5545273074,
+        "load_watts": 3683672.3336168295,
+        "line_and_return_loss_watts": 197304.22091047792
+      },
+      {
+        "station_spacing_m": 200,
+        "trains": 8,
+        "kind": "GTO",
+        "charging": false,
+        "wire_ohms_per_metre": 0.005,
+        "position_fraction": null,
+        "lowest_train_volts": 2867.105714941861,
+        "largest_station_branch_amps": 486.6814305894077,
+        "largest_train_amps": 123.87361483471872,
+        "source_watts": 2920088.5835364023,
+        "load_watts": 2827623.968421548,
+        "line_and_return_loss_watts": 92464.61511485418
+      },
+      {
+        "station_spacing_m": 200,
+        "trains": 8,
+        "kind": "IGBT",
+        "charging": false,
+        "wire_ohms_per_metre": 0.005,
+        "position_fraction": null,
+        "lowest_train_volts": 2775.7804982578873,
+        "largest_station_branch_amps": 825.3392184344266,
+        "largest_train_amps": 212.7620763880736,
+        "source_watts": 4952035.310606537,
+        "load_watts": 4687749.084564062,
+        "line_and_return_loss_watts": 264286.22604247555
+      },
+      {
+        "station_spacing_m": 200,
+        "trains": 8,
+        "kind": "SiC",
+        "charging": false,
+        "wire_ohms_per_metre": 0.005,
+        "position_fraction": null,
+        "lowest_train_volts": 2662.0146538402614,
+        "largest_station_branch_amps": 1252.4474800185635,
+        "largest_train_amps": 328.18209461793634,
+        "source_watts": 7514684.880111381,
+        "load_watts": 6910930.14847285,
+        "line_and_return_loss_watts": 603754.7316385312
+      },
+      {
+        "station_spacing_m": 500,
+        "trains": 1,
+        "kind": "GTO",
+        "charging": false,
+        "wire_ohms_per_metre": 0.005,
+        "position_fraction": null,
+        "lowest_train_volts": 2911.5770233438384,
+        "largest_station_branch_amps": 60.9813632111458,
+        "largest_train_amps": 121.9627264222919,
+        "source_watts": 365888.1792668748,
+        "load_watts": 355103.8719555155,
+        "line_and_return_loss_watts": 10784.307311359269
+      },
+      {
+        "station_spacing_m": 500,
+        "trains": 1,
+        "kind": "IGBT",
+        "charging": false,
+        "wire_ohms_per_metre": 0.005,
+        "position_fraction": null,
+        "lowest_train_volts": 2849.821954964094,
+        "largest_station_branch_amps": 103.57106554200436,
+        "largest_train_amps": 207.14213108400847,
+        "source_watts": 621426.3932520262,
+        "load_watts": 590318.1929612576,
+        "line_and_return_loss_watts": 31108.200290768524
+      },
+      {
+        "station_spacing_m": 500,
+        "trains": 1,
+        "kind": "SiC",
+        "charging": false,
+        "wire_ohms_per_metre": 0.005,
+        "position_fraction": null,
+        "lowest_train_volts": 2771.7193700131184,
+        "largest_station_branch_amps": 157.43491723233237,
+        "largest_train_amps": 314.86983446466485,
+        "source_watts": 944609.5033939942,
+        "load_watts": 872730.8192185358,
+        "line_and_return_loss_watts": 71878.68417545839
+      },
+      {
+        "station_spacing_m": 500,
+        "trains": 4,
+        "kind": "GTO",
+        "charging": false,
+        "wire_ohms_per_metre": 0.005,
+        "position_fraction": null,
+        "lowest_train_volts": 2838.513339536084,
+        "largest_station_branch_amps": 240.9042793409928,
+        "largest_train_amps": 122.00210945153515,
+        "source_watts": 1445425.6760459568,
+        "load_watts": 1385677.2755194094,
+        "line_and_return_loss_watts": 59748.40052654734
+      },
+      {
+        "station_spacing_m": 500,
+        "trains": 4,
+        "kind": "IGBT",
+        "charging": false,
+        "wire_ohms_per_metre": 0.005,
+        "position_fraction": null,
+        "lowest_train_volts": 2729.3804886057046,
+        "largest_station_branch_amps": 405.72291719014174,
+        "largest_train_amps": 207.33519336617329,
+        "source_watts": 2434337.5031408416,
+        "load_watts": 2265789.3492030334,
+        "line_and_return_loss_watts": 168548.15393780824
+      },
+      {
+        "station_spacing_m": 500,
+        "trains": 4,
+        "kind": "SiC",
+        "charging": false,
+        "wire_ohms_per_metre": 0.005,
+        "position_fraction": null,
+        "lowest_train_volts": 2595.484741368664,
+        "largest_station_branch_amps": 610.3981713627669,
+        "largest_train_amps": 315.548750562115,
+        "source_watts": 3662389.028176597,
+        "load_watts": 3283551.1582560604,
+        "line_and_return_loss_watts": 378837.8699205364
+      },
+      {
+        "station_spacing_m": 500,
+        "trains": 8,
+        "kind": "GTO",
+        "charging": false,
+        "wire_ohms_per_metre": 0.005,
+        "position_fraction": null,
+        "lowest_train_volts": 2701.1782914022865,
+        "largest_station_branch_amps": 467.46282388225956,
+        "largest_train_amps": 122.09561260394634,
+        "source_watts": 2804776.9432935487,
+        "load_watts": 2610577.220008297,
+        "line_and_return_loss_watts": 194199.72328525176
+      },
+      {
+        "station_spacing_m": 500,
+        "trains": 8,
+        "kind": "IGBT",
+        "charging": false,
+        "wire_ohms_per_metre": 0.005,
+        "position_fraction": null,
+        "lowest_train_volts": 2512.2427786918647,
+        "largest_station_branch_amps": 772.1569021006319,
+        "largest_train_amps": 207.77818514779915,
+        "source_watts": 4632941.4126037825,
+        "load_watts": 4111566.1891129883,
+        "line_and_return_loss_watts": 521375.2234907942
+      },
+      {
+        "station_spacing_m": 500,
+        "trains": 8,
+        "kind": "SiC",
+        "charging": false,
+        "wire_ohms_per_metre": 0.005,
+        "position_fraction": null,
+        "lowest_train_volts": 2293.579332646945,
+        "largest_station_branch_amps": 1135.6062010390683,
+        "largest_train_amps": 317.04390258785537,
+        "source_watts": 6813637.2062344095,
+        "load_watts": 5708847.320115909,
+        "line_and_return_loss_watts": 1104789.8861185005
+      },
+      {
+        "station_spacing_m": 1000,
+        "trains": 1,
+        "kind": "GTO",
+        "charging": false,
+        "wire_ohms_per_metre": 0.005,
+        "position_fraction": null,
+        "lowest_train_volts": 2839.430221002319,
+        "largest_station_branch_amps": 59.47028851765972,
+        "largest_train_amps": 118.94057703531935,
+        "source_watts": 356821.7311059583,
+        "load_watts": 337723.46893754014,
+        "line_and_return_loss_watts": 19098.26216841815
+      },
+      {
+        "station_spacing_m": 1000,
+        "trains": 1,
+        "kind": "IGBT",
+        "charging": false,
+        "wire_ohms_per_metre": 0.005,
+        "position_fraction": null,
+        "lowest_train_volts": 2731.926721014851,
+        "largest_station_branch_amps": 99.28639962412926,
+        "largest_train_amps": 198.5727992482582,
+        "source_watts": 595718.3977447755,
+        "load_watts": 542486.3363330343,
+        "line_and_return_loss_watts": 53232.06141174119
+      },
+      {
+        "station_spacing_m": 1000,
+        "trains": 1,
+        "kind": "SiC",
+        "charging": false,
+        "wire_ohms_per_metre": 0.005,
+        "position_fraction": null,
+        "lowest_train_volts": 2601.0931669105557,
+        "largest_station_branch_amps": 147.74327151460892,
+        "largest_train_amps": 295.4865430292177,
+        "source_watts": 886459.6290876535,
+        "load_watts": 768588.0279873201,
+        "line_and_return_loss_watts": 117871.60110033338
+      },
+      {
+        "station_spacing_m": 1000,
+        "trains": 4,
+        "kind": "GTO",
+        "charging": false,
+        "wire_ohms_per_metre": 0.005,
+        "position_fraction": null,
+        "lowest_train_volts": 2702.030272688247,
+        "largest_station_branch_amps": 232.2718646259731,
+        "largest_train_amps": 119.08681875892152,
+        "source_watts": 1393631.1877558387,
+        "load_watts": 1288767.7723629829,
+        "line_and_return_loss_watts": 104863.41539285588
+      },
+      {
+        "station_spacing_m": 1000,
+        "trains": 4,
+        "kind": "IGBT",
+        "charging": false,
+        "wire_ohms_per_metre": 0.005,
+        "position_fraction": null,
+        "lowest_train_volts": 2514.4974787805436,
+        "largest_station_branch_amps": 382.02355674349167,
+        "largest_train_amps": 199.25481729550998,
+        "source_watts": 2292141.34046095,
+        "load_watts": 2011581.433911777,
+        "line_and_return_loss_watts": 280559.90654917294
+      },
+      {
+        "station_spacing_m": 1000,
+        "trains": 4,
+        "kind": "SiC",
+        "charging": false,
+        "wire_ohms_per_metre": 0.005,
+        "position_fraction": null,
+        "lowest_train_volts": 2298.2671644071584,
+        "largest_station_branch_amps": 558.8284304874702,
+        "largest_train_amps": 297.74319601474946,
+        "source_watts": 3352970.5829248214,
+        "load_watts": 2760832.0132877203,
+        "line_and_return_loss_watts": 592138.5696371011
+      },
+      {
+        "station_spacing_m": 1000,
+        "trains": 8,
+        "kind": "GTO",
+        "charging": false,
+        "wire_ohms_per_metre": 0.005,
+        "position_fraction": null,
+        "lowest_train_volts": 2457.947851598321,
+        "largest_station_branch_amps": 439.10778710020384,
+        "largest_train_amps": 119.41839337798969,
+        "source_watts": 2634646.722601219,
+        "load_watts": 2309066.3112497944,
+        "line_and_return_loss_watts": 325580.41135142464
+      },
+      {
+        "station_spacing_m": 1000,
+        "trains": 8,
+        "kind": "IGBT",
+        "charging": false,
+        "wire_ohms_per_metre": 0.005,
+        "position_fraction": null,
+        "lowest_train_volts": 2155.8553448224475,
+        "largest_station_branch_amps": 699.402122909941,
+        "largest_train_amps": 200.71259168067672,
+        "source_watts": 4196412.737459642,
+        "load_watts": 3396068.224292851,
+        "line_and_return_loss_watts": 800344.5131667908
+      },
+      {
+        "station_spacing_m": 1000,
+        "trains": 8,
+        "kind": "SiC",
+        "charging": false,
+        "wire_ohms_per_metre": 0.005,
+        "position_fraction": null,
+        "lowest_train_volts": 1839.789678278065,
+        "largest_station_branch_amps": 988.9853998671576,
+        "largest_train_amps": 302.2597607702897,
+        "source_watts": 5933912.399202942,
+        "load_watts": 4394578.92500768,
+        "line_and_return_loss_watts": 1539333.4741952615
+      }
+    ],
+    "near_station_one_percent": [
+      {
+        "station_spacing_m": 200,
+        "trains": 1,
+        "kind": "GTO",
+        "charging": false,
+        "wire_ohms_per_metre": 0.005,
+        "position_fraction": 0.01,
+        "lowest_train_volts": 2986.2525210745644,
+        "largest_station_branch_amps": 123.83989204895443,
+        "largest_train_amps": 125.09080004945676,
+        "source_watts": 375272.40014834673,
+        "load_watts": 373552.71701092453,
+        "line_and_return_loss_watts": 1719.6831374221947
+      },
+      {
+        "station_spacing_m": 200,
+        "trains": 1,
+        "kind": "IGBT",
+        "charging": false,
+        "wire_ohms_per_metre": 0.005,
+        "position_fraction": 0.01,
+        "lowest_train_volts": 2976.2253454512665,
+        "largest_station_branch_amps": 214.16658783664388,
+        "largest_train_amps": 216.32988670367033,
+        "source_watts": 648989.6601110421,
+        "load_watts": 643846.4917860646,
+        "line_and_return_loss_watts": 5143.168324977509
+      },
+      {
+        "station_spacing_m": 200,
+        "trains": 1,
+        "kind": "SiC",
+        "charging": false,
+        "wire_ohms_per_metre": 0.005,
+        "position_fraction": 0.01,
+        "lowest_train_volts": 2963.007621172283,
+        "largest_station_branch_amps": 333.23434976741737,
+        "largest_train_amps": 336.60035330042865,
+        "source_watts": 1009801.0599012648,
+        "load_watts": 997349.4121184531,
+        "line_and_return_loss_watts": 12451.647782811779
+      },
+      {
+        "station_spacing_m": 500,
+        "trains": 1,
+        "kind": "GTO",
+        "charging": false,
+        "wire_ohms_per_metre": 0.005,
+        "position_fraction": 0.01,
+        "lowest_train_volts": 2984.404579369867,
+        "largest_station_branch_amps": 123.76325790644842,
+        "largest_train_amps": 125.01339182471554,
+        "source_watts": 375040.17547408614,
+        "load_watts": 373090.53904424055,
+        "line_and_return_loss_watts": 1949.6364298455883
+      },
+      {
+        "station_spacing_m": 500,
+        "trains": 1,
+        "kind": "IGBT",
+        "charging": false,
+        "wire_ohms_per_metre": 0.005,
+        "position_fraction": 0.01,
+        "lowest_train_volts": 2973.041714453864,
+        "largest_station_branch_amps": 213.93749651842882,
+        "largest_train_amps": 216.09848133175285,
+        "source_watts": 648295.4439952389,
+        "load_watts": 642469.7994294309,
+        "line_and_return_loss_watts": 5825.644565808005
+      },
+      {
+        "station_spacing_m": 500,
+        "trains": 1,
+        "kind": "SiC",
+        "charging": false,
+        "wire_ohms_per_metre": 0.005,
+        "position_fraction": 0.01,
+        "lowest_train_volts": 2958.078953588984,
+        "largest_station_branch_amps": 332.6800476705648,
+        "largest_train_amps": 336.04045219251907,
+        "source_watts": 1008121.3565774693,
+        "load_watts": 994034.1891852159,
+        "line_and_return_loss_watts": 14087.16739225341
+      },
+      {
+        "station_spacing_m": 1000,
+        "trains": 1,
+        "kind": "GTO",
+        "charging": false,
+        "wire_ohms_per_metre": 0.005,
+        "position_fraction": 0.01,
+        "lowest_train_volts": 2981.3297536764626,
+        "largest_station_branch_amps": 123.63574488495942,
+        "largest_train_amps": 124.88459079289183,
+        "source_watts": 374653.77237866493,
+        "load_watts": 372322.14630655805,
+        "line_and_return_loss_watts": 2331.626072106883
+      },
+      {
+        "station_spacing_m": 1000,
+        "trains": 1,
+        "kind": "IGBT",
+        "charging": false,
+        "wire_ohms_per_metre": 0.005,
+        "position_fraction": 0.01,
+        "lowest_train_volts": 2967.7507713678883,
+        "largest_station_branch_amps": 213.55676485478398,
+        "largest_train_amps": 215.7139038937258,
+        "source_watts": 647141.7116811635,
+        "load_watts": 640185.1046753832,
+        "line_and_return_loss_watts": 6956.60700578033
+      },
+      {
+        "station_spacing_m": 1000,
+        "trains": 1,
+        "kind": "SiC",
+        "charging": false,
+        "wire_ohms_per_metre": 0.005,
+        "position_fraction": 0.01,
+        "lowest_train_volts": 2949.9008439773343,
+        "largest_station_branch_amps": 331.76029740761805,
+        "largest_train_amps": 335.11141152284915,
+        "source_watts": 1005334.2345685397,
+        "load_watts": 988545.4356776885,
+        "line_and_return_loss_watts": 16788.798890851205
+      }
+    ],
+    "proposed_high_capacity_catenary_sweep": [
+      {
+        "station_spacing_m": 500,
+        "trains": 1,
+        "kind": "GTO",
+        "charging": false,
+        "wire_ohms_per_metre": 0.0025,
+        "position_fraction": null,
+        "lowest_train_volts": 2949.0429945893247,
+        "largest_station_branch_amps": 61.76606716445458,
+        "largest_train_amps": 123.53213432890838,
+        "source_watts": 370596.4029867275,
+        "load_watts": 364301.57534933474,
+        "line_and_return_loss_watts": 6294.8276373927365
+      },
+      {
+        "station_spacing_m": 500,
+        "trains": 1,
+        "kind": "GTO",
+        "charging": true,
+        "wire_ohms_per_metre": 0.0025,
+        "position_fraction": null,
+        "lowest_train_volts": 2943.737811085626,
+        "largest_station_branch_amps": 68.1965926234836,
+        "largest_train_amps": 136.39318524696733,
+        "source_watts": 409179.55574090156,
+        "load_watts": 401505.7765859039,
+        "line_and_return_loss_watts": 7673.779154997668
+      },
+      {
+        "station_spacing_m": 500,
+        "trains": 1,
+        "kind": "IGBT",
+        "charging": false,
+        "wire_ohms_per_metre": 0.0025,
+        "position_fraction": null,
+        "lowest_train_volts": 2912.6695143756774,
+        "largest_station_branch_amps": 105.85513409008782,
+        "largest_train_amps": 211.71026818017606,
+        "source_watts": 635130.8045405269,
+        "load_watts": 616642.0440086978,
+        "line_and_return_loss_watts": 18488.760531829088
+      },
+      {
+        "station_spacing_m": 500,
+        "trains": 1,
+        "kind": "IGBT",
+        "charging": true,
+        "wire_ohms_per_metre": 0.0025,
+        "position_fraction": null,
+        "lowest_train_volts": 2907.494277187442,
+        "largest_station_branch_amps": 112.12814886370688,
+        "largest_train_amps": 224.256297727414,
+        "source_watts": 672768.8931822414,
+        "load_watts": 652023.9022656993,
+        "line_and_return_loss_watts": 20744.99091654201
+      },
+      {
+        "station_spacing_m": 500,
+        "trains": 1,
+        "kind": "SiC",
+        "charging": false,
+        "wire_ohms_per_metre": 0.0025,
+        "position_fraction": null,
+        "lowest_train_volts": 2865.71167853863,
+        "largest_station_branch_amps": 162.77372298347836,
+        "largest_train_amps": 325.5474459669576,
+        "source_watts": 976642.3379008702,
+        "load_watts": 932925.1178259341,
+        "line_and_return_loss_watts": 43717.220074936165
+      },
+      {
+        "station_spacing_m": 500,
+        "trains": 1,
+        "kind": "SiC",
+        "charging": true,
+        "wire_ohms_per_metre": 0.0025,
+        "position_fraction": null,
+        "lowest_train_volts": 2860.701822270304,
+        "largest_station_branch_amps": 168.84627603599512,
+        "largest_train_amps": 337.6925520719898,
+        "source_watts": 1013077.6562159708,
+        "load_watts": 966037.6990794508,
+        "line_and_return_loss_watts": 47039.95713651995
+      },
+      {
+        "station_spacing_m": 500,
+        "trains": 4,
+        "kind": "GTO",
+        "charging": false,
+        "wire_ohms_per_metre": 0.0025,
+        "position_fraction": null,
+        "lowest_train_volts": 2911.33594862479,
+        "largest_station_branch_amps": 245.49499069609155,
+        "largest_train_amps": 123.54236262592345,
+        "source_watts": 1472969.9441765493,
+        "load_watts": 1438813.950704251,
+        "line_and_return_loss_watts": 34155.993472298374
+      },
+      {
+        "station_spacing_m": 500,
+        "trains": 4,
+        "kind": "GTO",
+        "charging": true,
+        "wire_ohms_per_metre": 0.0025,
+        "position_fraction": null,
+        "lowest_train_volts": 2902.2072074794055,
+        "largest_station_branch_amps": 270.87588651292316,
+        "largest_train_amps": 136.40695256637494,
+        "source_watts": 1625255.319077539,
+        "load_watts": 1583687.0894316155,
+        "line_and_return_loss_watts": 41568.22964592348
+      },
+      {
+        "station_spacing_m": 500,
+        "trains": 4,
+        "kind": "IGBT",
+        "charging": false,
+        "wire_ohms_per_metre": 0.0025,
+        "position_fraction": null,
+        "lowest_train_volts": 2849.128792987696,
+        "largest_station_branch_amps": 418.8535103718197,
+        "largest_train_amps": 211.76176245253222,
+        "source_watts": 2513121.062230918,
+        "load_watts": 2413946.2277424843,
+        "line_and_return_loss_watts": 99174.83448843379
+      },
+      {
+        "station_spacing_m": 500,
+        "trains": 4,
+        "kind": "IGBT",
+        "charging": true,
+        "wire_ohms_per_metre": 0.0025,
+        "position_fraction": null,
+        "lowest_train_volts": 2840.3500975134684,
+        "largest_station_branch_amps": 443.3949397098651,
+        "largest_train_amps": 224.31750175382797,
+        "source_watts": 2660369.638259182,
+        "load_watts": 2549272.9476128463,
+        "line_and_return_loss_watts": 111096.69064633595
+      },
+      {
+        "station_spacing_m": 500,
+        "trains": 4,
+        "kind": "SiC",
+        "charging": false,
+        "wire_ohms_per_metre": 0.0025,
+        "position_fraction": null,
+        "lowest_train_volts": 2770.124757511665,
+        "largest_station_branch_amps": 640.42342342466,
+        "largest_train_amps": 325.734738386519,
+        "source_watts": 3842540.54054796,
+        "load_watts": 3611451.592187325,
+        "line_and_return_loss_watts": 231088.94836063497
+      },
+      {
+        "station_spacing_m": 500,
+        "trains": 4,
+        "kind": "SiC",
+        "charging": true,
+        "wire_ohms_per_metre": 0.0025,
+        "position_fraction": null,
+        "lowest_train_volts": 2761.781571718495,
+        "largest_station_branch_amps": 663.9170834964694,
+        "largest_train_amps": 337.90160716875937,
+        "source_watts": 3983502.5009788168,
+        "load_watts": 3735235.3850395903,
+        "line_and_return_loss_watts": 248267.11593922647
+      },
+      {
+        "station_spacing_m": 500,
+        "trains": 8,
+        "kind": "GTO",
+        "charging": false,
+        "wire_ohms_per_metre": 0.0025,
+        "position_fraction": null,
+        "lowest_train_volts": 2838.2812226593724,
+        "largest_station_branch_amps": 483.3493400442356,
+        "largest_train_amps": 123.56726285105832,
+        "source_watts": 2900096.0402653962,
+        "load_watts": 2789255.087312284,
+        "line_and_return_loss_watts": 110840.95295311231
+      },
+      {
+        "station_spacing_m": 500,
+        "trains": 8,
+        "kind": "GTO",
+        "charging": true,
+        "wire_ohms_per_metre": 0.0025,
+        "position_fraction": null,
+        "lowest_train_volts": 2822.006979226345,
+        "largest_station_branch_amps": 532.4750634492259,
+        "largest_train_amps": 136.44037745374968,
+        "source_watts": 3194850.3806953197,
+        "load_watts": 3060487.706218221,
+        "line_and_return_loss_watts": 134362.6744770985
+      },
+      {
+        "station_spacing_m": 500,
+        "trains": 8,
+        "kind": "IGBT",
+        "charging": false,
+        "wire_ohms_per_metre": 0.0025,
+        "position_fraction": null,
+        "lowest_train_volts": 2728.7303171961976,
+        "largest_station_branch_amps": 815.8767826879746,
+        "largest_train_amps": 211.88483293941593,
+        "source_watts": 4895260.696127848,
+        "load_watts": 4581922.891275378,
+        "line_and_return_loss_watts": 313337.8048524698
+      },
+      {
+        "station_spacing_m": 500,
+        "trains": 8,
+        "kind": "IGBT",
+        "charging": true,
+        "wire_ohms_per_metre": 0.0025,
+        "position_fraction": null,
+        "lowest_train_volts": 2713.5218486433223,
+        "largest_station_branch_amps": 862.3908606678131,
+        "largest_train_amps": 224.46340040963702,
+        "source_watts": 5174345.164006861,
+        "load_watts": 4824652.893453875,
+        "line_and_return_loss_watts": 349692.2705529863
+      },
+      {
+        "station_spacing_m": 500,
+        "trains": 8,
+        "kind": "SiC",
+        "charging": false,
+        "wire_ohms_per_metre": 0.0025,
+        "position_fraction": null,
+        "lowest_train_volts": 2594.0372481938025,
+        "largest_station_branch_amps": 1231.005624352186,
+        "largest_train_amps": 326.1721141397853,
+        "source_watts": 7386033.746113116,
+        "load_watts": 6679920.977478364,
+        "line_and_return_loss_watts": 706112.7686347524
+      },
+      {
+        "station_spacing_m": 500,
+        "trains": 8,
+        "kind": "SiC",
+        "charging": true,
+        "wire_ohms_per_metre": 0.0025,
+        "position_fraction": null,
+        "lowest_train_volts": 2580.094442691609,
+        "largest_station_branch_amps": 1274.4026712197287,
+        "largest_train_amps": 338.38861913284387,
+        "source_watts": 7646416.027318372,
+        "load_watts": 6890459.547413825,
+        "line_and_return_loss_watts": 755956.4799045473
+      },
+      {
+        "station_spacing_m": 1000,
+        "trains": 1,
+        "kind": "GTO",
+        "charging": false,
+        "wire_ohms_per_metre": 0.0025,
+        "position_fraction": null,
+        "lowest_train_volts": 2911.5770233438384,
+        "largest_station_branch_amps": 60.9813632111458,
+        "largest_train_amps": 121.9627264222919,
+        "source_watts": 365888.1792668748,
+        "load_watts": 355103.8719555155,
+        "line_and_return_loss_watts": 10784.307311359269
+      },
+      {
+        "station_spacing_m": 1000,
+        "trains": 1,
+        "kind": "GTO",
+        "charging": true,
+        "wire_ohms_per_metre": 0.0025,
+        "position_fraction": null,
+        "lowest_train_volts": 2902.5001814062607,
+        "largest_station_branch_amps": 67.24125420257842,
+        "largest_train_amps": 134.48250840515675,
+        "source_watts": 403447.5252154705,
+        "load_watts": 390335.5050419365,
+        "line_and_return_loss_watts": 13112.020173533994
+      },
+      {
+        "station_spacing_m": 1000,
+        "trains": 1,
+        "kind": "IGBT",
+        "charging": false,
+        "wire_ohms_per_metre": 0.0025,
+        "position_fraction": null,
+        "lowest_train_volts": 2849.821954964094,
+        "largest_station_branch_amps": 103.57106554200436,
+        "largest_train_amps": 207.14213108400847,
+        "source_watts": 621426.3932520262,
+        "load_watts": 590318.1929612576,
+        "line_and_return_loss_watts": 31108.200290768524
+      },
+      {
+        "station_spacing_m": 1000,
+        "trains": 1,
+        "kind": "IGBT",
+        "charging": true,
+        "wire_ohms_per_metre": 0.0025,
+        "position_fraction": null,
+        "lowest_train_volts": 2841.1254974543103,
+        "largest_station_branch_amps": 109.56862244530312,
+        "largest_train_amps": 219.13724489060638,
+        "source_watts": 657411.7346718187,
+        "load_watts": 622596.4139005912,
+        "line_and_return_loss_watts": 34815.320771227474
+      },
+      {
+        "station_spacing_m": 1000,
+        "trains": 1,
+        "kind": "SiC",
+        "charging": false,
+        "wire_ohms_per_metre": 0.0025,
+        "position_fraction": null,
+        "lowest_train_volts": 2771.7193700131184,
+        "largest_station_branch_amps": 157.43491723233237,
+        "largest_train_amps": 314.86983446466485,
+        "source_watts": 944609.5033939942,
+        "load_watts": 872730.8192185358,
+        "line_and_return_loss_watts": 71878.68417545839
+      },
+      {
+        "station_spacing_m": 1000,
+        "trains": 1,
+        "kind": "SiC",
+        "charging": true,
+        "wire_ohms_per_metre": 0.0025,
+        "position_fraction": null,
+        "lowest_train_volts": 2763.4923650429287,
+        "largest_station_branch_amps": 163.10871376349752,
+        "largest_train_amps": 326.217427526995,
+        "source_watts": 978652.2825809851,
+        "load_watts": 901499.3703147955,
+        "line_and_return_loss_watts": 77152.91226618958
+      },
+      {
+        "station_spacing_m": 1000,
+        "trains": 4,
+        "kind": "GTO",
+        "charging": false,
+        "wire_ohms_per_metre": 0.0025,
+        "position_fraction": null,
+        "lowest_train_volts": 2838.513339536084,
+        "largest_station_branch_amps": 240.9042793409928,
+        "largest_train_amps": 122.00210945153515,
+        "source_watts": 1445425.6760459568,
+        "load_watts": 1385677.2755194094,
+        "line_and_return_loss_watts": 59748.40052654734
+      },
+      {
+        "station_spacing_m": 1000,
+        "trains": 4,
+        "kind": "GTO",
+        "charging": true,
+        "wire_ohms_per_metre": 0.0025,
+        "position_fraction": null,
+        "lowest_train_volts": 2822.287980192179,
+        "largest_station_branch_amps": 265.30132076757144,
+        "largest_train_amps": 134.53531101866636,
+        "source_watts": 1591807.9246054287,
+        "load_watts": 1519402.8438794168,
+        "line_and_return_loss_watts": 72405.08072601189
+      },
+      {
+        "station_spacing_m": 1000,
+        "trains": 4,
+        "kind": "IGBT",
+        "charging": false,
+        "wire_ohms_per_metre": 0.0025,
+        "position_fraction": null,
+        "lowest_train_volts": 2729.3804886057046,
+        "largest_station_branch_amps": 405.72291719014174,
+        "largest_train_amps": 207.33519336617329,
+        "source_watts": 2434337.5031408416,
+        "load_watts": 2265789.3492030334,
+        "line_and_return_loss_watts": 168548.15393780824
+      },
+      {
+        "station_spacing_m": 1000,
+        "trains": 4,
+        "kind": "IGBT",
+        "charging": true,
+        "wire_ohms_per_metre": 0.0025,
+        "position_fraction": null,
+        "lowest_train_volts": 2714.2464960673565,
+        "largest_station_branch_amps": 428.71686393513227,
+        "largest_train_amps": 219.36585158628498,
+        "source_watts": 2572301.1836107937,
+        "load_watts": 2384252.6876147185,
+        "line_and_return_loss_watts": 188048.49599607522
+      },
+      {
+        "station_spacing_m": 1000,
+        "trains": 4,
+        "kind": "SiC",
+        "charging": false,
+        "wire_ohms_per_metre": 0.0025,
+        "position_fraction": null,
+        "lowest_train_volts": 2595.484741368664,
+        "largest_station_branch_amps": 610.3981713627669,
+        "largest_train_amps": 315.548750562115,
+        "source_watts": 3662389.028176597,
+        "load_watts": 3283551.1582560604,
+        "line_and_return_loss_watts": 378837.8699205364
+      },
+      {
+        "station_spacing_m": 1000,
+        "trains": 4,
+        "kind": "SiC",
+        "charging": true,
+        "wire_ohms_per_metre": 0.0025,
+        "position_fraction": null,
+        "lowest_train_volts": 2581.6420773065224,
+        "largest_station_branch_amps": 631.7233889815295,
+        "largest_train_amps": 326.97254258601043,
+        "source_watts": 3790340.333889177,
+        "load_watts": 3384870.636402453,
+        "line_and_return_loss_watts": 405469.69748672424
+      },
+      {
+        "station_spacing_m": 1000,
+        "trains": 8,
+        "kind": "GTO",
+        "charging": false,
+        "wire_ohms_per_metre": 0.0025,
+        "position_fraction": null,
+        "lowest_train_volts": 2701.1782914022865,
+        "largest_station_branch_amps": 467.46282388225956,
+        "largest_train_amps": 122.09561260394634,
+        "source_watts": 2804776.9432935487,
+        "load_watts": 2610577.220008297,
+        "line_and_return_loss_watts": 194199.72328525176
+      },
+      {
+        "station_spacing_m": 1000,
+        "trains": 8,
+        "kind": "GTO",
+        "charging": true,
+        "wire_ohms_per_metre": 0.0025,
+        "position_fraction": null,
+        "lowest_train_volts": 2672.449818436839,
+        "largest_station_branch_amps": 513.2946511753631,
+        "largest_train_amps": 134.6600357658798,
+        "source_watts": 3079767.90705217,
+        "load_watts": 2846175.464731307,
+        "line_and_return_loss_watts": 233592.44232086325
+      },
+      {
+        "station_spacing_m": 1000,
+        "trains": 8,
+        "kind": "IGBT",
+        "charging": false,
+        "wire_ohms_per_metre": 0.0025,
+        "position_fraction": null,
+        "lowest_train_volts": 2512.2427786918647,
+        "largest_station_branch_amps": 772.1569021006319,
+        "largest_train_amps": 207.77818514779915,
+        "source_watts": 4632941.4126037825,
+        "load_watts": 4111566.1891129883,
+        "line_and_return_loss_watts": 521375.2234907942
+      },
+      {
+        "station_spacing_m": 1000,
+        "trains": 8,
+        "kind": "IGBT",
+        "charging": true,
+        "wire_ohms_per_metre": 0.0025,
+        "position_fraction": null,
+        "lowest_train_volts": 2486.820558594876,
+        "largest_station_branch_amps": 813.7777364010719,
+        "largest_train_amps": 219.88795049018995,
+        "source_watts": 4882666.418406423,
+        "load_watts": 4304889.046578884,
+        "line_and_return_loss_watts": 577777.371827539
+      },
+      {
+        "station_spacing_m": 1000,
+        "trains": 8,
+        "kind": "SiC",
+        "charging": false,
+        "wire_ohms_per_metre": 0.0025,
+        "position_fraction": null,
+        "lowest_train_volts": 2293.579332646945,
+        "largest_station_branch_amps": 1135.6062010390683,
+        "largest_train_amps": 317.04390258785537,
+        "source_watts": 6813637.2062344095,
+        "load_watts": 5708847.320115909,
+        "line_and_return_loss_watts": 1104789.8861185005
+      },
+      {
+        "station_spacing_m": 1000,
+        "trains": 8,
+        "kind": "SiC",
+        "charging": true,
+        "wire_ohms_per_metre": 0.0025,
+        "position_fraction": null,
+        "lowest_train_volts": 2271.7561080804494,
+        "largest_station_branch_amps": 1172.6044070302567,
+        "largest_train_amps": 328.6285441951684,
+        "source_watts": 7035626.44218154,
+        "load_watts": 5860226.946302518,
+        "line_and_return_loss_watts": 1175399.4958790215
+      }
+    ]
+  }
+}

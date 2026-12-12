@@ -1,0 +1,76 @@
+{
+  "format": 2,
+  "model": "three_phase_pwm",
+  "pwm_levels": 3,
+  "hz_per_mps": 4.83,
+  "slip_hz": 1,
+  "attack_seconds": 0.04,
+  "release_seconds": 0.1,
+  "slew_hz_per_second": 140,
+  "gain": 0.45,
+  "motor_gain": 0.18,
+  "carrier_gain": 0.1,
+  "sideband_gain": 0.9,
+  "hysteresis_hz": 0.25,
+  "start_hz": 0,
+  "carrier_jitter_hz": 80,
+  "carrier_response_seconds": 0.003,
+  "bands": [
+    {
+      "from_hz": 0,
+      "carrier_hz": 250,
+      "slope": 0,
+      "pulses": 0,
+      "dipolar": 1
+    },
+    {
+      "from_hz": 13,
+      "carrier_hz": 420,
+      "slope": 18.7,
+      "pulses": 0
+    },
+    {
+      "from_hz": 44,
+      "carrier_hz": 1000,
+      "slope": 26.7,
+      "pulses": 0
+    },
+    {
+      "from_hz": 51.5,
+      "carrier_hz": 20,
+      "slope": 0,
+      "pulses": 1
+    }
+  ],
+  "braking_bands": [
+    {
+      "from_hz": 0,
+      "carrier_hz": 250,
+      "slope": 0,
+      "pulses": 0,
+      "dipolar": 1
+    },
+    {
+      "from_hz": 10,
+      "carrier_hz": 420,
+      "slope": 0,
+      "pulses": 0
+    },
+    {
+      "from_hz": 58,
+      "carrier_hz": 420,
+      "slope": 52.7,
+      "pulses": 0
+    },
+    {
+      "from_hz": 69,
+      "carrier_hz": 20,
+      "slope": 0,
+      "pulses": 1
+    }
+  ],
+  "evidence": {
+    "source": "https://vvvfdb.stars.ne.jp/vvvf_data/jrc.html#313",
+    "accuracy": "Measured-pattern acoustic model from JRC_313_Type1_A_1/B_1; annotated carriers are reference values, ramps +/-15%. Dipolar amplitude, spread, speed conversion and modulation are game calibration."
+  }
+}

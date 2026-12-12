@@ -1,0 +1,33 @@
+{
+  "world": "cfs-dispatch-test-0.22.36",
+  "cfs": "0.22.36",
+  "routes": {
+    "main": "本線",
+    "izumi": "いずみ線"
+  },
+  "sections": 51,
+  "patterns": [
+    "izumi",
+    "local",
+    "rapid"
+  ],
+  "single_tracks": [
+    "honsha",
+    "izumi_east",
+    "izumi_west",
+    "nakayama"
+  ],
+  "refuges": 4,
+  "verification": [
+    "801A local: 34 stops, ends true, managed true, derailed false, fuel 20348 mB",
+    "803A rapid: 21 stops, ends true, managed true, derailed false, fuel 16754 mB",
+    "805A local: 35 stops, ends true, managed true, derailed false, fuel 25000 mB",
+    "807A rapid: 20 stops, ends true, managed true, derailed false, fuel 24114 mB",
+    "901B izumi: 25 stops, ends true, managed true, derailed false, fuel 26150 mB",
+    "903B izumi: 25 stops, ends true, managed true, derailed false, fuel 26150 mB",
+    "route 本線: 10 columns, 71 blocks, 30 signals, 18 platforms, 4 trains on the diagram",
+    "route いずみ線: 3 columns, 10 blocks, 4 signals, 4 platforms, 2 trains on the diagram"
+  ],
+  "zip_bytes": 1116604,
+  "sha256": "525f9774187cd507122dc2cbb875731112c6c61482fdffce7a56479dec143cca"
+}
