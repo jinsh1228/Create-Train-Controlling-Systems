@@ -783,5 +783,8 @@
   "subtitle.create_train_controlling_systems.ats_bell": "ATS bell rings",
   "subtitle.create_train_controlling_systems.brake_release": "Train brakes release",
   "subtitle.create_train_controlling_systems.handle": "Driving handle moves",
+  "subtitle.create_train_controlling_systems.rail_joint": "Wheels strike rail joint",
+  "subtitle.create_train_controlling_systems.rail_rolling": "Train rolls along",
+  "subtitle.create_train_controlling_systems.rail_switch": "Wheels cross turnout",
   "subtitle.create_train_controlling_systems.vvvf": "Traction motor and VVVF drive"
 }

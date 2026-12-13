@@ -68,5 +68,93 @@
     "sounds": [
       "create_train_controlling_systems:train/handle/reverser"
     ]
+  },
+  "rail_joint": {
+    "subtitle": "subtitle.create_train_controlling_systems.rail_joint",
+    "sounds": [
+      {
+        "name": "create_train_controlling_systems:train/rail/joint_1",
+        "attenuation_distance": 48,
+        "volume": 1.0
+      },
+      {
+        "name": "create_train_controlling_systems:train/rail/joint_2",
+        "attenuation_distance": 48,
+        "volume": 1.0
+      },
+      {
+        "name": "create_train_controlling_systems:train/rail/joint_3",
+        "attenuation_distance": 48,
+        "volume": 1.0
+      },
+      {
+        "name": "create_train_controlling_systems:train/rail/joint_4",
+        "attenuation_distance": 48,
+        "volume": 1.0
+      }
+    ]
+  },
+  "rail_switch": {
+    "subtitle": "subtitle.create_train_controlling_systems.rail_switch",
+    "sounds": [
+      {
+        "name": "create_train_controlling_systems:train/rail/switch_1",
+        "attenuation_distance": 56,
+        "volume": 1.0
+      },
+      {
+        "name": "create_train_controlling_systems:train/rail/switch_2",
+        "attenuation_distance": 56,
+        "volume": 1.0
+      },
+      {
+        "name": "create_train_controlling_systems:train/rail/switch_3",
+        "attenuation_distance": 56,
+        "volume": 1.0
+      }
+    ]
+  },
+  "rail_frog": {
+    "subtitle": "subtitle.create_train_controlling_systems.rail_switch",
+    "sounds": [
+      {
+        "name": "create_train_controlling_systems:train/rail/frog_1",
+        "attenuation_distance": 56,
+        "volume": 1.0
+      },
+      {
+        "name": "create_train_controlling_systems:train/rail/frog_2",
+        "attenuation_distance": 56,
+        "volume": 1.0
+      }
+    ]
+  },
+  "rail_rolling": {
+    "subtitle": "subtitle.create_train_controlling_systems.rail_rolling",
+    "sounds": [
+      {
+        "name": "create_train_controlling_systems:train/rail/rolling",
+        "attenuation_distance": 64,
+        "volume": 1.0
+      }
+    ]
+  },
+  "rail_rolling_inside": {
+    "sounds": [
+      {
+        "name": "create_train_controlling_systems:train/rail/rolling_inside",
+        "attenuation_distance": 16,
+        "volume": 1.0
+      }
+    ]
+  },
+  "rail_roar": {
+    "sounds": [
+      {
+        "name": "create_train_controlling_systems:train/rail/roar",
+        "attenuation_distance": 64,
+        "volume": 1.0
+      }
+    ]
   }
 }

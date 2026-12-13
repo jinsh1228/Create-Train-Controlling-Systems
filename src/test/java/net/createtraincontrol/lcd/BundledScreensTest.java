@@ -133,7 +133,7 @@ class BundledScreensTest {
         try (var renderer = new NativeRenderer(cache)) {
             for (String train :
                     new String[] {
-                        "null",
+                        // Without a train the welcome screen shows only the CTCS logo, so it has no footer to anchor.
                         "{\"status\":\"travelling\",\"speedKmh\":25,\"nextStation\":{\"name\":\"Foundry\"},\"distanceMeters\":420,\"arrivalSeconds\":62}",
                         "{\"status\":\"at_station\",\"speedKmh\":0,\"currentStation\":{\"name\":\"Central\",\"doors\":{\"side\":\"left\"}},\"departureSeconds\":15}"
                     }) {
@@ -166,11 +166,13 @@ class BundledScreensTest {
         }
         try (var renderer = new NativeRenderer(cache)) {
             String welcome = pages.get("welcome");
-            byte[] wide = renderer.render(NativeRenderer.hash(welcome + "wide"), welcome, "{}", "null", "null", 1024, 256, 1);
+            // A linked train: the header and footer layout (the idle logo screen has neither).
+            String moving = "{\"status\":\"travelling\",\"speedKmh\":25,\"nextStation\":{\"name\":\"Foundry\"},\"distanceMeters\":420,\"arrivalSeconds\":62}";
+            byte[] wide = renderer.render(NativeRenderer.hash(welcome + "wide"), welcome, "{}", moving, "null", 1024, 256, 1);
             // The header reaches the right edge and the footer the lower right corner.
             assertArrayEquals(new byte[]{(byte) 219, (byte) 173, 88, -1}, java.util.Arrays.copyOfRange(wide, 1023 * 4, 1024 * 4));
             assertArrayEquals(new byte[]{30, 51, 53, -1}, java.util.Arrays.copyOfRange(wide, wide.length - 4, wide.length));
-            byte[] tall = renderer.render(NativeRenderer.hash(welcome + "tall"), welcome, "{}", "null", "null", 512, 512, 1);
+            byte[] tall = renderer.render(NativeRenderer.hash(welcome + "tall"), welcome, "{}", moving, "null", 512, 512, 1);
             assertEquals(NativeRenderer.frameBytes(512, 512, 1), tall.length);
             assertArrayEquals(new byte[]{(byte) 219, (byte) 173, 88, -1}, java.util.Arrays.copyOfRange(tall, 511 * 4, 512 * 4));
             // The footer stays at the bottom of the taller panel, with the body colour where it was on a 256 high one.

@@ -31,6 +31,13 @@ public final class CTTrains {
         () -> net.minecraft.sounds.SoundEvent.createVariableRangeEvent(CreateTrainControl.location("vvvf_synth")));
     public static final DeferredHolder<net.minecraft.sounds.SoundEvent, net.minecraft.sounds.SoundEvent> BRAKE_RELEASE = AUDIO.register("brake_release",
         () -> net.minecraft.sounds.SoundEvent.createVariableRangeEvent(CreateTrainControl.location("brake_release")));
+    /** Rail joint, turnout and rolling sounds made by tools/generate_rail_audio.py; played by RailSounds and CarriageRailSoundMixin. */
+    public static final DeferredHolder<net.minecraft.sounds.SoundEvent, net.minecraft.sounds.SoundEvent> RAIL_JOINT = rail("rail_joint");
+    public static final DeferredHolder<net.minecraft.sounds.SoundEvent, net.minecraft.sounds.SoundEvent> RAIL_SWITCH = rail("rail_switch");
+    public static final DeferredHolder<net.minecraft.sounds.SoundEvent, net.minecraft.sounds.SoundEvent> RAIL_FROG = rail("rail_frog");
+    public static final DeferredHolder<net.minecraft.sounds.SoundEvent, net.minecraft.sounds.SoundEvent> RAIL_ROLLING = rail("rail_rolling");
+    public static final DeferredHolder<net.minecraft.sounds.SoundEvent, net.minecraft.sounds.SoundEvent> RAIL_ROLLING_INSIDE = rail("rail_rolling_inside");
+    public static final DeferredHolder<net.minecraft.sounds.SoundEvent, net.minecraft.sounds.SoundEvent> RAIL_ROAR = rail("rail_roar");
     /** One stroke of the cab bell, rung for the driver when ATS applies or lets go of the brake. */
     public static final DeferredHolder<net.minecraft.sounds.SoundEvent, net.minecraft.sounds.SoundEvent> ATS_BELL = AUDIO.register("ats_bell",
         () -> net.minecraft.sounds.SoundEvent.createVariableRangeEvent(CreateTrainControl.location("ats_bell")));
@@ -126,5 +133,9 @@ public final class CTTrains {
     private static void capabilities(RegisterCapabilitiesEvent event) {
         event.registerBlockEntity(Capabilities.FluidHandler.BLOCK, CTBlocks.UNDERFLOOR_ENTITY.get(), (be, side) ->
             be.getBlockState().is(CTBlocks.UNDERFLOOR_TANK.get()) && side != Direction.UP ? be.tank() : null);
+    }
+
+    private static DeferredHolder<net.minecraft.sounds.SoundEvent, net.minecraft.sounds.SoundEvent> rail(String name) {
+        return AUDIO.register(name, () -> net.minecraft.sounds.SoundEvent.createVariableRangeEvent(CreateTrainControl.location(name)));
     }
 }

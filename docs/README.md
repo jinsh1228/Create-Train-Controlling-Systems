@@ -21,7 +21,7 @@ Create: Train Controlling Systems（CTCS）の操作、製法、設定値を機�
 | 空気ブレーキの元空気とコンプレッサー | [床下コンプレッサー](train-air-brake.md) |
 | 車内案内・発車標・時刻表の方面と行先 | [列車用LCD](train-lcd.md) · [駅の発車標](train-lcd/departure-boards.md) · [時刻表の設定](train-lcd.md#時刻表での方面と行先) |
 | HTML画面の制作と配布 | [画面の開発](train-lcd/development.md) · [描画構成](train-lcd/architecture.md) · [Web API](train-lcd/web-api.md) · [サーバー画面](train-lcd/server-designs.md) |
-| VVVF設定・試聴・利用条件 | [音響仕様](train-vvvf-synthesis.md) · [試聴](audio/README.md) · [帰属](third-party-vvvf.md) |
+| VVVF設定・走行音・試聴・利用条件 | [音響仕様](train-vvvf-synthesis.md) · [走行音・ジョイント音](train-vvvf-synthesis.md#走行音ジョイント音分岐器の通過音) · [試聴](audio/README.md) · [帰属](third-party-vvvf.md) |
 | 架線に黒い面が出る | [描画対策](archive/railway.md#cee-wire-rendering-fix-016) |
 
 
