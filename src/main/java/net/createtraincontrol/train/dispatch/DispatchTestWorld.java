@@ -693,8 +693,10 @@ public final class DispatchTestWorld {
                 if (!RackStructure.placeCabinet(level, room.rack(), Direction.SOUTH, player)) {
                     throw new IllegalStateException("No room for the server rack at " + room.rack());
                 }
+                // CFS 1.0.8: every cluster carries the CPU design it was made from; the learning design stands in here.
+                var chip = net.createfrontier.cpu.CpuChip.of(net.createfrontier.cpu.CpuDesign.tutorial(), false);
                 for (int tray = 0; tray < RackStructure.CAPACITY; tray++) {
-                    RackStructure.addCluster(level, room.rack(), Direction.SOUTH, player, true);
+                    RackStructure.addCluster(level, room.rack(), Direction.SOUTH, player, true, chip);
                 }
                 var monitorFeed = board(level, room.monitor(), room.monitorWidth(), room.monitorHeight());
                 var controlFeed = board(level, room.control(), room.controlWidth(), room.controlHeight());
