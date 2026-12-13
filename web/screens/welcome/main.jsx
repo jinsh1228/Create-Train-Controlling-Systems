@@ -1,4 +1,5 @@
 import { mount, useLcd, formatDistance, formatDuration } from '@trainlcd/sdk';
+import logo from './logo.png';
 import './style.css';
 
 function Display() {
@@ -12,6 +13,10 @@ function Display() {
     : train.status === 'waiting_signal' ? '信号待ち / Waiting for signal'
     : atStation ? `発車まで ${formatDuration(train.departureSeconds)}`
     : `${formatDistance(train.distanceMeters)}  ·  到着まで 約 ${formatDuration(train.arrivalSeconds)}`;
+  // Not on a train yet: the CTCS logo and the hint, instead of a station.
+  if (!train) return <>
+    <main class="idle"><img class="logo" src={logo} alt="Create: Train Controlling Systems" /><div class="detail">{detail}</div></main>
+  </>;
   return <>
     <header><strong>{train?.service?.name || data.service || 'LOCAL'}</strong><span>{train?.name || 'CREATE RAILWAY'}</span></header>
     <main><div class="label">{label}</div><h1>{title}</h1><div class="detail">{detail}</div></main>
