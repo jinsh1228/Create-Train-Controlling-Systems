@@ -711,6 +711,9 @@ public final class DispatchTestWorld {
             var route = RailServices.routes().stream().filter(candidate -> candidate.name().equals(room.route().equals("main") ? "本線" : "いずみ線"))
                 .findFirst().orElse(null);
             var computer = (ControlComputerEntity) level.getBlockEntity(terminal);
+            if (!computer.powerRequested()) {
+                computer.bootNow();  // CFS 1.0.5 racks never start on their own (D21).
+            }
             if (line == null || route == null || !computer.powered()) {
                 if (level.getGameTime() % 200 == 0) {
                     LogUtils.getLogger().info("DISPATCH TEST WORLD waiting for room {}: line={}, routes={}, rack={}, powered={}", room.route(),

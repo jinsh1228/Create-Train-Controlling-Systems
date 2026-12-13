@@ -166,6 +166,92 @@ public final class DispatchGameTests {
         helper.succeed();
     }
 
+    /** ⑮ (CFS computer platform, D19・D24): a stopped computer holds every train, and starting it again releases none of them. */
+    @GameTest(template = "test_empty")
+    public static void aStoppedComputerHoldsEveryTrainUntilTheOperatorReleasesThem(GameTestHelper helper) {
+        var level = helper.getLevel();
+        var server = level.getServer();
+        var graph = new TrackGraph();
+        Vec3 origin = Vec3.atCenterOf(helper.absolutePos(new BlockPos(2, 2, 2)));
+        var first = new TrackNodeLocation.DiscoveredLocation(level, origin)
+            .withNormal(new Vec3(0, 1, 0)).materialA(TrackMaterial.ANDESITE);
+        var last = new TrackNodeLocation.DiscoveredLocation(level, origin.add(0, 0, 10))
+            .withNormal(new Vec3(0, 1, 0)).materialA(TrackMaterial.ANDESITE);
+        graph.createNodeIfAbsent(first);
+        graph.createNodeIfAbsent(last);
+        graph.connectNodes(level, first, last, null);
+        var station = EdgePointType.STATION.create();
+        station.setId(UUID.randomUUID());
+        station.setLocation(Couple.create(first, last), 3);
+        graph.addPoint(EdgePointType.STATION, station);
+        station.blockEntityDimension = level.dimension();
+
+        var player = net.neoforged.neoforge.common.util.FakePlayerFactory.getMinecraft(level);
+        var computer = net.createfrontier.gametest.ComputerFixtures.rack(helper, new BlockPos(4, 2, 3), Direction.SOUTH, player);
+        computer.tick();
+        var console = DispatchConsole.of(computer);
+        var line = console.line();
+        helper.assertTrue(line != null && line.powered, "The running rack keeps its railway line");
+        line.route = UUID.randomUUID();
+        line.enabled = true;
+
+        Train[] trains = new Train[2];
+        for (int i = 0; i < trains.length; i++) {
+            var train = new Train(UUID.randomUUID(), player.getUUID(), graph, List.of(), List.of(), false, 0);
+            train.currentStation = station.id;
+            var schedule = new Schedule();
+            schedule.cyclic = true;
+            var instruction = new ChangeTitleInstruction();
+            instruction.getData().putString("Text", "Departing");
+            schedule.entries.add(new ScheduleEntry(instruction, List.of()));
+            train.runtime.setSchedule(schedule, false);
+            trains[i] = train;
+        }
+        var started = new ServerStartedEvent(server);
+        var data = DispatchData.get(server);
+        try {
+            computer.stop(net.createfrontier.api.computer.ComputerPower.Stop.SHUTDOWN);
+            helper.assertTrue(line.stopped && !line.powered, "A shutdown holds the whole line (D19)");
+            // The dispatcher adds every train of the route to the held line on its next pass; the test has no navigator.
+            for (var train : trains) line.suspended.add(train.id);
+            LineDispatch.started(started);
+            for (var train : trains) {
+                train.runtime.tick(level);
+                helper.assertTrue(train.runtime.currentEntry == 0 && train.getCurrentStation() == station,
+                    "Every train stays at its platform while the computer is off");
+            }
+            computer.bootNow();
+            computer.setVoltageSquared(14400);
+            computer.tick();
+            helper.assertTrue(line.powered && line.stopped, "Starting the computer again releases no train (D24)");
+            LineDispatch.started(started);
+            for (var train : trains) {
+                train.runtime.tick(level);
+                helper.assertTrue(train.runtime.currentEntry == 0, "A started computer keeps every train held until the operator releases it");
+            }
+            console.toggleHold(trains[0].id);
+            helper.assertTrue(!line.holds(trains[0].id) && line.holds(trains[1].id), "Resume train releases that train alone");
+            LineDispatch.started(started);
+            trains[0].runtime.tick(level);
+            trains[1].runtime.tick(level);
+            helper.assertTrue(trains[0].runtime.currentEntry == 1 && trains[1].runtime.currentEntry == 0,
+                "The released train departs and the other stays held");
+            var restored = DispatchData.load(data.save(new CompoundTag(), level.registryAccess()), level.registryAccess());
+            var reloaded = restored.lines.get(line.computer);
+            helper.assertTrue(reloaded != null && reloaded.stopped && !reloaded.holds(trains[0].id) && reloaded.holds(trains[1].id),
+                "A reload keeps the line held and the train released");
+            computer.stop(net.createfrontier.api.computer.ComputerPower.Stop.OUTAGE);
+            helper.assertTrue(line.holds(trains[0].id), "Another stop holds the released train again");
+            computer.bootNow();
+            console.releaseLine();
+            helper.assertTrue(!line.holds(trains[0].id) && !line.holds(trains[1].id), "Resume line releases every train");
+        } finally {
+            data.lines.remove(line.computer);
+            LineDispatch.started(started);
+        }
+        helper.succeed();
+    }
+
     @GameTest(template = "test_empty")
     public static void removingACopyBeforeItsFirstTickKeepsTheOriginalDispatchSettings(GameTestHelper helper) {
         var level = helper.getLevel();

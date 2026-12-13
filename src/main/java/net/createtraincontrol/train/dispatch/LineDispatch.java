@@ -544,7 +544,7 @@ public final class LineDispatch {
             UUID id = member.train().trainId();
             var group = headways(member);
             headways.put(id, group);
-            if (line.stopped || line.held.contains(member.train().trainId()) || !member.train().liveState().isOperating()) {
+            if (line.holds(member.train().trainId()) || !member.train().liveState().isOperating()) {
                 continue;
             }
             for (Call call : member.calls()) {
@@ -572,11 +572,11 @@ public final class LineDispatch {
                 int override = line.dwellOverride(call);
                 dwell.put(call.key(), physical && override < 0 ? RailServices.dwell(id, line.defaultDwell) : line.dwellFor(call));
             });
-            if (line.stopped && line.suspended.add(id)) {
+            if (line.stopped && !line.released.contains(id) && line.suspended.add(id)) {
                 saved.setDirty();
             }
             controls.put(id, new Directive(line.computer, line.owner, line.route, line.dimension, line.admin, line.powered,
-                line.stopped || line.held.contains(id), (physical ? RailServices.interval(id, line.interval) : line.interval) * TICKS,
+                line.holds(id), (physical ? RailServices.interval(id, line.interval) : line.interval) * TICKS,
                 physical ? RailServices.dwell(id, line.defaultDwell) : line.defaultDwell,
                 Map.copyOf(dwell), Map.copyOf(calls), headways.get(id), now, tick, future, physical ? RailServices.tripStamp(id) : null));
         }
@@ -731,7 +731,7 @@ public final class LineDispatch {
             return "unknown";
         }
         LiveTrainState state = train.liveState();
-        if (line.enabled && (line.stopped || line.held.contains(train.trainId()))) {
+        if (line.enabled && line.holds(train.trainId())) {
             if (visit != null && visit.holding == HoldState.STOPPED) {
                 return "held";
             }

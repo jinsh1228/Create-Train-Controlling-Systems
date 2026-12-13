@@ -159,7 +159,7 @@ public final class DispatchPlans extends SavedData {
                 var operating = dispatch.lines.get(key.computer());
                 var single = DispatchTracks.singleSections(key, plan.stops().get(Math.floorMod(stop - 1, plan.stops().size())), plan.stops().get(stop));
                 boolean active = plan.route().equals(line.route) && mayLink(line, operating) && key.route().equals(operating.route)
-                    && operating.powered && operating.enabled && !operating.stopped && !operating.held.contains(train)
+                    && operating.powered && operating.enabled && !operating.holds(train)
                     && (target == null || operating.admin || operating.owner.equals(target.owner));
                 next.put(train, new Binding(plan, key, line.dimension, active, compiled, stop, plan.stops().stream().map(DispatchTracks::stationName).toList(),
                     single.isEmpty() ? "" : RailServices.authoredStatus(train, single)));

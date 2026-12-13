@@ -37,6 +37,8 @@ final class DispatchData extends SavedData {
         final Map<String, Integer> dwell = new HashMap<>();
         final Set<UUID> held = new HashSet<>();
         final Set<UUID> suspended = new HashSet<>();
+        /** Trains released one by one while the whole line is held (D24); cleared when the whole line is released. */
+        final Set<UUID> released = new HashSet<>();
         final Set<UUID> closedBlocks = new HashSet<>();
 
         Line(UUID computer, UUID owner, String dimension, BlockPos pos) {
@@ -44,6 +46,11 @@ final class DispatchData extends SavedData {
             this.owner = owner;
             this.dimension = dimension;
             this.pos = pos.immutable();
+        }
+
+        /** Whether the train is held, by the whole line (less the trains released one by one) or on its own. */
+        boolean holds(UUID train) {
+            return stopped && !released.contains(train) || held.contains(train);
         }
 
         int dwellOverride(LineDispatch.Call call) {
@@ -109,6 +116,11 @@ final class DispatchData extends SavedData {
                     line.suspended.add(train.getUUID("Id"));
                 }
             }
+            for (Tag element : tag.getList("Released", Tag.TAG_COMPOUND)) {
+                if (line.stopped && element instanceof CompoundTag train && train.hasUUID("Id")) {
+                    line.released.add(train.getUUID("Id"));
+                }
+            }
             for (Tag element : tag.getList("ClosedBlocks", Tag.TAG_COMPOUND)) {
                 if (element instanceof CompoundTag block && block.hasUUID("Id") && line.closedBlocks.size() < 256) {
                     line.closedBlocks.add(block.getUUID("Id"));
@@ -153,6 +165,13 @@ final class DispatchData extends SavedData {
                 suspended.add(train);
             }
             tag.put("Suspended", suspended);
+            ListTag released = new ListTag();
+            for (UUID id : line.released) {
+                CompoundTag train = new CompoundTag();
+                train.putUUID("Id", id);
+                released.add(train);
+            }
+            tag.put("Released", released);
             ListTag closed = new ListTag();
             for (UUID id : line.closedBlocks) {
                 var block = new CompoundTag();

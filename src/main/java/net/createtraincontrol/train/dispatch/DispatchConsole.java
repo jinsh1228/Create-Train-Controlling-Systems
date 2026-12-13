@@ -47,6 +47,11 @@ public final class DispatchConsole {
         }
 
         @Override
+        public void stopped(ControlComputerEntity computer, net.createfrontier.api.computer.ComputerPower.Stop reason) {
+            of(computer).holdAll();
+        }
+
+        @Override
         public void removed(ControlComputerEntity computer, boolean moved) {
             of(computer).removed();
         }
@@ -90,6 +95,53 @@ public final class DispatchConsole {
         if (!line.closedBlocks.isEmpty() && computer.getLevel() instanceof ServerLevel server) {
             LineDispatch.publishClosures(DispatchData.get(server.getServer()));
         }
+    }
+
+    /**
+     * A stopped computer holds every train of its line where it is (D19). The trains stay held after the computer starts again, until
+     * the operator releases the whole line or one train at a time in the operation app (D24).
+     */
+    private void holdAll() {
+        if (line == null || !line.enabled || line.route == null || !(computer.getLevel() instanceof ServerLevel server)) {
+            return;
+        }
+        line.stopped = true;
+        line.released.clear();
+        var view = LineDispatch.views.get(line.route);
+        if (view != null) {
+            view.trains().stream().filter(member -> !member.calls().isEmpty() && LineDispatch.belongs(line, member.train()))
+                .filter(member -> !RailServices.physical(line.route) || RailServices.mayControl(member.train().trainId(), line.route)
+                    || DispatchPlans.belongs(member.train().trainId(), line))
+                .forEach(member -> line.suspended.add(member.train().trainId()));
+        }
+        confirmPlayer = null;
+        DispatchData.get(server.getServer()).setDirty();
+    }
+
+    /** "Resume line": releases every train the line holds, including those held when the computer stopped (D24). */
+    void releaseLine() {
+        line.stopped = false;
+        line.suspended.clear();
+        line.released.clear();
+    }
+
+    /** "Hold train" / "Resume train" for one train. While the whole line is held, it releases or holds that train alone (D24). */
+    void toggleHold(UUID id) {
+        if (line.stopped && !line.held.contains(id)) {
+            if (line.released.remove(id)) {
+                line.suspended.add(id);
+            } else {
+                line.released.add(id);
+                line.suspended.remove(id);
+            }
+        } else if (!line.held.remove(id) && (!RailServices.physical(line.route) || RailServices.mayControl(id, line.route)
+                || DispatchPlans.belongs(id, line))) {
+            line.held.add(id);
+        }
+    }
+
+    DispatchData.Line line() {
+        return line;
     }
 
     private void removed() {
@@ -182,7 +234,7 @@ public final class DispatchConsole {
             var protection = coordinates.isEmpty() ? DispatchPanel.Protection.NONE : LineDispatch.protection(id, computer.getLevel().getGameTime());
             trains.add(new DispatchPanel.Train(destination, map, LineDispatch.status(line, member, protection), coordinates,
                 (int) Math.round(Math.abs(position.speed()) * 72), stop == null ? "" : stop.label(), atStation,
-                eta, delay, line.enabled && line.held.contains(id), !member.calls().isEmpty() && LineDispatch.belongs(line, info),
+                eta, delay, line.enabled && line.holds(id), !member.calls().isEmpty() && LineDispatch.belongs(line, info),
                 member == selected, protection, Math.clamp(info.carriageCount(), 0, 99), run, trainName(info)));
         }
         String status = !line.powered ? "offline" : route == null ? "choose" : !line.enabled ? "monitor"
@@ -350,6 +402,7 @@ public final class DispatchConsole {
                 line.dwell.clear();
                 line.held.clear();
                 line.suspended.clear();
+                line.released.clear();
                 line.closedBlocks.clear();
                 LineDispatch.publishClosures(data);
                 clearSelection();
@@ -386,7 +439,7 @@ public final class DispatchConsole {
                                 || DispatchPlans.belongs(member.train().trainId(), line))
                             .forEach(member -> line.suspended.add(member.train().trainId()));
                     } else {
-                        line.suspended.clear();
+                        releaseLine();
                     }
                     confirmPlayer = null;
                 } else {
@@ -450,11 +503,7 @@ public final class DispatchConsole {
                 if (selected == null || !line.enabled || !LineDispatch.belongs(line, selected.train()) || selected.calls().isEmpty()) {
                     return;
                 }
-                UUID id = selected.train().trainId();
-                if (!line.held.remove(id) && (!RailServices.physical(line.route) || RailServices.mayControl(id, line.route)
-                        || DispatchPlans.belongs(id, line))) {
-                    line.held.add(id);
-                }
+                toggleHold(selected.train().trainId());
                 confirmPlayer = null;
             }
             case LINE_DWELL_DOWN, LINE_DWELL_UP -> line.defaultDwell = Math.clamp(
