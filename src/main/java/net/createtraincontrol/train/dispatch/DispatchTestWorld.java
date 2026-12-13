@@ -20,8 +20,6 @@ import com.mojang.logging.LogUtils;
 import com.simibubi.create.AllBlocks;
 import com.simibubi.create.content.contraptions.glue.SuperGlueEntity;
 import com.simibubi.create.content.processing.burner.BlazeBurnerBlock;
-import com.simibubi.create.content.redstone.displayLink.DisplayLinkBlock;
-import com.simibubi.create.content.redstone.displayLink.DisplayLinkBlockEntity;
 import com.simibubi.create.content.trains.entity.Train;
 import com.simibubi.create.content.trains.schedule.Schedule;
 import com.simibubi.create.content.trains.schedule.ScheduleEntry;
@@ -44,7 +42,6 @@ import net.createfrontier.displayboard.ComputerApp;
 import net.createfrontier.displayboard.DisplayBoardBlock;
 import net.createfrontier.displayboard.DisplayBoardBlockEntity;
 import net.createfrontier.registry.FSBlocks;
-import net.createfrontier.registry.FSDisplays;
 import net.createmod.catnip.data.Couple;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -704,8 +701,8 @@ public final class DispatchTestWorld {
                 power(level, terminal, terminal.east(2), 120);
                 power(level, monitorFeed, monitorFeed.north(2), 120);
                 power(level, controlFeed, controlFeed.north(2), 120);
-                link(level, terminal.north(), Direction.NORTH, room.monitor());
-                link(level, terminal.east(), Direction.EAST, room.control());
+                register(level, terminal, room.monitor());
+                register(level, terminal, room.control());
                 sign(level, room.rack().south(3).east(3), room.route().equals("main") ? "本線" : "いずみ線", "運行管理", "在線モニタ（左）", "運行操作盤（右）");
                 ready = false;
                 continue;
@@ -729,7 +726,7 @@ public final class DispatchTestWorld {
             line.interval = 150;
             line.defaultDwell = 20;
             data.setDirty();
-            // A board returns to its desktop when its Display Link first binds, so keep opening the app until it shows.
+            // A board returns to its desktop when it is first registered, so keep opening the app until it shows.
             ready &= open(level, room.monitor(), RailDesktopApps.MONITOR) & open(level, room.control(), RailDesktopApps.CONTROL);
         }
         if (ready) {
@@ -772,12 +769,15 @@ public final class DispatchTestWorld {
         }
     }
 
-    private static void link(ServerLevel level, BlockPos pos, Direction facing, BlockPos board) {
-        level.setBlock(pos, AllBlocks.DISPLAY_LINK.getDefaultState().setValue(DisplayLinkBlock.FACING, facing), 3);
-        var link = (DisplayLinkBlockEntity) level.getBlockEntity(pos);
-        link.target(board);
-        link.activeSource = FSDisplays.CONTROL_COMPUTER.get();
-        link.setChanged();
+    /** Registers a board with the rack as the info link tool does (CFS 1.0.3 and later; Display Links no longer connect screens). */
+    private static void register(ServerLevel level, BlockPos terminal, BlockPos board) {
+        if (level.getBlockEntity(terminal) instanceof ControlComputerEntity computer
+                && level.getBlockEntity(board) instanceof DisplayBoardBlockEntity panel) {
+            var controller = panel.controller() == null ? panel : panel.controller();
+            if (!controller.registerWith(computer)) {
+                throw new IllegalStateException("The dispatch room board at " + board + " could not be registered");
+            }
+        }
     }
 
     private static boolean open(ServerLevel level, BlockPos root, ComputerApp app) {
