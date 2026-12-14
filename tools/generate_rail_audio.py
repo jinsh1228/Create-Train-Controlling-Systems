@@ -115,17 +115,13 @@ def loop(seed, seconds, shape):
 
 
 def rolling_shape(noise, rng):
-    """Rolling noise. Under 200 Hz a plain rumble; above it the wheel and rail ring at their own modes, driven by a
-    stream of small contact events from the running surface roughness. Plain filtered noise up there is what sounded
-    like TV static. The band levels are then matched to the recordings (BED)."""
-    n = noise.size
-    t = np.arange(n) / RATE
-    rumble = lowpass(noise, 160, 4)
-    excite = band(rng.standard_normal(n), 150, 5000) * grains(rng, n, 220, .0025, .2)
-    ring = modes(rng, n, scatter(rng, 180, 4500, 28, (6, 30)), floor=.35, excite=excite)
+    t = np.arange(noise.size) / RATE
+    rumble = lowpass(noise, 140, 4) * 2.2
+    roll = band(noise, 160, 700) * 1.4
+    rough = band(noise, 700, 2200) * .35
     # Slow swell from wheel out-of-roundness and sleeper spacing, so the loop is not flat.
     swell = 1 + .18 * np.sin(2 * np.pi * 1.3 * t + rng.uniform(0, 6)) + .1 * np.sin(2 * np.pi * 3.7 * t)
-    return (1.4 * unit(rumble) + unit(ring) + .25 * unit(excite)) * swell
+    return (rumble + roll + rough) * swell
 
 
 def inside_shape(noise, rng):
@@ -137,13 +133,10 @@ def inside_shape(noise, rng):
 
 
 def roar_shape(noise, rng):
-    """High-speed wheel roar: the same ringing as rolling, driven harder and faster, over a low rumble."""
-    n = noise.size
-    t = np.arange(n) / RATE
-    excite = band(rng.standard_normal(n), 300, 6000) * grains(rng, n, 400, .002, .25)
-    ring = modes(rng, n, scatter(rng, 350, 5000, 28, (8, 35)), floor=.35, excite=excite)
+    t = np.arange(noise.size) / RATE
+    roar = band(noise, 400, 1800) * 1.0 + band(noise, 1800, 4200) * .3 + lowpass(noise, 200) * 1.2
     swell = 1 + .15 * np.sin(2 * np.pi * 2.1 * t + rng.uniform(0, 6))
-    return (unit(ring) + .3 * unit(excite) + .8 * unit(lowpass(noise, 200))) * swell
+    return roar * swell
 
 
 def unit(x):
@@ -173,12 +166,11 @@ def shaped(noise, curve):
     return np.fft.irfft(spectrum * 10 ** (np.interp(freq, f, db) / 20), noise.size)
 
 
-def modes(rng, n, table, floor=0.0, excite=None):
-    """Ringing steel: narrow resonances (centre Hz, width Hz, level) driven by excite (white noise by default),
-    each swelling and fading on its own over seconds. Narrow bands rather than sines, so it rings like metal
-    instead of beeping."""
+def modes(rng, n, table, floor=0.0):
+    """Ringing steel: narrow noise bands (centre Hz, width Hz, level), each swelling and fading on its own over
+    seconds. Narrow noise rather than sines, so it rings like metal instead of beeping."""
     out = np.zeros(n)
-    excite = rng.standard_normal(n) if excite is None else excite
+    excite = rng.standard_normal(n)
     for f, width, level in table:
         b, a = signal.iirpeak(f, f / width, fs=RATE)
         swell = np.clip(slow(rng, n, .4) * .6 + .2, floor, None) ** 1.5
@@ -191,41 +183,25 @@ def wander(rng, n, db, cut=.8):
     return 10 ** (db * np.clip(slow(rng, n, cut), -2, 2) / 20) * (1 + .1 * slow(rng, n, 4))
 
 
-def grains(rng, n, rate, decay, floor):
-    """Contact roughness as a train of micro slips: rate random events per second, each a burst decaying over
-    decay seconds, over a small floor. Steady noise sounds like TV static; real rubbing is a stream of events."""
-    hits = np.zeros(n)
-    at = rng.integers(0, n, round(rate * n / RATE))
-    np.add.at(hits, at, rng.exponential(1, at.size))
-    kernel = np.exp(-np.arange(round(RATE * decay * 5)) / (RATE * decay))
-    env = np.fft.irfft(np.fft.rfft(hits) * np.fft.rfft(kernel, n), n)
-    return floor + env / np.mean(env)
-
-
-def scatter(rng, low, high, count, width):
-    """Inharmonic mode frequencies spread between low and high: (centre, width, level), denser and stronger low."""
-    f = np.exp(np.sort(rng.uniform(np.log(low), np.log(high), count)))
-    return [(c, rng.uniform(*width), rng.uniform(.5, 1) * (low / c) ** .3) for c in f]
-
-
 def flange_shape(noise, rng):
-    """Curve noise: the flange grinding on the rail gauge face. Micro slips excite many narrow wheel and rail
-    modes, which ring for tens of milliseconds between them; the energy sits in those rings, not in a steady hiss.
-    A few strong wheel modes swell into squeal over seconds."""
+    """Curve noise: the flange grinding on the rail gauge face. A broad hiss with narrow wheel modes ringing in it,
+    each swelling and fading over seconds, and a rough scrape at 1.2-5 kHz that comes and goes."""
     n = noise.size
-    excite = shaped(noise, FLANGE) * grains(rng, n, 70, .004, .1)
-    grind = modes(rng, n, scatter(rng, 1200, 9000, 22, (6, 25)), floor=.3, excite=excite)
-    squeal = modes(rng, n, [(rng.uniform(2350, 2450), 12, .8), (rng.uniform(3350, 3500), 14, .7),
-                            (rng.uniform(4800, 5000), 16, .45), (rng.uniform(6250, 6450), 18, .3)])
-    return (unit(grind) + .7 * unit(squeal) + .2 * unit(excite)) * wander(rng, n, 4)
+    hiss = unit(shaped(noise, FLANGE))
+    ring = modes(rng, n, [(rng.uniform(2350, 2450), 15, .8), (rng.uniform(3350, 3500), 18, .7),
+                          (rng.uniform(4800, 5000), 20, .5), (rng.uniform(6250, 6450), 20, .35),
+                          (rng.uniform(7150, 7350), 20, .25)])
+    scrape = unit(band(rng.standard_normal(n), 900, 4000)) * (.35 + np.clip(slow(rng, n, .5) - .2, 0, None))
+    return (hiss + ring + .6 * scrape) * wander(rng, n, 4)
 
 
 def brake_shape(noise, rng):
-    """Brake shoes on the wheel tread: a fast stream of rough slips ringing the shoe and wheel modes."""
+    """Brake shoes on the wheel tread: a rough rush with faint shoe and wheel modes ringing in it."""
     n = noise.size
-    excite = shaped(noise, BRAKE) * grains(rng, n, 140, .003, .15)
-    ring = modes(rng, n, scatter(rng, 600, 5000, 14, (10, 35)), floor=.3, excite=excite)
-    return (unit(ring) + .35 * unit(excite)) * wander(rng, n, 3, 1.5)
+    rush = unit(shaped(noise, BRAKE))
+    ring = modes(rng, n, [(rng.uniform(900, 960), 12, .25), (rng.uniform(1600, 1700), 15, .25),
+                          (rng.uniform(2600, 2700), 18, .2), (rng.uniform(3300, 3400), 20, .15)])
+    return (rush + ring) * wander(rng, n, 3, 1.5)
 
 
 def brake_squeal_shape(noise, rng):
@@ -234,8 +210,7 @@ def brake_squeal_shape(noise, rng):
     n = noise.size
     f0 = rng.uniform(2100, 2300)
     ring = modes(rng, n, [(f0, 10, 1.6), (f0 * 1.58, 14, .45), (f0 * 2.71, 18, .35), (f0 * .62, 10, .3)], floor=.5)
-    excite = shaped(noise, BRAKE) * grains(rng, n, 140, .003, .15)
-    return (ring + .35 * unit(excite)) * wander(rng, n, 3)
+    return (ring + .35 * unit(shaped(noise, BRAKE))) * wander(rng, n, 3)
 
 
 def normalize(x, peak=.89, drive=1.3):
