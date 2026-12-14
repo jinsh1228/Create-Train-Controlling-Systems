@@ -146,7 +146,8 @@ public final class CarriageNoise {
             }
             follow();
             volume += (target - volume) * .15f;
-            pitch += (targetPitch - pitch) * .2f;
+            float doppler = Doppler.heard(entity.position(), entity.position().subtract(entity.getPrevPositionVec()));
+            pitch += (targetPitch * doppler - pitch) * .5f;
             // Stop after two silent seconds; CarriageNoise starts a new loop when the sound comes back.
             quiet = target < .01f && volume < .01f ? quiet + 1 : 0;
             if (quiet > 40) {

@@ -47,7 +47,7 @@ public final class RailSounds {
     private RailSounds() {
     }
 
-    private record Hit(long due, Vec3 at, SoundEvent sound, float volume, float pitch) {
+    private record Hit(long due, Vec3 at, Vec3 motion, SoundEvent sound, float volume, float pitch, boolean inside) {
     }
 
     /** A carriage's four wheel points: their last track edge, and their distance behind the train's front. */
@@ -122,7 +122,7 @@ public final class RailSounds {
         double position = odometer - wheels.behind[index];
         if (moved >= MIN_MOVE) {
             for (double past : RailJoints.crossed(wheels.last[index], position)) {
-                queue(at, CTTrains.RAIL_JOINT.get(), past, moved, inside, 1);
+                queue(at, motion, CTTrains.RAIL_JOINT.get(), past, inside, 1);
             }
         }
         wheels.last[index] = position;
@@ -143,23 +143,25 @@ public final class RailSounds {
         }
         double past = Math.abs(point.position - (entry == point.node1 ? 0 : point.edge.getLength()));
         Vec3 heading = motion.normalize();
-        queue(at, CTTrains.RAIL_SWITCH.get(), past, moved, inside, 1.1f);
-        queue(at.add(heading.scale(HEEL - past)), CTTrains.RAIL_JOINT.get(), past - HEEL, moved, inside, 1);
-        queue(at.add(heading.scale(FROG - past)), CTTrains.RAIL_FROG.get(), past - FROG, moved, inside, 1);
+        queue(at, motion, CTTrains.RAIL_SWITCH.get(), past, inside, 1.1f);
+        queue(at.add(heading.scale(HEEL - past)), motion, CTTrains.RAIL_JOINT.get(), past - HEEL, inside, 1);
+        queue(at.add(heading.scale(FROG - past)), motion, CTTrains.RAIL_FROG.get(), past - FROG, inside, 1);
     }
 
     /** {@code past} is how far the wheel already is beyond the spot; negative for a spot still ahead. */
-    private static void queue(Vec3 at, SoundEvent sound, double past, double moved, boolean inside, float gain) {
+    private static void queue(Vec3 at, Vec3 motion, SoundEvent sound, double past, boolean inside, float gain) {
+        double moved = motion.length();
         double delayTicks = 1 - past / moved;
         if (delayTicks > 120 || QUEUE.size() >= MAX_QUEUE) {
             return;
         }
         double mps = moved * 20;
         // Recorded joints stand a few to 15 dB over the rolling noise; louder hits read as separate drum beats.
-        float volume = (float) Mth.clamp(.3 + mps / 30, .3, .9) * gain * (inside ? .8f : 1);
-        float pitch = (float) (.9 + .1 * Math.min(1, mps / 25)) * (.97f + .06f * RANDOM.nextFloat());
+        // Inside, the strike comes up through the bogie and floor: louder, and heavier (lower) than heard trackside.
+        float volume = inside ? (float) Mth.clamp(.55 + mps / 25, .55, 1) * gain : (float) Mth.clamp(.3 + mps / 30, .3, .9) * gain;
+        float pitch = (float) (.9 + .1 * Math.min(1, mps / 25)) * (.97f + .06f * RANDOM.nextFloat()) * (inside ? .82f : 1);
         long due = System.nanoTime() + (long) (Math.max(0, delayTicks) * TICK_NANOS);
-        QUEUE.add(new Hit(due, at, sound, Math.min(1, volume), pitch));
+        QUEUE.add(new Hit(due, at, motion, sound, Math.min(1, volume), pitch, inside));
     }
 
     public static void frame(RenderFrameEvent.Pre event) {
@@ -182,8 +184,11 @@ public final class RailSounds {
             }
             // Minecraft fades sounds linearly, so joints 20-30 blocks away stay nearly as loud as the one beside the
             // listener and the beat smears together. Add the open-air 1/d fall-off on top.
-            float near = (float) Math.min(1, NEAR / Math.max(1e-3, hit.at.distanceTo(ear)));
-            mc.level.playLocalSound(hit.at.x, hit.at.y, hit.at.z, hit.sound, SoundSource.NEUTRAL, hit.volume * near, hit.pitch, false);
+            // Riding, the car's own bogies are 5-9 blocks away, so the fall-off starts later and is gentler.
+            double distance = Math.max(1e-3, hit.at.distanceTo(ear));
+            float near = (float) (hit.inside ? Math.min(1, Math.sqrt(2 * NEAR / distance)) : Math.min(1, NEAR / distance));
+            float pitch = hit.pitch * Doppler.heard(hit.at, hit.motion);
+            mc.level.playLocalSound(hit.at.x, hit.at.y, hit.at.z, hit.sound, SoundSource.NEUTRAL, hit.volume * near, pitch, false);
             return true;
         });
     }
