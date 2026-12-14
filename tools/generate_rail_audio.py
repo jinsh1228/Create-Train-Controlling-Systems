@@ -2,7 +2,7 @@
 """Original rail joint, turnout and rolling sounds for heavy cars. No recordings are used.
 
 Requires numpy, scipy and ffmpeg (with Vorbis) only to regenerate the checked-in Ogg files.
-Pass --demo OUT.wav to also write a pass-by of a 4-car train at 70 km/h over joints and a turnout.
+Pass --demo OUT.wav to also write OUT_70kmh.wav (plain line) and OUT_turnout_40kmh.wav (a turnout at 40 km/h).
 """
 import subprocess
 import sys
@@ -177,34 +177,39 @@ def sounds():
     return out
 
 
-def demo(s, path):
-    """A 4-car train (20 m cars, bogie centres 14 m apart, 2.1 m wheelbase) at 70 km/h."""
-    speed = 70 / 3.6
-    seconds = 9.0
-    x = np.zeros(round(RATE * seconds))
-    roll = np.tile(s['rolling'], 3)[:x.size] * .35 + np.tile(s['roar'], 3)[:x.size] * .12
-    x += roll
-    axles = []
-    for car in range(4):
-        for bogie in (3, 17):
-            for axle in (0, 2.1):
-                axles.append(car * 20 + bogie + axle)
-    joints = [10 + 25 * k for k in range(8)]
+def pitched(loop, pitch, n):
+    """A loop played back at a pitch, as Minecraft does, tiled to n samples."""
+    pos = (np.arange(n) * pitch) % loop.size
+    return np.interp(pos, np.arange(loop.size), loop)
+
+
+def demo(s, path, kmh=70, turnout=False, seconds=10.0):
+    """A 4-car train (20 m cars, bogie centres 14 m apart, 2.1 m wheelbase), mixed with the in-game levels:
+    rolling pitch and volume, wheel roar and joint volume follow the same speed curves as CarriageRailSoundMixin and
+    RailSounds. With turnout, the train runs over a turnout 30 m in."""
+    speed = kmh / 3.6
+    per_tick = speed / 20
+    n = round(RATE * seconds)
+    level = min(1, per_tick / 1.2) ** .6
+    x = pitched(s['rolling'], .8 + .3 * min(1, per_tick / 1.4), n) * level * .8
+    x += pitched(s['roar'], 1, n) * level * float(np.clip((per_tick - .35) / .9, 0, 1)) * .6
+    hit_volume = float(np.clip(.3 + speed / 30, .3, .9))
+    axles = [car * 20 + bogie + axle for car in range(4) for bogie in (3, 17) for axle in (0, 2.1)]
     rng = np.random.default_rng(7)
-    for j in joints:
-        for a in axles:
-            t = (j + a) / speed
-            if t < seconds - .8:
-                hit = s[f'joint_{rng.integers(1, 9)}'] * .7
-                i = round(t * RATE)
-                x[i:i + hit.size] += hit[:x.size - i]
+    def add(name, t, gain=1.0):
+        if 0 <= t < seconds - .6:
+            hit = s[name] * hit_volume * gain * rng.uniform(.9, 1.05)
+            i = round(t * RATE)
+            x[i:i + hit.size] += hit[:n - i]
     for a in axles:
-        t = (95 + a) / speed
-        if t < seconds - .8:
-            for name, offset in ((f'switch_{rng.integers(1, 4)}', 0), (f'frog_{rng.integers(1, 3)}', 7 / speed)):
-                hit = s[name] * .8
-                i = round((t + offset) * RATE)
-                x[i:i + hit.size] += hit[:x.size - i]
+        for j in range(-2, 12):
+            joint = 5 + 25 * j
+            if turnout and abs(joint - 30) < 6:
+                continue
+            add(f'joint_{rng.integers(1, 9)}', (joint + a) / speed)
+        if turnout:
+            add(f'switch_{rng.integers(1, 4)}', (30 + a) / speed, 1.1)
+            add(f'frog_{rng.integers(1, 3)}', (37 + a) / speed)
     write_wav(path, x / np.max(np.abs(x)) * .9)
 
 
@@ -217,7 +222,10 @@ def main():
     for name, x in s.items():
         write_ogg(name, x)
     if '--demo' in args:
-        demo(s, args[args.index('--demo') + 1])
+        # Plain line at 70 km/h, and a turnout taken at 40 km/h.
+        out = Path(args[args.index('--demo') + 1])
+        demo(s, out.with_name(out.stem + '_70kmh.wav'), 70)
+        demo(s, out.with_name(out.stem + '_turnout_40kmh.wav'), 40, turnout=True, seconds=12.0)
 
 
 if __name__ == '__main__':
