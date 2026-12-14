@@ -252,17 +252,40 @@ def write_ogg(name, x):
                         '-q:a', '4', '-ac', '1', str(OUT / f'{name}.ogg')], check=True)
 
 
+# Band levels (dB, relative to 250-500 Hz) measured from trackside recordings of Japanese EMUs passing jointed track
+# at 70-100 km/h, given by the owner as references. Only these numbers are used; the recordings are not included.
+# HIT is a joint strike minus the rolling noise around it, BED the rolling noise between strikes. Real strikes put
+# their energy at 120-1000 Hz and fall about 15 dB by 2 kHz; a bright 2.5-5 kHz ring is what reads as synthetic.
+BANDS = [60, 120, 250, 500, 1000, 2000, 3000, 4000, 6000, 8000, 12000]
+HIT = [-6.8, .5, 0, -6, -13.8, -16, -22.8, -28.3, -30.3, -38.7]
+BED = [-2.5, 5, 0, -4.2, -14, -18, -22.6, -27, -29.5, -38.5]
+
+
+def match(x, target, loop=False):
+    """Equalize x so its band levels follow target (dB per BANDS band, relative to 250-500 Hz). The gain curve is
+    smooth, so the strike keeps its sharp onset; a loop is filtered circularly so it stays seamless."""
+    size = x.size if loop else 1 << int(np.ceil(np.log2(x.size * 2)))
+    spectrum = np.fft.rfft(x, size)
+    freq = np.fft.rfftfreq(size, 1 / RATE)
+    power = np.abs(spectrum) ** 2
+    have = np.array([10 * np.log10(power[(freq >= a) & (freq < b)].mean() + 1e-20) for a, b in zip(BANDS, BANDS[1:])])
+    gain = np.array(target) - (have - have[2])
+    centers = np.sqrt(np.array(BANDS[:-1]) * np.array(BANDS[1:]))
+    curve = np.interp(np.log(np.maximum(freq, 1)), np.log(centers), gain)
+    return np.fft.irfft(spectrum * 10 ** (curve / 20), size)[:x.size]
+
+
 def sounds():
     out = {}
     for i in range(8):
-        out[f'joint_{i + 1}'] = normalize(joint(2501 + i))
+        out[f'joint_{i + 1}'] = normalize(match(joint(2501 + i), HIT))
     for i in range(3):
-        out[f'switch_{i + 1}'] = normalize(switch(3301 + i))
+        out[f'switch_{i + 1}'] = normalize(match(switch(3301 + i), HIT))
     for i in range(2):
-        out[f'frog_{i + 1}'] = normalize(frog(4101 + i))
-    out['rolling'] = normalize(loop(5101, 6, rolling_shape), .7)
+        out[f'frog_{i + 1}'] = normalize(match(frog(4101 + i), HIT))
+    out['rolling'] = normalize(match(loop(5101, 6, rolling_shape), BED, loop=True), .7)
     out['rolling_inside'] = normalize(loop(5201, 6, inside_shape), .7)
-    out['roar'] = normalize(loop(5301, 5, roar_shape), .6)
+    out['roar'] = normalize(match(loop(5301, 5, roar_shape), BED, loop=True), .6)
     out['flange'] = normalize(loop(5401, 8, flange_shape), .7)
     out['brake'] = normalize(loop(5501, 5, brake_shape), .6)
     out['brake_squeal'] = normalize(loop(5601, 5, brake_squeal_shape), .7)
@@ -284,18 +307,18 @@ def demo(s, path, kmh=70, turnout=False, seconds=10.0, curve=False):
     per_tick = speed / 20
     n = round(RATE * seconds)
     level = min(1, per_tick / 1.2) ** .6
-    x = pitched(s['rolling'], .8 + .3 * min(1, per_tick / 1.4), n) * level * .8
-    x += pitched(s['roar'], 1, n) * level * float(np.clip((per_tick - .35) / .9, 0, 1)) * .6
+    x = pitched(s['rolling'], .8 + .3 * min(1, per_tick / 1.4), n) * level * .56
+    x += pitched(s['roar'], 1, n) * level * float(np.clip((per_tick - .35) / .9, 0, 1)) * .42
     if curve:
         # A tight curve: CarriageNoise plays the flange loop at curve * clamp(speed / 4) * .75.
         x += pitched(s['flange'], 1, n) * min(1, speed / 4) * .75
     hit_volume = float(np.clip(.3 + speed / 30, .3, .9))
     axles = [car * 20 + bogie + axle for car in range(4) for bogie in (3, 17) for axle in (0, 2.1)]
     rng = np.random.default_rng(7)
-    # Listener 4 m beside the track at 42 m. Gain is Minecraft's linear fade times RailSounds' 1/d beyond 6 m.
+    # Listener 4 m beside the track at 31 m, by the joint at 30 m as in the reference recordings. Gain is Minecraft's linear fade times RailSounds' 1/d beyond 6 m.
     def add(name, spot, a, attenuation, gain=1.0):
         t = (spot + a) / speed
-        d = float(np.hypot(spot - 42, 4))
+        d = float(np.hypot(spot - 31, 4))
         gain *= max(0, 1 - d / attenuation) * min(1, 6 / d)
         if 0 <= t < seconds - .6 and gain > 0:
             hit = s[name] * hit_volume * gain * rng.uniform(.9, 1.05)
@@ -324,8 +347,8 @@ def demo_stop(s, path, kmh=45, decel=1.1, seconds=14.0):
     def varying(loop, pitch):
         pos = np.cumsum(pitch) % loop.size
         return np.interp(pos, np.arange(loop.size), loop)
-    x = varying(s['rolling'], .8 + .3 * np.minimum(1, per_tick / 1.4)) * level * .8
-    x += varying(s['roar'], np.ones(n)) * level * np.clip((per_tick - .35) / .9, 0, 1) * .6
+    x = varying(s['rolling'], .8 + .3 * np.minimum(1, per_tick / 1.4)) * level * .56
+    x += varying(s['roar'], np.ones(n)) * level * np.clip((per_tick - .35) / .9, 0, 1) * .42
     braking = (v > .2).astype(float)
     x += varying(s['brake'], .85 + .25 * np.minimum(1, v / 25)) * braking * np.clip(v / 3, 0, 1) * .45
     x += varying(s['brake_squeal'], np.ones(n)) * braking * np.clip((6 - v) / 3, 0, 1) * np.clip(v / .8, 0, 1) * .6

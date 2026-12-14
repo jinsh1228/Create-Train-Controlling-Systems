@@ -70,7 +70,8 @@ public class CarriageRailSoundMixin {
     @ModifyArg(method = "finalizeSharedVolume", at = @At(value = "INVOKE",
         target = "Lcom/simibubi/create/content/trains/entity/CarriageSounds$LoopingSound;setVolume(F)V", ordinal = 0))
     private float ctcs$rollingVolume(float volume) {
-        return ctcs$level() * (1 - seatCrossfade.getValue() * .8f) * .8f;
+        // Rolling sits 5-8 dB under a joint strike nearby, as in trackside recordings.
+        return ctcs$level() * (1 - seatCrossfade.getValue() * .8f) * .56f;
     }
 
     @ModifyArg(method = "finalizeSharedVolume", at = @At(value = "INVOKE",
@@ -83,7 +84,7 @@ public class CarriageRailSoundMixin {
         target = "Lcom/simibubi/create/content/trains/entity/CarriageSounds$LoopingSound;setVolume(F)V", ordinal = 2))
     private float ctcs$roarVolume(float volume) {
         // Wheel roar joins in above about 25 km/h and is full near 90 km/h.
-        return ctcs$level() * (1 - seatCrossfade.getValue()) * Mth.clamp((speedFactor.getValue() - .35f) / .9f, 0, 1) * .6f;
+        return ctcs$level() * (1 - seatCrossfade.getValue()) * Mth.clamp((speedFactor.getValue() - .35f) / .9f, 0, 1) * .42f;
     }
 
     @Unique
