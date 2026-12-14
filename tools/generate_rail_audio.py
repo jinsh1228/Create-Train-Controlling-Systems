@@ -28,64 +28,78 @@ def lowpass(x, cut, order=2):
     return signal.sosfilt(signal.butter(order, cut, 'lowpass', fs=RATE, output='sos'), x)
 
 
-def metal(t, rng, low, high, count, decay, tilt):
-    """Inharmonic steel modes of the rail end and wheel tyre. Unrelated frequencies, with no pitch drop, are what make a
-    strike sound like steel rather than a drum."""
-    out = np.zeros_like(t)
-    for f in np.exp(rng.uniform(np.log(low), np.log(high), count)):
-        d = decay * (1000 / f) ** .5 * rng.uniform(.6, 1.4)
-        level = (f / 1000) ** tilt * rng.uniform(.4, 1)
-        # Close pairs beat against each other like a real steel part.
-        for detune in (1, 1.003 + rng.uniform(0, .005)):
-            out += level * np.sin(2 * np.pi * f * detune * t + rng.uniform(0, 2 * np.pi)) * np.exp(-t / d)
-    return out / np.max(np.abs(out))
-
-
-def clack(rng, length, ring=.6, ring_decay=.045, knock=.4, rattle=0.0, gap=None):
-    """The wheel leaves the rail end with a light tick and lands on the next rail a few milliseconds later."""
+def response(rng, length, table, reflection=.35):
+    """Noise-based impulse response of wheel, rail and sleepers: each band is decaying noise, never a tone. Real
+    joint strikes show no narrow spectral peaks; summed sine modes are what made earlier versions sound like a drum."""
     t = np.arange(round(RATE * length)) / RATE
-    noise = rng.standard_normal(t.size)
-    gap = rng.uniform(.004, .008) if gap is None else gap
-    late = np.maximum(t - gap, 0)
-    after = t >= gap
-    excite = .3 * np.exp(-t / .0007) + after * np.exp(-late / .0011)
-    crack = band(noise, 1500, 7000) * excite
-    steel = np.zeros_like(t)
-    steel[after] = metal(late[after], rng, 550, 5500, 28, ring_decay, .2)
-    steel *= 1 - np.exp(-late / .0004)
-    # Sleepers and ballast: a short dull knock from noise, never a tone.
-    body = band(noise, 90, 420) * after * np.exp(-late / .016)
-    out = crack * .9 + steel * ring + body / np.max(np.abs(body)) * knock
-    if rattle:
-        # Switch and check rails chattering: irregular steel bursts after the hit.
-        bursts = np.zeros_like(t)
-        for _ in range(int(10 * rattle) + 3):
-            at = gap + rng.uniform(.01, .12)
-            bursts += (t >= at) * np.exp(-np.maximum(t - at, 0) / .004) * rng.uniform(.2, .6)
-        out += band(noise, 1000, 5000) * bursts * rattle
-    return out * np.minimum(1, (length - t) / .03)
+    ir = np.zeros_like(t)
+    for low, high, decay, level in table:
+        d = decay * rng.uniform(.8, 1.25)
+        ir += band(rng.standard_normal(t.size), low, high) * np.exp(-t / d) * level
+    # Ground reflection a few milliseconds later, duller than the direct sound.
+    lag = round(RATE * rng.uniform(.0025, .0045))
+    ir[lag:] += lowpass(ir, 3000)[:-lag] * reflection
+    return ir
+
+
+def contact(rng, gap, landing=1.0, bounces=1):
+    """Wheel-rail contact force: a light tick as the wheel leaves the rail end, the landing on the next rail
+    (a Hertzian half-sine of a few tenths of a millisecond) and small bounces after it."""
+    force = np.zeros(round(RATE * (gap + .02)))
+    def pulse(at, width, amp):
+        n = max(2, round(RATE * width))
+        i = round(RATE * at)
+        force[i:i + n] += amp * np.sin(np.pi * np.arange(n) / n)
+    pulse(0, rng.uniform(.0002, .0004), .3)
+    pulse(gap, rng.uniform(.00025, .0005), landing)
+    for k in range(bounces):
+        pulse(gap + rng.uniform(.001, .003) * (k + 1), .0003, landing * rng.uniform(.15, .3))
+    return force
+
+
+# (low Hz, high Hz, decay s, level): rail ring lives in 2.5-5 kHz, as noise.
+JOINT = [(150, 400, .010, .3), (400, 1000, .014, .6), (1000, 2500, .022, 1.0), (2500, 5000, .040, .8),
+         (5000, 9000, .020, .3)]
+FROG = [(150, 400, .012, .35), (400, 1000, .018, .65), (1000, 2500, .030, 1.0), (2500, 5000, .060, .85),
+        (5000, 9000, .028, .35)]
+
+
+def strike(rng, table, length, gap, landing=1.0, bounces=1, body=.25):
+    hit = signal.fftconvolve(contact(rng, gap, landing, bounces), response(rng, length, table))[:round(RATE * length)]
+    hit /= np.max(np.abs(hit))
+    # The bogie and car settling after the hit: a short swell of rolling-like noise, no tone.
+    t = np.arange(hit.size) / RATE
+    swell = band(rng.standard_normal(t.size), 120, 1200) * (1 - np.exp(-t / .008)) * np.exp(-t / .07)
+    return hit + swell / np.max(np.abs(swell)) * body
 
 
 def joint(seed):
     rng = np.random.default_rng(seed)
-    return clack(rng, .4, ring=rng.uniform(.5, .7), ring_decay=.045, knock=rng.uniform(.35, .5))
+    x = strike(rng, JOINT, .3, rng.uniform(.003, .007))
+    return x * np.minimum(1, (x.size / RATE - np.arange(x.size) / RATE) / .03)
 
 
 def frog(seed):
     rng = np.random.default_rng(seed)
-    return clack(rng, .55, ring=.85, ring_decay=.07, knock=.55, rattle=.35, gap=.003)
+    x = strike(rng, FROG, .4, rng.uniform(.002, .004), bounces=2, body=.3)
+    return x * np.minimum(1, (x.size / RATE - np.arange(x.size) / RATE) / .03)
 
 
 def switch(seed):
-    """Wheel over the switch rail tip, then the heel joint a moment later, with the rails chattering."""
+    """Switch rail tip, heel joint 45-70 ms later and the loose parts chattering between."""
     rng = np.random.default_rng(seed)
-    first = clack(rng, .6, ring=.8, ring_decay=.06, knock=.5, rattle=.6)
-    second = clack(rng, .45, ring=.6, ring_decay=.045, knock=.4)
-    gap = round(RATE * rng.uniform(.045, .07))
-    x = np.zeros(first.size + gap)
+    length = .45
+    x = np.zeros(round(RATE * length))
+    first = strike(rng, FROG, .35, rng.uniform(.002, .004), bounces=2, body=.3)
     x[:first.size] += first
-    x[gap:gap + second.size] += .7 * second
-    return x
+    at = round(RATE * rng.uniform(.045, .07))
+    second = strike(rng, JOINT, .3, rng.uniform(.003, .006))
+    x[at:at + second.size] += .7 * second[:x.size - at]
+    for _ in range(6):
+        at = round(RATE * rng.uniform(.01, .2))
+        tick = strike(rng, JOINT, .08, .0005, landing=rng.uniform(.1, .25), bounces=0, body=0)
+        x[at:at + tick.size] += tick[:x.size - at] * .25
+    return x * np.minimum(1, (length - np.arange(x.size) / RATE) / .03)
 
 
 def loop(seed, seconds, shape):
@@ -151,7 +165,7 @@ def write_ogg(name, x):
 
 def sounds():
     out = {}
-    for i in range(4):
+    for i in range(8):
         out[f'joint_{i + 1}'] = normalize(joint(2501 + i))
     for i in range(3):
         out[f'switch_{i + 1}'] = normalize(switch(3301 + i))
@@ -181,14 +195,14 @@ def demo(s, path):
         for a in axles:
             t = (j + a) / speed
             if t < seconds - .8:
-                hit = s[f'joint_{rng.integers(1, 5)}'] * .8
+                hit = s[f'joint_{rng.integers(1, 9)}'] * .45
                 i = round(t * RATE)
                 x[i:i + hit.size] += hit[:x.size - i]
     for a in axles:
         t = (95 + a) / speed
         if t < seconds - .8:
             for name, offset in ((f'switch_{rng.integers(1, 4)}', 0), (f'frog_{rng.integers(1, 3)}', 7 / speed)):
-                hit = s[name] * .9
+                hit = s[name] * .55
                 i = round((t + offset) * RATE)
                 x[i:i + hit.size] += hit[:x.size - i]
     write_wav(path, x / np.max(np.abs(x)) * .9)

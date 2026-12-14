@@ -91,6 +91,26 @@
         "name": "create_train_controlling_systems:train/rail/joint_4",
         "attenuation_distance": 48,
         "volume": 1.0
+      },
+      {
+        "name": "create_train_controlling_systems:train/rail/joint_5",
+        "attenuation_distance": 48,
+        "volume": 1.0
+      },
+      {
+        "name": "create_train_controlling_systems:train/rail/joint_6",
+        "attenuation_distance": 48,
+        "volume": 1.0
+      },
+      {
+        "name": "create_train_controlling_systems:train/rail/joint_7",
+        "attenuation_distance": 48,
+        "volume": 1.0
+      },
+      {
+        "name": "create_train_controlling_systems:train/rail/joint_8",
+        "attenuation_distance": 48,
+        "volume": 1.0
       }
     ]
   },

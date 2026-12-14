@@ -122,7 +122,8 @@ public final class RailSounds {
             return;
         }
         double mps = moved * 20;
-        float volume = (float) Mth.clamp(.3 + mps / 25, .3, 1) * gain * (inside ? .8f : 1);
+        // Recorded joints stand only a few to 15 dB over the rolling noise; louder hits read as separate drum beats.
+        float volume = (float) Mth.clamp(.2 + mps / 35, .2, .75) * gain * (inside ? .8f : 1);
         float pitch = (float) (.9 + .1 * Math.min(1, mps / 25)) * (.97f + .06f * RANDOM.nextFloat());
         long due = System.nanoTime() + (long) (Math.max(0, delayTicks) * TICK_NANOS);
         QUEUE.add(new Hit(due, point.getPosition(graph), sound, Math.min(1, volume), pitch));
