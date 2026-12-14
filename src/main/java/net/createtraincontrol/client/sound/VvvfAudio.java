@@ -255,7 +255,7 @@ public final class VvvfAudio {
         }
 
         void update(Candidate candidate) {
-            motorVolume = TrainSoundConfig.MOTOR_VOLUME.get();
+            motorVolume = TrainSoundConfig.MOTOR_VOLUME.get() * ExteriorRunningSound.driveGain(candidate.id());
             x = candidate.position().x;
             y = candidate.position().y;
             z = candidate.position().z;

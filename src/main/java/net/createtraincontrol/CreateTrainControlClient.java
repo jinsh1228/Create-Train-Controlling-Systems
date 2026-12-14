@@ -66,6 +66,7 @@ public class CreateTrainControlClient {
             NeoForge.EVENT_BUS.addListener(net.createtraincontrol.client.sound.SoundClientCheck::tick);
         }
         NeoForge.EVENT_BUS.addListener(net.createtraincontrol.client.sound.VvvfAudio::tick);
+        NeoForge.EVENT_BUS.addListener(net.createtraincontrol.client.sound.ExteriorRunningSound::tick);
         NeoForge.EVENT_BUS.addListener(net.createtraincontrol.client.sound.RailSounds::frame);
         NeoForge.EVENT_BUS.addListener((net.neoforged.neoforge.client.event.ClientPlayerNetworkEvent.LoggingOut event) ->
             net.createtraincontrol.client.sound.VvvfAudio.disconnect());

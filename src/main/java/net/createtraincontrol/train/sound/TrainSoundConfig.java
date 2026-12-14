@@ -5,6 +5,7 @@ import net.neoforged.neoforge.common.ModConfigSpec;
 public final class TrainSoundConfig {
     public static final ModConfigSpec SPEC;
     public static final ModConfigSpec.BooleanValue ENABLED;
+    public static final ModConfigSpec.BooleanValue EXTERIOR;
     public static final ModConfigSpec.DoubleValue VOLUME;
     public static final ModConfigSpec.IntValue VOICES;
     public static final ModConfigSpec.DoubleValue MOTOR_VOLUME;
@@ -23,6 +24,10 @@ public final class TrainSoundConfig {
         RANGE = builder.defineInRange("range", 96, 16, 192);
         PWM_MOTOR = builder.comment("Use refined 2/3-level PWM and phase current response for GTO and IGBT; false uses v0.16 common PWM. Rejoin after changing.")
             .define("pwmMotor", true);
+        builder.pop();
+        builder.push("running");
+        EXTERIOR = builder.comment("Trackside running sound per bogie, nose and wind, and underfloor equipment, after Create: Real Train's E235 audio.")
+            .define("exterior", true);
         builder.pop();
         SPEC = builder.build();
     }

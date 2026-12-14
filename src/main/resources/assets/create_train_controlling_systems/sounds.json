@@ -206,5 +206,140 @@
         "volume": 1.0
       }
     ]
+  },
+  "running.rolling_low": {
+    "sounds": [
+      {
+        "name": "create_train_controlling_systems:train/running/rolling_low",
+        "stream": false,
+        "attenuation_distance": 80
+      }
+    ]
+  },
+  "running.rolling_city": {
+    "sounds": [
+      {
+        "name": "create_train_controlling_systems:train/running/rolling_city",
+        "stream": false,
+        "attenuation_distance": 80
+      }
+    ]
+  },
+  "running.rolling_fast": {
+    "sounds": [
+      {
+        "name": "create_train_controlling_systems:train/running/rolling_fast",
+        "stream": false,
+        "attenuation_distance": 80
+      }
+    ]
+  },
+  "running.motor_city": {
+    "sounds": [
+      {
+        "name": "create_train_controlling_systems:train/running/motor_city",
+        "stream": false,
+        "attenuation_distance": 80
+      }
+    ]
+  },
+  "running.motor_fast": {
+    "sounds": [
+      {
+        "name": "create_train_controlling_systems:train/running/motor_fast",
+        "stream": false,
+        "attenuation_distance": 80
+      }
+    ]
+  },
+  "running.bogie": {
+    "sounds": [
+      {
+        "name": "create_train_controlling_systems:train/running/bogie",
+        "stream": false,
+        "attenuation_distance": 80
+      }
+    ]
+  },
+  "running.nose": {
+    "sounds": [
+      {
+        "name": "create_train_controlling_systems:train/running/nose",
+        "stream": false,
+        "attenuation_distance": 80
+      }
+    ]
+  },
+  "running.wind": {
+    "sounds": [
+      {
+        "name": "create_train_controlling_systems:train/running/wind",
+        "stream": false,
+        "attenuation_distance": 80
+      }
+    ]
+  },
+  "running.brake_apply": {
+    "sounds": [
+      {
+        "name": "create_train_controlling_systems:train/running/brake_apply",
+        "stream": false,
+        "attenuation_distance": 36
+      }
+    ]
+  },
+  "running.stop": {
+    "sounds": [
+      {
+        "name": "create_train_controlling_systems:train/running/stop",
+        "stream": false,
+        "attenuation_distance": 36
+      }
+    ]
+  },
+  "running.compressor_start": {
+    "sounds": [
+      {
+        "name": "create_train_controlling_systems:train/running/compressor_start",
+        "stream": false,
+        "attenuation_distance": 36
+      }
+    ]
+  },
+  "running.compressor_loop": {
+    "sounds": [
+      {
+        "name": "create_train_controlling_systems:train/running/compressor_loop",
+        "stream": false,
+        "attenuation_distance": 36
+      }
+    ]
+  },
+  "running.compressor_end": {
+    "sounds": [
+      {
+        "name": "create_train_controlling_systems:train/running/compressor_end",
+        "stream": false,
+        "attenuation_distance": 36
+      }
+    ]
+  },
+  "running.aux_idle": {
+    "sounds": [
+      {
+        "name": "create_train_controlling_systems:train/running/aux_idle",
+        "stream": false,
+        "attenuation_distance": 36
+      }
+    ]
+  },
+  "running.brake_rub": {
+    "sounds": [
+      {
+        "name": "create_train_controlling_systems:train/running/brake_rub",
+        "stream": false,
+        "attenuation_distance": 36
+      }
+    ]
   }
 }

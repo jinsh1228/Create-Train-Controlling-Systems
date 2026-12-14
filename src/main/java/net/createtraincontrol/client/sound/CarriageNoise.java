@@ -59,7 +59,8 @@ public final class CarriageNoise {
         float braking = speed > .2 && brakesApplied(carriage) ? clamp((float) (decel - .3)) : 0;
         // Shoes squeal as the wheel slows under about 20 km/h, until it stops.
         squeal = level(squeal, entity, CTTrains.RAIL_BRAKE_SQUEAL.get(),
-            braking * clamp((6 - speed) / 3) * clamp(speed / .8) * .6f * muffle, 1);
+            braking * clamp((6 - speed) / 3) * clamp(speed / .8) * .6f * muffle
+                * ExteriorRunningSound.stockGain(carriage.train.id), 1);
     }
 
     /**

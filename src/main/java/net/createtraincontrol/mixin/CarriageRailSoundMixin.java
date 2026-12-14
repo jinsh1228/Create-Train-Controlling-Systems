@@ -121,7 +121,8 @@ public class CarriageRailSoundMixin {
         target = "Lcom/simibubi/create/content/trains/entity/CarriageSounds$LoopingSound;setVolume(F)V", ordinal = 0))
     private float ctcs$rollingVolume(float volume) {
         // Rolling sits 5-8 dB under a joint strike nearby, as in trackside recordings.
-        return ctcs$level() * (1 - seatCrossfade.getValue()) * ctcs$falloff * .56f;
+        return ctcs$level() * (1 - seatCrossfade.getValue()) * ctcs$falloff * .56f
+            * ctcs$stock();
     }
 
     @ModifyArg(method = "finalizeSharedVolume", at = @At(value = "INVOKE",
@@ -136,12 +137,19 @@ public class CarriageRailSoundMixin {
     private float ctcs$roarVolume(float volume) {
         // Wheel roar and wind join in above about 25 km/h and swell with speed until about 90 km/h.
         float rise = Mth.clamp((speedFactor.getValue() - .35f) / .9f, 0, 1);
-        return ctcs$level() * (1 - seatCrossfade.getValue()) * ctcs$falloff * rise * rise * .42f;
+        return ctcs$level() * (1 - seatCrossfade.getValue()) * ctcs$falloff * rise * rise * .42f
+            * ctcs$stock();
     }
 
     /** Rolling noise rises about 30 dB per tenfold speed (amplitude ~ v^1.5), so a crawling train is nearly silent. */
     @Unique
     private float ctcs$level() {
         return ctcs$near * (float) Math.pow(Math.min(1, speedFactor.getValue() / 1.2f), 1.5);
+    }
+
+    /** Beside a CFS train its bogie layers sound instead of these shared loops (ExteriorRunningSound). */
+    private float ctcs$stock() {
+        Carriage carriage = entity.getCarriage();
+        return carriage == null ? 1 : net.createtraincontrol.client.sound.ExteriorRunningSound.stockGain(carriage.train.id);
     }
 }
