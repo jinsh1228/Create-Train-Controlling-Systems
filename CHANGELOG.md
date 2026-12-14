@@ -2,6 +2,10 @@
 
 CFS時代（CFS 0.23.5まで）の鉄道機能の履歴は、[CFSの変更履歴](https://github.com/Chemi-Create-Team/Create-Frontier-Science/blob/main/CHANGELOG.md)を参照してください。
 
+## 0.1.28
+
+- 床下機器の空気圧縮機と抵抗制御器を専用のモデルとテクスチャにしました（台枠から吊る取付部付き）。
+
 ## 0.1.27
 
 - **CFS 1.0.17に対応。** CFS 1.0.17は、連結したサーバーラックの処理能力をShineBench・ME自動クラフト・アドオンの処理で分け合う仕組み（`ComputeJobs`、API 9）を追加しました。CTCSの運行管理は今は処理能力の配分を使わないため、ME自動クラフトやShineBenchと同時に動かしても列車制御は遅れません。CTCSの機能は変わりません。
