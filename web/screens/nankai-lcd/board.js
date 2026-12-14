@@ -92,7 +92,37 @@ export function trainName(name) {
   return match ? match[1] : null;
 }
 
-/** How many departures fit: the first takes two more lines for its stops. */
-export function countOf(height, header, block, stops) {
-  return Math.max(1, Math.min(8, Math.floor((height - header - stops) / block)));
+/** The label over a departure's time: 先発 in red, 次発 in green, 次々発 in white, as Nankai signs them. */
+export function orderOf(index) {
+  return [{ ja: '先発', en: '1st Dep.', color: '#ff3b30' }, { ja: '次発', en: '2nd Dep.', color: '#3ddc5a' },
+    { ja: '次々発', en: '3rd Dep.', color: '#ffffff' }][index] ?? null;
+}
+
+/** 回送 trains show only "回　送" over "Out of Service". */
+export const outOfService = service => service === '回送';
+
+/** Whether the first departure leaves within 30 seconds (Navigator ticks, 20 a second): "まもなく発車します". */
+export function leaving(station) {
+  const first = Array.isArray(station?.entries) ? station.entries[0] : null;
+  if (!first || first.cancelled || typeof first.departureTick !== 'number' || typeof station.now !== 'number') return false;
+  const seconds = (first.departureTick - station.now) / 20;
+  return seconds >= 0 && seconds <= 30;
+}
+
+/**
+ * The approach strip under the first departure, "和歌山市 ⇒ 紀ノ川 ⇒ 当駅": the stations before this one, farthest
+ * first, then this station. `at` is the box (an integer slot) or the arrow (slot + 0.5, between two boxes) where the
+ * train is; this station is the last slot. Null when Navigator gives no approach.
+ */
+export function approachOf(data, row, names = null) {
+  if (!row?.approach) return null;
+  const stations = [...row.approach.stations].reverse().map(name => ({ ja: name, ...stationOf(data, name, names) }));
+  const count = stations.length;
+  const position = row.approach.position;
+  return { stations, at: position == null ? null : count - position };
+}
+
+/** How many departures fit below the header, after the first train's stops and any strip or leaving notice. */
+export function countOf(height, header, block, extra) {
+  return Math.max(1, Math.min(8, 1 + Math.floor((height - header - extra - block) / block)));
 }

@@ -2,6 +2,10 @@
 
 CFS時代（CFS 0.23.5まで）の鉄道機能の履歴は、[CFSの変更履歴](https://github.com/Chemi-Create-Team/Create-Frontier-Science/blob/main/CHANGELOG.md)を参照してください。
 
+## 0.1.19
+
+- **南海風フルカラー発車標を、追加の写真に合わせて改良。** 時刻の上に「先発 1st Dep.」（赤）・「次発 2nd Dep.」（緑）・「次々発 3rd Dep.」（白）を出し、時刻を帯と同じ段に移しました。先頭の列車の接近表示（手前の駅 ⇒ 当駅、列車のいる駅か駅間を黄色）、発車30秒前からの「まもなく発車します The train is leaving」、回送列車の「回　送／Out of Service」を追加。停車駅の日本語は2行まで折り返します。[説明](docs/train-lcd/departure-boards.md#南海風フルカラー発車標)
+
 ## 0.1.18
 
 - **南海風フルカラー発車標を追加。** 画面ID `create_train_controlling_systems:nankai_lcd_departures`。ユーザー提示の南海電鉄の発車標の写真を参考に、左の板に番線と方面（日英）、表示面に時刻・種別・行先と、種別色の帯に「Ltd. Exp. for KANSAI-AIRPORT (NK32)」のような英語の案内、先頭の列車の停車駅（日英）、両数を表示します。列車名が「号」で終わる列車は、種別の下に列車名を出します。案内設定（方面・駅の英語名と駅番号・種別の英語名・書体）はJR東日本風・JR西日本風と共通です。[説明](docs/train-lcd/departure-boards.md#南海風フルカラー発車標)

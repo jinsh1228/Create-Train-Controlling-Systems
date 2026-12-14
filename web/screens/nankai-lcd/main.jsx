@@ -1,15 +1,18 @@
 import { mount, useLcd } from '@trainlcd/sdk';
 import { boardFor } from '../departures/board.js';
-import { bandColor, bandText, countOf, directionsOf, stopsOf, trainName } from './board.js';
+import { approachOf, bandColor, bandText, countOf, directionsOf, leaving, orderOf, outOfService, stopsOf, trainName } from './board.js';
 import './style.css';
 
 // Departure board after Nankai's full-colour platform boards: a plate with the platform number and directions,
-// then each departure's time, type and destination over a band in the type's colour with the English line, and the
-// first departure's stops. Sizes are CSS px of the 512x256 panel; taller panels show more departures.
+// then each departure with 先発/次発 over its time, type and destination over a band in the type's colour with the
+// English line, the first departure's stops, where the coming train is, and "まもなく発車します" as it leaves.
+// Sizes are CSS px of the 512x256 panel; taller panels show more departures.
 const PLATE = 92;
 const HEADER = 22;
-const BLOCK = 58;
-const STOPS = 32;
+const BLOCK = 54;
+const STOPS = 38;
+const STRIP = 44;
+const NOTICE = 56;
 
 const MESSAGES = {
   unconfigured: '駅名か、駅タグと番線を設定してください',
@@ -22,44 +25,70 @@ const MESSAGES = {
 
 const fit = (text, width, max, ratio = 1) => Math.min(max, width / Math.max(1, [...text].length * ratio));
 const clock = time => time.replace(/^0(\d:)/, '$1');
+// Short names are spread out the way the boards space them: "な ん ば", "回　送".
+const spaced = name => ([...name].length <= 3 ? [...name].join(' ') : name);
 
-function Departure({ row, data, names, width, first }) {
+function Departure({ row, index, data, names, width }) {
   const service = row.service === '—' ? '' : row.service;
-  const main = width - 84 - 54;
-  const band = bandText(data, row, names);
+  const main = width - 84 - 50;
+  const deadhead = outOfService(service);
+  const band = deadhead ? 'Out of Service' : bandText(data, row, names);
   const named = trainName(row.name);
-  const stops = first ? stopsOf(data, row, names) : null;
+  const order = orderOf(index);
+  const destination = deadhead ? '回　送' : spaced(row.destination);
   return <div class="departure">
-    <div class="head">
+    <div class="top">
+      <div class="order">{order && <><b style={{ color: order.color }}>{order.ja}</b><small style={{ color: order.color }}>{order.en}</small></>}</div>
+      <div class={`names${deadhead ? ' deadhead' : ''}`} style={{ width: `${main}px` }}>
+        {!deadhead && (named
+          ? <span class="service named"><small>{service}</small><i style={{ fontSize: `${fit(named, main * 0.34, 15)}px` }}>{named}</i></span>
+          : <span class="service" style={{ fontSize: `${fit(service, main * 0.34, 21)}px` }}>{service}</span>)}
+        <span class="destination" style={{ fontSize: `${fit(destination, main * 0.6, 24)}px` }}>{destination}</span>
+      </div>
+    </div>
+    <div class="bottom">
       <div class="time">
         {row.state === 'cancelled' ? <b class="cancelled">運休</b> : <b>{clock(row.time)}</b>}
         {row.state === 'delayed' && <small>遅れ</small>}
       </div>
-      <div class="main" style={{ width: `${main}px` }}>
-        <div class="names">
-          {named
-            ? <span class="service named"><small>{service}</small><i style={{ fontSize: `${fit(named, main * 0.34, 15)}px` }}>{named}</i></span>
-            : <span class="service" style={{ fontSize: `${fit(service, main * 0.34, 20)}px` }}>{service}</span>}
-          <span class="destination" style={{ fontSize: `${fit(row.destination, main * 0.6, 24)}px` }}>{row.destination}</span>
-        </div>
-        <div class="band" style={{ background: bandColor(service, row.serviceColor) }}>
-          <span style={{ fontSize: `${fit(band, main - 12, 11, 0.56)}px` }}>{band}</span>
-        </div>
+      <div class={`band${deadhead ? " center" : ""}`} style={{ width: `${main}px`, background: deadhead ? '#7b78b8' : bandColor(service, row.serviceColor) }}>
+        <span style={{ fontSize: `${fit(band, main - 12, 12, 0.56)}px` }}>{band}</span>
       </div>
-      <div class="cars">{row.carriages && <><b>{row.carriages}両</b><small>{`${row.carriages} cars`}</small></>}</div>
+      <div class="cars">{row.carriages && <><b>{`${row.carriages}両`}</b><small>CARS</small></>}</div>
     </div>
-    {stops?.ja && <div class="stops">
-      <div><em>停車駅ー</em><span style={{ fontSize: `${fit(stops.ja, width - 80, 11)}px` }}>{stops.ja}</span></div>
-      {stops.en && <div class="en"><em>Stops—</em><span style={{ fontSize: `${fit(stops.en, width - 70, 10, 0.56)}px` }}>{stops.en}</span></div>}
-    </div>}
   </div>;
+}
+
+function Stops({ row, data, names, width }) {
+  const stops = stopsOf(data, row, names);
+  if (!stops.ja) return <div class="stops" />;
+  return <div class="stops">
+    <div class="ja"><em>停車駅ー</em><span>{stops.ja}</span></div>
+    {stops.en && <div class="en"><em>Stops—</em><span style={{ fontSize: `${fit(stops.en, width - 60, 10, 0.56)}px` }}>{stops.en}</span></div>}
+  </div>;
+}
+
+function Strip({ strip, width }) {
+  const slots = [...strip.stations, { ja: '当駅', en: 'THIS STATION', here: true }];
+  const box = Math.min(130, (width - 12 - (slots.length - 1) * 30) / slots.length);
+  return <div class="strip">{slots.map((slot, index) => <>
+    {index > 0 && <div class={`arrow${strip.at === index - 0.5 ? ' on' : ''}`}>⇒</div>}
+    <div class={`slot${strip.at === index ? ' on' : ''}${slot.here ? ' here' : ''}`} style={{ width: `${box}px` }}>
+      <b style={{ fontSize: `${fit(slot.ja, box - 6, 16)}px` }}>{slot.ja}</b>
+      {(slot.en || slot.here) && <small>{slot.here ? slot.en : `${slot.en}${slot.number ? ` (${slot.number})` : ''}`}</small>}
+    </div>
+  </>)}</div>;
 }
 
 function Board() {
   const { data, station, width, height } = useLcd();
   const inner = width - PLATE;
-  const board = boardFor(data, station, countOf(height, HEADER, BLOCK, STOPS));
   const names = station?.stationNames ?? null;
+  const notice = leaving(station);
+  // The first departure's approach strip, worked out before counting rows so it can take its space.
+  const first = boardFor(data, station, 1).rows[0];
+  const strip = !notice && first ? approachOf(data, first, names) : null;
+  const board = boardFor(data, station, countOf(height, HEADER, BLOCK, STOPS + (notice ? NOTICE : strip ? STRIP : 0)));
   const platform = (data.platform || station?.target?.platform || board.rows[0]?.platform)?.replace(/番線$/, '');
   const directions = directionsOf(data, board.rows, names);
 
@@ -78,10 +107,16 @@ function Board() {
       </div>
       {board.state !== 'ok'
         ? <div class="message">{MESSAGES[board.state]}</div>
-        : board.rows.map((row, index) => <>
-          {index > 0 && <div class="rule" />}
-          <Departure key={row.key} row={row} data={data} names={names} width={inner} first={index === 0} />
-        </>)}
+        : <>
+          <Departure row={board.rows[0]} index={0} data={data} names={names} width={inner} />
+          <Stops row={board.rows[0]} data={data} names={names} width={inner} />
+          {notice && <div class="notice"><b>まもなく発車します</b><small>The train is leaving</small></div>}
+          {strip && <Strip strip={strip} width={inner} />}
+          {!notice && board.rows.slice(1).map((row, index) => <>
+            <div class="rule" />
+            <Departure key={row.key} row={row} index={index + 1} data={data} names={names} width={inner} />
+          </>)}
+        </>}
     </section>
   </>;
 }
