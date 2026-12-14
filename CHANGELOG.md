@@ -2,6 +2,10 @@
 
 CFS時代（CFS 0.23.5まで）の鉄道機能の履歴は、[CFSの変更履歴](https://github.com/Chemi-Create-Team/Create-Frontier-Science/blob/main/CHANGELOG.md)を参照してください。
 
+## 0.1.20
+
+- **CFS 1.0.12に対応。** CFS 1.0.12からサーバーラックはGPUカードがないと画面を映せないため、在線モニタと運行操作盤の2枚には、ディスプレイ枠2以上のGPUカードが要ります（[説明](docs/railway-line-control.md)）。運行管理の試験ワールドの2つの制御室のラックには、固定のGPUカードを入れます。
+
 ## 0.1.19
 
 - **南海風フルカラー発車標を、追加の写真に合わせて改良。** 時刻の上に「先発 1st Dep.」（赤）・「次発 2nd Dep.」（緑）・「次々発 3rd Dep.」（白）を出し、時刻を帯と同じ段に移しました。先頭の列車の接近表示（手前の駅 ⇒ 当駅、列車のいる駅か駅間を黄色）、発車30秒前からの「まもなく発車します The train is leaving」、回送列車の「回　送／Out of Service」を追加。停車駅の日本語は2行まで折り返します。[説明](docs/train-lcd/departure-boards.md#南海風フルカラー発車標)
