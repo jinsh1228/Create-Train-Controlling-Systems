@@ -796,6 +796,9 @@ TEXT = {
     'subtitle.create_train_controlling_systems.ats_bell': ('ATS bell rings', 'ATSのベルが鳴る'),
     'subtitle.create_train_controlling_systems.brake_release': ('Train brakes release', '列車のブレーキが緩解する'),
     'subtitle.create_train_controlling_systems.handle': ('Driving handle moves', '運転ハンドルの操作音'),
+    'subtitle.create_train_controlling_systems.rail_joint': ('Wheels strike rail joint', '車輪がレールの継ぎ目を通過する'),
+    'subtitle.create_train_controlling_systems.rail_rolling': ('Train rolls along', '列車の走行音'),
+    'subtitle.create_train_controlling_systems.rail_switch': ('Wheels cross turnout', '車輪が分岐器を通過する'),
     'subtitle.create_train_controlling_systems.vvvf': ('Traction motor and VVVF drive', '主電動機・VVVF駆動音'),
 }
 

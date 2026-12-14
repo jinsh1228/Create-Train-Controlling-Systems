@@ -783,5 +783,8 @@
   "subtitle.create_train_controlling_systems.ats_bell": "ATSのベルが鳴る",
   "subtitle.create_train_controlling_systems.brake_release": "列車のブレーキが緩解する",
   "subtitle.create_train_controlling_systems.handle": "運転ハンドルの操作音",
+  "subtitle.create_train_controlling_systems.rail_joint": "車輪がレールの継ぎ目を通過する",
+  "subtitle.create_train_controlling_systems.rail_rolling": "列車の走行音",
+  "subtitle.create_train_controlling_systems.rail_switch": "車輪が分岐器を通過する",
   "subtitle.create_train_controlling_systems.vvvf": "主電動機・VVVF駆動音"
 }
