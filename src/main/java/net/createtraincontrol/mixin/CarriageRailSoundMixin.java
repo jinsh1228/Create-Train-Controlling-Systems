@@ -9,6 +9,7 @@ import org.spongepowered.asm.mixin.injection.ModifyArg;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
 import com.simibubi.create.AllSoundEvents;
+import com.simibubi.create.content.trains.entity.Carriage;
 import com.simibubi.create.content.trains.entity.CarriageContraptionEntity;
 import com.simibubi.create.content.trains.entity.CarriageSounds;
 
@@ -32,8 +33,8 @@ public class CarriageRailSoundMixin {
     @Unique private float ctcs$near;
 
     @Inject(method = "tick", at = @At("HEAD"))
-    private void ctcs$joints(CallbackInfo ci) {
-        RailSounds.tick(entity, ctcs$wheels);
+    private void ctcs$joints(Carriage.DimensionalCarriageEntity dce, CallbackInfo ci) {
+        RailSounds.tick(entity, dce.leadingAnchor(), dce.trailingAnchor(), ctcs$wheels);
     }
 
     @ModifyArg(method = {"tick", "submitSharedSoundVolume"}, at = @At(value = "INVOKE",

@@ -74,42 +74,42 @@
     "sounds": [
       {
         "name": "create_train_controlling_systems:train/rail/joint_1",
-        "attenuation_distance": 48,
+        "attenuation_distance": 40,
         "volume": 1.0
       },
       {
         "name": "create_train_controlling_systems:train/rail/joint_2",
-        "attenuation_distance": 48,
+        "attenuation_distance": 40,
         "volume": 1.0
       },
       {
         "name": "create_train_controlling_systems:train/rail/joint_3",
-        "attenuation_distance": 48,
+        "attenuation_distance": 40,
         "volume": 1.0
       },
       {
         "name": "create_train_controlling_systems:train/rail/joint_4",
-        "attenuation_distance": 48,
+        "attenuation_distance": 40,
         "volume": 1.0
       },
       {
         "name": "create_train_controlling_systems:train/rail/joint_5",
-        "attenuation_distance": 48,
+        "attenuation_distance": 40,
         "volume": 1.0
       },
       {
         "name": "create_train_controlling_systems:train/rail/joint_6",
-        "attenuation_distance": 48,
+        "attenuation_distance": 40,
         "volume": 1.0
       },
       {
         "name": "create_train_controlling_systems:train/rail/joint_7",
-        "attenuation_distance": 48,
+        "attenuation_distance": 40,
         "volume": 1.0
       },
       {
         "name": "create_train_controlling_systems:train/rail/joint_8",
-        "attenuation_distance": 48,
+        "attenuation_distance": 40,
         "volume": 1.0
       }
     ]

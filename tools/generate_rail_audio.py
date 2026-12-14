@@ -86,15 +86,13 @@ def frog(seed):
 
 
 def switch(seed):
-    """Switch rail tip, heel joint 45-70 ms later and the loose parts chattering between."""
+    """Switch rail tip: one heavy strike and the loose parts chattering after it. The heel joint and the crossing
+    are separate sounds played 6 and 16 blocks later by RailSounds."""
     rng = np.random.default_rng(seed)
     length = .45
     x = np.zeros(round(RATE * length))
     first = strike(rng, FROG, .35, rng.uniform(.002, .004), bounces=2, body=.45)
     x[:first.size] += first
-    at = round(RATE * rng.uniform(.045, .07))
-    second = strike(rng, JOINT, .3, rng.uniform(.003, .006))
-    x[at:at + second.size] += .7 * second[:x.size - at]
     for _ in range(6):
         at = round(RATE * rng.uniform(.01, .2))
         tick = strike(rng, JOINT, .08, .0005, landing=rng.uniform(.1, .25), bounces=0, body=0)
@@ -186,7 +184,8 @@ def pitched(loop, pitch, n):
 def demo(s, path, kmh=70, turnout=False, seconds=10.0):
     """A 4-car train (20 m cars, bogie centres 14 m apart, 2.1 m wheelbase), mixed with the in-game levels:
     rolling pitch and volume, wheel roar and joint volume follow the same speed curves as CarriageRailSoundMixin and
-    RailSounds. With turnout, the train runs over a turnout 30 m in."""
+    RailSounds. With turnout, the train runs over a turnout 35 m in.
+    Heard from 4 m beside the track at 42 m."""
     speed = kmh / 3.6
     per_tick = speed / 20
     n = round(RATE * seconds)
@@ -196,20 +195,23 @@ def demo(s, path, kmh=70, turnout=False, seconds=10.0):
     hit_volume = float(np.clip(.3 + speed / 30, .3, .9))
     axles = [car * 20 + bogie + axle for car in range(4) for bogie in (3, 17) for axle in (0, 2.1)]
     rng = np.random.default_rng(7)
-    def add(name, t, gain=1.0):
-        if 0 <= t < seconds - .6:
+    # Listener 4 m beside the track at 42 m. Gain is Minecraft's linear fade times RailSounds' 1/d beyond 6 m.
+    def add(name, spot, a, attenuation, gain=1.0):
+        t = (spot + a) / speed
+        d = float(np.hypot(spot - 42, 4))
+        gain *= max(0, 1 - d / attenuation) * min(1, 6 / d)
+        if 0 <= t < seconds - .6 and gain > 0:
             hit = s[name] * hit_volume * gain * rng.uniform(.9, 1.05)
             i = round(t * RATE)
             x[i:i + hit.size] += hit[:n - i]
     for a in axles:
         for j in range(-2, 12):
-            joint = 5 + 25 * j
-            if turnout and abs(joint - 30) < 6:
-                continue
-            add(f'joint_{rng.integers(1, 9)}', (joint + a) / speed)
+            add(f'joint_{rng.integers(1, 9)}', 5 + 25 * j, a, 40)
         if turnout:
-            add(f'switch_{rng.integers(1, 4)}', (30 + a) / speed, 1.1)
-            add(f'frog_{rng.integers(1, 3)}', (37 + a) / speed)
+            # Switch rail tip at 35 m, heel joint 6 m and crossing 16 m behind it.
+            add(f'switch_{rng.integers(1, 4)}', 35, a, 48, 1.1)
+            add(f'joint_{rng.integers(1, 9)}', 41, a, 40)
+            add(f'frog_{rng.integers(1, 3)}', 51, a, 48)
     write_wav(path, x / np.max(np.abs(x)) * .9)
 
 
