@@ -2,6 +2,10 @@
 
 CFS時代（CFS 0.23.5まで）の鉄道機能の履歴は、[CFSの変更履歴](https://github.com/Chemi-Create-Team/Create-Frontier-Science/blob/main/CHANGELOG.md)を参照してください。
 
+## 0.1.34
+
+- 阪神風フルカラー発車標で、遅れのない列車も右端の遅れ表示の場所を空けておくようにしました。これまでは遅れの有無で行先と駅ナンバリングの位置がずれていました。
+
 ## 0.1.33
 
 - **阪神電鉄のフルカラー発車標風の画面を追加しました**（`create_train_controlling_systems:hanshin_lcd_departures`）。番線のグループを上下2段に分け、縦書きの方面板、先発・次発と丸の番線、時刻、種別の箱と英語、駅ナンバリング付きの行先、遅れ（約5分遅れ / Delay 5min）、先発の停車駅、流れる案内と現在時刻を表示します。段と方面は案内設定の番線（`1・2/3・4`）と方面（`難波・大阪(梅田)方面／神戸・姫路方面`）で決めます。[説明](docs/train-lcd/departure-boards.md#阪神風フルカラー発車標)

@@ -43,7 +43,8 @@ function Departure({ row, index, data, names, width }) {
   const order = orderOf(index);
   const platform = String(row.platform ?? '').replace(/番線$/, '');
   const box = 74;
-  const destination = width - 34 - 64 - box - 30 - (status ? 70 : 8);
+  // The delay box keeps its place on every row, so destinations line up whether a train is late or not.
+  const destination = width - 34 - 64 - box - 30 - 70;
   const shown = spaced(row.destination);
   return <div class="departure">
     <div class="order">{order && <small>{order}</small>}{platform && platform !== '—' && <b>{platform}</b>}</div>
@@ -57,7 +58,7 @@ function Departure({ row, index, data, names, width }) {
       {place.en && <small style={{ fontSize: `${fit(place.en, destination, 7.5, 0.6)}px` }}>{place.en}</small>}
     </div>
     <Badge badge={place.badge} />
-    {status && <div class="status"><b>{status.ja}</b><small>{status.en}</small></div>}
+    <div class="status">{status && <div class="box"><b>{status.ja}</b><small>{status.en}</small></div>}</div>
   </div>;
 }
 

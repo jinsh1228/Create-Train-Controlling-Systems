@@ -47,8 +47,9 @@ body { margin: 0; width: 100vw; height: 100vh; overflow: hidden; background: #00
 .badge small { font-size: 5.5px; }
 .badge b { font-size: 9px; }
 
-.status { margin-left: auto; width: 62px; height: 26px; flex-shrink: 0; background: #f2efe6; border-radius: 2px; color: #e0261e;
-          display: flex; flex-direction: column; align-items: center; justify-content: center; }
+.status { margin-left: auto; width: 62px; height: 26px; flex-shrink: 0; }
+.status .box { width: 100%; height: 100%; background: #f2efe6; border-radius: 2px; color: #e0261e;
+               display: flex; flex-direction: column; align-items: center; justify-content: center; }
 .status b { font-size: 10px; }
 .status small { font-size: 7px; margin-top: 2px; font-family: "trainlcd-headingEn", "LCD Sans JP", sans-serif; }
 
