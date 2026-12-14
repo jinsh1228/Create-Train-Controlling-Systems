@@ -27,12 +27,14 @@ public final class ScreenSettings {
                     "create_train_controlling_systems:jre_lcd_departures",
                     "create_train_controlling_systems:jrw_led_departures",
                     "create_train_controlling_systems:jre_led_platform_departures",
-                    "create_train_controlling_systems:nankai_lcd_departures");
+                    "create_train_controlling_systems:nankai_lcd_departures",
+                    "create_train_controlling_systems:hanshin_lcd_departures");
     /** Boards whose header signage (line name and symbol, direction) the player may write in the designer. */
     public static final Set<String> SIGNED_BOARDS =
             Set.of("create_train_controlling_systems:jre_led_departures", "create_train_controlling_systems:jre_lcd_departures",
                     "create_train_controlling_systems:jrw_led_departures", "create_train_controlling_systems:jre_led_platform_departures",
-                    "create_train_controlling_systems:nankai_lcd_departures");
+                    "create_train_controlling_systems:nankai_lcd_departures",
+                    "create_train_controlling_systems:hanshin_lcd_departures");
     /** Longest signage text, in characters. */
     public static final int MAX_SIGN = 64;
     /** Longest line symbol, in characters. */
@@ -61,7 +63,8 @@ public final class ScreenSettings {
                     "create_train_controlling_systems:jre_lcd_departures",
                     "create_train_controlling_systems:jrw_led_departures",
                     "create_train_controlling_systems:jre_led_platform_departures",
-                    "create_train_controlling_systems:nankai_lcd_departures");
+                    "create_train_controlling_systems:nankai_lcd_departures",
+                    "create_train_controlling_systems:hanshin_lcd_departures");
 
     private ScreenSettings() {}
 
