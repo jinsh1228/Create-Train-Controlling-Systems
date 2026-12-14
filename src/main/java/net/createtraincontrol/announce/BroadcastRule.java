@@ -1,34 +1,39 @@
 package net.createtraincontrol.announce;
 
+import java.util.ArrayList;
+import java.util.List;
 import java.util.Locale;
 import java.util.UUID;
 
 import io.netty.buffer.ByteBuf;
 import net.minecraft.nbt.CompoundTag;
+import net.minecraft.nbt.Tag;
+import net.minecraft.nbt.ListTag;
 import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.util.Mth;
 
 /**
- * One thing to play and where and when: an audio file (kept by Create: Media Systems, named by its id), played
- * for the trains of a station, line and category (patterns, {@link Glob}). {@code value} is the seconds before
- * arrival for an approach, and the trigger's number for an in-train announcement.
+ * One broadcast: when it plays ({@link Kind}, for the trains of a station, line and category: patterns, {@link Glob}) and
+ * what it plays, the {@link Part}s one after the other (chimes, recorded or spoken sentences, melodies).
+ * {@code value} is the seconds before arrival for an approach, and the trigger's number for an in-train announcement.
  */
-public record BroadcastRule(UUID id, Kind kind, String station, String line, String category, String audio,
+public record BroadcastRule(UUID id, Kind kind, String station, String line, String category, List<Part> parts,
                             int volume, int range, Trigger trigger, int value) {
     public static final int MAX_RULES = 128;
+    public static final int MAX_PARTS = 32;
     public static final int MAX_PATTERN = 64;
     public static final int MAX_RANGE = 128;
     public static final int MAX_VALUE = 3600;
 
-    /** What a rule is. */
+    /** When a rule plays. */
     public enum Kind {
         /** From the platform's speakers while a train is on its way in. */
-        APPROACH_MELODY(true),
-        /** From the platform's speakers as a train starts to leave: the doors stay open for the melody. */
-        DEPARTURE_MELODY(true),
-        APPROACH_ANNOUNCEMENT(true),
-        DEPARTURE_ANNOUNCEMENT(true),
+        APPROACH(true),
+        /** From the platform's speakers as a train stops: the next departure waits until it has ended. */
+        ARRIVAL(true),
+        /** From the platform's speakers as a train starts to leave: the doors stay open until it has ended. */
+        DEPARTURE(true),
         /** From the train speakers of the train, to those aboard. */
         INTERIOR(false);
 
@@ -39,20 +44,27 @@ public record BroadcastRule(UUID id, Kind kind, String station, String line, Str
             this.platform = platform;
         }
 
-        public boolean melody() {
-            return this == APPROACH_MELODY || this == DEPARTURE_MELODY;
-        }
-
         public boolean approach() {
-            return this == APPROACH_MELODY || this == APPROACH_ANNOUNCEMENT;
+            return this == APPROACH;
         }
 
         public boolean departure() {
-            return this == DEPARTURE_MELODY || this == DEPARTURE_ANNOUNCEMENT;
+            return this == DEPARTURE;
         }
 
         public static Kind byId(int id) {
             return values()[Mth.clamp(id, 0, values().length - 1)];
+        }
+
+        /** The kind an earlier version's name stands for, or INTERIOR. */
+        static Kind legacy(String name) {
+            String upper = name.toUpperCase(Locale.ROOT);
+            for (Kind kind : values()) {
+                if (upper.equals(kind.name())) {
+                    return kind;
+                }
+            }
+            return upper.startsWith("APPROACH") ? APPROACH : upper.startsWith("DEPARTURE") ? DEPARTURE : INTERIOR;
         }
     }
 
@@ -92,14 +104,18 @@ public record BroadcastRule(UUID id, Kind kind, String station, String line, Str
     }
 
     public static BroadcastRule create(Kind kind) {
-        return new BroadcastRule(UUID.randomUUID(), kind, "", "", "", "", 100, kind.platform ? 48 : 32,
+        return new BroadcastRule(UUID.randomUUID(), kind, "", "", "", List.of(), 100, kind.platform ? 48 : 32,
             kind.approach() ? Trigger.BEFORE_ARRIVAL : Trigger.ARRIVAL, kind.approach() ? 20 : 0).clean();
     }
 
     /** This rule with every field brought into range, so nothing a client sent can break the server. */
     public BroadcastRule clean() {
+        List<Part> clean = new ArrayList<>();
+        if (parts != null) {
+            parts.stream().limit(MAX_PARTS).forEach(part -> clean.add(part.clean()));
+        }
         return new BroadcastRule(id == null ? UUID.randomUUID() : id, kind == null ? Kind.INTERIOR : kind,
-            cut(station), cut(line), cut(category), audio != null && audio.matches("[0-9a-f]{64}") ? audio : "",
+            cut(station), cut(line), cut(category), List.copyOf(clean),
             Mth.clamp(volume, 0, 100), Mth.clamp(range, 4, MAX_RANGE), trigger == null ? Trigger.ARRIVAL : trigger,
             Mth.clamp(value, 0, MAX_VALUE));
     }
@@ -129,7 +145,9 @@ public record BroadcastRule(UUID id, Kind kind, String station, String line, Str
         tag.putString("Station", station);
         tag.putString("Line", line);
         tag.putString("Category", category);
-        tag.putString("Audio", audio);
+        ListTag list = new ListTag();
+        parts.forEach(part -> list.add(part.save()));
+        tag.put("Parts", list);
         tag.putInt("Volume", volume);
         tag.putInt("Range", range);
         tag.putString("Trigger", trigger.name().toLowerCase(Locale.ROOT));
@@ -137,31 +155,48 @@ public record BroadcastRule(UUID id, Kind kind, String station, String line, Str
         return tag;
     }
 
+    /** Whether {@code tag} is a rule of an earlier version: one audio file and a kind that was a melody or an announcement. */
+    public static boolean isLegacy(CompoundTag tag) {
+        return !tag.contains("Parts") && tag.contains("Audio");
+    }
+
+    /** Whether an earlier version's rule was a melody (it plays before the announcements). */
+    public static boolean legacyMelody(CompoundTag tag) {
+        return tag.getString("Kind").toUpperCase(Locale.ROOT).endsWith("MELODY");
+    }
+
     public static BroadcastRule load(CompoundTag tag) {
-        Kind kind = Kind.INTERIOR;
-        for (Kind candidate : Kind.values()) {
-            if (candidate.name().equalsIgnoreCase(tag.getString("Kind"))) {
-                kind = candidate;
-            }
-        }
+        Kind kind = Kind.legacy(tag.getString("Kind"));
         Trigger trigger = Trigger.ARRIVAL;
         for (Trigger candidate : Trigger.values()) {
             if (candidate.name().equalsIgnoreCase(tag.getString("Trigger"))) {
                 trigger = candidate;
             }
         }
+        List<Part> parts = new ArrayList<>();
+        if (isLegacy(tag)) {
+            if (!tag.getString("Audio").isEmpty()) {
+                parts.add(Part.file(tag.getString("Audio")));
+            }
+        } else {
+            for (Tag part : tag.getList("Parts", Tag.TAG_COMPOUND)) {
+                parts.add(Part.load((CompoundTag) part));
+            }
+        }
         return new BroadcastRule(tag.hasUUID("Id") ? tag.getUUID("Id") : UUID.randomUUID(), kind, tag.getString("Station"),
-            tag.getString("Line"), tag.getString("Category"), tag.getString("Audio"),
+            tag.getString("Line"), tag.getString("Category"), parts,
             tag.contains("Volume") ? tag.getInt("Volume") : 100, tag.contains("Range") ? tag.getInt("Range") : 32, trigger,
             tag.getInt("Value")).clean();
     }
+
+    private static final StreamCodec<ByteBuf, List<Part>> PARTS = Part.CODEC.apply(net.minecraft.network.codec.ByteBufCodecs.list(MAX_PARTS));
 
     public static final StreamCodec<ByteBuf, BroadcastRule> CODEC = new StreamCodec<>() {
         @Override
         public BroadcastRule decode(ByteBuf in) {
             FriendlyByteBuf buf = new FriendlyByteBuf(in);
             return new BroadcastRule(buf.readUUID(), Kind.byId(buf.readVarInt()), buf.readUtf(MAX_PATTERN * 4),
-                buf.readUtf(MAX_PATTERN * 4), buf.readUtf(MAX_PATTERN * 4), buf.readUtf(64), buf.readVarInt(), buf.readVarInt(),
+                buf.readUtf(MAX_PATTERN * 4), buf.readUtf(MAX_PATTERN * 4), PARTS.decode(in), buf.readVarInt(), buf.readVarInt(),
                 Trigger.byId(buf.readVarInt()), buf.readVarInt()).clean();
         }
 
@@ -173,7 +208,7 @@ public record BroadcastRule(UUID id, Kind kind, String station, String line, Str
             buf.writeUtf(rule.station(), MAX_PATTERN * 4);
             buf.writeUtf(rule.line(), MAX_PATTERN * 4);
             buf.writeUtf(rule.category(), MAX_PATTERN * 4);
-            buf.writeUtf(rule.audio(), 64);
+            PARTS.encode(out, rule.parts());
             buf.writeVarInt(rule.volume());
             buf.writeVarInt(rule.range());
             buf.writeVarInt(rule.trigger().ordinal());

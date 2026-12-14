@@ -1,0 +1,76 @@
+package net.createtraincontrol.announce.client;
+
+import java.util.ArrayList;
+import java.util.List;
+import java.util.function.UnaryOperator;
+
+import org.haruyq.createmediasystems.api.AudioClip;
+import org.haruyq.createmediasystems.api.ClientAudio;
+
+import net.createtraincontrol.announce.BroadcastRule;
+import net.createtraincontrol.announce.Part;
+import net.createtraincontrol.announce.Word;
+import net.minecraft.network.chat.Component;
+
+/** The rules and words the broadcast console's screens edit together; nothing is sent until Done. */
+final class Draft {
+    static final String KEY = "create_train_controlling_systems.broadcast.";
+    final List<BroadcastRule> rules;
+    final List<Word> words;
+    final boolean speech;
+    int index;
+
+    Draft(List<BroadcastRule> rules, List<Word> words, boolean speech) {
+        this.rules = new ArrayList<>(rules);
+        this.words = new ArrayList<>(words);
+        this.speech = speech;
+    }
+
+    BroadcastRule rule() {
+        return rules.get(index);
+    }
+
+    void update(UnaryOperator<BroadcastRule> change) {
+        if (!rules.isEmpty()) {
+            rules.set(index, change.apply(rule()).clean());
+        }
+    }
+
+    void setPart(int part, UnaryOperator<Part> change) {
+        update(rule -> {
+            List<Part> parts = new ArrayList<>(rule.parts());
+            parts.set(part, change.apply(parts.get(part)).clean());
+            return withParts(rule, parts);
+        });
+    }
+
+    static BroadcastRule withParts(BroadcastRule rule, List<Part> parts) {
+        return new BroadcastRule(rule.id(), rule.kind(), rule.station(), rule.line(), rule.category(), parts, rule.volume(),
+            rule.range(), rule.trigger(), rule.value());
+    }
+
+    /** The ids a sound can be picked from: the world's files, but not the ones text to speech made. */
+    static List<String> audioIds() {
+        List<String> ids = new ArrayList<>();
+        ids.add("");
+        for (AudioClip clip : ClientAudio.clips()) {
+            if (!clip.name().startsWith("tts: ")) {
+                ids.add(clip.id());
+            }
+        }
+        return ids;
+    }
+
+    static Component audioLabel(String id) {
+        if (id.isEmpty()) {
+            return Component.translatable(KEY + "no_audio");
+        }
+        for (AudioClip clip : ClientAudio.clips()) {
+            if (clip.id().equals(id)) {
+                String name = clip.name().length() > 18 ? clip.name().substring(0, 18) + "…" : clip.name();
+                return Component.literal(clip.seconds() > 0 ? name + " (" + Math.round(clip.seconds()) + "s)" : name);
+            }
+        }
+        return Component.literal(id.substring(0, 8));
+    }
+}

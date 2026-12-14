@@ -4,6 +4,7 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
+import java.util.List;
 import java.util.Map;
 import java.util.Set;
 import java.util.UUID;
@@ -27,11 +28,12 @@ class BroadcastRuleTest {
     @Test
     void ruleSurvivesNbtRoundTripAndKeepsAudioHashOnly() {
         String hash = "a".repeat(64);
-        BroadcastRule rule = new BroadcastRule(UUID.randomUUID(), Kind.INTERIOR, "S*", "Line 1", "Express", hash, 70, 60,
+        BroadcastRule rule = new BroadcastRule(UUID.randomUUID(), Kind.INTERIOR, "S*", "Line 1", "Express",
+            List.of(Part.file(hash), Part.word(Var.DESTINATION), Part.text("次は{station}です"), Part.pause(400)), 70, 60,
             Trigger.PROGRESS, 50).clean();
         assertEquals(rule, BroadcastRule.load(rule.save()));
-        assertEquals("", new BroadcastRule(UUID.randomUUID(), Kind.INTERIOR, "", "", "", "../etc/passwd", 100, 10,
-            Trigger.ARRIVAL, 0).clean().audio());
+        assertEquals("", new BroadcastRule(UUID.randomUUID(), Kind.INTERIOR, "", "", "", List.of(Part.file("../etc/passwd")), 100, 10,
+            Trigger.ARRIVAL, 0).clean().parts().get(0).audio());
     }
 
     @Test
@@ -62,7 +64,7 @@ class BroadcastRuleTest {
 
     @Test
     void ruleMatchesTrainAndStationByPattern() {
-        BroadcastRule rule = new BroadcastRule(UUID.randomUUID(), Kind.APPROACH_MELODY, "Central*", "Blue", "", "", 100, 48,
+        BroadcastRule rule = new BroadcastRule(UUID.randomUUID(), Kind.APPROACH, "Central*", "Blue", "", List.of(), 100, 48,
             Trigger.BEFORE_ARRIVAL, 20);
         assertTrue(rule.forTrain("Blue", "Local"));
         assertFalse(rule.forTrain("Red", "Local"));
@@ -77,5 +79,41 @@ class BroadcastRuleTest {
         Map<UUID, String> channels = Map.of(a, "gate", b, "");
         assertEquals(Set.of("gate"), TrainSignals.activeChannels(channels, java.util.List.of(Set.of(a, b))));
         assertEquals(Set.of(), TrainSignals.activeChannels(channels, java.util.List.of(Set.of(b))));
+    }
+
+    @Test
+    void partsSurviveTheWire() {
+        BroadcastRule rule = new BroadcastRule(UUID.randomUUID(), Kind.DEPARTURE, "", "", "", List.of(Part.word(Var.CATEGORY),
+            Part.text("x"), Part.pause(250), Part.file("b".repeat(64))), 80, 40, Trigger.ARRIVAL, 0).clean();
+        var buf = io.netty.buffer.Unpooled.buffer();
+        BroadcastRule.CODEC.encode(buf, rule);
+        assertEquals(rule, BroadcastRule.CODEC.decode(buf));
+    }
+
+    @Test
+    void ruleOfAnEarlierVersionBecomesOneWithItsFileAsTheOnlyPart() {
+        net.minecraft.nbt.CompoundTag old = new net.minecraft.nbt.CompoundTag();
+        old.putUUID("Id", UUID.randomUUID());
+        old.putString("Kind", "departure_announcement");
+        old.putString("Audio", "c".repeat(64));
+        BroadcastRule rule = BroadcastRule.load(old);
+        assertEquals(Kind.DEPARTURE, rule.kind());
+        assertEquals(List.of(Part.file("c".repeat(64))), rule.parts());
+    }
+
+    @Test
+    void anEarlierMelodyAndAnnouncementOfAStationBecomeOneRuleMelodyFirst() {
+        net.minecraft.nbt.ListTag list = new net.minecraft.nbt.ListTag();
+        for (String[] entry : new String[][] {{"approach_announcement", "a"}, {"approach_melody", "b"}}) {
+            net.minecraft.nbt.CompoundTag tag = new net.minecraft.nbt.CompoundTag();
+            tag.putUUID("Id", UUID.randomUUID());
+            tag.putString("Kind", entry[0]);
+            tag.putString("Station", "S");
+            tag.putString("Audio", entry[1].repeat(64));
+            list.add(tag);
+        }
+        List<BroadcastRule> rules = BroadcastRules.loadRules(list);
+        assertEquals(1, rules.size());
+        assertEquals(List.of(Part.file("b".repeat(64)), Part.file("a".repeat(64))), rules.get(0).parts());
     }
 }

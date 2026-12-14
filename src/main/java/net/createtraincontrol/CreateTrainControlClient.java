@@ -41,8 +41,7 @@ public class CreateTrainControlClient {
         }
         net.createtraincontrol.lcd.client.TrainLcdClient.register(modEventBus);
         net.createtraincontrol.announce.client.TrainDetectorRenderer.register(modEventBus);
-        net.createtraincontrol.announce.BroadcastRules.opener = rules ->
-            net.minecraft.client.Minecraft.getInstance().setScreen(new net.createtraincontrol.announce.client.BroadcastScreen(rules));
+        net.createtraincontrol.announce.BroadcastRules.opener = net.createtraincontrol.announce.client.BroadcastScreen::open;
         net.createtraincontrol.train.dispatch.DispatchPlanPayload.receiver = net.createtraincontrol.train.dispatch.client.DispatchPlanScreen::accept;
         if (Boolean.getBoolean("createtraincontrol.lcdCheck")) {
             NeoForge.EVENT_BUS.addListener(LcdClientCheck::tick);

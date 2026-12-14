@@ -108,14 +108,17 @@ final class AnnouncePonderScenes {
         ElementLink<WorldSectionElement> trainElement = scene.world().showIndependentSection(train, Direction.DOWN);
         scene.idle(15);
 
+        scene.overlay().showControls(util.vector().topOf(platformPos), Pointing.DOWN, 50).rightClick();
+        say(scene, 100, util.vector().centerOf(platformPos),
+                "Set the platform name on each Platform Speaker with an empty hand, for example \"1番線\". The speaker belongs to the nearest station block.");
         scene.overlay().showControls(util.vector().topOf(platformPos), Pointing.DOWN, 50).rightClick()
                 .withItem(new ItemStack(CTAnnounce.BROADCAST_CONSOLE.get()));
-        say(scene, 110, util.vector().centerOf(platformPos),
-                "In the Broadcast Console, add a sound file (WAV or OGG, uploaded from your computer) and say where it plays: a station, a line and a category. * and ? stand for any text.");
-        say(scene, 100, util.vector().centerOf(platformPos),
-                "Platform Speakers play approach melodies and announcements, and departure melodies and announcements, at the station nearest to them.");
+        say(scene, 130, util.vector().centerOf(platformPos),
+                "In the Broadcast Console, a broadcast is a list of parts played one after another without a gap: a chime, a sentence, a melody. Each part is a sound file, a word, a text read by text to speech, or a pause. Leave out any part you do not need.");
+        say(scene, 120, util.vector().centerOf(platformPos),
+                "A word says the platform, category or destination of the train. Record each as a file in the dictionary, or leave it to text to speech. A text can use {platform}, {category}, {destination}, {line} and {station}.");
         say(scene, 100, util.vector().centerOf(speakerPos),
-                "Train Speakers play in-train announcements of the train's own carriage: on arrival, on departure, a few seconds after leaving, part of the way, or before arriving.");
+                "Approach, arrival and departure broadcasts play from the platform speakers of the station; in-train announcements play from the Train Speakers of the carriage.");
 
         scene.world().cycleBlockProperty(stationPos, StationBlock.ASSEMBLING);
         scene.effects().indicateSuccess(stationPos);
@@ -123,7 +126,7 @@ final class AnnouncePonderScenes {
         scene.idle(15);
         notes(scene, util.vector().topOf(platformPos), 40);
         say(scene, 100, util.vector().centerOf(platformPos), PonderPalette.GREEN,
-                "A departure melody keeps the doors open until it has finished, then the doors close and the train leaves.");
+                "The departure broadcast keeps the doors open until it has finished, then the doors close and the train leaves.");
         scene.world().moveSection(trainElement, util.vector().of(3, 0, 0), 40);
         scene.world().animateBogey(util.grid().at(3, 2, 4), -3f, 40);
         scene.idle(20);

@@ -18,11 +18,16 @@ public final class ChannelScreen extends Screen {
     private EditBox box;
 
     public static void open(String initial, BlockPos pos) {
-        Minecraft.getInstance().setScreen(new ChannelScreen(initial, pos));
+        open(initial, pos, "create_train_controlling_systems.screen.channel");
     }
 
-    private ChannelScreen(String initial, BlockPos pos) {
-        super(Component.translatable("create_train_controlling_systems.screen.channel"));
+    /** One text box titled {@code titleKey}: the channel of a detector or receiver, or the name of a platform. */
+    public static void open(String initial, BlockPos pos, String titleKey) {
+        Minecraft.getInstance().setScreen(new ChannelScreen(initial, pos, titleKey));
+    }
+
+    private ChannelScreen(String initial, BlockPos pos, String titleKey) {
+        super(Component.translatable(titleKey));
         this.initial = initial;
         this.pos = pos;
     }

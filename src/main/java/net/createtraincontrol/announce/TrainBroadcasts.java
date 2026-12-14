@@ -13,7 +13,10 @@ import java.util.concurrent.ConcurrentLinkedQueue;
 
 import org.haruyq.createmediasystems.api.Anchor;
 import org.haruyq.createmediasystems.api.Boarding;
+import org.haruyq.createmediasystems.api.AudioClip;
 import org.haruyq.createmediasystems.api.CmsAudio;
+import org.haruyq.createmediasystems.api.Tts;
+import java.util.Optional;
 
 import com.google.gson.JsonObject;
 import com.simibubi.create.Create;
@@ -23,6 +26,7 @@ import com.simibubi.create.content.trains.graph.EdgePointType;
 import com.simibubi.create.content.trains.station.GlobalStation;
 
 import net.createtraincontrol.lcd.compat.RailwaysNavigator;
+import net.createtraincontrol.train.TrainTraction;
 import net.createtraincontrol.registry.CTAnnounce;
 import net.minecraft.core.BlockPos;
 import net.minecraft.server.MinecraftServer;
@@ -34,29 +38,39 @@ import net.neoforged.neoforge.event.server.ServerStartedEvent;
 import net.neoforged.neoforge.event.tick.ServerTickEvent;
 
 /**
- * Plays the broadcast rules ({@link BroadcastRule}) as trains run: the approach melody and announcement from the
- * platform speakers of the station a train is coming in to, the departure melody and announcement from those of the
- * station it leaves (see {@link #departure}), and in-train announcements to those aboard. It only reads the trains,
- * from the server tick; the one entry point the train tick calls ({@link #departure}) only reads snapshots and queues.
+ * Plays the broadcasts ({@link BroadcastRule}) as trains run: the approach and arrival broadcasts from the platform
+ * speakers of the station a train is coming in to or stops at, the departure broadcast from those of the station it
+ * leaves (see {@link #departure}), and in-train announcements to those aboard. Each broadcast is a script of
+ * parts ({@link Script}) played as one gapless sequence. It only reads the trains, from the server tick; the one entry
+ * point the train tick calls ({@link #departure}) only reads snapshots and queues.
  */
 public final class TrainBroadcasts {
     /** Ticks between looks at each train; an approach is accurate to this and the speed it is estimated at. */
     private static final int SAMPLE_TICKS = 4;
     private static final int LABEL_TICKS = 40;
+    /** Ticks between the times a train's scripts are made ready (text to speech is asked for, the departure's length found). */
+    private static final int PREPARE_TICKS = 40;
+    /** Ticks between looks at which speakers belong to which station. */
+    private static final int SPEAKER_TICKS = 100;
     /** A speaker belongs to the station nearest it, if that is within this many blocks. */
     private static final double STATION_REACH = 64;
-    /** The longest a departure melody holds a train (ticks). */
-    private static final int MAX_MELODY_TICKS = 20 * 30;
-    /** Seconds assumed for a file whose length is unknown. */
-    private static final double UNKNOWN_SECONDS = 5;
-    private static final String[] NO_LABELS = {"", ""};
+    /** The longest a departure broadcast holds a train (ticks). */
+    private static final int MAX_HOLD_TICKS = (int) (Script.MAX_SECONDS * 20);
+    private static final String[] NO_LABELS = {"", "", ""};
 
     private static final Map<UUID, State> STATES = new HashMap<>();
-    /** The line and category of each train, as last looked up (read by the train tick). */
+    /** The line, category and destination of each train, as last looked up (read by the train tick). */
     private static final Map<UUID, String[]> LABELS = new ConcurrentHashMap<>();
+    /** How long each docked train's departure broadcast lasts, as last worked out. */
+    private static final Map<UUID, Hold> HOLD = new ConcurrentHashMap<>();
+    /** The tick (of {@link TrainTraction#currentTick}) at which each train's arrival broadcast ends. */
+    private static final Map<UUID, Long> ARRIVAL_END = new ConcurrentHashMap<>();
     private static volatile Map<String, Float> clipSeconds = Map.of();
+    private static volatile Map<String, String> dictionary = Map.of();
     private static final ConcurrentLinkedQueue<Departure> DEPARTURES = new ConcurrentLinkedQueue<>();
     private static final List<Later> LATER = new ArrayList<>();
+    private static final Map<UUID, List<BlockPos>> SPEAKERS = new HashMap<>();
+    private static long speakersBuilt = Long.MIN_VALUE / 2;
 
     private TrainBroadcasts() { }
 
@@ -67,37 +81,72 @@ public final class TrainBroadcasts {
         double tripDistance;
         long tripStart;
         long labelled = Long.MIN_VALUE / 2;
+        long prepared = Long.MIN_VALUE / 2;
         final Set<UUID> fired = new HashSet<>();
     }
+
+    private record Hold(UUID station, int ticks) { }
 
     private record Departure(UUID train, UUID station) { }
 
     private record Later(long due, Runnable run) { }
 
+    /** A platform speaker's place and the name of its platform. */
+    private record Mouth(ServerLevel level, BlockPos pos, String label) { }
+
     public static void started(ServerStartedEvent event) {
         rulesChanged(event.getServer());
     }
 
-    /** Looks up the length of every file the rules use, so the train tick never has to read one. */
+    /** Looks up the length of every file the rules and the dictionary use, so the train tick never has to read one. */
     public static void rulesChanged(MinecraftServer server) {
+        BroadcastRules.get(server);
         Map<String, Float> seconds = new HashMap<>();
-        for (BroadcastRule rule : BroadcastRules.get(server).rules()) {
-            if (!rule.audio().isEmpty() && !seconds.containsKey(rule.audio())) {
-                CmsAudio.clip(server, rule.audio()).ifPresent(clip -> seconds.put(clip.id(), clip.seconds()));
+        List<String> ids = new ArrayList<>();
+        for (BroadcastRule rule : BroadcastRules.snapshot()) {
+            rule.parts().forEach(part -> ids.add(part.audio()));
+        }
+        BroadcastRules.wordSnapshot().forEach(word -> ids.add(word.audio()));
+        for (String id : ids) {
+            if (!id.isEmpty() && !seconds.containsKey(id)) {
+                CmsAudio.clip(server, id).ifPresent(clip -> seconds.put(clip.id(), clip.seconds()));
             }
         }
         clipSeconds = Map.copyOf(seconds);
+        dictionary = Map.copyOf(Script.index(BroadcastRules.wordSnapshot()));
     }
 
-    private static double secondsOf(String audio) {
-        float seconds = clipSeconds.getOrDefault(audio, 0f);
-        return seconds > 0 ? seconds : UNKNOWN_SECONDS;
+    private static Float secondsOf(String audio) {
+        return clipSeconds.getOrDefault(audio, 0f);
+    }
+
+    /** Text to speech for the scripts: the file if it is made; if not, it is being asked for and is left out this time. */
+    private static Script.Speech speech(MinecraftServer server) {
+        return text -> {
+            Optional<AudioClip> clip = Tts.cached(server, text);
+            if (clip.isEmpty() && Tts.enabled()) {
+                Tts.synthesize(server, text);
+            }
+            return clip;
+        };
+    }
+
+    private static Script.Resolved resolve(MinecraftServer server, BroadcastRule rule, Var.Values values) {
+        return Script.resolve(rule.parts(), values, dictionary, TrainBroadcasts::secondsOf, speech(server));
+    }
+
+    private static Var.Values values(String[] labels, String station, String platform) {
+        return new Var.Values(platform, labels[1], labels[2], labels[0], station);
+    }
+
+    private static boolean matches(BroadcastRule rule, String[] labels, GlobalStation station) {
+        return !rule.parts().isEmpty() && rule.forStation(station.name) && rule.forTrain(labels[0], labels[1]);
     }
 
     /**
-     * A train at a station starts to depart (the doors close once it is over): queues the station's departure rules
-     * to play, and says how many ticks the departure melody lasts, which the departure waits for with the doors open.
-     * May be called from the train tick, whichever thread that runs on.
+     * A train at a station starts to depart (the doors close once it is over): queues the station's departure
+     * broadcasts to play, and says how many ticks they last (after the arrival broadcast, if it is still going), which
+     * the departure waits for with the doors open. May be called from the train tick, whichever thread that runs on.
      */
     public static int departure(Train train) {
         GlobalStation station = train.getCurrentStation();
@@ -105,20 +154,14 @@ public final class TrainBroadcasts {
             return 0;
         }
         String[] labels = LABELS.getOrDefault(train.id, NO_LABELS);
-        double melody = 0;
-        boolean any = false;
-        for (BroadcastRule rule : BroadcastRules.snapshot()) {
-            if (rule.kind().departure() && !rule.audio().isEmpty() && rule.forStation(station.name) && rule.forTrain(labels[0], labels[1])) {
-                any = true;
-                if (rule.kind().melody()) {
-                    melody = Math.max(melody, secondsOf(rule.audio()));
-                }
-            }
+        if (BroadcastRules.snapshot().stream().noneMatch(rule -> rule.kind().departure() && matches(rule, labels, station))) {
+            return 0;
         }
-        if (any) {
-            DEPARTURES.add(new Departure(train.id, station.id));
-        }
-        return Math.min(MAX_MELODY_TICKS, (int) Math.ceil(melody * 20));
+        DEPARTURES.add(new Departure(train.id, station.id));
+        Hold hold = HOLD.get(train.id);
+        long wait = Math.max(0, ARRIVAL_END.getOrDefault(train.id, 0L) - TrainTraction.currentTick());
+        int ticks = hold != null && hold.station().equals(station.id) ? hold.ticks() : 0;
+        return (int) Math.min(MAX_HOLD_TICKS, wait + ticks);
     }
 
     public static void onServerTick(ServerTickEvent.Post event) {
@@ -135,8 +178,16 @@ public final class TrainBroadcasts {
         while ((departure = DEPARTURES.poll()) != null) {
             Train train = Create.RAILWAYS.trains.get(departure.train());
             if (train != null && train.getCurrentStation() != null && train.getCurrentStation().id.equals(departure.station())) {
-                play(server, now, train, train.getCurrentStation(), BroadcastRules.snapshot().stream()
-                    .filter(rule -> rule.kind().departure()).toList());
+                GlobalStation station = train.getCurrentStation();
+                String[] labels = LABELS.getOrDefault(train.id, NO_LABELS);
+                long wait = Math.max(0, ARRIVAL_END.getOrDefault(train.id, 0L) - TrainTraction.currentTick());
+                List<BroadcastRule> rules = BroadcastRules.snapshot().stream()
+                    .filter(rule -> rule.kind().departure() && matches(rule, labels, station)).toList();
+                if (wait == 0) {
+                    rules.forEach(rule -> playPlatform(server, station, labels, rule));
+                } else {
+                    LATER.add(new Later(now + wait, () -> rules.forEach(rule -> playPlatform(server, station, labels, rule))));
+                }
             }
         }
         if (now % SAMPLE_TICKS != 0) {
@@ -155,6 +206,8 @@ public final class TrainBroadcasts {
             trains.forEach(train -> ids.add(train.id));
             STATES.keySet().retainAll(ids);
             LABELS.keySet().retainAll(ids);
+            HOLD.keySet().retainAll(ids);
+            ARRIVAL_END.keySet().retainAll(ids);
         }
     }
 
@@ -185,13 +238,28 @@ public final class TrainBroadcasts {
         if (!seen || train.derailed || train.carriages.isEmpty()) {
             return;
         }
+        if (arrived || now - state.prepared >= PREPARE_TICKS) {
+            state.prepared = now;
+            prepare(server, train, labels, here, headId == null ? null : destination);
+        }
         double speed = Math.abs(train.speed);
         BroadcastRule.Trip trip = new BroadcastRule.Trip(headId != null, arrived, (now - state.tripStart) / 20.0,
             headId == null || state.tripDistance <= 1e-6 ? 1 : Mth.clamp(1 - distance / state.tripDistance, 0, 1),
             headId == null || speed < 0.01 ? Double.POSITIVE_INFINITY : distance / speed / 20);
+        if (arrived) {
+            double longest = 0;
+            for (BroadcastRule rule : BroadcastRules.snapshot()) {
+                if (rule.kind() == BroadcastRule.Kind.ARRIVAL && matches(rule, labels, here)) {
+                    longest = Math.max(longest, playPlatform(server, here, labels, rule));
+                }
+            }
+            if (longest > 0) {
+                ARRIVAL_END.put(train.id, TrainTraction.currentTick() + (long) Math.ceil(longest * 20));
+            }
+        }
         List<BroadcastRule> due = new ArrayList<>();
         for (BroadcastRule rule : BroadcastRules.snapshot()) {
-            if (rule.audio().isEmpty() || state.fired.contains(rule.id()) || !rule.forTrain(labels[0], labels[1])) {
+            if (rule.parts().isEmpty() || state.fired.contains(rule.id()) || !rule.forTrain(labels[0], labels[1])) {
                 continue;
             }
             if (rule.kind() == BroadcastRule.Kind.INTERIOR) {
@@ -208,91 +276,144 @@ public final class TrainBroadcasts {
             return;
         }
         due.forEach(rule -> state.fired.add(rule.id()));
-        List<BroadcastRule> interior = due.stream().filter(rule -> rule.kind() == BroadcastRule.Kind.INTERIOR).toList();
-        interior.forEach(rule -> playInterior(train, rule));
-        List<BroadcastRule> approach = due.stream().filter(rule -> rule.kind().approach()).toList();
-        if (!approach.isEmpty()) {
-            play(server, now, train, destination, approach);
+        for (BroadcastRule rule : due) {
+            if (rule.kind() == BroadcastRule.Kind.INTERIOR) {
+                GlobalStation target = rule.trigger() == BroadcastRule.Trigger.ARRIVAL ? here : destination;
+                playInterior(server, train, labels, target, rule);
+            } else {
+                playPlatform(server, destination, labels, rule);
+            }
         }
-    }
-
-    /** The line and category of {@code train}, as Create Railways Navigator names them; empty where it doesn't. */
-    private static String[] labels(Train train) {
-        JsonObject json = RailwaysNavigator.train(train.id);
-        return new String[] {name(json, "line"), name(json, "service")};
-    }
-
-    private static String name(JsonObject json, String member) {
-        return json.get(member) instanceof JsonObject object && object.get("name") != null && object.get("name").isJsonPrimitive()
-            ? object.get("name").getAsString() : "";
     }
 
     /**
-     * Plays {@code rules} (melodies, announcements) from the platform speakers of {@code station}: the melodies
-     * now, the announcements when the longest melody ends.
+     * Gets the scripts of the train's next broadcasts ready: asks for the text to speech they need (so it is made by the
+     * time they play), and works out how long the departure broadcast at the station it is at lasts.
      */
-    private static void play(MinecraftServer server, long now, Train train, GlobalStation station, List<BroadcastRule> rules) {
-        String[] labels = LABELS.getOrDefault(train.id, NO_LABELS);
-        List<BroadcastRule> matching = rules.stream().filter(rule -> rule.kind().platform && !rule.audio().isEmpty()
-            && rule.forStation(station.name) && rule.forTrain(labels[0], labels[1])).toList();
-        double melody = 0;
-        for (BroadcastRule rule : matching) {
-            if (rule.kind().melody()) {
-                playPlatform(server, station, rule);
-                melody = Math.max(melody, secondsOf(rule.audio()));
-            }
+    private static void prepare(MinecraftServer server, Train train, String[] labels, GlobalStation here, GlobalStation heading) {
+        if (BroadcastRules.snapshot().isEmpty()) {
+            return;
         }
-        long wait = melody > 0 ? (long) Math.ceil((melody + 0.5) * 20) : 0;
-        for (BroadcastRule rule : matching) {
-            if (!rule.kind().melody()) {
-                if (wait == 0) {
-                    playPlatform(server, station, rule);
-                } else {
-                    LATER.add(new Later(now + wait, () -> playPlatform(server, station, rule)));
+        if (here != null) {
+            double longest = 0;
+            for (BroadcastRule rule : BroadcastRules.snapshot()) {
+                if (rule.kind().departure() && matches(rule, labels, here)) {
+                    longest = Math.max(longest, playOrMeasure(server, here, labels, rule, false));
+                }
+            }
+            HOLD.put(train.id, new Hold(here.id, (int) Math.min(MAX_HOLD_TICKS, Math.ceil(longest * 20))));
+        }
+        GlobalStation next = heading != null ? heading : here;
+        if (next != null) {
+            for (BroadcastRule rule : BroadcastRules.snapshot()) {
+                if (!rule.kind().departure() && matches(rule, labels, next)) {
+                    if (rule.kind().platform) {
+                        playOrMeasure(server, next, labels, rule, false);
+                    } else {
+                        resolve(server, rule, values(labels, next.name, ""));
+                    }
                 }
             }
         }
     }
 
-    private static void playPlatform(MinecraftServer server, GlobalStation station, BroadcastRule rule) {
-        if (station.getBlockEntityDimension() == null || station.getBlockEntityPos() == null) {
-            return;
+    /** The line, category and destination of {@code train}, as Create Railways Navigator names them; empty where it doesn't. */
+    private static String[] labels(Train train) {
+        JsonObject json = RailwaysNavigator.train(train.id);
+        return new String[] {name(json, "line"), name(json, "service"), name(json, "destination")};
+    }
+
+    private static String name(JsonObject json, String member) {
+        if (json.get(member) instanceof JsonObject object) {
+            for (String key : new String[] {"name", "label"}) {
+                if (object.get(key) != null && object.get(key).isJsonPrimitive() && !object.get(key).getAsString().isEmpty()) {
+                    return object.get(key).getAsString();
+                }
+            }
+        }
+        return "";
+    }
+
+    /** Plays {@code rule} from the platform speakers of {@code station}; returns how long the longest script lasts (seconds). */
+    private static double playPlatform(MinecraftServer server, GlobalStation station, String[] labels, BroadcastRule rule) {
+        return playOrMeasure(server, station, labels, rule, true);
+    }
+
+    private static double playOrMeasure(MinecraftServer server, GlobalStation station, String[] labels, BroadcastRule rule, boolean play) {
+        double longest = 0;
+        Map<String, Script.Resolved> byLabel = new HashMap<>();
+        for (Mouth mouth : mouths(server, station)) {
+            Script.Resolved script = byLabel.computeIfAbsent(mouth.label(), label -> resolve(server, rule, values(labels, station.name, label)));
+            if (script.isEmpty()) {
+                continue;
+            }
+            longest = Math.max(longest, script.seconds());
+            if (play) {
+                CmsAudio.playSequenceAt(mouth.level(), Speakers.mouth(mouth.pos(), mouth.level().getBlockState(mouth.pos()).getValue(Speakers.FACING)),
+                    "ctcs/" + rule.id() + "/" + mouth.pos().asLong(), script.parts(), rule.gain(), rule.range());
+            }
+        }
+        return longest;
+    }
+
+    /** The loaded platform speakers that belong to {@code station}: the ones nearest it. */
+    private static List<Mouth> mouths(MinecraftServer server, GlobalStation station) {
+        long now = server.getTickCount();
+        if (now - speakersBuilt >= SPEAKER_TICKS || now < speakersBuilt) {
+            speakersBuilt = now;
+            rebuildSpeakers(server);
+        }
+        List<Mouth> out = new ArrayList<>();
+        if (station.getBlockEntityDimension() == null) {
+            return out;
         }
         ServerLevel level = server.getLevel(station.getBlockEntityDimension());
         if (level == null) {
-            return;
+            return out;
         }
-        for (BlockPos speaker : List.copyOf(PlatformSpeakerBlock.loaded(level))) {
-            if (!level.isLoaded(speaker) || !(level.getBlockState(speaker).getBlock() instanceof PlatformSpeakerBlock)
-                || !serves(station, level, speaker)) {
-                continue;
+        for (BlockPos pos : SPEAKERS.getOrDefault(station.id, List.of())) {
+            if (level.isLoaded(pos) && level.getBlockEntity(pos) instanceof PlatformSpeakerBlock.Entity speaker
+                && level.getBlockState(pos).getBlock() instanceof PlatformSpeakerBlock) {
+                out.add(new Mouth(level, pos, speaker.label()));
             }
-            CmsAudio.playAt(level, Speakers.mouth(speaker, level.getBlockState(speaker).getValue(Speakers.FACING)),
-                "ctcs/" + rule.id() + "/" + speaker.asLong(), rule.audio(), rule.gain(), rule.range());
         }
+        return out;
     }
 
-    /** Whether {@code station} is the station nearest {@code speaker}, within {@link #STATION_REACH}. */
-    private static boolean serves(GlobalStation station, ServerLevel level, BlockPos speaker) {
-        GlobalStation nearest = null;
-        double best = STATION_REACH * STATION_REACH;
+    /** Works out which station each loaded platform speaker belongs to: the nearest one within {@link #STATION_REACH}. */
+    private static void rebuildSpeakers(MinecraftServer server) {
+        SPEAKERS.clear();
+        List<GlobalStation> stations = new ArrayList<>();
         for (var graph : Create.RAILWAYS.trackNetworks.values()) {
-            for (GlobalStation candidate : graph.getPoints(EdgePointType.STATION)) {
-                if (candidate.getBlockEntityPos() == null || !level.dimension().equals(candidate.getBlockEntityDimension())) {
-                    continue;
+            stations.addAll(graph.getPoints(EdgePointType.STATION));
+        }
+        for (ServerLevel level : server.getAllLevels()) {
+            for (BlockPos speaker : List.copyOf(PlatformSpeakerBlock.loaded(level))) {
+                GlobalStation nearest = null;
+                double best = STATION_REACH * STATION_REACH;
+                for (GlobalStation candidate : stations) {
+                    if (candidate.getBlockEntityPos() == null || !level.dimension().equals(candidate.getBlockEntityDimension())) {
+                        continue;
+                    }
+                    double distance = candidate.getBlockEntityPos().distSqr(speaker);
+                    if (distance <= best) {
+                        best = distance;
+                        nearest = candidate;
+                    }
                 }
-                double distance = candidate.getBlockEntityPos().distSqr(speaker);
-                if (distance <= best) {
-                    best = distance;
-                    nearest = candidate;
+                if (nearest != null) {
+                    SPEAKERS.computeIfAbsent(nearest.id, id -> new ArrayList<>()).add(speaker);
                 }
             }
         }
-        return nearest != null && nearest.id.equals(station.id);
     }
 
     /** Plays {@code rule} to those aboard {@code train}, from the train speakers of the carriage each is on. */
-    private static void playInterior(Train train, BroadcastRule rule) {
+    private static void playInterior(MinecraftServer server, Train train, String[] labels, GlobalStation target, BroadcastRule rule) {
+        Script.Resolved script = resolve(server, rule, values(labels, target == null ? "" : target.name, ""));
+        if (script.isEmpty()) {
+            return;
+        }
         List<Anchor.Carriage> carriages = new ArrayList<>();
         Set<ServerPlayer> passengers = new LinkedHashSet<>();
         float volume = 1;
@@ -317,7 +438,7 @@ public final class TrainBroadcasts {
                 }
             }
         }
-        CmsAudio.play(passengers, "ctcs/train/" + train.id + "/" + rule.id(), rule.audio(), rule.gain() * volume, rule.range(),
+        CmsAudio.playSequence(passengers, "ctcs/train/" + train.id + "/" + rule.id(), script.parts(), rule.gain() * volume, rule.range(),
             new Anchor.Carriages(carriages));
     }
 }

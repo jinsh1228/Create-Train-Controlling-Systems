@@ -30,7 +30,7 @@ Create: Train Controlling Systems（CTCS）は [Create: Frontier Science](https:
 ## 維持する設計
 
 - 電気を使う装置はCEEの電力を使い、モデル・実装・Ponderの接続点を一致させる。搬送はCreate標準、操作は物理操作・Value Settings・既存表示を使う。独自UIはユーザーが明示した例外（列車用LCD、運転HUD、運行管理、放送設定器）だけ。
-- 接近・発車メロディ、放送、車内放送はCMSの公開API（`org.haruyq.createmediasystems.api`）だけで鳴らし、CTCSにCMSのMixinや独自の音声配信を持たない。放送設定器は、ユーザー指定により音声ファイルの追加と場所・タイミングの設定のために画面を持つ。発車メロディはドアを開けたまま `TrainBrakeRelease` の発車手順を延ばし、働くのはCTCSの牽引制御が有効な列車だけ。アナウンススケジュールは廃止済みで復活させない。[仕様](docs/train-announcements.md)。
+- 接近・発車メロディ、放送、車内放送はCMSの公開API（`org.haruyq.createmediasystems.api`）だけで鳴らし、CTCSにCMSのMixinや独自の音声配信を持たない。放送設定器は、ユーザー指定により放送（パーツの並び）・録音した単語・場所とタイミングの設定のために画面を持つ。ホーム用スピーカーの番線名は素手の右クリックの入力欄で設定する（ユーザー指定）。音声合成はCMSのAPI（VOICEVOX互換エンジン）だけで行い、CTCSに合成エンジンを持たない。放送の長さは実際のパーツから計り、発車の放送の間は扉を開けたままにする（上限60秒）。発車メロディはドアを開けたまま `TrainBrakeRelease` の発車手順を延ばし、働くのはCTCSの牽引制御が有効な列車だけ。アナウンススケジュールは廃止済みで復活させない。[仕様](docs/train-announcements.md)。
 - 鉄道向けの電線はCTCSの高性能線（`high_capacity`、銅抵抗×0.5・2,000 A・30 kV）。CFSの大電力ケーブル（`heavy_power_cable`）は別の汎用電線で、互いに置き換えない。
 - 共通制御コンピュータのアプリ（鉄道・在線モニタ／鉄道・運行操作盤）はCFSの `DesktopApps` へ登録し、運行管理の保存データはCFSの `ControlComputerEntity.Extension` で持つ。マイクロコンピュータ搭載液晶には `MicroDisplaySources.exclude` で路線運行管理のDisplay Linkを出さない。
 - 床下電動機とCEE標準モーターは合算する。ディーゼルは全車両のCTCS専用タンク・Createおよび互換Mounted Fluid Storageから燃料を共有し、実消費と端数の保存を維持する。
