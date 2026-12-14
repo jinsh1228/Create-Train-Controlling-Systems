@@ -157,6 +157,9 @@ public final class DispatchTestWorld {
         if (!scheduled) {
             return;
         }
+        if (level.getGameTime() % 20 == 0) {
+            cool(level);
+        }
         if (!configured) {
             configured = rooms(level);
             return;
@@ -681,6 +684,23 @@ public final class DispatchTestWorld {
     }
 
     // ---- control rooms ----
+
+    /**
+     * CFS 1.0.10 racks are water cooled and only water cools them: the test keeps each rack's inlet full of water at 20 °C and empties
+     * its warm water outlet, as a pump and a drain would.
+     */
+    private static void cool(ServerLevel level) {
+        for (var room : ROOMS) {
+            var terminal = RackStructure.cell(room.rack(), Direction.SOUTH, 0, RackStructure.REAR_TERMINAL);
+            if (level.isLoaded(terminal) && level.getBlockEntity(terminal) instanceof ControlComputerEntity computer && computer.isRack()) {
+                var cooling = computer.cooling();
+                cooling.inlet.fill(new net.neoforged.neoforge.fluids.FluidStack(net.minecraft.world.level.material.Fluids.WATER,
+                    net.createfrontier.computer.RackCooling.TANK), net.neoforged.neoforge.fluids.capability.IFluidHandler.FluidAction.EXECUTE);
+                cooling.outlet.drain(net.createfrontier.computer.RackCooling.TANK,
+                    net.neoforged.neoforge.fluids.capability.IFluidHandler.FluidAction.EXECUTE);
+            }
+        }
+    }
 
     /** Places both control rooms once the services are running; returns false until both computers have their lines. */
     private static boolean rooms(ServerLevel level) {

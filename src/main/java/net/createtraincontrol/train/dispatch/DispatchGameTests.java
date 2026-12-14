@@ -245,6 +245,11 @@ public final class DispatchGameTests {
             computer.bootNow();
             console.releaseLine();
             helper.assertTrue(!line.holds(trains[0].id) && !line.holds(trains[1].id), "Resume line releases every train");
+            // CFS 1.0.10: a rack that overheats stops like an outage and holds every train.
+            computer.stop(net.createfrontier.api.computer.ComputerPower.Stop.OVERHEAT);
+            helper.assertTrue(line.holds(trains[0].id) && line.holds(trains[1].id), "An overheat stop holds every train");
+            computer.bootNow();
+            console.releaseLine();
         } finally {
             data.lines.remove(line.computer);
             LineDispatch.started(started);
