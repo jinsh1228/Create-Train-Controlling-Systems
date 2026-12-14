@@ -2,6 +2,10 @@
 
 CFS時代（CFS 0.23.5まで）の鉄道機能の履歴は、[CFSの変更履歴](https://github.com/Chemi-Create-Team/Create-Frontier-Science/blob/main/CHANGELOG.md)を参照してください。
 
+## 0.1.38
+
+- ブレーキ緩解音に「E235系（Create: Real Trainより）」を追加しました。[Create: Real Train](https://github.com/hayabusa255/CreateRealTrain)のE235系の緩解音を、CRTと同じ音量・音程の付け方で鳴らします。コンプレッサーにレンチを使って選びます。[説明](docs/train-air-brake.md#緩解音の選択)
+
 ## 0.1.37
 
 - **駅全体の発車をまとめて表示できるようにしました。** 発車標の駅設定で、番線を `1,2,3` のように「,」「、」「・」で区切って複数選べます。選んだ番線の発車を発車順に1つにまとめます（駅タグでも使えます）。

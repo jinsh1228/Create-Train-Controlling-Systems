@@ -798,6 +798,7 @@ TEXT = {
     'machine.create_train_controlling_systems.train.profile.gto': ('Generic GTO', '汎用GTO'),
     'machine.create_train_controlling_systems.train.profile.release_whistle': ('Whistling release (E131-500 style)', '笛鳴り（E131系500番台風）'),
     'machine.create_train_controlling_systems.train.profile.release_exhaust': ('Short exhaust (classic)', '短い排気音（従来）'),
+    'machine.create_train_controlling_systems.train.profile.release_e235': ('E235 release (from Create: Real Train)', 'E235系（Create: Real Trainより）'),
     'machine.create_train_controlling_systems.train.release_sound': ('Brake release sound', 'ブレーキ緩解音'),
     'machine.create_train_controlling_systems.train.profile.hitachi_gto': ('Hitachi GTO', '日立GTO'),
     'machine.create_train_controlling_systems.train.profile.hitachi_igbt': ('Hitachi IGBT', '日立IGBT'),

@@ -790,6 +790,7 @@
   "machine.create_train_controlling_systems.train.profile.mitsubishi_igbt_2level": "三菱IGBT（2レベル）",
   "machine.create_train_controlling_systems.train.profile.mitsubishi_igbt_3level": "三菱IGBT（3レベル）",
   "machine.create_train_controlling_systems.train.profile.mitsubishi_sic": "三菱SiC",
+  "machine.create_train_controlling_systems.train.profile.release_e235": "E235系（Create: Real Trainより）",
   "machine.create_train_controlling_systems.train.profile.release_exhaust": "短い排気音（従来）",
   "machine.create_train_controlling_systems.train.profile.release_whistle": "笛鳴り（E131系500番台風）",
   "machine.create_train_controlling_systems.train.profile.sic": "汎用SiC",

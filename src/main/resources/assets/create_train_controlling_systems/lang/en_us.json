@@ -790,6 +790,7 @@
   "machine.create_train_controlling_systems.train.profile.mitsubishi_igbt_2level": "Mitsubishi IGBT (2-level)",
   "machine.create_train_controlling_systems.train.profile.mitsubishi_igbt_3level": "Mitsubishi IGBT (3-level)",
   "machine.create_train_controlling_systems.train.profile.mitsubishi_sic": "Mitsubishi SiC",
+  "machine.create_train_controlling_systems.train.profile.release_e235": "E235 release (from Create: Real Train)",
   "machine.create_train_controlling_systems.train.profile.release_exhaust": "Short exhaust (classic)",
   "machine.create_train_controlling_systems.train.profile.release_whistle": "Whistling release (E131-500 style)",
   "machine.create_train_controlling_systems.train.profile.sic": "Generic SiC",
