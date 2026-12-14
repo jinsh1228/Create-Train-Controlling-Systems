@@ -2,6 +2,10 @@
 
 CFS時代（CFS 0.23.5まで）の鉄道機能の履歴は、[CFSの変更履歴](https://github.com/Chemi-Create-Team/Create-Frontier-Science/blob/main/CHANGELOG.md)を参照してください。
 
+## 0.1.25
+
+- **CFS 1.0.14に対応。** CFS 1.0.14はEUV露光装置とG3・G4のCPU・GPUを追加しました。CTCSの機能は変わりません。
+
 ## 0.1.24
 
 - ジョイント音と分岐器の通過音にはドップラー効果をかけないようにしました（0.1.22でかけていた）。転動音・轟音・カーブ・ブレーキの音は変わらずかかります。[説明](docs/train-vvvf-synthesis.md#走行音ジョイント音分岐器の通過音)
