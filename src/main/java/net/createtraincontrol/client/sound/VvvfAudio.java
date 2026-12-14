@@ -216,6 +216,9 @@ public final class VvvfAudio {
         sessionEnabled = false;
     }
 
+    /** Distance in blocks within which the motor sound is not faded beyond Minecraft's attenuation. */
+    static final double FALLOFF_NEAR = 8;
+
     static final class Voice extends AbstractTickableSoundInstance {
         final String type;
         final VvvfProfile profile;
@@ -256,7 +259,10 @@ public final class VvvfAudio {
             x = candidate.position().x;
             y = candidate.position().y;
             z = candidate.position().z;
-            volume = TrainSoundConfig.VOLUME.get().floatValue();
+            // Fades with distance as the running noise does (CarriageRailSoundMixin): full within 8 blocks, then as 1/sqrt(d),
+            // on top of Minecraft's own linear attenuation.
+            float falloff = (float) Math.sqrt(Math.min(1, FALLOFF_NEAR / Math.max(1e-3, Math.sqrt(candidate.distance()))));
+            volume = TrainSoundConfig.VOLUME.get().floatValue() * falloff;
             var state = candidate.state();
             control = VvvfSynth.Control.from(candidate.speed(), state);
             expiry = 12;

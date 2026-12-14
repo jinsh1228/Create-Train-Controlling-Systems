@@ -158,7 +158,9 @@ public final class RailSounds {
         double mps = moved * 20;
         // Recorded joints stand a few to 15 dB over the rolling noise; louder hits read as separate drum beats.
         // Inside, the strike comes up through the bogie and floor: louder, and heavier (lower) than heard trackside.
-        float volume = inside ? (float) Mth.clamp(.55 + mps / 25, .55, 1) * gain : (float) Mth.clamp(.3 + mps / 30, .3, .9) * gain;
+        // Soft at walking pace and swelling ever faster with speed, full at about 97 km/h (27 m/s).
+        float rise = (float) Math.pow(Math.min(1, mps / 27), 1.3);
+        float volume = (inside ? .25f + .7f * rise : .1f + .75f * rise) * gain;
         float pitch = (float) (.9 + .1 * Math.min(1, mps / 25)) * (.97f + .06f * RANDOM.nextFloat()) * (inside ? .82f : 1);
         long due = System.nanoTime() + (long) (Math.max(0, delayTicks) * TICK_NANOS);
         QUEUE.add(new Hit(due, at, sound, Math.min(1, volume), pitch, inside));

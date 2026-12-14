@@ -6,9 +6,11 @@ import com.simibubi.create.content.trains.station.GlobalStation;
 import net.minecraft.world.level.Level;
 
 /**
- * A train with no fuel and no line power cannot drive itself onto a station, so Create never marks it as arrived and the station
- * will not disassemble it. Once such a train stands still beside a station (usually after a wrench relocation), it counts as
- * arrived there. A train that can still move approaches as usual.
+ * Create marks a train as arrived only when its navigation drives it onto a station, so a train placed beside one with the
+ * wrench, or stopped there with the master controller, never counts as present and the station will not disassemble it.
+ * Once a train without a destination or running schedule stands still beside a free station, it counts as arrived there,
+ * with or without fuel and line power. The master controller bypasses Create's manual departure, so a train that moves
+ * off without a destination leaves the station here.
  */
 public final class StalledTrainDocking {
     /** How far a carriage may reach past the station block, in blocks. */
@@ -17,20 +19,25 @@ public final class StalledTrainDocking {
     private StalledTrainDocking() { }
 
     public static void tick(Train train, Level level) {
-        if (!level.isClientSide && level.getGameTime() % 20 == 0) {
+        if (level.isClientSide) {
+            return;
+        }
+        if (train.speed != 0 && train.navigation.destination == null && train.getCurrentStation() != null && !scheduled(train)) {
+            train.leaveStation();
+        }
+        if (level.getGameTime() % 20 == 0) {
             dock(train);
         }
     }
 
-    /** Whether the train was stalled beside a free station and now stands at it. */
+    /** Whether the train was standing beside a free station and now stands at it. */
     public static boolean dock(Train train) {
         if (!TrainTraction.enabled() || train.derailed || train.graph == null
             || train.speed != 0 || train.navigation.destination != null || train.getCurrentStation() != null
-            || train.runtime.getSchedule() != null && !train.runtime.paused) {
+            || scheduled(train)) {
             return false;
         }
-        var state = TrainTraction.state(train);
-        if (state == null || state.potentialWatts > 0) {
+        if (TrainTraction.state(train) == null) {
             return false;
         }
         GlobalStation station = besideStation(train);
@@ -40,6 +47,10 @@ public final class StalledTrainDocking {
         train.arriveAt(station);
         station.reserveFor(train);
         return true;
+    }
+
+    private static boolean scheduled(Train train) {
+        return train.runtime.getSchedule() != null && !train.runtime.paused;
     }
 
     /** A free station whose block is beside one of the train's carriages. */

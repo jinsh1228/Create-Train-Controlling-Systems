@@ -78,6 +78,9 @@ public class TrainFuelGameTests {
         car.setPos(station.blockEntityPos.getCenter().add(1, -1, 0));
         h.assertTrue(net.createtraincontrol.train.StalledTrainDocking.dock(train) && train.getCurrentStation() == station
             && station.getPresentTrain() == train, "Without fuel the train beside the station counts as present for disassembly");
+        train.speed = .1;
+        net.createtraincontrol.train.StalledTrainDocking.tick(train, h.getLevel());
+        h.assertTrue(train.getCurrentStation() == null, "A train driven off without a destination leaves the station");
         h.succeed();
     }
 
