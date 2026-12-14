@@ -27,10 +27,6 @@ export function boardFor(data = {}, station = null, count = 4) {
       destination: text(entry.destination) ?? '—',
       // The stations the train's schedule signs it for from this stop on, when it sets any.
       direction: text(entry.direction),
-      // The stations the train's schedule signs it for from this stop on, when it sets any.
-      direction: text(entry.direction),
-      // The stations the train's schedule signs it for from this stop on, when it sets any.
-      direction: text(entry.direction),
       service: text(entry.service) ?? '—',
       serviceColor: text(entry.serviceColor),
       platform: text(entry.platform) ?? '—',

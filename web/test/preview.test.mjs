@@ -41,7 +41,7 @@ test('preview train and station presets use distinct complete states without sta
   assert.equal(signal.train.speedMps, 0);
   for (const preset of PRESETS) {
     const mock = makeMock(initial, preset.id);
-    if (/^jr[ew]-/.test(preset.id)) {
+    if (/^(jr[ew]|nankai)-/.test(preset.id)) {
       assert.equal(mock.train, null);
       assert.equal(boardFor(mock.data, mock.station).state, 'ok');
     } else if (preset.id.startsWith('departures')) {

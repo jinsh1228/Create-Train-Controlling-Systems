@@ -219,6 +219,8 @@
   "create_train_controlling_systems.lcd.catalog.keihin_tohoku": "京浜東北線 E233系",
   "create_train_controlling_systems.lcd.catalog.keihin_tohoku.description": "駅番号・日英かな表示・路線図・到着前のドア案内を表示します。",
   "create_train_controlling_systems.lcd.catalog.loading": "プレビューを読み込み中…",
+  "create_train_controlling_systems.lcd.catalog.nankai_lcd_departures": "南海 フルカラー発車標風",
+  "create_train_controlling_systems.lcd.catalog.nankai_lcd_departures.description": "番線と方面の横に、時刻・種別・行先と、種別色の帯に英語の案内、先発列車の停車駅を表示します。",
   "create_train_controlling_systems.lcd.catalog.open": "画面を選ぶ",
   "create_train_controlling_systems.lcd.catalog.telemetry": "車両情報",
   "create_train_controlling_systems.lcd.catalog.telemetry.description": "速度・列車の状態・号車番号などを表示します。",

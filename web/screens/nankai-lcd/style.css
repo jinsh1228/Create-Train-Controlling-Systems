@@ -1,0 +1,50 @@
+@import "../shared/fonts.css";
+
+* { box-sizing: border-box; }
+body { margin: 0; width: 100vw; height: 100vh; overflow: hidden; background: #000; color: #fff;
+       font-family: "trainlcd-rows", "LCD Sans JP", "Meiryo UI", "Yu Gothic UI", "Hiragino Sans", sans-serif; font-weight: 700; }
+#app { position: relative; width: 100%; height: 100%; }
+section { position: absolute; top: 0; height: 100%; }
+
+/* The plate: dark grey case with the platform number and the directions in white */
+.plate { left: 0; background: #2c2d30; border-right: 2px solid #1a1a1c; display: flex; flex-direction: column;
+         align-items: center; padding-top: 10px;
+         font-family: "trainlcd-heading", "LCD Sans JP", "Meiryo UI", "Yu Gothic UI", "Hiragino Sans", sans-serif; }
+.number { line-height: 1; color: #f4f4f4; }
+.directions { margin-top: auto; margin-bottom: 12px; width: 100%; padding: 0 5px; }
+.directions div { display: flex; flex-direction: column; margin-top: 5px; white-space: nowrap; line-height: 1.15; }
+.directions small { font-family: "trainlcd-headingEn", "LCD Sans JP", sans-serif; color: #e6e6e6; }
+
+/* The display: black glass, small grey column labels, then the departures between white rules */
+.display { display: flex; flex-direction: column; background: #050505; padding: 0 6px; }
+.labels { height: 22px; flex-shrink: 0; display: flex; align-items: center; color: #c8c8c8; line-height: 1; }
+.labels div { display: flex; flex-direction: column; align-items: center; }
+.labels span { font-size: 8px; }
+.labels small { font-size: 6px; margin-top: 1px; }
+.labels .head .time { width: 84px; }
+.labels .title { flex: 1; padding-right: 54px; }
+.rule { height: 1.5px; flex-shrink: 0; background: #e8e8e8; margin: 2px 0; }
+.departure { flex-shrink: 0; }
+.head { height: 54px; display: flex; align-items: center; white-space: nowrap; }
+.head .time { width: 84px; flex-shrink: 0; display: flex; flex-direction: column; align-items: center; line-height: 1; }
+.head .time b { font-size: 25px; letter-spacing: .02em; }
+.head .time small { margin-top: 2px; font-size: 9px; color: #ffd400; }
+.head .time .cancelled { font-size: 20px; color: #ff4040; }
+.main { flex-shrink: 0; display: flex; flex-direction: column; }
+.names { height: 30px; display: flex; align-items: center; overflow: hidden; line-height: 1; }
+.service { width: 34%; flex-shrink: 0; padding-left: 4px; overflow: hidden; }
+.named { display: flex; flex-direction: column; line-height: 1; }
+.named small { font-size: 8px; margin-bottom: 1px; }
+.named i { font-style: italic; }
+.destination { flex: 1; min-width: 0; overflow: hidden; letter-spacing: .04em; }
+.band { height: 17px; margin-top: 2px; border-radius: 2px; display: flex; align-items: center; padding: 0 6px;
+        overflow: hidden; line-height: 1; }
+.cars { width: 54px; flex-shrink: 0; display: flex; flex-direction: column; align-items: center; line-height: 1.1; }
+.cars b { font-size: 10px; }
+.cars small { font-size: 7px; color: #c8c8c8; }
+.stops { height: 32px; padding-bottom: 3px; display: flex; flex-direction: column; justify-content: center; white-space: nowrap; overflow: hidden;
+         line-height: 1.25; padding-left: 4px; }
+.stops em { font-style: normal; color: #3ddc5a; font-size: 10px; margin-right: 2px; }
+.stops .en span { color: #e8e000; }
+.stops .en em { color: #3ddc5a; }
+.message { flex: 1; min-height: 0; display: flex; align-items: center; justify-content: center; font-size: 18px; color: #ffd400; }

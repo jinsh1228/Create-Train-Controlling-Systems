@@ -219,6 +219,8 @@
   "create_train_controlling_systems.lcd.catalog.keihin_tohoku": "Keihin-Tohoku E233",
   "create_train_controlling_systems.lcd.catalog.keihin_tohoku.description": "Station numbering, Japanese/English text, route map and arrival door information.",
   "create_train_controlling_systems.lcd.catalog.loading": "Loading preview…",
+  "create_train_controlling_systems.lcd.catalog.nankai_lcd_departures": "Nankai full-colour board style",
+  "create_train_controlling_systems.lcd.catalog.nankai_lcd_departures.description": "Platform number and directions beside each departure's time, type and destination over a band in the type's colour with the English line, and the first train's stops.",
   "create_train_controlling_systems.lcd.catalog.open": "Browse",
   "create_train_controlling_systems.lcd.catalog.telemetry": "Vehicle information",
   "create_train_controlling_systems.lcd.catalog.telemetry.description": "Speed, train status and carriage information.",

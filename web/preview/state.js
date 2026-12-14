@@ -7,6 +7,7 @@ export const SCREEN_NAMES = {
   'create_train_controlling_systems:jre_lcd_departures': 'JR東日本 フルカラー発車標風',
   'create_train_controlling_systems:jrw_led_departures': 'JR西日本 LED発車標風',
   'create_train_controlling_systems:jre_led_platform_departures': 'JR東日本 LED発車標風（番線入り）',
+  'create_train_controlling_systems:nankai_lcd_departures': '南海 フルカラー発車標風',
 };
 
 export const PRESETS = [
@@ -27,6 +28,7 @@ export const PRESETS = [
   { id: 'jre-led', label: 'LED発車標風（高崎線の例）', group: '駅の発車案内', screen: 'create_train_controlling_systems:jre_led_departures' },
   { id: 'jre-lcd', label: 'フルカラー発車標風（京浜東北線 蒲田の例）', group: '駅の発車案内', screen: 'create_train_controlling_systems:jre_lcd_departures' },
   { id: 'jrw-led', label: 'JR西日本 LED発車標風（大阪環状線 大阪の例）', group: '駅の発車案内', screen: 'create_train_controlling_systems:jrw_led_departures' },
+  { id: 'nankai-lcd', label: '南海 フルカラー発車標風（新今宮 3番線の例）', group: '駅の発車案内', screen: 'create_train_controlling_systems:nankai_lcd_departures' },
   { id: 'jre-led-platform', label: 'JR東日本 LED発車標風・番線入り（東海道線 東京の例）', group: '駅の発車案内',
     screen: 'create_train_controlling_systems:jre_led_platform_departures' },
 ];
@@ -98,6 +100,25 @@ const JRE_SAMPLES = {
         scheduledTime: '12:14', departureTime: '12:14', departureTick: 12600, carriages: 10 }),
       entry(1, { name: 'Unnamed Train', destination: '平塚', service: '普通', serviceColor: '#ff3030ff', platform: '10',
         scheduledTime: '12:17', departureTime: '12:17', departureTick: 13600, carriages: 15 }),
+    ] },
+  }),
+  'nankai-lcd': () => ({
+    data: { station: { kind: 'name', value: '新今宮', platform: '3' }, platform: '3',
+      line: { name: '南海線', en: 'Nankai Line', letter: 'NK', color: '#f08300' },
+      direction: '和歌山市・関西空港方面', directionEn: 'for Wakayamashi, Kansai-Airport',
+      stations: [{ name: '天下茶屋', en: 'Tengachaya', number: '05' }, { name: '堺', en: 'Sakai', number: '11' },
+        { name: '岸和田', en: 'Kishiwada', number: '24' }, { name: '泉佐野', en: 'Izumisano', number: '30' },
+        { name: 'りんくうタウン', en: 'Rinku Town', number: '31' }, { name: '関西空港', en: 'Kansai-Airport', number: '32' },
+        { name: '和歌山市', en: 'Wakayamashi', number: '45' }] },
+    train: null, clock: { ...SAMPLE_CLOCK, hour: 14, minute: 5, text: '14:05:00' },
+    station: { target: { key: 'n:新今宮', label: '新今宮' }, now: 12000, status: 'ok', entries: [
+      entry(0, { name: 'ラピートβ41号', destination: '関西空港', service: '特急', serviceColor: '#e60033ff', platform: '3',
+        scheduledTime: '14:07', departureTime: '14:07', departureTick: 12600, carriages: 6,
+        via: ['天下茶屋', '堺', '岸和田', '泉佐野', 'りんくうタウン'] }),
+      entry(1, { destination: '関西空港', service: '空港急行', serviceColor: '#f08300ff', platform: '3',
+        scheduledTime: '14:10', departureTime: '14:10', departureTick: 13200, carriages: 8 }),
+      entry(2, { destination: '和歌山市', service: '普通', serviceColor: '#ffffffff', platform: '3',
+        scheduledTime: '14:12', departureTime: '14:14', departureTick: 13800, delayed: true, carriages: 4 }),
     ] },
   }),
   'jre-lcd': () => ({

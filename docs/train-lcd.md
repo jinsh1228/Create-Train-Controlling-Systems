@@ -97,7 +97,7 @@ IDの名前空間は `create_frontier_science:`。
 | --- | --- |
 | [画面一覧](train-lcd/images/catalog.png) | 同梱画面を説明とプレビューで選択 |
 | [駅設定](train-lcd/departure-boards.md) | Createの駅名かNavigatorの駅タグを選択。駅名では番線が任意、駅タグでは番線が必須。検索結果は最大64候補 |
-| [案内設定](train-lcd/images/board-sign.png) | JR東日本風の発車標2種とJR西日本風の発車標だけ。Navigatorにない項目（ホームの路線名・英語名・路線記号・路線色、方面、駅の英語名と駅番号、種別の英語名、乗り入れ路線の記号）を手入力し、リソースパックの書体を選ぶ。クライアントのプリセット（`create_frontier_science/lcd/board-signage.json`、32件）に保存・読込。空欄はNavigatorから自動。[詳細](train-lcd/departure-boards.md#案内設定) |
+| [案内設定](train-lcd/images/board-sign.png) | JR東日本風・JR西日本風・南海風の発車標だけ。Navigatorにない項目（ホームの路線名・英語名・路線記号・路線色、方面、駅の英語名と駅番号、種別の英語名、乗り入れ路線の記号）を手入力し、リソースパックの書体を選ぶ。クライアントのプリセット（`create_frontier_science/lcd/board-signage.json`、32件）に保存・読込。空欄はNavigatorから自動。[詳細](train-lcd/departure-boards.md#案内設定) |
 | [表示設定](train-lcd/images/route-settings.png) | 管理者向けの行先・種別・路線色・停車駅の設定。スケジュールのない列車用の補助設定で、通常運行はNavigatorから自動取得 |
 | [サーバー画面](train-lcd/images/server-designs.png) | HTML・フォルダー・ZIPのアップロード、登録画面の使用・更新・削除、リソースパック内の画面IDからの登録 |
 | [プリセット](train-lcd/images/presets.png) | 標準6種と、端末に保存した最大32件の配置を読込・保存。JSONの出力・読込（最大16 MiB）。標準の「JR西日本 発車標（見出し印刷）」と「JR東日本 発車標（番線入り・見出し印刷）」は、[見出しを印刷した発車標](train-lcd/departure-boards.md#見出しを枠へ印刷する)を置く |
@@ -170,6 +170,7 @@ IDの名前空間は `create_frontier_science:`。
 | `create_frontier_science:jre_lcd_departures` | JR東日本のフルカラー発車標風。接近列車の位置と大きな番線（同上） |
 | `create_frontier_science:jrw_led_departures` | JR西日本の3色LED発車標風。種別・時刻・幅広の行先欄・赤い遅れ表示と接近列車の位置（[駅の発車標](train-lcd/departure-boards.md#jr西日本風の発車標)） |
 | `create_frontier_science:jre_led_platform_departures` | JR東日本の3色LED発車標風、番線入り。番線・路線記号・方面の見出しと、種別・時刻・行先・両数（[駅の発車標](train-lcd/departure-boards.md#jr東日本風番線入りの発車標)） |
+| `create_train_controlling_systems:nankai_lcd_departures` | 南海電鉄のフルカラー発車標風。番線と方面の板、時刻・種別・行先と種別色の帯の英語、先発列車の停車駅（[駅の発車標](train-lcd/departure-boards.md#南海風フルカラー発車標)） |
 | `create_frontier_science:telemetry` | 車両情報 |
 | `create_frontier_science:images` | 画像サンプル |
 | `create_frontier_science:clock` | 時計 |

@@ -42,5 +42,9 @@
   "create_train_controlling_systems:clock": {
     "entry": "screens/clock/main.jsx",
     "template": "screens/flexible.html"
+  },
+  "create_train_controlling_systems:nankai_lcd_departures": {
+    "entry": "screens/nankai-lcd/main.jsx",
+    "template": "screens/flexible.html"
   }
 }
