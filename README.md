@@ -37,6 +37,7 @@ Create: Train Controlling Systems（CTCS）は [Create: Frontier Science](https:
 | Create: Refinery 'n' Reactors・RnR Atomics | 0.46.1以上（CFSの前提） | 材料と流体 |
 | Create: Electro Energetics（CEE） | 1.21.1-1.1.4以上 | 架線・パンタグラフ・電動機・蓄電池・変圧器 |
 | Create Diesel Generators | 1.21.1-1.3.15以上 | 床下ディーゼルエンジンの燃料と音 |
+| Create: Media Systems | 1.2.0以上 | 放送・メロディの再生と音声ファイル配信のAPI（鉄道用スピーカー等を移した先） |
 | Create Railways Navigator | 1.21.1-beta-0.10.0-C6以上 | 列車用LCDと運行管理が使う路線・種別・行先・発車案内 |
 | DragonLib | Navigatorの依存（検証版 1.21.1-beta-3.0.28） | Navigatorの前提 |
 

@@ -15,3 +15,8 @@ def createPlant = file(providers.gradleProperty("createPlantDir").getOrElse("${f
 if (!createPlant.directory) throw new GradleException("Create-Plant sources are required at ${createPlant}; clone Create-Plant next to Create: Frontier Science or pass -PcreatePlantDir=<path>")
 includeBuild(createPlant)
 includeBuild(frontier)
+
+// Create: Media Systems is required for the broadcast sound API and is built from source next to this repository.
+def mediaSystems = file(providers.gradleProperty("mediaSystemsDir").getOrElse("../Create-Media-Systems"))
+if (!mediaSystems.directory) throw new GradleException("Create: Media Systems sources are required at ${mediaSystems}; clone it next to this repository or pass -PmediaSystemsDir=<path>")
+includeBuild(mediaSystems)

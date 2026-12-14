@@ -41,6 +41,8 @@ public final class TrainBrakeRelease {
      * moves or a schedule takes it.
      */
     private volatile int byKey;
+    /** The tick until which the departure melody plays and the doors stay open for it. */
+    private volatile long melodyUntil = LONG_AGO;
 
     /** The tick the train arrived at the station it stands at. A train first seen standing at one arrived long ago. */
     synchronized long standing(Train train) {
@@ -71,6 +73,9 @@ public final class TrainBrakeRelease {
         var release = state.release;
         long now = TrainTraction.currentTick();
         int key = release.byKey;
+        if (key >= 0 && now < release.melodyUntil) {
+            return 0;
+        }
         if (key < 0 || now - release.checked <= LAPSE) {
             return -1;
         }
@@ -137,7 +142,9 @@ public final class TrainBrakeRelease {
             released = false;
             // A stop too short for the doors to open leaves as it always has, without the door time.
             boolean opened = DispatchPlans.atTechnicalStop(train) ? byKey > 0 : now - standing(train) >= DOOR_OPEN_TICKS;
-            doors = opened ? DOOR_CLOSE_TICKS : 0;
+            int melody = net.createtraincontrol.announce.TrainBroadcasts.departure(train);
+            melodyUntil = opened ? now + melody : LONG_AGO;
+            doors = opened ? melody + DOOR_CLOSE_TICKS : 0;
         }
         checked = now;
         if (!released && now - started >= doors) {

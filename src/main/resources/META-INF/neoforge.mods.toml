@@ -35,6 +35,14 @@ versionRange = "[${frontier_version},)"
 ordering = "AFTER"
 side = "BOTH"
 
+# The platform and train speakers play their sounds through the audio API of CMS.
+[[dependencies."${mod_id}"]]
+modId = "create_media_systems"
+type = "required"
+versionRange = "[${media_systems_version},)"
+ordering = "AFTER"
+side = "BOTH"
+
 [[dependencies."${mod_id}"]]
 modId = "create"
 type = "required"

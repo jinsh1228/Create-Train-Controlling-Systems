@@ -37,6 +37,12 @@ public class CreateTrainControl {
         NeoForge.EVENT_BUS.addListener(net.createtraincontrol.train.ElectricalContact::finishSimulation);
         NeoForge.EVENT_BUS.register(net.createtraincontrol.item.HighCapacitySpoolItem.class);
         CTDevices.register(modEventBus);
+        net.createtraincontrol.registry.CTAnnounce.register(modEventBus);
+        modEventBus.addListener(net.createtraincontrol.announce.BroadcastRules::register);
+        modEventBus.addListener(net.createtraincontrol.announce.TrainSignals::register);
+        NeoForge.EVENT_BUS.addListener(net.createtraincontrol.announce.TrainSignals::onServerTick);
+        NeoForge.EVENT_BUS.addListener(net.createtraincontrol.announce.TrainBroadcasts::onServerTick);
+        NeoForge.EVENT_BUS.addListener(net.createtraincontrol.announce.TrainBroadcasts::started);
         CTDisplays.register(modEventBus);
         CTCreativeTab.register(modEventBus);
         CTTrains.register(modEventBus);

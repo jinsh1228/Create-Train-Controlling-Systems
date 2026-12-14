@@ -1,0 +1,8 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "ingredients": [
+    { "item": "create_media_systems:speaker" },
+    { "item": "create:andesite_casing" }
+  ],
+  "result": { "id": "create_train_controlling_systems:platform_speaker", "count": 1 }
+}

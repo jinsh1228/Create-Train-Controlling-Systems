@@ -118,6 +118,8 @@ dependencies {
     implementation("net.createfrontier:create-frontier-science:${frontier_version}") { transitive = false }
     // CFS's jar carries the xz decoder for its native screen renderer as jar-in-jar; FML loads it from there.
     // Adding xz to the runtime classpath again makes two org.tukaani.xz modules.
+    // Substituted by the included build of ../Create-Media-Systems (settings.gradle): the audio API behind the broadcasts.
+    implementation("org.haruyq:CreateMediaSystems:${media_systems_version}") { transitive = false }
     implementation("net.createplant:create-refinery-n-reactors:${rnrVersion}") { transitive = false }
     implementation(files(rnrAtomicsJar))
     compileOnly(files(rnrApiJar))
@@ -171,7 +173,8 @@ tasks.named("processResources", ProcessResources).configure {
         mod_description: mod_description,
         minecraft_version: minecraft_version,
         neo_version: neo_version,
-        frontier_version: frontier_version
+        frontier_version: frontier_version,
+        media_systems_version: media_systems_version
     ]
     inputs.properties replaceProperties
     filesMatching("META-INF/neoforge.mods.toml") {

@@ -32,6 +32,10 @@ public class RailwayPonderPlugin implements PonderPlugin {
         helper.forComponents(ids("speed_limit_sign"))
                 .addStoryBoard("speed_limit_sign", TrainProtectionPonderScenes::signs)
                 .addStoryBoard("train_ats", TrainProtectionPonderScenes::ats);
+        helper.forComponents(ids("train_detector", "train_signal_receiver"))
+                .addStoryBoard(com.simibubi.create.Create.asResource("train_observer"), AnnouncePonderScenes::detector);
+        helper.forComponents(ids("platform_speaker", "train_speaker", "train_disc_reader", "broadcast_console"))
+                .addStoryBoard(com.simibubi.create.Create.asResource("train_controls"), AnnouncePonderScenes::broadcast);
         helper.forComponents(ids("underfloor_compressor")).addStoryBoard("train_compressor", TrainProtectionPonderScenes::compressor);
         helper.forComponents(ids("underfloor_resistance_controller")).addStoryBoard("train_resistance_controller", TrainProtectionPonderScenes::resistance);
         helper.forComponents(ids("underfloor_ats"))

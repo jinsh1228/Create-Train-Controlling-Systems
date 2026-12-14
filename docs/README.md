@@ -44,6 +44,8 @@ Create: Train Controlling Systems（CTCS）の操作、製法、設定値を機�
 - [京浜東北・根岸線（横浜〜大船）](../worlds/negishi.md)
 - [運行管理テスト（物理路線・待避・単線・配線図）](../worlds/dispatch.md)
 
+- [接近・発車メロディ、放送、車内放送、検知器](train-announcements.md)
+
 ## 計画と調査
 
 - [鉄道の種別と区間別運行の設計・追加検証](plans/railway-services.md) · [路線運行管理の計画](plans/railway-line-control.md)
