@@ -148,48 +148,14 @@ def slow(rng, n, cut):
     return unit(lowpass(rng.standard_normal(n), cut, 2))
 
 
-def ring(x, modes):
-    """Pass x through a bank of narrow resonances (frequency, Q, level): the steel wheel or brake ringing. Metal
-    sounds metallic because its modes are many, narrow and not harmonic; a sine and its overtones sound electronic."""
-    out = np.zeros_like(x)
-    for f, q, level in modes:
-        b, a = signal.iirpeak(f, q, fs=RATE)
-        out += unit(signal.lfilter(b, a, x)) * level
-    return out
-
-
-def stick_slip(rng, n, modes, hop, jitter, gate):
-    """Slip pulses of the stick-slip cycle at the ringing mode's period, with period jitter and uneven strength;
-    the mode hops between the given frequencies. Run through the resonances, this rings like loaded steel."""
-    x = np.zeros(n)
-    t = 0.0
-    f = modes[rng.integers(len(modes))]
-    change = rng.uniform(*hop)
-    drift = slow(rng, n, 1.5)
-    while True:
-        i = int(t * RATE)
-        if i >= n:
-            break
-        x[i] += gate[i] * rng.uniform(.6, 1.4)
-        if t > change:
-            f = modes[rng.integers(len(modes))]
-            change = t + rng.uniform(*hop)
-        t += 1 / (f * (1 + .004 * drift[i])) * (1 + jitter * rng.standard_normal())
-    return x
-
-
-def crackle(rng, n, rate):
-    """Sparse random contact impacts, rate per second, for the grit of metal sliding on metal."""
-    x = np.zeros(n)
-    hits = rng.integers(0, n, round(rate * n / RATE))
-    x[hits] = rng.uniform(.3, 1, hits.size) * rng.choice([-1, 1], hits.size)
-    return x
-
-
-# Flange noise level by frequency (Hz, dB), measured on a commuter EMU taking a tight curve (owner's reference):
-# a broad hiss rising from 2 kHz to a plateau at 6-10 kHz, about 20 dB over the rolling noise up there.
-FLANGE = [(500, -40), (1000, -22), (2000, -15), (3000, -12), (4000, -8), (5000, -6), (6000, 1), (10000, 0),
-          (12000, -3), (14000, -8), (16000, -18), (22050, -40)]
+# Flange noise level by frequency (Hz, dB). Measured on a commuter EMU taking a tight curve (owner's reference), it is
+# a broad hiss rising to 6-10 kHz; the owner found that too hissy in game, so the plateau is lowered by 7 dB and the
+# grinding body at 1.5-4 kHz raised.
+FLANGE = [(300, -40), (800, -20), (1500, -8), (2500, -3), (3500, -3), (4500, -5), (6000, -6), (10000, -8),
+          (12000, -11), (14000, -16), (16000, -26), (22050, -45)]
+# Tread brake friction: a rough rush centred at 0.6-2.5 kHz, falling off above 4 kHz.
+BRAKE = [(80, -40), (250, -14), (600, -3), (1000, 0), (2500, 0), (4000, -6), (6000, -12), (9000, -20),
+         (14000, -32), (22050, -50)]
 
 
 def shaped(noise, curve):
@@ -200,46 +166,51 @@ def shaped(noise, curve):
     return np.fft.irfft(spectrum * 10 ** (np.interp(freq, f, db) / 20), noise.size)
 
 
+def modes(rng, n, table, floor=0.0):
+    """Ringing steel: narrow noise bands (centre Hz, width Hz, level), each swelling and fading on its own over
+    seconds. Narrow noise rather than sines, so it rings like metal instead of beeping."""
+    out = np.zeros(n)
+    excite = rng.standard_normal(n)
+    for f, width, level in table:
+        b, a = signal.iirpeak(f, f / width, fs=RATE)
+        swell = np.clip(slow(rng, n, .4) * .6 + .2, floor, None) ** 1.5
+        out += unit(signal.lfilter(b, a, excite)) * swell * level
+    return out
+
+
+def wander(rng, n, db, cut=.8):
+    """Slow level wander of +-db (mostly under 2 Hz, as recorded), with a slight faster shimmer."""
+    return 10 ** (db * np.clip(slow(rng, n, cut), -2, 2) / 20) * (1 + .1 * slow(rng, n, 4))
+
+
 def flange_shape(noise, rng):
-    """Curve noise: the flange scraping the rail gauge face. In the recordings it is a broad high hiss with a few
-    narrow wheel modes (4.9-8.5 kHz, about 20 Hz wide) ringing inside it, each swelling and fading over seconds;
-    the level wanders slowly (mostly under 2 Hz), never fluttering fast. A rough scrape down to 1.2 kHz comes and
-    goes on top."""
+    """Curve noise: the flange grinding on the rail gauge face. A broad hiss with narrow wheel modes ringing in it,
+    each swelling and fading over seconds, and a rough scrape at 1.2-5 kHz that comes and goes."""
     n = noise.size
     hiss = unit(shaped(noise, FLANGE))
-    centers = [rng.uniform(4800, 5000), rng.uniform(6250, 6450), rng.uniform(7150, 7350), rng.uniform(8400, 8650)]
-    excite = rng.standard_normal(n)
-    tones = np.zeros(n)
-    for f in centers:
-        # Narrow noise band, about 20 Hz wide, with its own slow swell.
-        b, a = signal.iirpeak(f, f / 20, fs=RATE)
-        swell = np.clip(slow(rng, n, .4) * .6 + .2, 0, None) ** 1.5
-        tones += unit(signal.lfilter(b, a, excite)) * swell
-    scrape = unit(band(rng.standard_normal(n), 1200, 5000)) * np.clip(slow(rng, n, .5) - .3, 0, None)
-    level = 10 ** (4 * np.clip(slow(rng, n, .8), -2, 2) / 20) * (1 + .1 * slow(rng, n, 4))
-    return (hiss + .9 * tones + .5 * scrape) * level
-
-
-BRAKE_MODES = [(900, 70, .4), (1650, 90, .5), (2650, 120, .45), (3300, 140, .5), (4300, 160, .4), (5600, 180, .3)]
+    ring = modes(rng, n, [(rng.uniform(2350, 2450), 15, .8), (rng.uniform(3350, 3500), 18, .7),
+                          (rng.uniform(4800, 5000), 20, .5), (rng.uniform(6250, 6450), 20, .35),
+                          (rng.uniform(7150, 7350), 20, .25)])
+    scrape = unit(band(rng.standard_normal(n), 900, 4000)) * (.35 + np.clip(slow(rng, n, .5) - .2, 0, None))
+    return (hiss + ring + .6 * scrape) * wander(rng, n, 4)
 
 
 def brake_shape(noise, rng):
-    """Brake shoes on the wheel tread: rough rushing friction, shoe chatter and grit ringing the wheel."""
+    """Brake shoes on the wheel tread: a rough rush with faint shoe and wheel modes ringing in it."""
     n = noise.size
-    chatter = np.clip(1 + .45 * slow(rng, n, 35), .1, 2.5)
-    grit = crackle(rng, n, 600) * chatter
-    return (unit(band(noise, 400, 3500)) * chatter + .3 * unit(band(noise, 3500, 8000))
-            + .3 * unit(band(noise, 120, 400)) + .6 * unit(ring(grit, BRAKE_MODES)))
+    rush = unit(shaped(noise, BRAKE))
+    ring = modes(rng, n, [(rng.uniform(900, 960), 12, .25), (rng.uniform(1600, 1700), 15, .25),
+                          (rng.uniform(2600, 2700), 18, .2), (rng.uniform(3300, 3400), 20, .15)])
+    return (rush + ring) * wander(rng, n, 3, 1.5)
 
 
 def brake_squeal_shape(noise, rng):
-    """The squeal of shoes just before stopping: stick-slip ringing a wheel mode near 2.2 kHz, over the friction."""
+    """The squeal of shoes just before stopping: one strong wheel mode near 2.2 kHz with weaker inharmonic partners,
+    ringing in the friction rush."""
     n = noise.size
     f0 = rng.uniform(2100, 2300)
-    modes = BRAKE_MODES + [(f0, 500, 1.0), (f0 * 2.71, 300, .35), (f0 * 1.58, 250, .25)]
-    swell = np.clip(.75 + .35 * slow(rng, n, 2), .25, 1.3)
-    tone = ring(stick_slip(rng, n, [f0], (5, 5), .006, swell), modes)
-    return unit(tone) + .3 * unit(band(noise, 800, 5000))
+    ring = modes(rng, n, [(f0, 10, 1.6), (f0 * 1.58, 14, .45), (f0 * 2.71, 18, .35), (f0 * .62, 10, .3)], floor=.5)
+    return (ring + .35 * unit(shaped(noise, BRAKE))) * wander(rng, n, 3)
 
 
 def normalize(x, peak=.89, drive=1.3):
