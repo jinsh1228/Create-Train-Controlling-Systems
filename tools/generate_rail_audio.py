@@ -148,50 +148,85 @@ def slow(rng, n, cut):
     return unit(lowpass(rng.standard_normal(n), cut, 2))
 
 
-def squeal_tone(rng, n, modes, hop, drift=.004):
-    """A stick-slip squeal: one wheel mode rings at a time and hops between modes; harmonics from the clipping
-    contact, a little vibrato and drift. The pitch belongs to the wheel, not to the speed."""
-    t = np.arange(n) / RATE
-    f = np.empty(n)
-    i = 0
-    while i < n:
-        length = round(RATE * rng.uniform(*hop))
-        f[i:i + length] = modes[rng.integers(len(modes))]
-        i += length
-    # Glide between modes over about 20 ms instead of jumping.
-    f = signal.sosfiltfilt(signal.butter(1, 8, 'lowpass', fs=RATE, output='sos'), f)
-    f *= 1 + drift * slow(rng, n, 1.5) + .002 * np.sin(2 * np.pi * rng.uniform(5, 9) * t)
-    phase = 2 * np.pi * np.cumsum(f) / RATE
-    return np.sin(phase) + .3 * np.sin(2 * phase + 1) + .12 * np.sin(3 * phase + 2)
+def ring(x, modes):
+    """Pass x through a bank of narrow resonances (frequency, Q, level): the steel wheel or brake ringing. Metal
+    sounds metallic because its modes are many, narrow and not harmonic; a sine and its overtones sound electronic."""
+    out = np.zeros_like(x)
+    for f, q, level in modes:
+        b, a = signal.iirpeak(f, q, fs=RATE)
+        out += unit(signal.lfilter(b, a, x)) * level
+    return out
+
+
+def wheel_modes(rng, squeal):
+    """A wheel's inharmonic modes, with the squealing ones (narrowest) at the given frequencies."""
+    base = [380, 1120, 1730, 2410, 3620, 5320, 7900, 9400]
+    modes = [(f * rng.uniform(.97, 1.03), rng.uniform(60, 160), rng.uniform(.25, .5)) for f in base]
+    return modes + [(f, rng.uniform(350, 600), 1.0) for f in squeal]
+
+
+def stick_slip(rng, n, modes, hop, jitter, gate):
+    """Slip pulses of the stick-slip cycle at the ringing mode's period, with period jitter and uneven strength;
+    the mode hops between the given frequencies. Run through the resonances, this rings like loaded steel."""
+    x = np.zeros(n)
+    t = 0.0
+    f = modes[rng.integers(len(modes))]
+    change = rng.uniform(*hop)
+    drift = slow(rng, n, 1.5)
+    while True:
+        i = int(t * RATE)
+        if i >= n:
+            break
+        x[i] += gate[i] * rng.uniform(.6, 1.4)
+        if t > change:
+            f = modes[rng.integers(len(modes))]
+            change = t + rng.uniform(*hop)
+        t += 1 / (f * (1 + .004 * drift[i])) * (1 + jitter * rng.standard_normal())
+    return x
+
+
+def crackle(rng, n, rate):
+    """Sparse random contact impacts, rate per second, for the grit of metal sliding on metal."""
+    x = np.zeros(n)
+    hits = rng.integers(0, n, round(rate * n / RATE))
+    x[hits] = rng.uniform(.3, 1, hits.size) * rng.choice([-1, 1], hits.size)
+    return x
 
 
 def flange_shape(noise, rng):
-    """Curve noise: flange rubbing against the rail head (a hissing grind) with wheel squeal coming and going."""
+    """Curve noise: the flange scraping the rail head, a gritty hiss that sets the wheel ringing, with the wheel
+    breaking into squeal now and then."""
     n = noise.size
-    rub = unit(band(noise, 1500, 6500)) * (1 + .5 * np.abs(slow(rng, n, 30))) + .4 * unit(band(noise, 300, 1500))
-    modes = [rng.uniform(2900, 3300), rng.uniform(4400, 4900), rng.uniform(6300, 6900)]
-    tone = squeal_tone(rng, n, modes, (.4, 1.6))
-    # Bursts of squeal: the slow envelope only opens above a threshold, then flutters.
+    squeal = [rng.uniform(2900, 3300), rng.uniform(4400, 4900), rng.uniform(6300, 6900)]
+    modes = wheel_modes(rng, squeal)
+    grit = crackle(rng, n, 900) * (1 + .5 * np.abs(slow(rng, n, 30)))
+    rub = .6 * unit(band(noise, 1500, 6500)) + .25 * unit(band(noise, 300, 1500)) + .7 * unit(ring(grit, modes))
     gate = np.clip((slow(rng, n, 1.2) + .2) / .9, 0, 1) ** 1.5
     flutter = np.clip(1 + .35 * slow(rng, n, 25), .2, 2)
-    return .35 * rub + 1.1 * tone * gate * flutter
+    tone = ring(stick_slip(rng, n, squeal, (.4, 1.6), .01, gate * flutter), modes)
+    return .4 * rub + 1.3 * unit(tone) * np.sqrt(np.mean(gate ** 2))
+
+
+BRAKE_MODES = [(900, 70, .4), (1650, 90, .5), (2650, 120, .45), (3300, 140, .5), (4300, 160, .4), (5600, 180, .3)]
 
 
 def brake_shape(noise, rng):
-    """Brake shoes on the wheel tread: a rough rushing hiss with the chatter of the shoe."""
+    """Brake shoes on the wheel tread: rough rushing friction, shoe chatter and grit ringing the wheel."""
     n = noise.size
     chatter = np.clip(1 + .45 * slow(rng, n, 35), .1, 2.5)
-    return (unit(band(noise, 400, 3500)) * chatter + .35 * unit(band(noise, 3500, 8000))
-            + .3 * unit(band(noise, 120, 400)))
+    grit = crackle(rng, n, 600) * chatter
+    return (unit(band(noise, 400, 3500)) * chatter + .3 * unit(band(noise, 3500, 8000))
+            + .3 * unit(band(noise, 120, 400)) + .6 * unit(ring(grit, BRAKE_MODES)))
 
 
 def brake_squeal_shape(noise, rng):
-    """The squeal of shoes just before stopping: a steady tone that wavers, over the friction hiss."""
+    """The squeal of shoes just before stopping: stick-slip ringing a wheel mode near 2.2 kHz, over the friction."""
     n = noise.size
-    f0 = rng.uniform(2000, 2400)
-    tone = squeal_tone(rng, n, [f0, f0 * 1.04], (.8, 2.0), drift=.008)
+    f0 = rng.uniform(2100, 2300)
+    modes = BRAKE_MODES + [(f0, 500, 1.0), (f0 * 2.71, 300, .35), (f0 * 1.58, 250, .25)]
     swell = np.clip(.75 + .35 * slow(rng, n, 2), .25, 1.3)
-    return tone * swell + .25 * unit(band(noise, 800, 5000))
+    tone = ring(stick_slip(rng, n, [f0], (5, 5), .006, swell), modes)
+    return unit(tone) + .3 * unit(band(noise, 800, 5000))
 
 
 def normalize(x, peak=.89):
