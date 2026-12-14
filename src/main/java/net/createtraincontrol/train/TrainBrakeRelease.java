@@ -178,10 +178,13 @@ public final class TrainBrakeRelease {
         lastSound = now;
         releases++;
         var state = TrainTraction.state(train);
-        var event = net.createtraincontrol.train.sound.BrakeReleaseSounds.event(state == null || state.assembly == null ? "" : state.assembly.releaseSound());
+        String chosen = state == null || state.assembly == null ? "" : state.assembly.releaseSound();
+        var event = net.createtraincontrol.train.sound.BrakeReleaseSounds.event(chosen);
+        float volume = net.createtraincontrol.train.sound.BrakeReleaseSounds.volume(chosen, pressure);
+        float pitch = net.createtraincontrol.train.sound.BrakeReleaseSounds.pitch(chosen, pressure);
         for (var car : train.carriages) {
             car.forEachPresentEntity(entity -> entity.level().playSound(null, entity.getX(), entity.getY(), entity.getZ(),
-                event, SoundSource.NEUTRAL, (float)(.35 + .35 * pressure), (float)(1.2 - .2 * pressure)));
+                event, SoundSource.NEUTRAL, volume, pitch));
         }
     }
 

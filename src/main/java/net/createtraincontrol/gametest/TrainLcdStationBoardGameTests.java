@@ -82,9 +82,9 @@ public final class TrainLcdStationBoardGameTests {
         var missing = StationBoards.load(new StationTarget("tag", UUID.randomUUID().toString(), "1"), names);
         helper.assertTrue(missing.get("status").getAsString().equals("missing") && missing.getAsJsonArray("entries").isEmpty(), "A deleted or unknown tag must not bind to another station");
         var large = new ArrayList<BoardEntry>();
-        for (int i = 0; i < 8; i++) large.add(entry(station, category, "\0".repeat(256), "\0".repeat(256), ServiceState.IN_SERVICE, StopTimes.UNKNOWN));
+        for (int i = 0; i < 20; i++) large.add(entry(station, category, "\0".repeat(256), "\0".repeat(256), ServiceState.IN_SERVICE, StopTimes.UNKNOWN));
         var bounded = StationBoards.snapshot(target, "Central 1", 100, "ok", large, names);
-        helper.assertTrue(bounded.getAsJsonArray("entries").size() < 8
+        helper.assertTrue(bounded.getAsJsonArray("entries").size() < 20
                         && bounded.toString().getBytes(StandardCharsets.UTF_8).length <= StationPayloads.MAX_JSON,
                 "Oversized replies must retain the first departures within their UTF-8 byte budget");
         var spelledOut = new ArrayList<BoardEntry>();
@@ -128,6 +128,10 @@ public final class TrainLcdStationBoardGameTests {
             "A named station whose platform Navigator does not know still shows its own departures");
         helper.assertTrue(!new StationTarget("tag", tag.toString(), "1").matchesPlatform(null),
             "A station tag still needs the tagged platform");
+        var several = new StationTarget("tag", tag.toString(), "1, 2・3");
+        helper.assertTrue(several.matchesPlatform("2") && several.matchesPlatform("3 ") && !several.matchesPlatform("4")
+                && several.equals(StationTarget.parse(several.key())),
+            "A board set to several platforms shows the departures of each of them");
         helper.assertTrue(target.equals(StationTarget.parse(target.key())) && !target.key().equals(target.withPlatform("2").key()),
             "Client and server cache keys distinguish platform selections");
         helper.succeed();

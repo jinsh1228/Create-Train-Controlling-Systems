@@ -17,6 +17,7 @@ public final class ScreenCatalog {
                     new Entry("create_train_controlling_systems:jre_led_platform_departures", "station", "jre_led_platform_departures"),
                     new Entry("create_train_controlling_systems:nankai_lcd_departures", "station", "nankai_lcd_departures"),
                     new Entry("create_train_controlling_systems:hanshin_lcd_departures", "station", "hanshin_lcd_departures"),
+                    new Entry("create_train_controlling_systems:nankai_lcd_concourse", "station", "nankai_lcd_concourse"),
                     new Entry("create_train_controlling_systems:telemetry", "utility", "telemetry"),
                     new Entry("create_train_controlling_systems:images", "utility", "images"),
                     new Entry("create_train_controlling_systems:clock", "utility", "clock"));

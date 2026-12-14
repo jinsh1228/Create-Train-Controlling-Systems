@@ -9,6 +9,7 @@ export const SCREEN_NAMES = {
   'create_train_controlling_systems:jre_led_platform_departures': 'JR東日本 LED発車標風（番線入り）',
   'create_train_controlling_systems:nankai_lcd_departures': '南海 フルカラー発車標風',
   'create_train_controlling_systems:hanshin_lcd_departures': '阪神 フルカラー発車標風',
+  'create_train_controlling_systems:nankai_lcd_concourse': '南海 大型発車標風（駅全体）',
 };
 
 export const PRESETS = [
@@ -31,6 +32,7 @@ export const PRESETS = [
   { id: 'jrw-led', label: 'JR西日本 LED発車標風（大阪環状線 大阪の例）', group: '駅の発車案内', screen: 'create_train_controlling_systems:jrw_led_departures' },
   { id: 'nankai-lcd', label: '南海 フルカラー発車標風（新今宮 3番線の例）', group: '駅の発車案内', screen: 'create_train_controlling_systems:nankai_lcd_departures' },
   { id: 'hanshin-lcd', label: '阪神 フルカラー発車標風（甲子園の例）', group: '駅の発車案内', screen: 'create_train_controlling_systems:hanshin_lcd_departures' },
+  { id: 'nankai-concourse', label: '南海 大型発車標風（難波 1〜4番線の例）', group: '駅の発車案内', screen: 'create_train_controlling_systems:nankai_lcd_concourse' },
   { id: 'jre-led-platform', label: 'JR東日本 LED発車標風・番線入り（東海道線 東京の例）', group: '駅の発車案内',
     screen: 'create_train_controlling_systems:jre_led_platform_departures' },
 ];
@@ -150,6 +152,36 @@ const JRE_SAMPLES = {
         scheduledTime: '17:49', departureTime: '17:49', departureTick: 14000, carriages: 4 }),
     ] },
   }),
+  'nankai-concourse': () => {
+    const trains = [
+      ['15:00', '高野山', '特急', '#e60033ff', '4', 'こうや1号', ['新今宮', '天下茶屋', '堺東', '金剛', '河内長野', '林間田園都市', '橋本', '極楽橋']],
+      ['15:02', '林間田園都市', '区間急行', '#1d9f3aff', '3', null, ['新今宮', '天下茶屋', '堺東', '北野田']],
+      ['15:03', '河内長野', '各停', '#ffffffff', '1', null, []],
+      ['15:08', '和泉中央', '準急', '#1d3fd1ff', '2', null, ['新今宮', '天下茶屋', '堺東']],
+      ['15:11', '河内長野', '各停', '#ffffffff', '1', null, []],
+      ['15:16', '橋本', '快速急行', '#f08300ff', '4', null, ['新今宮', '天下茶屋', '堺東', '北野田', '金剛', '河内長野', '三日市町', '林間田園都市']],
+      ['15:18', '和泉中央', '各停', '#ffffffff', '2', null, []],
+      ['15:22', '林間田園都市', '急行', '#f08300ff', '3', null, ['新今宮', '天下茶屋', '堺東', '北野田', '金剛', '河内長野']],
+      ['15:25', '河内長野', '各停', '#ffffffff', '1', null, []],
+      ['15:30', '極楽橋', '特急', '#e60033ff', '4', 'こうや3号', ['新今宮', '天下茶屋', '堺東', '河内長野', '橋本']],
+      ['15:33', '和泉中央', '準急', '#1d3fd1ff', '2', null, ['新今宮', '天下茶屋', '堺東']],
+      ['15:35', '河内長野', '各停', '#ffffffff', '1', null, []],
+    ];
+    return {
+      data: { station: { kind: 'name', value: '難波', platform: '1,2,3,4' },
+        line: { name: '高野線・泉北高速線', en: 'KOYA LINE / SEMBOKU', letter: 'NK', color: '#008f4cff' },
+        stations: [{ name: '新今宮', en: 'Shin-Imamiya', number: '03' }, { name: '天下茶屋', en: 'Tengachaya', number: '05' },
+          { name: '堺東', en: 'Sakaihigashi', number: '56' }, { name: '北野田', en: 'Kitanoda', number: '63' },
+          { name: '金剛', en: 'Kongo', number: '66' }, { name: '河内長野', en: 'Kawachinagano', number: '69' },
+          { name: '三日市町', en: 'Mikkaichicho', number: '70' }, { name: '林間田園都市', en: 'Rinkan-Den-en-Toshi', number: '75' },
+          { name: '橋本', en: 'Hashimoto', number: '77' }, { name: '極楽橋', en: 'Gokurakubashi', number: '86' },
+          { name: '高野山', en: 'Koyasan', number: '87' }, { name: '和泉中央', en: 'Izumi-Chuo', number: 'SB06' }] },
+      train: null, clock: { ...SAMPLE_CLOCK, hour: 14, minute: 58, text: '14:58:00' },
+      station: { target: { key: 'N7:1,2,3,4n:難波', label: '難波' }, now: 12000, status: 'ok', entries: trains.map(([time, destination, service, color, platform, name, via], index) =>
+        entry(index, { name, destination, service, serviceColor: color, platform, scheduledTime: time, departureTime: index === 4 ? '15:13' : time,
+          delayed: index === 4, departureTick: 12600 + index * 600, carriages: 8, via })) },
+    };
+  },
   'jre-lcd': () => ({
     data: { station: { kind: 'name', value: '蒲田', platform: '1' } },
     train: null, clock: { ...SAMPLE_CLOCK, hour: 9, minute: 40, text: '09:40:00' },

@@ -27,12 +27,12 @@ class StationBoardsTest {
     }
 
     @Test
-    void omitsUnknownTimesAndLimitsTheBoardToEightTrains() {
+    void omitsUnknownTimesAndLimitsTheBoardToTwentyTrains() {
         var entries = new ArrayList<BoardEntry>();
         entries.add(entry(UUID.randomUUID(), -1, -1));
-        for (int i = 10; i > 0; i--) entries.add(entry(UUID.randomUUID(), 0, i * 100));
+        for (int i = 25; i > 0; i--) entries.add(entry(UUID.randomUUID(), 0, i * 100));
         var board = StationBoards.departures(entries);
-        assertEquals(List.of(100L, 200L, 300L, 400L, 500L, 600L, 700L, 800L),
+        assertEquals(java.util.stream.LongStream.rangeClosed(1, 20).map(i -> i * 100).boxed().toList(),
                 board.stream().map(entry -> entry.realtime().departure()).toList());
     }
 

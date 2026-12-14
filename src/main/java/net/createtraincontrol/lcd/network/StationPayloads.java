@@ -21,7 +21,7 @@ import java.util.function.Consumer;
 
 public final class StationPayloads {
     public static final int MAX_OPTIONS = 64;
-    public static final int MAX_JSON = 16_384;
+    public static final int MAX_JSON = 32_768;
     private static final StreamCodec<ByteBuf, String> KEY = ByteBufCodecs.stringUtf8(StationTarget.MAX_KEY);
     private static final StreamCodec<ByteBuf, String> LABEL = ByteBufCodecs.stringUtf8(StationTarget.MAX_NAME + 1);
     public static Consumer<Catalog> catalogReceiver = payload -> {};

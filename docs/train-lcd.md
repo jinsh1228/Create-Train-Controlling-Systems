@@ -172,6 +172,7 @@ IDの名前空間は `create_frontier_science:`。
 | `create_frontier_science:jre_led_platform_departures` | JR東日本の3色LED発車標風、番線入り。番線・路線記号・方面の見出しと、種別・時刻・行先・両数（[駅の発車標](train-lcd/departure-boards.md#jr東日本風番線入りの発車標)） |
 | `create_train_controlling_systems:nankai_lcd_departures` | 南海電鉄のフルカラー発車標風。番線と方面の板、時刻・種別・行先と種別色の帯の英語、先発列車の停車駅（[駅の発車標](train-lcd/departure-boards.md#南海風フルカラー発車標)） |
 | `create_train_controlling_systems:hanshin_lcd_departures` | 阪神電鉄のフルカラー発車標風。縦書きの方面板と番線グループごとの2段、番線・時刻・種別・駅ナンバリング付きの行先・遅れ、停車駅、流れる案内と現在時刻（[駅の発車標](train-lcd/departure-boards.md#阪神風フルカラー発車標)） |
+| `create_train_controlling_systems:nankai_lcd_concourse` | 南海電鉄の大型発車標風。駅全体か選んだ複数の番線の発車を1つの一覧にし、時刻・種別・行先と種別色の帯・のりば・停車駅を表示。表示行数は4〜20行（[駅の発車標](train-lcd/departure-boards.md#南海風大型発車標駅全体)） |
 | `create_frontier_science:telemetry` | 車両情報 |
 | `create_frontier_science:images` | 画像サンプル |
 | `create_frontier_science:clock` | 時計 |

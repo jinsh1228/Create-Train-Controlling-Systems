@@ -50,5 +50,9 @@
   "create_train_controlling_systems:hanshin_lcd_departures": {
     "entry": "screens/hanshin-lcd/main.jsx",
     "template": "screens/flexible.html"
+  },
+  "create_train_controlling_systems:nankai_lcd_concourse": {
+    "entry": "screens/nankai-concourse/main.jsx",
+    "template": "screens/flexible.html"
   }
 }

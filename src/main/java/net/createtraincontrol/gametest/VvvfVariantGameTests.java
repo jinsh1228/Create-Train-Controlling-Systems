@@ -276,7 +276,9 @@ public class VvvfVariantGameTests {
         h.assertTrue(car.releaseSound().equals(net.createtraincontrol.train.sound.BrakeReleaseSounds.WHISTLE)
             && net.createtraincontrol.train.sound.BrakeReleaseSounds.event(net.createtraincontrol.train.sound.BrakeReleaseSounds.EXHAUST)
                 == net.createtraincontrol.registry.CTTrains.BRAKE_RELEASE.get()
-            && net.createtraincontrol.train.sound.BrakeReleaseSounds.event("") == net.createtraincontrol.registry.CTTrains.BRAKE_RELEASE_WHISTLE.get(),
+            && net.createtraincontrol.train.sound.BrakeReleaseSounds.event("") == net.createtraincontrol.registry.CTTrains.BRAKE_RELEASE_WHISTLE.get()
+            && net.createtraincontrol.train.sound.BrakeReleaseSounds.event(net.createtraincontrol.train.sound.BrakeReleaseSounds.E235)
+                == net.createtraincontrol.registry.CTTrains.BRAKE_RELEASE_E235.get(),
             "Each release sound maps to its sound event");
         h.succeed();
     }

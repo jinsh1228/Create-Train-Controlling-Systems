@@ -48,6 +48,8 @@ public final class BoardSignScreen extends Screen {
     private final java.util.Map<String, String> fonts = new java.util.HashMap<>();
     /** The part of a split board shown, blank for all of it. */
     private String part;
+    /** Departures a list board shows, 0 for its own count. */
+    private int rows = -1;
     private List<String> available = List.of();
     private List<BoardSignPresets.Preset> saved = List.of();
     private String presetName = "";
@@ -102,6 +104,8 @@ public final class BoardSignScreen extends Screen {
         var chosen = data.has("fonts") && data.get("fonts").isJsonObject() ? data.getAsJsonObject("fonts") : null;
         for (String role : ROLES) fonts.put(role, text(chosen, role));
         if (part == null) part = text(data, "part");
+        if (rows < 0) rows = data.has("rows") && data.get("rows").isJsonPrimitive() && data.getAsJsonPrimitive("rows").isNumber()
+                ? data.get("rows").getAsInt() : 0;
         stations.clear();
         services.clear();
         through.clear();
@@ -246,6 +250,13 @@ public final class BoardSignScreen extends Screen {
                 rebuildWidgets();
             }).bounds(left + 120, top + 120, panelWidth - 132, 16).tooltip(Tooltip.create(label("part_hint"))).build());
         }
+        if (ScreenSettings.LIST_BOARDS.contains(editor.selectedContent().screen())) {
+            addRenderableWidget(Button.builder(rows == 0 ? label("rows.auto") : Component.literal(String.valueOf(rows)), button -> {
+                rows = rows == 0 ? ScreenSettings.MIN_ROWS : rows >= ScreenSettings.MAX_ROWS ? 0 : rows + (hasShiftDown() ? 4 : 1);
+                rows = Math.min(rows, ScreenSettings.MAX_ROWS);
+                rebuildWidgets();
+            }).bounds(left + 120, top + 120, panelWidth - 132, 16).tooltip(Tooltip.create(label("rows_hint"))).build());
+        }
     }
 
     /** A font that is no longer in any resource pack still shows, so the setting is not lost by looking at it. */
@@ -371,6 +382,8 @@ public final class BoardSignScreen extends Screen {
         signage().entrySet().forEach(entry -> data.add(entry.getKey(), entry.getValue()));
         data.remove("part");
         if (!part.isEmpty() && ScreenSettings.SPLIT_BOARDS.contains(editor.selectedContent().screen())) data.addProperty("part", part);
+        data.remove("rows");
+        if (rows > 0 && ScreenSettings.LIST_BOARDS.contains(editor.selectedContent().screen())) data.addProperty("rows", rows);
         try {
             new DisplayContent(editor.selectedContent().screen(), data.toString());
         } catch (IllegalArgumentException tooLarge) {
@@ -418,6 +431,9 @@ public final class BoardSignScreen extends Screen {
                 for (int i = 0; i < ROLES.length; i++) graphics.drawString(font, label("font." + ROLES[i]), left + 12, top + 54 + i * 21, ink);
                 if (ScreenSettings.SPLIT_BOARDS.contains(editor.selectedContent().screen())) {
                     graphics.drawString(font, label("part"), left + 12, top + 124, ink);
+                }
+                if (ScreenSettings.LIST_BOARDS.contains(editor.selectedContent().screen())) {
+                    graphics.drawString(font, label("rows"), left + 12, top + 124, ink);
                 }
                 if (status == null) note(graphics, available.isEmpty() ? label("font.none") : label("display_hint"), left + 12, top + 146);
             }

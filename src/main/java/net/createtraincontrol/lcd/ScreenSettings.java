@@ -28,13 +28,15 @@ public final class ScreenSettings {
                     "create_train_controlling_systems:jrw_led_departures",
                     "create_train_controlling_systems:jre_led_platform_departures",
                     "create_train_controlling_systems:nankai_lcd_departures",
-                    "create_train_controlling_systems:hanshin_lcd_departures");
+                    "create_train_controlling_systems:hanshin_lcd_departures",
+                    "create_train_controlling_systems:nankai_lcd_concourse");
     /** Boards whose header signage (line name and symbol, direction) the player may write in the designer. */
     public static final Set<String> SIGNED_BOARDS =
             Set.of("create_train_controlling_systems:jre_led_departures", "create_train_controlling_systems:jre_lcd_departures",
                     "create_train_controlling_systems:jrw_led_departures", "create_train_controlling_systems:jre_led_platform_departures",
                     "create_train_controlling_systems:nankai_lcd_departures",
-                    "create_train_controlling_systems:hanshin_lcd_departures");
+                    "create_train_controlling_systems:hanshin_lcd_departures",
+                    "create_train_controlling_systems:nankai_lcd_concourse");
     /** Longest signage text, in characters. */
     public static final int MAX_SIGN = 64;
     /** Longest line symbol, in characters. */
@@ -53,6 +55,10 @@ public final class ScreenSettings {
     /** Boards whose header and LED rows can be shown on separate displays, the header printed on the mount. */
     public static final Set<String> SPLIT_BOARDS = Set.of("create_train_controlling_systems:jrw_led_departures", "create_train_controlling_systems:jre_led_platform_departures");
     public static final Set<String> PARTS = Set.of("sign", "led");
+    /** Boards that list as many departures as the player sets ({@code "rows"}), for large displays. */
+    public static final Set<String> LIST_BOARDS = Set.of("create_train_controlling_systems:nankai_lcd_concourse");
+    public static final int MIN_ROWS = 4;
+    public static final int MAX_ROWS = 20;
     private static final Set<String> SCREENS =
             Set.of(
                     "create_train_controlling_systems:welcome",
@@ -64,7 +70,8 @@ public final class ScreenSettings {
                     "create_train_controlling_systems:jrw_led_departures",
                     "create_train_controlling_systems:jre_led_platform_departures",
                     "create_train_controlling_systems:nankai_lcd_departures",
-                    "create_train_controlling_systems:hanshin_lcd_departures");
+                    "create_train_controlling_systems:hanshin_lcd_departures",
+                    "create_train_controlling_systems:nankai_lcd_concourse");
 
     private ScreenSettings() {}
 
@@ -86,6 +93,10 @@ public final class ScreenSettings {
                 case "fonts" -> signed && fonts(entry.getValue());
                 case "part" -> SPLIT_BOARDS.contains(content.screen()) && entry.getValue().isJsonPrimitive()
                         && PARTS.contains(entry.getValue().getAsString());
+                case "rows" -> LIST_BOARDS.contains(content.screen()) && entry.getValue().isJsonPrimitive()
+                        && entry.getValue().getAsJsonPrimitive().isNumber()
+                        && entry.getValue().getAsDouble() == entry.getValue().getAsInt()
+                        && entry.getValue().getAsInt() >= MIN_ROWS && entry.getValue().getAsInt() <= MAX_ROWS;
                 default -> false;
             };
             if (!allowed) return false;

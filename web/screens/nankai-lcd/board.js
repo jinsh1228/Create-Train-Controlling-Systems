@@ -48,7 +48,9 @@ export function stationOf(data, name, names = null) {
     : null;
   const letter = text(data?.line?.letter), number = own?.number == null ? null : text(String(own.number));
   const en = text(own?.en) ?? text(names?.[name]?.en);
-  return { en: en ? en.toUpperCase() : null, number: letter && number ? `${letter}${number}` : null };
+  // A number with its own letters ("SB06", another line's station) is shown as it is.
+  const code = number && /[a-z]/i.test(number) ? number.toUpperCase() : letter && number ? `${letter}${number}` : null;
+  return { en: en ? en.toUpperCase() : null, number: code };
 }
 
 /** "Ltd. Exp. for WAKAYAMASHI (NK45)": the English line in a departure's band. */
@@ -125,4 +127,21 @@ export function approachOf(data, row, names = null) {
 /** How many departures fit below the header, after the first train's stops and any strip or leaving notice. */
 export function countOf(height, header, block, extra) {
   return Math.max(1, Math.min(8, 1 + Math.floor((height - header - extra - block) / block)));
+}
+
+/** Rows on the concourse board: the designer's setting (4 to 20), else 8 on a 2:1 panel and in proportion on taller ones. */
+export function rowsOf(data, height) {
+  const own = data?.rows;
+  if (Number.isInteger(own) && own >= 4 && own <= 20) return own;
+  return Math.max(4, Math.min(20, Math.round(8 * height / 256)));
+}
+
+const LOCALS = new Set(['普通', '各停', '各駅停車']);
+
+/** A concourse row's remarks: the stops in both languages, or that a local calls everywhere, or nothing for 回送. */
+export function remarksOf(data, row, names = null) {
+  const service = row.service === '—' ? '' : row.service;
+  if (outOfService(service)) return { ja: 'ご乗車になれません', en: 'Not in service.', plain: true };
+  if (LOCALS.has(service)) return { ja: '各駅に停車します', en: 'Stops at every station.', plain: true };
+  return stopsOf(data, row, names);
 }
