@@ -2,6 +2,10 @@
 
 CFS時代（CFS 0.23.5まで）の鉄道機能の履歴は、[CFSの変更履歴](https://github.com/Chemi-Create-Team/Create-Frontier-Science/blob/main/CHANGELOG.md)を参照してください。
 
+## 0.1.29
+
+- ブレーキ時とカーブ通過時の「サー」という音を消しました。ブレーキの摩擦音（`rail_brake`）を削除し、カーブの音と停止直前の「キー」から幅広い雑音を除いて、車輪の固有振動の音だけを残しました。[説明](docs/train-vvvf-synthesis.md)
+
 ## 0.1.28
 
 - 床下機器の空気圧縮機と抵抗制御器を専用のモデルとテクスチャにしました（台枠から吊る取付部付き）。

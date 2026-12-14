@@ -24,7 +24,6 @@ public final class CarriageNoise {
     private static final double TIGHT = 20;
     private static final double STRAIGHT = 80;
     private Loop flange;
-    private Loop brake;
     private Loop squeal;
     private double speed = -1;
     private double decel;
@@ -36,7 +35,6 @@ public final class CarriageNoise {
                 || entity.position().distanceToSqr(mc.cameraEntity.getEyePosition()) > RANGE * RANGE) {
             speed = -1;
             flange = fade(flange);
-            brake = fade(brake);
             squeal = fade(squeal);
             return;
         }
@@ -57,8 +55,6 @@ public final class CarriageNoise {
         flange = level(flange, entity, CTTrains.RAIL_FLANGE.get(), curve * clamp(speed / 14) * muffle, 1);
         // Service braking is about 1 m/s2; coasting and track drag stay under the threshold.
         float braking = speed > .2 ? clamp((float) (decel - .3)) : 0;
-        brake = level(brake, entity, CTTrains.RAIL_BRAKE.get(), braking * clamp(speed / 3) * .45f * muffle,
-            .85f + .25f * (float) Math.min(1, speed / 25));
         // Shoes squeal as the wheel slows under about 20 km/h, until it stops.
         squeal = level(squeal, entity, CTTrains.RAIL_BRAKE_SQUEAL.get(),
             braking * clamp((6 - speed) / 3) * clamp(speed / .8) * .6f * muffle, 1);

@@ -148,24 +148,6 @@ def slow(rng, n, cut):
     return unit(lowpass(rng.standard_normal(n), cut, 2))
 
 
-# Flange noise level by frequency (Hz, dB). Measured on a commuter EMU taking a tight curve (owner's reference), it is
-# a broad hiss rising to 6-10 kHz; the owner found that too hissy in game, so the plateau is lowered by 7 dB and the
-# grinding body at 1.5-4 kHz raised.
-FLANGE = [(300, -40), (800, -20), (1500, -8), (2500, -3), (3500, -3), (4500, -5), (6000, -6), (10000, -8),
-          (12000, -11), (14000, -16), (16000, -26), (22050, -45)]
-# Tread brake friction: a rough rush centred at 0.6-2.5 kHz, falling off above 4 kHz.
-BRAKE = [(80, -40), (250, -14), (600, -3), (1000, 0), (2500, 0), (4000, -6), (6000, -12), (9000, -20),
-         (14000, -32), (22050, -50)]
-
-
-def shaped(noise, curve):
-    """Noise with the given spectral envelope (Hz, dB), filtered circularly."""
-    spectrum = np.fft.rfft(noise)
-    freq = np.fft.rfftfreq(noise.size, 1 / RATE)
-    f, db = zip(*curve)
-    return np.fft.irfft(spectrum * 10 ** (np.interp(freq, f, db) / 20), noise.size)
-
-
 def modes(rng, n, table, floor=0.0):
     """Ringing steel: narrow noise bands (centre Hz, width Hz, level), each swelling and fading on its own over
     seconds. Narrow noise rather than sines, so it rings like metal instead of beeping."""
@@ -184,33 +166,22 @@ def wander(rng, n, db, cut=.8):
 
 
 def flange_shape(noise, rng):
-    """Curve noise: the flange grinding on the rail gauge face. A broad hiss with narrow wheel modes ringing in it,
-    each swelling and fading over seconds, and a rough scrape at 1.2-5 kHz that comes and goes."""
+    """Curve noise: narrow wheel modes ringing as the flange grinds on the rail gauge face, each swelling and fading
+    over seconds. The broad hiss and scrape were removed at the owner's request (0.1.29)."""
     n = noise.size
-    hiss = unit(shaped(noise, FLANGE))
     ring = modes(rng, n, [(rng.uniform(2350, 2450), 15, .8), (rng.uniform(3350, 3500), 18, .7),
                           (rng.uniform(4800, 5000), 20, .5), (rng.uniform(6250, 6450), 20, .35),
                           (rng.uniform(7150, 7350), 20, .25)])
-    scrape = unit(band(rng.standard_normal(n), 900, 4000)) * (.35 + np.clip(slow(rng, n, .5) - .2, 0, None))
-    return (hiss + ring + .6 * scrape) * wander(rng, n, 4)
-
-
-def brake_shape(noise, rng):
-    """Brake shoes on the wheel tread: a rough rush with faint shoe and wheel modes ringing in it."""
-    n = noise.size
-    rush = unit(shaped(noise, BRAKE))
-    ring = modes(rng, n, [(rng.uniform(900, 960), 12, .25), (rng.uniform(1600, 1700), 15, .25),
-                          (rng.uniform(2600, 2700), 18, .2), (rng.uniform(3300, 3400), 20, .15)])
-    return (rush + ring) * wander(rng, n, 3, 1.5)
+    return ring * wander(rng, n, 4)
 
 
 def brake_squeal_shape(noise, rng):
-    """The squeal of shoes just before stopping: one strong wheel mode near 2.2 kHz with weaker inharmonic partners,
-    ringing in the friction rush."""
+    """The squeal of shoes just before stopping: one strong wheel mode near 2.2 kHz with weaker inharmonic partners.
+    The friction rush was removed at the owner's request (0.1.29)."""
     n = noise.size
     f0 = rng.uniform(2100, 2300)
     ring = modes(rng, n, [(f0, 10, 1.6), (f0 * 1.58, 14, .45), (f0 * 2.71, 18, .35), (f0 * .62, 10, .3)], floor=.5)
-    return (ring + .35 * unit(shaped(noise, BRAKE))) * wander(rng, n, 3)
+    return ring * wander(rng, n, 3)
 
 
 def normalize(x, peak=.89, drive=1.3):
@@ -270,9 +241,7 @@ def sounds():
     out['rolling'] = normalize(match(loop(5101, 6, rolling_shape), BED, loop=True), .7)
     out['rolling_inside'] = normalize(loop(5201, 6, inside_shape), .7)
     out['roar'] = normalize(match(loop(5301, 5, roar_shape), BED, loop=True), .6)
-    # Driven harder: the hiss must stand 15-20 dB over the rolling noise above 4 kHz, and Minecraft caps volume at 1.
-    out['flange'] = normalize(loop(5401, 10, flange_shape), .89, 3)
-    out['brake'] = normalize(loop(5501, 5, brake_shape), .6)
+    out['flange'] = normalize(loop(5401, 10, flange_shape))
     out['brake_squeal'] = normalize(loop(5601, 5, brake_squeal_shape), .7)
     return out
 
@@ -335,7 +304,6 @@ def demo_stop(s, path, kmh=45, decel=1.1, seconds=14.0):
     x = varying(s['rolling'], .8 + .3 * np.minimum(1, per_tick / 1.4)) * level * .56
     x += varying(s['roar'], np.ones(n)) * level * np.clip((per_tick - .35) / .9, 0, 1) * .42
     braking = (v > .2).astype(float)
-    x += varying(s['brake'], .85 + .25 * np.minimum(1, v / 25)) * braking * np.clip(v / 3, 0, 1) * .45
     x += varying(s['brake_squeal'], np.ones(n)) * braking * np.clip((6 - v) / 3, 0, 1) * np.clip(v / .8, 0, 1) * .6
     stop = front[-1]
     rng = np.random.default_rng(11)
