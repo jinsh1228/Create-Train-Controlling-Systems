@@ -14,6 +14,7 @@ import com.simibubi.create.content.trains.entity.CarriageContraptionEntity;
 import com.simibubi.create.content.trains.entity.CarriageSounds;
 
 import net.createmod.catnip.animation.LerpedFloat;
+import net.createtraincontrol.client.sound.CarriageNoise;
 import net.createtraincontrol.client.sound.RailSounds;
 import net.createtraincontrol.registry.CTTrains;
 import net.minecraft.sounds.SoundEvent;
@@ -22,7 +23,8 @@ import net.minecraft.util.Mth;
 /**
  * Heavy rolling sound for every Create train: Create's minecart-like loop climbs to almost three times its pitch at
  * speed, which sounds like a toy. The loops are swapped for low rolling noise with a narrow pitch range and a
- * speed-led volume, and wheel points sound the rail joints and turnouts they pass ({@link RailSounds}).
+ * speed-led volume, and wheel points sound the rail joints and turnouts they pass ({@link RailSounds}). Curves and
+ * brakes add their own loops ({@link CarriageNoise}).
  */
 @Mixin(value = CarriageSounds.class, remap = false)
 public class CarriageRailSoundMixin {
@@ -30,11 +32,13 @@ public class CarriageRailSoundMixin {
     @Shadow LerpedFloat speedFactor;
     @Shadow LerpedFloat seatCrossfade;
     @Unique private final RailSounds.Wheels ctcs$wheels = new RailSounds.Wheels();
+    @Unique private final CarriageNoise ctcs$noise = new CarriageNoise();
     @Unique private float ctcs$near;
 
     @Inject(method = "tick", at = @At("HEAD"))
     private void ctcs$joints(Carriage.DimensionalCarriageEntity dce, CallbackInfo ci) {
         RailSounds.tick(entity, dce.leadingAnchor(), dce.trailingAnchor(), ctcs$wheels);
+        ctcs$noise.tick(entity);
     }
 
     @ModifyArg(method = {"tick", "submitSharedSoundVolume"}, at = @At(value = "INVOKE",

@@ -38,6 +38,9 @@ public final class CTTrains {
     public static final DeferredHolder<net.minecraft.sounds.SoundEvent, net.minecraft.sounds.SoundEvent> RAIL_ROLLING = rail("rail_rolling");
     public static final DeferredHolder<net.minecraft.sounds.SoundEvent, net.minecraft.sounds.SoundEvent> RAIL_ROLLING_INSIDE = rail("rail_rolling_inside");
     public static final DeferredHolder<net.minecraft.sounds.SoundEvent, net.minecraft.sounds.SoundEvent> RAIL_ROAR = rail("rail_roar");
+    public static final DeferredHolder<net.minecraft.sounds.SoundEvent, net.minecraft.sounds.SoundEvent> RAIL_FLANGE = rail("rail_flange");
+    public static final DeferredHolder<net.minecraft.sounds.SoundEvent, net.minecraft.sounds.SoundEvent> RAIL_BRAKE = rail("rail_brake");
+    public static final DeferredHolder<net.minecraft.sounds.SoundEvent, net.minecraft.sounds.SoundEvent> RAIL_BRAKE_SQUEAL = rail("rail_brake_squeal");
     /** One stroke of the cab bell, rung for the driver when ATS applies or lets go of the brake. */
     public static final DeferredHolder<net.minecraft.sounds.SoundEvent, net.minecraft.sounds.SoundEvent> ATS_BELL = AUDIO.register("ats_bell",
         () -> net.minecraft.sounds.SoundEvent.createVariableRangeEvent(CreateTrainControl.location("ats_bell")));

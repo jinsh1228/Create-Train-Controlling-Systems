@@ -176,5 +176,32 @@
         "volume": 1.0
       }
     ]
+  },
+  "rail_flange": {
+    "sounds": [
+      {
+        "name": "create_train_controlling_systems:train/rail/flange",
+        "attenuation_distance": 64,
+        "volume": 1.0
+      }
+    ]
+  },
+  "rail_brake": {
+    "sounds": [
+      {
+        "name": "create_train_controlling_systems:train/rail/brake",
+        "attenuation_distance": 40,
+        "volume": 1.0
+      }
+    ]
+  },
+  "rail_brake_squeal": {
+    "sounds": [
+      {
+        "name": "create_train_controlling_systems:train/rail/brake_squeal",
+        "attenuation_distance": 56,
+        "volume": 1.0
+      }
+    ]
   }
 }

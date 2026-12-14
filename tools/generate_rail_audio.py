@@ -1,8 +1,9 @@
 #!/usr/bin/env python3
-"""Original rail joint, turnout and rolling sounds for heavy cars. No recordings are used.
+"""Original rail joint, turnout, rolling, curve and brake sounds for heavy cars. No recordings are used.
 
 Requires numpy, scipy and ffmpeg (with Vorbis) only to regenerate the checked-in Ogg files.
-Pass --demo OUT.wav to also write OUT_70kmh.wav (plain line) and OUT_turnout_40kmh.wav (a turnout at 40 km/h).
+Pass --demo OUT.wav to also write OUT_70kmh.wav (plain line), OUT_turnout_40kmh.wav (a turnout at 40 km/h),
+OUT_curve_35kmh.wav (a tight curve) and OUT_stop_45kmh.wav (braking to a stop).
 """
 import subprocess
 import sys
@@ -138,6 +139,61 @@ def roar_shape(noise, rng):
     return roar * swell
 
 
+def unit(x):
+    return x / (np.sqrt(np.mean(x ** 2)) + 1e-12)
+
+
+def slow(rng, n, cut):
+    """Smooth random control signal with unit spread, varying below cut Hz."""
+    return unit(lowpass(rng.standard_normal(n), cut, 2))
+
+
+def squeal_tone(rng, n, modes, hop, drift=.004):
+    """A stick-slip squeal: one wheel mode rings at a time and hops between modes; harmonics from the clipping
+    contact, a little vibrato and drift. The pitch belongs to the wheel, not to the speed."""
+    t = np.arange(n) / RATE
+    f = np.empty(n)
+    i = 0
+    while i < n:
+        length = round(RATE * rng.uniform(*hop))
+        f[i:i + length] = modes[rng.integers(len(modes))]
+        i += length
+    # Glide between modes over about 20 ms instead of jumping.
+    f = signal.sosfiltfilt(signal.butter(1, 8, 'lowpass', fs=RATE, output='sos'), f)
+    f *= 1 + drift * slow(rng, n, 1.5) + .002 * np.sin(2 * np.pi * rng.uniform(5, 9) * t)
+    phase = 2 * np.pi * np.cumsum(f) / RATE
+    return np.sin(phase) + .3 * np.sin(2 * phase + 1) + .12 * np.sin(3 * phase + 2)
+
+
+def flange_shape(noise, rng):
+    """Curve noise: flange rubbing against the rail head (a hissing grind) with wheel squeal coming and going."""
+    n = noise.size
+    rub = unit(band(noise, 1500, 6500)) * (1 + .5 * np.abs(slow(rng, n, 30))) + .4 * unit(band(noise, 300, 1500))
+    modes = [rng.uniform(2900, 3300), rng.uniform(4400, 4900), rng.uniform(6300, 6900)]
+    tone = squeal_tone(rng, n, modes, (.4, 1.6))
+    # Bursts of squeal: the slow envelope only opens above a threshold, then flutters.
+    gate = np.clip((slow(rng, n, 1.2) + .2) / .9, 0, 1) ** 1.5
+    flutter = np.clip(1 + .35 * slow(rng, n, 25), .2, 2)
+    return .35 * rub + 1.1 * tone * gate * flutter
+
+
+def brake_shape(noise, rng):
+    """Brake shoes on the wheel tread: a rough rushing hiss with the chatter of the shoe."""
+    n = noise.size
+    chatter = np.clip(1 + .45 * slow(rng, n, 35), .1, 2.5)
+    return (unit(band(noise, 400, 3500)) * chatter + .35 * unit(band(noise, 3500, 8000))
+            + .3 * unit(band(noise, 120, 400)))
+
+
+def brake_squeal_shape(noise, rng):
+    """The squeal of shoes just before stopping: a steady tone that wavers, over the friction hiss."""
+    n = noise.size
+    f0 = rng.uniform(2000, 2400)
+    tone = squeal_tone(rng, n, [f0, f0 * 1.04], (.8, 2.0), drift=.008)
+    swell = np.clip(.75 + .35 * slow(rng, n, 2), .25, 1.3)
+    return tone * swell + .25 * unit(band(noise, 800, 5000))
+
+
 def normalize(x, peak=.89):
     x = np.tanh(x / np.max(np.abs(x)) * 1.3)
     return x / np.max(np.abs(x)) * peak
@@ -172,6 +228,9 @@ def sounds():
     out['rolling'] = normalize(loop(5101, 6, rolling_shape), .7)
     out['rolling_inside'] = normalize(loop(5201, 6, inside_shape), .7)
     out['roar'] = normalize(loop(5301, 5, roar_shape), .6)
+    out['flange'] = normalize(loop(5401, 8, flange_shape), .7)
+    out['brake'] = normalize(loop(5501, 5, brake_shape), .6)
+    out['brake_squeal'] = normalize(loop(5601, 5, brake_squeal_shape), .7)
     return out
 
 
@@ -181,7 +240,7 @@ def pitched(loop, pitch, n):
     return np.interp(pos, np.arange(loop.size), loop)
 
 
-def demo(s, path, kmh=70, turnout=False, seconds=10.0):
+def demo(s, path, kmh=70, turnout=False, seconds=10.0, curve=False):
     """A 4-car train (20 m cars, bogie centres 14 m apart, 2.1 m wheelbase), mixed with the in-game levels:
     rolling pitch and volume, wheel roar and joint volume follow the same speed curves as CarriageRailSoundMixin and
     RailSounds. With turnout, the train runs over a turnout 35 m in.
@@ -192,6 +251,9 @@ def demo(s, path, kmh=70, turnout=False, seconds=10.0):
     level = min(1, per_tick / 1.2) ** .6
     x = pitched(s['rolling'], .8 + .3 * min(1, per_tick / 1.4), n) * level * .8
     x += pitched(s['roar'], 1, n) * level * float(np.clip((per_tick - .35) / .9, 0, 1)) * .6
+    if curve:
+        # A tight curve: CarriageNoise plays the flange loop at curve * clamp(speed / 4) * .75.
+        x += pitched(s['flange'], 1, n) * min(1, speed / 4) * .75
     hit_volume = float(np.clip(.3 + speed / 30, .3, .9))
     axles = [car * 20 + bogie + axle for car in range(4) for bogie in (3, 17) for axle in (0, 2.1)]
     rng = np.random.default_rng(7)
@@ -215,6 +277,39 @@ def demo(s, path, kmh=70, turnout=False, seconds=10.0):
     write_wav(path, x / np.max(np.abs(x)) * .9)
 
 
+def demo_stop(s, path, kmh=45, decel=1.1, seconds=14.0):
+    """The same train braking at decel m/s2 to a stop beside a listener on the platform, 3 m from the track."""
+    n = round(RATE * seconds)
+    t = np.arange(n) / RATE
+    v = np.maximum(0, kmh / 3.6 - decel * t)
+    front = np.cumsum(v) / RATE
+    per_tick = v / 20
+    level = np.minimum(1, per_tick / 1.2) ** .6
+
+    def varying(loop, pitch):
+        pos = np.cumsum(pitch) % loop.size
+        return np.interp(pos, np.arange(loop.size), loop)
+    x = varying(s['rolling'], .8 + .3 * np.minimum(1, per_tick / 1.4)) * level * .8
+    x += varying(s['roar'], np.ones(n)) * level * np.clip((per_tick - .35) / .9, 0, 1) * .6
+    braking = (v > .2).astype(float)
+    x += varying(s['brake'], .85 + .25 * np.minimum(1, v / 25)) * braking * np.clip(v / 3, 0, 1) * .45
+    x += varying(s['brake_squeal'], np.ones(n)) * braking * np.clip((6 - v) / 3, 0, 1) * np.clip(v / .8, 0, 1) * .6
+    stop = front[-1]
+    rng = np.random.default_rng(11)
+    axles = [car * 20 + bogie + axle for car in range(4) for bogie in (3, 17) for axle in (0, 2.1)]
+    for a in axles:
+        for j in range(0, 8):
+            spot = 5 + 25 * j
+            i = int(np.searchsorted(front, spot + a))
+            if i >= n - RATE // 2 or v[i] < .2:
+                continue
+            d = float(np.hypot(spot - (stop - 40), 3))
+            gain = max(0, 1 - d / 40) * min(1, 6 / d) * float(np.clip(.3 + v[i] / 30, .3, .9))
+            hit = s[f'joint_{rng.integers(1, 9)}'] * gain
+            x[i:i + hit.size] += hit[:n - i]
+    write_wav(path, x / np.max(np.abs(x)) * .9)
+
+
 def main():
     global FFMPEG
     args = sys.argv[1:]
@@ -228,6 +323,8 @@ def main():
         out = Path(args[args.index('--demo') + 1])
         demo(s, out.with_name(out.stem + '_70kmh.wav'), 70)
         demo(s, out.with_name(out.stem + '_turnout_40kmh.wav'), 40, turnout=True, seconds=12.0)
+        demo(s, out.with_name(out.stem + '_curve_35kmh.wav'), 35, seconds=10.0, curve=True)
+        demo_stop(s, out.with_name(out.stem + '_stop_45kmh.wav'))
 
 
 if __name__ == '__main__':
