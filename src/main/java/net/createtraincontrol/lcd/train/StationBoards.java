@@ -41,7 +41,8 @@ import java.util.concurrent.TimeUnit;
 import java.util.function.IntPredicate;
 
 public final class StationBoards {
-    private static final int MAX_ROWS = 8;
+    // Enough for a concourse board listing a whole station; platform boards show fewer.
+    private static final int MAX_ROWS = 20;
     /** Stations before this one that a board's train-position strip can show. */
     static final int APPROACH_STOPS = 3;
     /** Later stops of a departure, for a board's "for X, Y and Z" direction line. */

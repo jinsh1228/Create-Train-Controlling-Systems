@@ -6,7 +6,7 @@ import java.util.UUID;
 
 public record StationTarget(String kind, String value, String platform) {
     public static final int MAX_NAME = 256;
-    public static final int MAX_PLATFORM = 16;
+    public static final int MAX_PLATFORM = 32;
     public static final int MAX_KEY = MAX_NAME + MAX_PLATFORM + 5;
 
     public StationTarget(String kind, String value) {
@@ -52,7 +52,15 @@ public record StationTarget(String kind, String value, String platform) {
         if (platform.isEmpty() || actual == null || actual.isBlank()) {
             return kind.equals("name");
         }
-        return platform.equals(actual.strip());
+        return platforms().contains(actual.strip());
+    }
+
+    /**
+     * The platforms the board shows. Several are listed with ",", "、" or "・" ("1,2,3"), so one board can gather a
+     * whole station's departures in departure order.
+     */
+    public java.util.List<String> platforms() {
+        return java.util.Arrays.stream(platform.split("[,、，・]")).map(String::strip).filter(part -> !part.isEmpty()).toList();
     }
 
     public StationTarget withPlatform(String platform) {

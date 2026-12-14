@@ -48,3 +48,17 @@ test('order labels, the leaving notice and the approach strip', () => {
   assert.equal(countOf(256, 22, 54, 38), 3);
   assert.equal(countOf(256, 22, 54, 82), 2);
 });
+
+test('concourse rows follow the setting, else the panel height', async () => {
+  const { rowsOf, remarksOf, stationOf } = await import('../screens/nankai-lcd/board.js');
+  assert.equal(rowsOf({ rows: 12 }, 256), 12);
+  assert.equal(rowsOf({ rows: 30 }, 256), 8);
+  assert.equal(rowsOf({}, 512), 16);
+  assert.equal(rowsOf({}, 2048), 20);
+  const data = { line: { letter: 'NK' }, stations: [{ name: '和泉中央', en: 'Izumi-Chuo', number: 'sb06' }, { name: '堺東', number: '56' }] };
+  assert.equal(stationOf(data, '和泉中央').number, 'SB06');
+  assert.equal(stationOf(data, '堺東').number, 'NK56');
+  const row = { service: '急行', destination: '堺東', via: ['和泉中央'] };
+  assert.equal(remarksOf(data, row).ja, '和泉中央・堺東');
+  assert.equal(remarksOf(data, { ...row, service: '各停' }).plain, true);
+});
