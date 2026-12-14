@@ -53,8 +53,8 @@ public final class CarriageNoise {
             && ridden.getCarriage() != null && ridden.getCarriage().train == carriage.train;
         float muffle = inside ? .55f : 1;
         float curve = clamp((STRAIGHT - radius(carriage)) / (STRAIGHT - TIGHT));
-        // Squeal pitch is set by the wheel's own modes, not by speed, so it stays put.
-        flange = level(flange, entity, CTTrains.RAIL_FLANGE.get(), curve * clamp(speed / 4) * muffle, 1);
+        // Squeal pitch is set by the wheel's own modes, not by speed, so it stays put; it fades in up to 50 km/h.
+        flange = level(flange, entity, CTTrains.RAIL_FLANGE.get(), curve * clamp(speed / 14) * muffle, 1);
         // Service braking is about 1 m/s2; coasting and track drag stay under the threshold.
         float braking = speed > .2 ? clamp((float) (decel - .3)) : 0;
         brake = level(brake, entity, CTTrains.RAIL_BRAKE.get(), braking * clamp(speed / 3) * .45f * muffle,
