@@ -41,40 +41,50 @@ def release_pcm():
     return bytes(frames)
 
 
-# Release valve whistle of a modern commuter EMU, measured from a recording the owner supplied (E131-500): the exhaust
-# rings as one narrow band (about 50 Hz wide) that holds near 3.1 kHz, then falls with the cylinder pressure to about
-# 0.8 kHz over three seconds, with a faint second harmonic. Seconds after the valve opens, Hz.
-WHISTLE = [(0, 1800), (.06, 2600), (.12, 3000), (.25, 3100), (.62, 2990), (.9, 2840), (1.18, 2690), (1.46, 2480), (1.74, 2240),
-           (2.02, 2000), (2.3, 1800), (2.57, 1510), (2.85, 1250), (3.13, 1035), (3.41, 840), (3.6, 760)]
-# Level, dB under the loudest part: a fast swell, a steady second, a brief re-swell and a long fall.
+# Release of a modern commuter EMU, measured from a recording the owner supplied (E131-500): a loud air rush with a
+# whistle riding on it that holds near 3.1 kHz, then falls with the cylinder pressure to about 0.8 kHz over three
+# seconds. Seconds after the valve opens, Hz.
+WHISTLE = [(0, 1800), (.06, 2600), (.12, 3000), (.25, 3100), (.62, 2990), (.9, 2840), (1.18, 2690), (1.46, 2480),
+           (1.74, 2240), (2.02, 2000), (2.3, 1800), (2.57, 1510), (2.85, 1250), (3.13, 1035), (3.41, 840), (3.6, 760)]
+# Whistle level, dB under its loudest: a fast swell, a steady second, a brief re-swell and a long fall.
 LEVEL = [(0, -30), (.04, -6), (.12, -1), (.85, 0), (1.0, -5), (1.3, -6), (1.4, -2), (1.55, -6), (1.75, -11), (2.5, -15),
          (3.1, -20), (3.5, -28), (3.7, -60)]
+# The air rush, dB against the whistle's loudest: it bursts out as the valve opens and empties a little faster.
+RUSH = [(0, -40), (.015, 3), (.12, 2), (.5, 0), (1.0, -3), (1.75, -9), (2.5, -15), (3.1, -21), (3.5, -30), (3.7, -60)]
+# Spectrum of the rush (Hz, dB): broad turbulent air, strongest at 1.5-7 kHz.
+RUSH_SPECTRUM = [(0, -40), (200, -24), (500, -12), (1000, -6), (2000, -2), (3500, 0), (6000, -1), (9000, -6),
+                 (13000, -15), (22050, -35)]
 
 
 def whistle_release_pcm():
+    """Shaped noise only, no oscillators: white noise is filtered frame by frame (short-time Fourier transform) to
+    the whistle band and the rush spectrum, so both keep the rough texture of real air."""
     rng = np.random.default_rng(1802)
     n = round(RATE * 3.7)
+    size, hop = 2048, 256
+    f, frames, spectrum = signal.stft(rng.standard_normal(n), RATE, nperseg=size, noverlap=size - hop)
+
+    def at(points, x):
+        return np.interp(x, [p[0] for p in points], [p[1] for p in points])
+
+    def unit(shape):
+        return shape / np.sqrt(np.sum(shape ** 2, axis=0, keepdims=True) + 1e-20)
+    centre = at(WHISTLE, frames)[None, :]
+    # The whistle is a band of air about 150 Hz wide with a wider skirt, not a tone; a weaker band sits at twice it.
+    band = (np.exp(-.5 * ((f[:, None] - centre) / 65) ** 2) + .3 * np.exp(-.5 * ((f[:, None] - centre) / 260) ** 2)
+            + .2 * np.exp(-.5 * ((f[:, None] - 2 * centre) / 130) ** 2))
+    whistle = unit(band) * 10 ** (at(LEVEL, frames) / 20)[None, :]
+    rush = unit(np.repeat(10 ** (at(RUSH_SPECTRUM, f) / 20)[:, None], frames.size, axis=1)) * 10 ** (at(RUSH, frames) / 20)[None, :]
+    _, x = signal.istft(spectrum * (whistle + rush) * np.sqrt(size), RATE, nperseg=size, noverlap=size - hop)
+    x = x[:n]
     t = np.arange(n) / RATE
-
-    def curve(points):
-        return np.interp(t, [p[0] for p in points], [p[1] for p in points])
-
-    def slow(cut, size=1.0):
-        x = signal.sosfiltfilt(signal.butter(2, cut, 'lowpass', fs=RATE, output='sos'), rng.standard_normal(n))
-        return x / np.std(x) * size
-    # Narrow band: the pitch wanders some 30 Hz around the glide, and the strength flutters by about 2 dB.
-    frequency = curve(WHISTLE) + slow(30, 30)
-    level = 10 ** ((curve(LEVEL) + slow(8, 1.5)) / 20)
-    phase = 2 * np.pi * np.cumsum(frequency) / RATE
-    whistle = (np.sin(phase) + .12 * np.sin(2 * phase + 1) + .04 * np.sin(3 * phase + 2)) * level
-    # Turbulent air under the whistle, about 14 dB down, centred on 1-3 kHz.
-    rush = signal.sosfilt(signal.butter(2, [800, 4000], 'bandpass', fs=RATE, output='sos'), rng.standard_normal(n))
-    rush = rush / np.std(rush) * level * 10 ** (-14 / 20)
-    # The valve opening: a short broadband puff.
-    puff = signal.sosfilt(signal.butter(2, [400, 6000], 'bandpass', fs=RATE, output='sos'), rng.standard_normal(n))
-    puff = puff / np.std(puff) * np.exp(-t / .03) * (1 - np.exp(-t / .002)) * .35
-    x = whistle + rush + puff
-    x = x / np.max(np.abs(x)) * .85
+    # Turbulence: the rush flutters by a few dB at 10-30 Hz.
+    flutter = signal.sosfiltfilt(signal.butter(2, 30, 'lowpass', fs=RATE, output='sos'), rng.standard_normal(n))
+    x = x * 10 ** (flutter / np.std(flutter) * 2.5 / 20)
+    # The valve opening: a short, low puff ("pu-") before the rush.
+    puff = signal.sosfilt(signal.butter(2, [250, 2500], 'bandpass', fs=RATE, output='sos'), rng.standard_normal(n))
+    x = x + puff / np.std(puff) * np.exp(-t / .035) * (1 - np.exp(-t / .003)) * np.std(x[:RATE // 2]) * 2
+    x = x / np.max(np.abs(x)) * .89
     return (np.clip(x, -1, 1) * 32767).astype('<i2').tobytes()
 
 

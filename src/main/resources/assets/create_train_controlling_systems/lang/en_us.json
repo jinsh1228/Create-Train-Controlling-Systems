@@ -244,6 +244,8 @@
   "create_train_controlling_systems.lcd.catalog.group.onboard": "Onboard",
   "create_train_controlling_systems.lcd.catalog.group.station": "Station displays",
   "create_train_controlling_systems.lcd.catalog.group.utility": "Utility",
+  "create_train_controlling_systems.lcd.catalog.hanshin_lcd_departures": "Hanshin full-colour board style",
+  "create_train_controlling_systems.lcd.catalog.hanshin_lcd_departures.description": "Up to two groups of platforms with vertical direction plates, each departure's platform, time, type box, destination with station number and delay, the first train's stops and a ticker with the clock.",
   "create_train_controlling_systems.lcd.catalog.images": "Image samples",
   "create_train_controlling_systems.lcd.catalog.images.description": "Examples of raster, SVG and animated images.",
   "create_train_controlling_systems.lcd.catalog.jre_lcd_departures": "JR East full-colour board style",

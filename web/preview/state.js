@@ -8,6 +8,7 @@ export const SCREEN_NAMES = {
   'create_train_controlling_systems:jrw_led_departures': 'JR西日本 LED発車標風',
   'create_train_controlling_systems:jre_led_platform_departures': 'JR東日本 LED発車標風（番線入り）',
   'create_train_controlling_systems:nankai_lcd_departures': '南海 フルカラー発車標風',
+  'create_train_controlling_systems:hanshin_lcd_departures': '阪神 フルカラー発車標風',
 };
 
 export const PRESETS = [
@@ -29,6 +30,7 @@ export const PRESETS = [
   { id: 'jre-lcd', label: 'フルカラー発車標風（京浜東北線 蒲田の例）', group: '駅の発車案内', screen: 'create_train_controlling_systems:jre_lcd_departures' },
   { id: 'jrw-led', label: 'JR西日本 LED発車標風（大阪環状線 大阪の例）', group: '駅の発車案内', screen: 'create_train_controlling_systems:jrw_led_departures' },
   { id: 'nankai-lcd', label: '南海 フルカラー発車標風（新今宮 3番線の例）', group: '駅の発車案内', screen: 'create_train_controlling_systems:nankai_lcd_departures' },
+  { id: 'hanshin-lcd', label: '阪神 フルカラー発車標風（甲子園の例）', group: '駅の発車案内', screen: 'create_train_controlling_systems:hanshin_lcd_departures' },
   { id: 'jre-led-platform', label: 'JR東日本 LED発車標風・番線入り（東海道線 東京の例）', group: '駅の発車案内',
     screen: 'create_train_controlling_systems:jre_led_platform_departures' },
 ];
@@ -120,6 +122,32 @@ const JRE_SAMPLES = {
         scheduledTime: '14:10', departureTime: '14:10', departureTick: 13200, carriages: 8 }),
       entry(2, { destination: '和歌山市', service: '普通', serviceColor: '#ffffffff', platform: '3',
         scheduledTime: '14:12', departureTime: '14:14', departureTick: 13800, delayed: true, carriages: 4 }),
+    ] },
+  }),
+  'hanshin-lcd': () => ({
+    data: { station: { kind: 'name', value: '甲子園' }, platform: '1・2/3・4',
+      line: { name: '本線', en: 'Main Line', letter: 'HS', color: '#1d3fd1' },
+      direction: '難波・大阪(梅田)方面／神戸・姫路方面',
+      stations: [{ name: '大阪梅田', en: 'Osaka-Umeda', number: '01' }, { name: '尼崎', en: 'Amagasaki', number: '09' },
+        { name: '大物', en: 'Daimotsu', number: '08' }, { name: '甲子園', en: 'Koshien', number: '14' },
+        { name: '西宮', en: 'Nishinomiya', number: '17' }, { name: '御影', en: 'Mikage', number: '26' },
+        { name: '神戸三宮', en: 'Kobe-Sannomiya', number: '32' }, { name: '大阪難波', en: 'Osaka-Namba', number: '41' },
+        { name: '山陽姫路', en: 'Sanyo-Himeji', number: 'SY43' }, { name: '東須磨', en: 'Higashisuma', number: 'SY02' }],
+      services: [{ name: '直通特急', en: 'LTD.EXP.' }] },
+    train: null, clock: { ...SAMPLE_CLOCK, hour: 17, minute: 38, text: '17:38:00' },
+    station: { target: { key: 'n:甲子園', label: '甲子園' }, now: 12000, status: 'ok', entries: [
+      entry(0, { destination: '大阪梅田', service: '急行', serviceColor: '#e39a12ff', platform: '1',
+        scheduledTime: '17:40', departureTime: '17:40', departureTick: 12800, carriages: 6, via: ['尼崎', '野田'] }),
+      entry(1, { destination: '山陽姫路', service: '直通特急', serviceColor: '#dd2a24ff', platform: '4',
+        scheduledTime: '17:41', departureTime: '17:41', departureTick: 13000, carriages: 6, via: ['西宮', '芦屋', '御影', '神戸三宮', '元町', '明石'] }),
+      entry(2, { destination: '大物', service: '普通', serviceColor: '#ffffffff', platform: '2',
+        scheduledTime: '17:42', departureTime: '17:47', departureTick: 13500, delayed: true, carriages: 4 }),
+      entry(3, { destination: '東須磨', service: '普通', serviceColor: '#ffffffff', platform: '3',
+        scheduledTime: '17:44', departureTime: '17:44', departureTick: 13600, carriages: 4 }),
+      entry(4, { destination: '大阪難波', service: '快速急行', serviceColor: '#3aa6e8ff', platform: '1',
+        scheduledTime: '17:50', departureTime: '17:50', departureTick: 14200, carriages: 8 }),
+      entry(5, { destination: '西宮', service: '普通', serviceColor: '#ffffffff', platform: '3',
+        scheduledTime: '17:49', departureTime: '17:49', departureTick: 14000, carriages: 4 }),
     ] },
   }),
   'jre-lcd': () => ({

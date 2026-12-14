@@ -279,6 +279,8 @@ TEXT = {
     'create_train_controlling_systems.lcd.catalog.jre_led_platform_departures.description': ('Platform number, line, symbol and direction over two-line LED rows of type, time, destination and cars, as on the boards at Tokyo station.', '番線・路線名・路線記号・方面の下に、種別・時刻・行先・両数を3色LED風に表示します。東京駅などの発車標が参考です。'),
     'create_train_controlling_systems.lcd.catalog.nankai_lcd_departures': ('Nankai full-colour board style', '南海 フルカラー発車標風'),
     'create_train_controlling_systems.lcd.catalog.nankai_lcd_departures.description': ('Platform number and directions beside each departure\'s time, type and destination over a band in the type\'s colour with the English line, and the first train\'s stops.', '番線と方面の横に、時刻・種別・行先と、種別色の帯に英語の案内、先発列車の停車駅を表示します。'),
+    'create_train_controlling_systems.lcd.catalog.hanshin_lcd_departures': ('Hanshin full-colour board style', '阪神 フルカラー発車標風'),
+    'create_train_controlling_systems.lcd.catalog.hanshin_lcd_departures.description': ('Up to two groups of platforms with vertical direction plates, each departure\'s platform, time, type box, destination with station number and delay, the first train\'s stops and a ticker with the clock.', '縦書きの方面板と番線グループごとに、番線・時刻・種別・駅ナンバリング付きの行先・遅れ、先発列車の停車駅、流れる案内と現在時刻を表示します。'),
     'create_train_controlling_systems.lcd.catalog.jrw_led_departures': ('JR West LED board style', 'JR西日本 LED発車標風'),
     'create_train_controlling_systems.lcd.catalog.jrw_led_departures.description': ('Platform number, line symbol and direction; type, time, a wide destination column and delays in three-colour LEDs, and where the coming train is.', '番線・路線記号・方面、種別・時刻・幅広の行先欄・遅れを3色LED風に表示します。接近列車の位置も確認できます。'),
     'create_train_controlling_systems.lcd.catalog.keihin_tohoku': ('Keihin-Tohoku E233', '京浜東北線 E233系'),

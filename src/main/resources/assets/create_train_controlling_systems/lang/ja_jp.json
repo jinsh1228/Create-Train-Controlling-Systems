@@ -244,6 +244,8 @@
   "create_train_controlling_systems.lcd.catalog.group.onboard": "車内",
   "create_train_controlling_systems.lcd.catalog.group.station": "駅の案内",
   "create_train_controlling_systems.lcd.catalog.group.utility": "その他",
+  "create_train_controlling_systems.lcd.catalog.hanshin_lcd_departures": "阪神 フルカラー発車標風",
+  "create_train_controlling_systems.lcd.catalog.hanshin_lcd_departures.description": "縦書きの方面板と番線グループごとに、番線・時刻・種別・駅ナンバリング付きの行先・遅れ、先発列車の停車駅、流れる案内と現在時刻を表示します。",
   "create_train_controlling_systems.lcd.catalog.images": "画像サンプル",
   "create_train_controlling_systems.lcd.catalog.images.description": "静止画・SVG・アニメーション画像の例を表示します。",
   "create_train_controlling_systems.lcd.catalog.jre_lcd_departures": "JR東日本 フルカラー発車標風",
