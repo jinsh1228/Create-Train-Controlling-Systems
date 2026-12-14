@@ -83,12 +83,14 @@ public class CarriageRailSoundMixin {
     @ModifyArg(method = "finalizeSharedVolume", at = @At(value = "INVOKE",
         target = "Lcom/simibubi/create/content/trains/entity/CarriageSounds$LoopingSound;setVolume(F)V", ordinal = 2))
     private float ctcs$roarVolume(float volume) {
-        // Wheel roar joins in above about 25 km/h and is full near 90 km/h.
-        return ctcs$level() * (1 - seatCrossfade.getValue()) * Mth.clamp((speedFactor.getValue() - .35f) / .9f, 0, 1) * .42f;
+        // Wheel roar and wind join in above about 25 km/h and swell with speed until about 90 km/h.
+        float rise = Mth.clamp((speedFactor.getValue() - .35f) / .9f, 0, 1);
+        return ctcs$level() * (1 - seatCrossfade.getValue()) * rise * rise * .42f;
     }
 
+    /** Rolling noise rises about 30 dB per tenfold speed (amplitude ~ v^1.5), so a crawling train is nearly silent. */
     @Unique
     private float ctcs$level() {
-        return ctcs$near * (float) Math.pow(Math.min(1, speedFactor.getValue() / 1.2f), .6);
+        return ctcs$near * (float) Math.pow(Math.min(1, speedFactor.getValue() / 1.2f), 1.5);
     }
 }
