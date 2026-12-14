@@ -47,7 +47,7 @@ public final class RailSounds {
     private RailSounds() {
     }
 
-    private record Hit(long due, Vec3 at, Vec3 motion, SoundEvent sound, float volume, float pitch, boolean inside) {
+    private record Hit(long due, Vec3 at, SoundEvent sound, float volume, float pitch, boolean inside) {
     }
 
     /** A carriage's four wheel points: their last track edge, and their distance behind the train's front. */
@@ -161,7 +161,7 @@ public final class RailSounds {
         float volume = inside ? (float) Mth.clamp(.55 + mps / 25, .55, 1) * gain : (float) Mth.clamp(.3 + mps / 30, .3, .9) * gain;
         float pitch = (float) (.9 + .1 * Math.min(1, mps / 25)) * (.97f + .06f * RANDOM.nextFloat()) * (inside ? .82f : 1);
         long due = System.nanoTime() + (long) (Math.max(0, delayTicks) * TICK_NANOS);
-        QUEUE.add(new Hit(due, at, motion, sound, Math.min(1, volume), pitch, inside));
+        QUEUE.add(new Hit(due, at, sound, Math.min(1, volume), pitch, inside));
     }
 
     public static void frame(RenderFrameEvent.Pre event) {
@@ -187,8 +187,8 @@ public final class RailSounds {
             // Riding, the car's own bogies are 5-9 blocks away, so the fall-off starts later and is gentler.
             double distance = Math.max(1e-3, hit.at.distanceTo(ear));
             float near = (float) (hit.inside ? Math.min(1, Math.sqrt(2 * NEAR / distance)) : Math.min(1, NEAR / distance));
-            float pitch = hit.pitch * Doppler.heard(hit.at, hit.motion);
-            mc.level.playLocalSound(hit.at.x, hit.at.y, hit.at.z, hit.sound, SoundSource.NEUTRAL, hit.volume * near, pitch, false);
+            // No Doppler shift on strikes: a joint is a short knock at a fixed spot on the track.
+            mc.level.playLocalSound(hit.at.x, hit.at.y, hit.at.z, hit.sound, SoundSource.NEUTRAL, hit.volume * near, hit.pitch, false);
             return true;
         });
     }
