@@ -25,8 +25,8 @@ body { margin: 0; width: 100vw; height: 100vh; overflow: hidden; background: #00
 /* 先発 over the platform in a blue disc with a white ring */
 .order { width: 34px; flex-shrink: 0; display: flex; flex-direction: column; align-items: center; }
 .order small { font-size: 8px; color: #e8e8e8; margin-bottom: 2px; }
-.order b { width: 19px; height: 19px; border-radius: 50%; background: #1d3fd1; border: 1.5px solid #fff;
-           display: flex; align-items: center; justify-content: center; font-size: 12px; }
+.order b { width: 20px; height: 20px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 12px;
+           background: radial-gradient(circle closest-side, #1d3fd1 83%, #fff 86%); }
 .time { width: 64px; flex-shrink: 0; text-align: center; font-size: 23px; letter-spacing: .01em; }
 .time s { color: #9a9a9a; }
 
@@ -40,9 +40,10 @@ body { margin: 0; width: 100vw; height: 100vh; overflow: hidden; background: #00
 .destination small { margin-top: 2px; font-family: "trainlcd-headingEn", "LCD Sans JP", sans-serif; color: #f0f0f0; letter-spacing: .04em; }
 
 /* Station number: white disc ringed in blue, another line's ringed in dark red */
-.badge { width: 24px; height: 24px; flex-shrink: 0; border-radius: 50%; background: #fff; border: 2.5px solid #1d3fd1;
-         color: #111; display: flex; flex-direction: column; align-items: center; justify-content: center; line-height: .95; }
-.badge.foreign { border-color: #a1182a; }
+.badge { width: 24px; height: 24px; flex-shrink: 0; border-radius: 50%; color: #111; display: flex; flex-direction: column;
+         align-items: center; justify-content: center; line-height: .95;
+         background: radial-gradient(circle closest-side, #fff 77%, #1d3fd1 80%); }
+.badge.foreign { background: radial-gradient(circle closest-side, #fff 77%, #a1182a 80%); }
 .badge.none { visibility: hidden; }
 .badge small { font-size: 5.5px; }
 .badge b { font-size: 9px; }
