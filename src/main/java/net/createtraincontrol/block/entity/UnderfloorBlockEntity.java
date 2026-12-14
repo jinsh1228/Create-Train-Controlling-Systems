@@ -46,7 +46,8 @@ public class UnderfloorBlockEntity extends CopycatBlockEntity implements IHaveGo
             }
         };
         soundOption = new com.simibubi.create.foundation.blockEntity.behaviour.scrollValue.ScrollValueBehaviour(
-            Component.translatable("machine.create_train_controlling_systems.train.sound_profile"), this, slot) {
+            Component.translatable(kind == net.createtraincontrol.train.UnderfloorKind.COMPRESSOR
+                ? "machine.create_train_controlling_systems.train.release_sound" : "machine.create_train_controlling_systems.train.sound_profile"), this, slot) {
             @Override
             public com.simibubi.create.foundation.blockEntity.behaviour.ValueSettingsBoard createBoard(
                 net.minecraft.world.entity.player.Player player, net.minecraft.world.phys.BlockHitResult hit) {

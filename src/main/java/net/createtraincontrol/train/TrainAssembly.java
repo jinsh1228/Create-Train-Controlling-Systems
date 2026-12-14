@@ -21,7 +21,14 @@ import net.minecraft.world.level.levelgen.structure.templatesystem.StructureTemp
 
 /** Immutable assembly measurements, including the power tables used during driving. */
 public record TrainAssembly(List<Car> cars, TrainPerformance performance, double ratedElectric, double efficiency, boolean valid, String massSource) {
-    public record Car(double kilograms, int diesels, int ownDiesels, int motors, int gto, int igbt, int sic, int ats, int compressors, int resistors, String soundProfile) {
+    /** {@code releaseSound} is the brake release sound its compressors choose, empty without a compressor. */
+    public record Car(double kilograms, int diesels, int ownDiesels, int motors, int gto, int igbt, int sic, int ats, int compressors, int resistors, String soundProfile,
+        String releaseSound) {
+        public Car(double kilograms, int diesels, int ownDiesels, int motors, int gto, int igbt, int sic, int ats, int compressors, int resistors, String soundProfile) {
+            this(kilograms, diesels, ownDiesels, motors, gto, igbt, sic, ats, compressors, resistors, soundProfile,
+                compressors > 0 ? net.createtraincontrol.train.sound.BrakeReleaseSounds.WHISTLE : "");
+        }
+
         public Car(double kilograms, int diesels, int ownDiesels, int motors, int gto, int igbt, int sic, int ats, int compressors, String soundProfile) {
             this(kilograms, diesels, ownDiesels, motors, gto, igbt, sic, ats, compressors, 0, soundProfile);
         }
@@ -42,6 +49,7 @@ public record TrainAssembly(List<Car> cars, TrainPerformance performance, double
             var tag = new CompoundTag();
             tag.putDouble("Mass", kilograms);
             tag.putString("SoundProfile", soundProfile);
+            tag.putString("ReleaseSound", releaseSound);
             tag.putIntArray("Equipment", new int[] {diesels, ownDiesels, motors, gto, igbt, sic, ats, compressors, resistors});
             return tag;
         }
@@ -65,8 +73,10 @@ public record TrainAssembly(List<Car> cars, TrainPerformance performance, double
                 || !net.createtraincontrol.train.sound.VvvfVariants.generation(profile).equals(fallback)) {
                 profile = fallback;
             }
+            int compressors = counts.length > 7 ? counts[7] : 0;
+            String release = compressors > 0 ? net.createtraincontrol.train.sound.BrakeReleaseSounds.normalize(tag.getString("ReleaseSound")) : "";
             return new Car(mass, counts[0], counts[1], counts[2], counts[3], counts[4], sic, counts.length > 6 ? counts[6] : 0,
-                counts.length > 7 ? counts[7] : 0, counts.length > 8 ? counts[8] : 0, profile);
+                compressors, counts.length > 8 ? counts[8] : 0, profile, release);
         }
     }
 
@@ -111,6 +121,7 @@ public record TrainAssembly(List<Car> cars, TrainPerformance performance, double
         }
         double mass = 0;
         String soundProfile = "";
+        String releaseSound = "";
         int diesel = 0, own = 0, motor = 0, gto = 0, igbt = 0, sic = 0, ats = 0, compressors = 0, resistors = 0;
         var view = new TrainMass.View(level, blocks);
         record Key(net.minecraft.world.level.block.state.BlockState state, CompoundTag data) { }
@@ -123,7 +134,12 @@ public record TrainAssembly(List<Car> cars, TrainPerformance performance, double
             if (state.getBlock() instanceof UnderfloorBlock block) {
                 String selected = net.createtraincontrol.train.sound.VvvfVariants.normalize(block.kind,
                     info.nbt() == null ? "" : info.nbt().getString("SoundProfile"));
-                soundProfile = net.createtraincontrol.train.sound.VvvfVariants.choose(soundProfile, selected);
+                if (block.kind == UnderfloorKind.COMPRESSOR) {
+                    // Compressors that disagree: the first id in order, so the choice does not depend on block order.
+                    releaseSound = releaseSound.isEmpty() || selected.compareTo(releaseSound) < 0 ? selected : releaseSound;
+                } else {
+                    soundProfile = net.createtraincontrol.train.sound.VvvfVariants.choose(soundProfile, selected);
+                }
                 switch (block.kind) {
                     case DIESEL -> {
                         diesel++;
@@ -144,7 +160,7 @@ public record TrainAssembly(List<Car> cars, TrainPerformance performance, double
                 diesel++;
             }
         }
-        return new Car(mass, diesel, own, motor, gto, igbt, sic, ats, compressors, resistors, soundProfile);
+        return new Car(mass, diesel, own, motor, gto, igbt, sic, ats, compressors, resistors, soundProfile, releaseSound);
     }
 
     /** Share of the rated electric output behind inverters; resistance controllers cannot regenerate. */
@@ -187,6 +203,12 @@ public record TrainAssembly(List<Car> cars, TrainPerformance performance, double
             blocks.put(pos, new StructureBlockInfo(pos, states.get(index), entry.contains("Data") ? entry.getCompound("Data") : null));
         }
         return blocks;
+    }
+
+    /** The release sound of the leading car that has a compressor; the whistle for a train without one. */
+    public String releaseSound() {
+        return cars.stream().map(Car::releaseSound).filter(id -> !id.isEmpty()).findFirst()
+            .orElse(net.createtraincontrol.train.sound.BrakeReleaseSounds.WHISTLE);
     }
 
     public String soundProfile() {

@@ -263,4 +263,21 @@ public class VvvfVariantGameTests {
         }
         h.succeed();
     }
+
+    @GameTest(template = "test_empty")
+    public static void compressorChoosesTheBrakeReleaseSound(GameTestHelper h) {
+        var compressor = net.createtraincontrol.train.UnderfloorKind.COMPRESSOR;
+        h.assertTrue(VvvfVariants.choices(compressor).equals(net.createtraincontrol.train.sound.BrakeReleaseSounds.ALL)
+            && VvvfVariants.normalize(compressor, "").equals(net.createtraincontrol.train.sound.BrakeReleaseSounds.WHISTLE)
+            && VvvfVariants.normalize(compressor, net.createtraincontrol.train.sound.BrakeReleaseSounds.EXHAUST)
+                .equals(net.createtraincontrol.train.sound.BrakeReleaseSounds.EXHAUST),
+            "A compressor offers the release sounds and defaults to the whistle");
+        var car = new net.createtraincontrol.train.TrainAssembly.Car(30_000, 0, 0, 0, 0, 0, 0, 0, 1, 0, "");
+        h.assertTrue(car.releaseSound().equals(net.createtraincontrol.train.sound.BrakeReleaseSounds.WHISTLE)
+            && net.createtraincontrol.train.sound.BrakeReleaseSounds.event(net.createtraincontrol.train.sound.BrakeReleaseSounds.EXHAUST)
+                == net.createtraincontrol.registry.CTTrains.BRAKE_RELEASE.get()
+            && net.createtraincontrol.train.sound.BrakeReleaseSounds.event("") == net.createtraincontrol.registry.CTTrains.BRAKE_RELEASE_WHISTLE.get(),
+            "Each release sound maps to its sound event");
+        h.succeed();
+    }
 }

@@ -4,7 +4,6 @@ import net.createtraincontrol.train.dispatch.DispatchPlans;
 
 import java.util.UUID;
 import com.simibubi.create.content.trains.entity.Train;
-import net.createtraincontrol.registry.CTTrains;
 import net.minecraft.sounds.SoundSource;
 
 /**
@@ -171,9 +170,11 @@ public final class TrainBrakeRelease {
         }
         lastSound = now;
         releases++;
+        var state = TrainTraction.state(train);
+        var event = net.createtraincontrol.train.sound.BrakeReleaseSounds.event(state == null || state.assembly == null ? "" : state.assembly.releaseSound());
         for (var car : train.carriages) {
             car.forEachPresentEntity(entity -> entity.level().playSound(null, entity.getX(), entity.getY(), entity.getZ(),
-                CTTrains.BRAKE_RELEASE.get(), SoundSource.NEUTRAL, (float)(.35 + .35 * pressure), (float)(1.2 - .2 * pressure)));
+                event, SoundSource.NEUTRAL, (float)(.35 + .35 * pressure), (float)(1.2 - .2 * pressure)));
         }
     }
 

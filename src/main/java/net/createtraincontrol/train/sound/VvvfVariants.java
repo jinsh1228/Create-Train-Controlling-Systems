@@ -52,6 +52,7 @@ public final class VvvfVariants {
             case GTO -> GTO;
             case IGBT -> IGBT;
             case SIC -> SIC;
+            case COMPRESSOR -> BrakeReleaseSounds.ALL;
             default -> List.of();
         };
     }
