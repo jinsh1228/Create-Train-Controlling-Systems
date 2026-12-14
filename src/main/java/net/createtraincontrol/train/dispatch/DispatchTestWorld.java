@@ -718,9 +718,9 @@ public final class DispatchTestWorld {
                 for (int tray = 0; tray < RackStructure.CAPACITY; tray++) {
                     RackStructure.addCluster(level, room.rack(), Direction.SOUTH, player, true, chip);
                 }
-                // CFS 1.0.12: a rack without a GPU card drives no screens (D35); the old fixed card gives the two rooms their screens.
+                // CFS 1.0.12: a rack without a GPU card drives no screens (D35); a card of the learning GPU (four screens) gives the two rooms their screens.
                 if (level.getBlockEntity(terminal) instanceof ControlComputerEntity placed) {
-                    placed.installGpuCard(new net.minecraft.world.item.ItemStack(net.createfrontier.registry.FSItems.GPU_CARD.get()));
+                    placed.installGpuCard(net.createfrontier.item.GpuCardItem.learning());
                 }
                 var monitorFeed = board(level, room.monitor(), room.monitorWidth(), room.monitorHeight());
                 var controlFeed = board(level, room.control(), room.controlWidth(), room.controlHeight());
@@ -738,7 +738,7 @@ public final class DispatchTestWorld {
                 .findFirst().orElse(null);
             var computer = (ControlComputerEntity) level.getBlockEntity(terminal);
             if (computer.gpuCard().isEmpty()) {
-                computer.installGpuCard(new net.minecraft.world.item.ItemStack(net.createfrontier.registry.FSItems.GPU_CARD.get()));
+                computer.installGpuCard(net.createfrontier.item.GpuCardItem.learning());
             }
             if (!computer.powerRequested()) {
                 computer.bootNow();  // CFS 1.0.5 racks never start on their own (D21).
