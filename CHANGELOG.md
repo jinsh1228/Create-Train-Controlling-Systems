@@ -2,6 +2,10 @@
 
 CFS時代（CFS 0.23.5まで）の鉄道機能の履歴は、[CFSの変更履歴](https://github.com/Chemi-Create-Team/Create-Frontier-Science/blob/main/CHANGELOG.md)を参照してください。
 
+## 0.1.41
+
+- 依存範囲を見直しました。CFSは最新の1.0.20以上、Createは6.0.10以上（上限なし）で起動します。
+
 ## 0.1.40
 
 - **線路脇で聞く走行音を追加しました。** [Create: Real Train](https://github.com/hayabusa255/CreateRealTrain) 0.4.4の空間音響の仕組みと音源を使い、台車ごとの転動音（低速・市街地・高速を速度で切り替え）、惰行中の電動車の歯車音、台車と先頭の通過音、風切り音、ブレーキ込め・停車・コンプレッサー・補助電源・シューのこすれといった床下機器の音を、CTCSの動力車から鳴らします。線路のすぐ脇ではこの音に切り替わり、乗車中は従来どおりです。設定 `running.exterior` で切れます。[説明](docs/train-vvvf-synthesis.md#線路脇の走行音create-real-trainより0140)
