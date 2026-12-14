@@ -28,7 +28,7 @@ def lowpass(x, cut, order=2):
     return signal.sosfilt(signal.butter(order, cut, 'lowpass', fs=RATE, output='sos'), x)
 
 
-def response(rng, length, table, reflection=.35):
+def response(rng, length, table, reflection=.25):
     """Noise-based impulse response of wheel, rail and sleepers: each band is decaying noise, never a tone. Real
     joint strikes show no narrow spectral peaks; summed sine modes are what made earlier versions sound like a drum."""
     t = np.arange(round(RATE * length)) / RATE
@@ -38,7 +38,7 @@ def response(rng, length, table, reflection=.35):
         ir += band(rng.standard_normal(t.size), low, high) * np.exp(-t / d) * level
     # Ground reflection a few milliseconds later, duller than the direct sound.
     lag = round(RATE * rng.uniform(.0025, .0045))
-    ir[lag:] += lowpass(ir, 3000)[:-lag] * reflection
+    ir[lag:] += lowpass(ir, 6000)[:-lag] * reflection
     return ir
 
 
@@ -50,26 +50,26 @@ def contact(rng, gap, landing=1.0, bounces=1):
         n = max(2, round(RATE * width))
         i = round(RATE * at)
         force[i:i + n] += amp * np.sin(np.pi * np.arange(n) / n)
-    pulse(0, rng.uniform(.0002, .0004), .3)
-    pulse(gap, rng.uniform(.00025, .0005), landing)
+    pulse(0, rng.uniform(.00005, .0001), .3)
+    pulse(gap, rng.uniform(.00008, .00016), landing)
     for k in range(bounces):
-        pulse(gap + rng.uniform(.001, .003) * (k + 1), .0003, landing * rng.uniform(.15, .3))
+        pulse(gap + rng.uniform(.001, .003) * (k + 1), .0001, landing * rng.uniform(.15, .3))
     return force
 
 
 # (low Hz, high Hz, decay s, level): rail ring lives in 2.5-5 kHz, as noise.
-JOINT = [(150, 400, .010, .3), (400, 1000, .014, .6), (1000, 2500, .022, 1.0), (2500, 5000, .040, .8),
-         (5000, 9000, .020, .3)]
-FROG = [(150, 400, .012, .35), (400, 1000, .018, .65), (1000, 2500, .030, 1.0), (2500, 5000, .060, .85),
-        (5000, 9000, .028, .35)]
+JOINT = [(60, 150, .020, .5), (150, 400, .018, .75), (400, 1000, .016, .55), (1000, 2500, .022, .7),
+         (2500, 3600, .055, 1.4), (3600, 5000, .045, 1.0), (5000, 10000, .025, .4), (10000, 15000, .010, .15)]
+FROG = [(60, 150, .024, .55), (150, 400, .022, .8), (400, 1000, .020, .6), (1000, 2500, .030, .75),
+        (2500, 3600, .075, 1.4), (3600, 5000, .060, 1.05), (5000, 10000, .035, .45), (10000, 15000, .014, .2)]
 
 
-def strike(rng, table, length, gap, landing=1.0, bounces=1, body=.25):
+def strike(rng, table, length, gap, landing=1.0, bounces=1, body=.4):
     hit = signal.fftconvolve(contact(rng, gap, landing, bounces), response(rng, length, table))[:round(RATE * length)]
     hit /= np.max(np.abs(hit))
     # The bogie and car settling after the hit: a short swell of rolling-like noise, no tone.
     t = np.arange(hit.size) / RATE
-    swell = band(rng.standard_normal(t.size), 120, 1200) * (1 - np.exp(-t / .008)) * np.exp(-t / .07)
+    swell = band(rng.standard_normal(t.size), 70, 700) * (1 - np.exp(-t / .006)) * np.exp(-t / .08)
     return hit + swell / np.max(np.abs(swell)) * body
 
 
@@ -81,7 +81,7 @@ def joint(seed):
 
 def frog(seed):
     rng = np.random.default_rng(seed)
-    x = strike(rng, FROG, .4, rng.uniform(.002, .004), bounces=2, body=.3)
+    x = strike(rng, FROG, .4, rng.uniform(.002, .004), bounces=2, body=.45)
     return x * np.minimum(1, (x.size / RATE - np.arange(x.size) / RATE) / .03)
 
 
@@ -90,7 +90,7 @@ def switch(seed):
     rng = np.random.default_rng(seed)
     length = .45
     x = np.zeros(round(RATE * length))
-    first = strike(rng, FROG, .35, rng.uniform(.002, .004), bounces=2, body=.3)
+    first = strike(rng, FROG, .35, rng.uniform(.002, .004), bounces=2, body=.45)
     x[:first.size] += first
     at = round(RATE * rng.uniform(.045, .07))
     second = strike(rng, JOINT, .3, rng.uniform(.003, .006))
@@ -195,14 +195,14 @@ def demo(s, path):
         for a in axles:
             t = (j + a) / speed
             if t < seconds - .8:
-                hit = s[f'joint_{rng.integers(1, 9)}'] * .45
+                hit = s[f'joint_{rng.integers(1, 9)}'] * .7
                 i = round(t * RATE)
                 x[i:i + hit.size] += hit[:x.size - i]
     for a in axles:
         t = (95 + a) / speed
         if t < seconds - .8:
             for name, offset in ((f'switch_{rng.integers(1, 4)}', 0), (f'frog_{rng.integers(1, 3)}', 7 / speed)):
-                hit = s[name] * .55
+                hit = s[name] * .8
                 i = round((t + offset) * RATE)
                 x[i:i + hit.size] += hit[:x.size - i]
     write_wav(path, x / np.max(np.abs(x)) * .9)
