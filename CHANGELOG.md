@@ -2,6 +2,12 @@
 
 CFS時代（CFS 0.23.5まで）の鉄道機能の履歴は、[CFSの変更履歴](https://github.com/Chemi-Create-Team/Create-Frontier-Science/blob/main/CHANGELOG.md)を参照してください。
 
+## 0.1.42
+
+- **Create: Media Systems（CMS）本家に合わせました。** 放送が使っていたCMSフォーク版の音声API（音声ファイルの配信、つなぎ再生、VOICEVOX互換の音声合成）をCTCSへ取り込み、CMSは不要になりました。CMS本家1.7.0以降と一緒に入れても起動します（CRT・CFSと同じ構成で使えます）。
+- CMS本家にも同じIDの鉄道用スピーカー・列車ディスクリーダー・列車検知器・信号受信器があるため、CTCSのブロックは `create_train_controlling_systems:` のIDだけを使い、旧IDの付け替えをやめました。
+- 0.1.36～0.1.41のワールドの音声ファイル、検知器のチャンネル、音声合成の設定（`cms-tts.toml` → `create_train_controlling_systems-tts.toml`）は自動で引き継ぎます。[説明](docs/train-announcements.md#cmsとの関係0142)
+
 ## 0.1.41
 
 - 依存範囲を見直しました。CFSは最新の1.0.20以上、Createは6.0.10以上（上限なし）で起動します。

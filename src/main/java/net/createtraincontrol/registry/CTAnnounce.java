@@ -1,6 +1,5 @@
 package net.createtraincontrol.registry;
 
-import java.util.List;
 import java.util.function.Supplier;
 
 import com.simibubi.create.content.trains.graph.EdgePointType;
@@ -14,7 +13,6 @@ import net.createtraincontrol.announce.TrainDiscReaderBlock;
 import net.createtraincontrol.announce.TrainSignalReceiverBlock;
 import net.createtraincontrol.announce.TrainSpeakerBlock;
 import net.minecraft.core.registries.Registries;
-import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
@@ -27,13 +25,12 @@ import net.neoforged.neoforge.registries.DeferredRegister;
 
 /**
  * The announcement devices: train and platform speakers, the train disc reader, the train detector and signal receiver,
- * and the broadcast console. The first four of them (with the detector and receiver) came from Create: Media Systems,
- * whose ids ({@code create_media_systems:} and, from before its rename, {@code disksb:}) they answer to.
+ * and the broadcast console. The train speaker, disc reader, detector and signal receiver came from a fork of Create:
+ * Media Systems; CMS itself still has its own under its ids, so these keep theirs ({@code create_train_controlling_systems:}).
  */
 public final class CTAnnounce {
     private static final DeferredRegister.Blocks BLOCKS = DeferredRegister.createBlocks(CreateTrainControl.MOD_ID);
     private static final DeferredRegister<BlockEntityType<?>> TYPES = DeferredRegister.create(Registries.BLOCK_ENTITY_TYPE, CreateTrainControl.MOD_ID);
-    private static final List<String> MEDIA_NAMESPACES = List.of("create_media_systems", "disksb");
 
     public static final DeferredBlock<TrainSpeakerBlock> TRAIN_SPEAKER = block("train_speaker", TrainSpeakerBlock::new,
         BlockBehaviour.Properties.ofFullCopy(Blocks.NOTE_BLOCK));
@@ -59,23 +56,6 @@ public final class CTAnnounce {
     /** Opens the broadcast console. */
     public static final DeferredItem<BroadcastConsoleItem> BROADCAST_CONSOLE = CTItems.ITEMS.registerItem("broadcast_console",
         properties -> new BroadcastConsoleItem(properties.stacksTo(1)));
-
-    static {
-        for (String name : List.of("train_speaker", "train_disc_reader", "train_detector", "train_signal_receiver")) {
-            for (String namespace : MEDIA_NAMESPACES) {
-                ResourceLocation old = ResourceLocation.fromNamespaceAndPath(namespace, name);
-                ResourceLocation current = CreateTrainControl.location(name);
-                BLOCKS.addAlias(old, current);
-                CTItems.ITEMS.addAlias(old, current);
-                TYPES.addAlias(old, current);
-            }
-        }
-        // The train disc reader was the train jukebox before Create: Media Systems renamed it.
-        ResourceLocation reader = CreateTrainControl.location("train_disc_reader");
-        BLOCKS.addAlias(ResourceLocation.fromNamespaceAndPath("disksb", "train_jukebox"), reader);
-        CTItems.ITEMS.addAlias(ResourceLocation.fromNamespaceAndPath("disksb", "train_jukebox"), reader);
-        TYPES.addAlias(ResourceLocation.fromNamespaceAndPath("disksb", "train_jukebox"), reader);
-    }
 
     private CTAnnounce() { }
 

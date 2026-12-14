@@ -30,12 +30,13 @@ import net.neoforged.neoforge.network.event.RegisterPayloadHandlersEvent;
  * a channel is on while any train is over any of its detectors, whatever the distance. The channel names live
  * in world data (not in the detector blocks), so this keeps working while a detector's chunk is unloaded;
  * receivers read it when they tick, so an unloaded receiver catches up as soon as it loads.
- * Moved from Create: Media Systems, which saved it under the same name.
+ * Moved from Create: Media Systems. CMS keeps its own train detectors under its old name, so CTCS saves under its own.
  */
 public class TrainSignals extends SavedData {
     public static final int MAX_CHANNEL_LENGTH = 32;
-    /** The name Create: Media Systems saved the channels under, kept so worlds keep theirs. */
-    private static final String NAME = "create_media_systems_train_detectors";
+    private static final String NAME = "create_train_controlling_systems_train_detectors";
+    /** Where CTCS 0.1.36-0.1.41 kept them (Create: Media Systems' name); read once, never written, as CMS owns it again. */
+    private static final String LEGACY = "create_media_systems_train_detectors";
     private static final Factory<TrainSignals> FACTORY = new Factory<>(TrainSignals::new, TrainSignals::load);
 
     private final Map<UUID, String> channels = new HashMap<>();
@@ -43,7 +44,28 @@ public class TrainSignals extends SavedData {
     private Set<String> active = Set.of();
 
     public static TrainSignals get(MinecraftServer server) {
-        return server.overworld().getDataStorage().computeIfAbsent(FACTORY, NAME);
+        var storage = server.overworld().getDataStorage();
+        TrainSignals signals = storage.get(FACTORY, NAME);
+        if (signals == null) {
+            signals = legacy(server);
+            storage.set(NAME, signals);
+            signals.setDirty();
+        }
+        return signals;
+    }
+
+    /** Read from the file itself: through the storage, CMS would later be handed this class for its own name. */
+    private static TrainSignals legacy(MinecraftServer server) {
+        var file = server.getWorldPath(net.minecraft.world.level.storage.LevelResource.ROOT).resolve("data").resolve(LEGACY + ".dat");
+        if (java.nio.file.Files.isRegularFile(file)) {
+            try {
+                CompoundTag tag = net.minecraft.nbt.NbtIo.readCompressed(file, net.minecraft.nbt.NbtAccounter.unlimitedHeap());
+                return load(tag.getCompound("data"), server.registryAccess());
+            } catch (java.io.IOException | RuntimeException e) {
+                com.mojang.logging.LogUtils.getLogger().warn("Could not read the train detector channels from {}", file, e);
+            }
+        }
+        return new TrainSignals();
     }
 
     /** Trims and checks a typed channel name: empty (no channel) if it is too long or has control characters. */

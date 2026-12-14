@@ -45,6 +45,9 @@ public final class CTTrains {
     public static final DeferredHolder<net.minecraft.sounds.SoundEvent, net.minecraft.sounds.SoundEvent> RAIL_FLANGE = rail("rail_flange");
     public static final DeferredHolder<net.minecraft.sounds.SoundEvent, net.minecraft.sounds.SoundEvent> RAIL_BRAKE_SQUEAL = rail("rail_brake_squeal");
     /** One stroke of the cab bell, rung for the driver when ATS applies or lets go of the brake. */
+    /** The stream every broadcast clip plays through; its own audio comes from the clip (announce.audio.ClipSound). */
+    public static final DeferredHolder<net.minecraft.sounds.SoundEvent, net.minecraft.sounds.SoundEvent> ANNOUNCE_STREAM = AUDIO.register("announce_stream",
+        () -> net.minecraft.sounds.SoundEvent.createVariableRangeEvent(net.createtraincontrol.CreateTrainControl.location("announce_stream")));
     public static final DeferredHolder<net.minecraft.sounds.SoundEvent, net.minecraft.sounds.SoundEvent> ATS_BELL = AUDIO.register("ats_bell",
         () -> net.minecraft.sounds.SoundEvent.createVariableRangeEvent(CreateTrainControl.location("ats_bell")));
     /** Recorded cab handle sounds, keyed by their file names in sounds/train/handle. Only the driver hears them. */

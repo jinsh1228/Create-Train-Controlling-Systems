@@ -2,8 +2,8 @@ package net.createtraincontrol.announce.client;
 
 import java.util.function.Consumer;
 
-import org.haruyq.createmediasystems.api.AudioPackets;
-import org.haruyq.createmediasystems.api.ClientAudio;
+import net.createtraincontrol.announce.audio.AudioPackets;
+import net.createtraincontrol.announce.audio.ClientAudio;
 
 /** The one place the console's screens hear how an upload went. */
 final class ClientAudioListener {

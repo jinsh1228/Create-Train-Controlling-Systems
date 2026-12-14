@@ -11,11 +11,11 @@ import java.util.UUID;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.ConcurrentLinkedQueue;
 
-import org.haruyq.createmediasystems.api.Anchor;
-import org.haruyq.createmediasystems.api.Boarding;
-import org.haruyq.createmediasystems.api.AudioClip;
-import org.haruyq.createmediasystems.api.CmsAudio;
-import org.haruyq.createmediasystems.api.Tts;
+import net.createtraincontrol.announce.audio.Anchor;
+import net.createtraincontrol.announce.audio.Boarding;
+import net.createtraincontrol.announce.audio.AudioClip;
+import net.createtraincontrol.announce.audio.ServerAudio;
+import net.createtraincontrol.announce.audio.Tts;
 import java.util.Optional;
 
 import com.google.gson.JsonObject;
@@ -109,7 +109,7 @@ public final class TrainBroadcasts {
         BroadcastRules.wordSnapshot().forEach(word -> ids.add(word.audio()));
         for (String id : ids) {
             if (!id.isEmpty() && !seconds.containsKey(id)) {
-                CmsAudio.clip(server, id).ifPresent(clip -> seconds.put(clip.id(), clip.seconds()));
+                ServerAudio.clip(server, id).ifPresent(clip -> seconds.put(clip.id(), clip.seconds()));
             }
         }
         clipSeconds = Map.copyOf(seconds);
@@ -349,7 +349,7 @@ public final class TrainBroadcasts {
             }
             longest = Math.max(longest, script.seconds());
             if (play) {
-                CmsAudio.playSequenceAt(mouth.level(), Speakers.mouth(mouth.pos(), mouth.level().getBlockState(mouth.pos()).getValue(Speakers.FACING)),
+                ServerAudio.playSequenceAt(mouth.level(), Speakers.mouth(mouth.pos(), mouth.level().getBlockState(mouth.pos()).getValue(Speakers.FACING)),
                     "ctcs/" + rule.id() + "/" + mouth.pos().asLong(), script.parts(), rule.gain(), rule.range());
             }
         }
@@ -438,7 +438,7 @@ public final class TrainBroadcasts {
                 }
             }
         }
-        CmsAudio.playSequence(passengers, "ctcs/train/" + train.id + "/" + rule.id(), script.parts(), rule.gain() * volume, rule.range(),
+        ServerAudio.playSequence(passengers, "ctcs/train/" + train.id + "/" + rule.id(), script.parts(), rule.gain() * volume, rule.range(),
             new Anchor.Carriages(carriages));
     }
 }

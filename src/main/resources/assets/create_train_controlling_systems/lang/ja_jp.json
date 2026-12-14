@@ -866,5 +866,10 @@
   "subtitle.create_train_controlling_systems.rail_joint": "車輪がレールの継ぎ目を通過する",
   "subtitle.create_train_controlling_systems.rail_rolling": "列車の走行音",
   "subtitle.create_train_controlling_systems.rail_switch": "車輪が分岐器を通過する",
-  "subtitle.create_train_controlling_systems.vvvf": "主電動機・VVVF駆動音"
+  "subtitle.create_train_controlling_systems.vvvf": "主電動機・VVVF駆動音",
+  "create_train_controlling_systems.audio.error.size": "ファイルが空か大きすぎます（最大8 MiB）。",
+  "create_train_controlling_systems.audio.error.format": "使えるのは16-bit WAVとOgg Vorbisだけです。",
+  "create_train_controlling_systems.audio.error.full": "ワールドの音声保存領域がいっぱいです。",
+  "create_train_controlling_systems.audio.error.permission": "音声ファイルの追加にはオペレーターかクリエイティブモードが必要です。",
+  "create_train_controlling_systems.audio.error.io": "ファイルを読み書きできませんでした。"
 }

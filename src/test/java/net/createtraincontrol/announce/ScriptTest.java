@@ -8,8 +8,8 @@ import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 
-import org.haruyq.createmediasystems.api.AudioClip;
-import org.haruyq.createmediasystems.api.CmsAudio;
+import net.createtraincontrol.announce.audio.AudioClip;
+import net.createtraincontrol.announce.audio.ServerAudio;
 import org.junit.jupiter.api.Test;
 
 class ScriptTest {
@@ -69,7 +69,7 @@ class ScriptTest {
     void unplayablePartsAreLeftOutAndPausesCount() {
         Script.Resolved script = Script.resolve(List.of(Part.file(""), Part.word(Var.LINE), Part.pause(500), Part.file(CHIME)),
             Var.Values.NONE, Map.of(), id -> seconds().getOrDefault(id, 0f), text -> Optional.empty());
-        assertEquals(List.of(CmsAudio.pause(500), CHIME), script.parts());
+        assertEquals(List.of(ServerAudio.pause(500), CHIME), script.parts());
         assertEquals(2.5, script.seconds(), 1e-9);
     }
 

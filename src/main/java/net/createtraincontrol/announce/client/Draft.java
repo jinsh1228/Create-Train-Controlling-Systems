@@ -4,8 +4,8 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.function.UnaryOperator;
 
-import org.haruyq.createmediasystems.api.AudioClip;
-import org.haruyq.createmediasystems.api.ClientAudio;
+import net.createtraincontrol.announce.audio.AudioClip;
+import net.createtraincontrol.announce.audio.ClientAudio;
 
 import net.createtraincontrol.announce.BroadcastRule;
 import net.createtraincontrol.announce.Part;

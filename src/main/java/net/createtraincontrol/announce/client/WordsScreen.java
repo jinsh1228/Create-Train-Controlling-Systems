@@ -4,7 +4,7 @@ import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.List;
 
-import org.haruyq.createmediasystems.api.ClientAudio;
+import net.createtraincontrol.announce.audio.ClientAudio;
 
 import net.createtraincontrol.announce.Var;
 import net.createtraincontrol.announce.Word;
@@ -61,7 +61,7 @@ final class WordsScreen extends Screen {
                     }
                 }
             } else {
-                status = Component.translatable("create_media_systems.audio.error." + result.error());
+                status = Component.translatable("create_train_controlling_systems.audio.error." + result.error());
             }
             rebuildAt = ticks + 10;
         });

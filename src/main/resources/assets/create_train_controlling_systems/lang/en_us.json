@@ -866,5 +866,10 @@
   "subtitle.create_train_controlling_systems.rail_joint": "Wheels strike rail joint",
   "subtitle.create_train_controlling_systems.rail_rolling": "Train rolls along",
   "subtitle.create_train_controlling_systems.rail_switch": "Wheels cross turnout",
-  "subtitle.create_train_controlling_systems.vvvf": "Traction motor and VVVF drive"
+  "subtitle.create_train_controlling_systems.vvvf": "Traction motor and VVVF drive",
+  "create_train_controlling_systems.audio.error.size": "The file is empty or too big (8 MiB at most).",
+  "create_train_controlling_systems.audio.error.format": "Only 16-bit WAV and Ogg Vorbis files can be used.",
+  "create_train_controlling_systems.audio.error.full": "The world's audio storage is full.",
+  "create_train_controlling_systems.audio.error.permission": "You need to be an operator or in creative mode to add audio files.",
+  "create_train_controlling_systems.audio.error.io": "The file could not be read or saved."
 }

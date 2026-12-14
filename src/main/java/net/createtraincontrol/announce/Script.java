@@ -7,8 +7,8 @@ import java.util.Map;
 import java.util.Optional;
 import java.util.function.Function;
 
-import org.haruyq.createmediasystems.api.AudioClip;
-import org.haruyq.createmediasystems.api.CmsAudio;
+import net.createtraincontrol.announce.audio.AudioClip;
+import net.createtraincontrol.announce.audio.ServerAudio;
 
 /**
  * Turns the parts of a rule into what is played for one train at one platform: the audio files in order (and pauses),
@@ -21,7 +21,7 @@ public final class Script {
     /** Seconds assumed for a file whose length is unknown. */
     public static final double UNKNOWN_SECONDS = 5;
 
-    /** What is played: {@code parts} are file ids and {@link CmsAudio#pause}s. */
+    /** What is played: {@code parts} are file ids and {@link ServerAudio#pause}s. */
     public record Resolved(List<String> parts, double seconds) {
         public static final Resolved EMPTY = new Resolved(List.of(), 0);
 
@@ -59,7 +59,7 @@ public final class Script {
                 case FILE -> id = part.audio();
                 case PAUSE -> {
                     if (part.value() > 0) {
-                        out.add(CmsAudio.pause(part.value()));
+                        out.add(ServerAudio.pause(part.value()));
                         total += part.value() / 1000.0;
                     }
                 }

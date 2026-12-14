@@ -14,7 +14,7 @@ import net.minecraft.client.gui.components.EditBox;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.network.chat.CommonComponents;
 import net.minecraft.network.chat.Component;
-import org.haruyq.createmediasystems.api.ClientAudio;
+import net.createtraincontrol.announce.audio.ClientAudio;
 
 /**
  * The parts of one broadcast, in the order they are played: a sound file (a chime, a melody, a recorded phrase),
@@ -71,7 +71,7 @@ final class PartsScreen extends Screen {
                     draft.setPart(empty, part -> Part.file(result.id()));
                 }
             } else {
-                status = Component.translatable("create_media_systems.audio.error." + result.error());
+                status = Component.translatable("create_train_controlling_systems.audio.error." + result.error());
             }
             rebuildAt = ticks + 10;
         });

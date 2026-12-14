@@ -5,8 +5,8 @@ import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 
-import org.haruyq.createmediasystems.api.AudioPackets;
-import org.haruyq.createmediasystems.api.Tts;
+import net.createtraincontrol.announce.audio.AudioPackets;
+import net.createtraincontrol.announce.audio.Tts;
 
 import io.netty.buffer.ByteBuf;
 import net.createtraincontrol.CreateTrainControl;
