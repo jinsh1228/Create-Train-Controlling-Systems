@@ -158,13 +158,6 @@ def ring(x, modes):
     return out
 
 
-def wheel_modes(rng, squeal):
-    """A wheel's inharmonic modes, with the squealing ones (narrowest) at the given frequencies."""
-    base = [380, 1120, 1730, 2410, 3620, 5320, 7900, 9400]
-    modes = [(f * rng.uniform(.97, 1.03), rng.uniform(60, 160), rng.uniform(.25, .5)) for f in base]
-    return modes + [(f, rng.uniform(350, 600), 1.0) for f in squeal]
-
-
 def stick_slip(rng, n, modes, hop, jitter, gate):
     """Slip pulses of the stick-slip cycle at the ringing mode's period, with period jitter and uneven strength;
     the mode hops between the given frequencies. Run through the resonances, this rings like loaded steel."""
@@ -193,18 +186,38 @@ def crackle(rng, n, rate):
     return x
 
 
+# Flange noise level by frequency (Hz, dB), measured on a commuter EMU taking a tight curve (owner's reference):
+# a broad hiss rising from 2 kHz to a plateau at 6-10 kHz, about 20 dB over the rolling noise up there.
+FLANGE = [(500, -40), (1000, -22), (2000, -15), (3000, -12), (4000, -8), (5000, -6), (6000, 1), (10000, 0),
+          (12000, -3), (14000, -8), (16000, -18), (22050, -40)]
+
+
+def shaped(noise, curve):
+    """Noise with the given spectral envelope (Hz, dB), filtered circularly."""
+    spectrum = np.fft.rfft(noise)
+    freq = np.fft.rfftfreq(noise.size, 1 / RATE)
+    f, db = zip(*curve)
+    return np.fft.irfft(spectrum * 10 ** (np.interp(freq, f, db) / 20), noise.size)
+
+
 def flange_shape(noise, rng):
-    """Curve noise: the flange scraping the rail head, a gritty hiss that sets the wheel ringing, with the wheel
-    breaking into squeal now and then."""
+    """Curve noise: the flange scraping the rail gauge face. In the recordings it is a broad high hiss with a few
+    narrow wheel modes (4.9-8.5 kHz, about 20 Hz wide) ringing inside it, each swelling and fading over seconds;
+    the level wanders slowly (mostly under 2 Hz), never fluttering fast. A rough scrape down to 1.2 kHz comes and
+    goes on top."""
     n = noise.size
-    squeal = [rng.uniform(2900, 3300), rng.uniform(4400, 4900), rng.uniform(6300, 6900)]
-    modes = wheel_modes(rng, squeal)
-    grit = crackle(rng, n, 900) * (1 + .5 * np.abs(slow(rng, n, 30)))
-    rub = .6 * unit(band(noise, 1500, 6500)) + .25 * unit(band(noise, 300, 1500)) + .7 * unit(ring(grit, modes))
-    gate = np.clip((slow(rng, n, 1.2) + .2) / .9, 0, 1) ** 1.5
-    flutter = np.clip(1 + .35 * slow(rng, n, 25), .2, 2)
-    tone = ring(stick_slip(rng, n, squeal, (.4, 1.6), .01, gate * flutter), modes)
-    return .4 * rub + 1.3 * unit(tone) * np.sqrt(np.mean(gate ** 2))
+    hiss = unit(shaped(noise, FLANGE))
+    centers = [rng.uniform(4800, 5000), rng.uniform(6250, 6450), rng.uniform(7150, 7350), rng.uniform(8400, 8650)]
+    excite = rng.standard_normal(n)
+    tones = np.zeros(n)
+    for f in centers:
+        # Narrow noise band, about 20 Hz wide, with its own slow swell.
+        b, a = signal.iirpeak(f, f / 20, fs=RATE)
+        swell = np.clip(slow(rng, n, .4) * .6 + .2, 0, None) ** 1.5
+        tones += unit(signal.lfilter(b, a, excite)) * swell
+    scrape = unit(band(rng.standard_normal(n), 1200, 5000)) * np.clip(slow(rng, n, .5) - .3, 0, None)
+    level = 10 ** (4 * np.clip(slow(rng, n, .8), -2, 2) / 20) * (1 + .1 * slow(rng, n, 4))
+    return (hiss + .9 * tones + .5 * scrape) * level
 
 
 BRAKE_MODES = [(900, 70, .4), (1650, 90, .5), (2650, 120, .45), (3300, 140, .5), (4300, 160, .4), (5600, 180, .3)]
@@ -229,8 +242,8 @@ def brake_squeal_shape(noise, rng):
     return unit(tone) + .3 * unit(band(noise, 800, 5000))
 
 
-def normalize(x, peak=.89):
-    x = np.tanh(x / np.max(np.abs(x)) * 1.3)
+def normalize(x, peak=.89, drive=1.3):
+    x = np.tanh(x / np.max(np.abs(x)) * drive)
     return x / np.max(np.abs(x)) * peak
 
 
@@ -286,7 +299,8 @@ def sounds():
     out['rolling'] = normalize(match(loop(5101, 6, rolling_shape), BED, loop=True), .7)
     out['rolling_inside'] = normalize(loop(5201, 6, inside_shape), .7)
     out['roar'] = normalize(match(loop(5301, 5, roar_shape), BED, loop=True), .6)
-    out['flange'] = normalize(loop(5401, 8, flange_shape), .7)
+    # Driven harder: the hiss must stand 15-20 dB over the rolling noise above 4 kHz, and Minecraft caps volume at 1.
+    out['flange'] = normalize(loop(5401, 10, flange_shape), .89, 3)
     out['brake'] = normalize(loop(5501, 5, brake_shape), .6)
     out['brake_squeal'] = normalize(loop(5601, 5, brake_squeal_shape), .7)
     return out
@@ -310,8 +324,8 @@ def demo(s, path, kmh=70, turnout=False, seconds=10.0, curve=False):
     x = pitched(s['rolling'], .8 + .3 * min(1, per_tick / 1.4), n) * level * .56
     x += pitched(s['roar'], 1, n) * level * float(np.clip((per_tick - .35) / .9, 0, 1)) * .42
     if curve:
-        # A tight curve: CarriageNoise plays the flange loop at curve * clamp(speed / 4) * .75.
-        x += pitched(s['flange'], 1, n) * min(1, speed / 4) * .75
+        # A tight curve: CarriageNoise plays the flange loop at curve * clamp(speed / 4).
+        x += pitched(s['flange'], 1, n) * min(1, speed / 4)
     hit_volume = float(np.clip(.3 + speed / 30, .3, .9))
     axles = [car * 20 + bogie + axle for car in range(4) for bogie in (3, 17) for axle in (0, 2.1)]
     rng = np.random.default_rng(7)
