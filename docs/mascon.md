@@ -306,6 +306,8 @@ Minecraftが同梱するGLFWのジョイスティック入力を使い、外部�
 
 運転装置（Create controls）と列車モニターのPonder「ZUIKIマスコンの接続と校正」で、USB接続・OS認識・軸確認・15点校正・Nによる有効化を順に確認できます。USB接続前にNへ戻す手順は[公式のシミュレーター用取扱説明書](https://shared.steamstatic.com/store_item_assets/steam/apps/2111630/manuals/ec7c864e3742342718716110cccc7be92801d722/JR_EAST_TrainSimulator_Instruction_Manual_JP.pdf)も参照してください。
 
+![列車モニターのPonder「ZUIKIマスコンの接続と校正」。F8キーで15段階の位置を順に記録する場面](images/zuiki-mascon-ponder.png)
+
 初期プロファイルは通常のNintendo Switch用です。[メーカーの製品仕様](https://store.zuiki.com/products/detail/MC002362)の力行5段・制動8段＋EBと、[実機入力値の報告](https://github.com/PCSX2/pcsx2/issues/15018)を参照しています。レバーの固定値を各ノッチへ直接対応させ、等間隔のジョイスティックとして丸めません。B8付近の不明な値をEBと判断しない設定です。
 
 OSや変換器によって軸の順番が変わるため、合わない場合は次の手順を使います。

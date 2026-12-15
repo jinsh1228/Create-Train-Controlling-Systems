@@ -1,0 +1,59 @@
+{
+ "guiScale": 2,
+ "shots": [
+  {
+   "name": "speed-limit-ponder",
+   "output": "docs/images/speed-limit-ponder.png",
+   "ponder": {
+    "id": "create_train_controlling_systems:speed_limit_sign",
+    "scene": 0,
+    "time": 900
+   }
+  },
+  {
+   "name": "train-ats-ponder",
+   "output": "docs/images/train-ats-ponder.png",
+   "ponder": {
+    "id": "create_train_controlling_systems:underfloor_ats",
+    "scene": 0,
+    "time": 900
+   }
+  },
+  {
+   "name": "train-accumulator-ponder",
+   "output": "docs/images/train-accumulator-ponder.png",
+   "ponder": {
+    "id": "create_train_controlling_systems:underfloor_accumulator",
+    "scene": 0,
+    "time": 900
+   }
+  },
+  {
+   "name": "train-monitor-ponder",
+   "output": "docs/images/zuiki-mascon-ponder.png",
+   "ponder": {
+    "id": "create_train_controlling_systems:train_monitor",
+    "scene": 0,
+    "time": 900
+   }
+  },
+  {
+   "name": "train-dynamics-ponder",
+   "output": "docs/images/train-dynamics-ponder.png",
+   "ponder": {
+    "id": "create_train_controlling_systems:underfloor_diesel_engine",
+    "scene": 0,
+    "time": 900
+   }
+  },
+  {
+   "name": "train-high-capacity-ponder",
+   "output": "docs/images/train-high-capacity-ponder.png",
+   "ponder": {
+    "id": "create_train_controlling_systems:high_capacity_wire",
+    "scene": 0,
+    "time": 900
+   }
+  }
+ ]
+}
