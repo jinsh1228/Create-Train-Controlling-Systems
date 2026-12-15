@@ -91,6 +91,6 @@ CTCSは [Create: Frontier Science](https://github.com/Chemi-Create-Team/Create-F
 
 ## 設計の受け入れ条件
 
-- CFSとRnRの必須依存だけでも起動し、任意依存（Steam 'n' Rails、Sable、FramedBlocks、Copycats+）が無くても動くこと。
+- CFS・RnR・CEE・Create Diesel Generators・Navigatorの必須依存だけでも起動し、任意依存（Steam 'n' Rails、Sable、FramedBlocks、Copycats+）が無くても動くこと。
 - CFS時代のIDを持つワールドを開いても、ブロック・アイテム・保存データが失われないこと。
 - 実装・Ponder・言語ファイル・機能別文書の数値が一致していること。

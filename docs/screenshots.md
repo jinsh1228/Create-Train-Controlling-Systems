@@ -1,0 +1,24 @@
+# 文書用スクリーンショットの撮り方
+
+GitHubの文書に載せるスクリーンショットは、実際のゲーム（開発用クライアント、1280×720）で撮ります。撮影手順は `docs/shots/*.json` に残し、表示や描画が変わったときに同じ手順で撮り直します。
+
+```bash
+./gradlew runClient -PdocShots=docs/shots/train-lcd.json
+```
+
+設定ファイルの書き方はCFSの[文書用スクリーンショットの撮り方](https://github.com/Chemi-Create-Team/Create-Frontier-Science/blob/main/docs/screenshots.md)と同じです（CFSの撮影処理を使います）。保存済みワールドで撮るときは `"world"` にワールド名を書き、別のゲームフォルダーのワールドなら `-PdocShotsDir=run-koya-client` のように指定します。
+
+専用の撮影フラグもあります。
+
+- `-PlcdCheck`：列車用LCDの画面・設計画面・案内設定（`screenshots/train-lcd-*.png`）。`-PlcdCheckScreen=<画面ID>` で列車の画面を選びます。
+- `-PdispatchBoardCheck`：運行管理の在線モニタ・運行操作盤とPonder（`screenshots/dispatch-*.png`）。
+- `-PhudCheck`：マスコンのHUD（`screenshots/mascon-hud-*.png`）。
+- `-PstationNamesCheck`：駅名の設定。
+- `-PdispatchTestWorldShot`：運行管理の試験ワールド（`-PdispatchTestWorld` で作ったワールド）。
+- `-PkoyaShots=<shots.json>`：高野線の試験ワールド（`-PkoyaWorld`）。
+
+発車標の画面の見本（`docs/train-lcd/images/`）は、`web/` の描画（`node web/tools/build.mjs`）でも作れます。
+
+## 文書への反映（`tools/doc_shots.py`）
+
+撮影設定の各場面に `"output": "docs/images/x.png"` を書くと、`python3 tools/doc_shots.py docs/shots/<file>.json` が `run/screenshots/<name>.png` をその場所へ写します。`"crop": [x, y, 幅, 高さ]` で切り抜き、`"width"` で縮小し、拡張子が `.jpg` なら品質90で保存します。撮影と反映の設定を同じファイルに残すので、同じ手順で撮り直せます。

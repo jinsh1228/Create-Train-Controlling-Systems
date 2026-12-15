@@ -2,17 +2,17 @@
 
 [ワールド ZIP](cfs-negishi-railway-0.22.11.zip) · [SHA-256](SHA256SUMS) · [検証マニフェスト](manifest-negishi-0.22.11.json)
 
-横浜から大船までの根岸線全12駅を上下複線で走れます。横浜のホームにE233系1000番台を参考にした車幅5ブロックの4両編成が停車しています。屋根の肩部にはFramedBlocksを使い、各車のドア上にはCFS同梱の京浜東北線LCDを取り付けました。
+横浜から大船までの根岸線全12駅を上下複線で走れます。横浜のホームにE233系1000番台を参考にした車幅5ブロックの4両編成が停車しています。屋根の肩部にはFramedBlocksを使い、各車のドア上にはCTCS同梱の京浜東北線LCDを取り付けました。
 
 ![横浜から大船までの12駅と沿線の起伏を示す路線図](negishi-map.png)
 
 ## 始め方
 
-1. Minecraft 1.21.1、Java 21、NeoForge 21.1.249、CFS 0.22.11と[必須依存MOD](https://github.com/Chemi-Create-Team/Create-Frontier-Science/blob/main/dist/README.md)、FramedBlocks 10.6.3を用意します。
+1. Minecraft 1.21.1、Java 21と、NeoForge 21.1.x、Create 6.0.10以降、Create: Frontier Science（CFS）1.0.20以降、CTCS 0.1.42以降と、CTCSの[依存MOD](../README.md#依存mod)、FramedBlocks 10.6.3を用意します。このワールドはCFSに鉄道機能があった0.22.11で作ったもので、CFS時代のID・保存データはCTCSが読み替えます。
 2. ZIPを展開し、`saves/cfs-negishi-railway-0.22.11/level.dat` となるように置きます。シングルプレイで **CFS 京浜東北・根岸線** を開きます。
 3. 横浜のホームからドアへは、すき間をジャンプして乗ります。大船行きを自動運転する場合は編成端の運転台の隣にあるブレイズバーナーを、素手で右クリックします。車両は横浜を発車し、各駅に停車して大船から折り返します。手動運転では運転台を右クリックし、Zで力行、Qで制動、Fで停車中のドアを開閉します。 [マスコンの操作](../docs/mascon.md)
 
-初回の読み込み時にMinecraftが実験的設定の確認を開いた場合は、バックアップを作成して読み込みます。架線は直流1,500 Vです。CEEの列車動作下限は850 Vで検証しました。起動環境が共通の `config/electroenergetics-server.toml` を優先する場合は、このワールド用のインスタンスに同梱のCEE設定を適用します。CFSの公称電圧も同梱の設定で1,500 Vに揃えています。
+初回の読み込み時にMinecraftが実験的設定の確認を開いた場合は、バックアップを作成して読み込みます。架線は直流1,500 Vです。CEEの列車動作下限は850 Vで検証しました。起動環境が共通の `config/electroenergetics-server.toml` を優先する場合は、このワールド用のインスタンスに同梱のCEE設定を適用します。CTCSの公称電圧も同梱の設定で1,500 Vに揃えています。
 
 初期の持ち物はレンチ、設定済みの予備時刻表、エンジニアのゴーグルです。運転はクリエイティブ、ピースフルで始まります。
 
@@ -28,7 +28,7 @@
 
 国土数値情報（鉄道データ、2024年度）と地理院タイルを加工して作成しました。信号と運行についてはJR東日本の技術資料と公表時刻表を参照しました。 [国土数値情報](https://nlftp.mlit.go.jp/ksj/gml/datalist/KsjTmplt-N02-2024.html) [地理院タイル](https://maps.gsi.go.jp/development/ichiran.html) [JR東日本のD-ATC技術資料](https://www.jreast.co.jp/development/tech/pdf_20/Tech-20-38-42.pdf) [JR東日本の時刻表](https://timetables.jreast.co.jp/2611/timetable-v/623d1p.html) [速度の参考資料](https://steamcommunity.com/sharedfiles/filedetails/?id=2969218071)
 
-全駅の駅番号はホームの案内板とLCDで確認でき、漢字・ひらがな・英語はCFSの駅名データに保存されています。
+全駅の駅番号はホームの案内板とLCDで確認でき、漢字・ひらがな・英語は駅名の表記（[駅名の表記](../docs/train-lcd.md#駅名の表記)）として保存されています。
 
 沿線は横浜都心の高架、桜木町のみなとみらい、石川町の中華街入口、山手周辺の切り通しとトンネル、根岸の臨海工業地帯、洋光台・港南台の住宅地を参考に作っています。沿線の建物と河川橋梁の外観・寸法は、ワールドの縮尺に合わせた表現です。 [線路の建設史](https://www.nikkenren.com/tetsudo/history/area/kantou/27/index.html) [横浜市の河川・橋梁資料](https://www.city.yokohama.lg.jp/kurashi/machizukuri-kankyo/doro/kensetsu/kyoryo/shinsaifukkokyoryo.html) [JR東日本のE233系資料](https://www.jreast.co.jp/train/local/e233.html)
 
@@ -36,7 +36,7 @@
 
 ![横浜のホームに停車する横5ブロックの編成](negishi-yokohama.png)
 
-![車内で発車前の横浜と次駅の桜木町を案内するCFS同梱LCD](negishi-interior.png)
+![車内で発車前の横浜と次駅の桜木町を案内するCTCS同梱LCD](negishi-interior.png)
 
 ![桜木町のホームとみなとみらいの景観](negishi-sakuragicho.png)
 

@@ -1,0 +1,77 @@
+{
+ "flag": "-PlcdCheck",
+ "shots": [
+  {
+   "name": "train-lcd-aspect",
+   "output": "docs/train-lcd/images/aspect.png"
+  },
+  {
+   "name": "train-lcd-board-sign",
+   "output": "docs/train-lcd/images/board-sign.png"
+  },
+  {
+   "name": "train-lcd-board-sign-presets",
+   "output": "docs/train-lcd/images/presets.png"
+  },
+  {
+   "name": "train-lcd-designer",
+   "output": "docs/train-lcd/images/designer.png"
+  },
+  {
+   "name": "train-lcd-designer-3d",
+   "output": "docs/train-lcd/images/designer-3d.png"
+  },
+  {
+   "name": "train-lcd-designer-frame",
+   "output": "docs/train-lcd/images/designer-frame.png"
+  },
+  {
+   "name": "train-lcd-designer-mount",
+   "output": "docs/train-lcd/images/designer-mount.png"
+  },
+  {
+   "name": "train-lcd-screens",
+   "output": "docs/train-lcd/images/screens.png"
+  },
+  {
+   "name": "train-lcd-wall",
+   "output": "docs/train-lcd/images/wall.png"
+  },
+  {
+   "name": "train-lcd-train-diesel",
+   "output": "docs/train-lcd/images/train-diesel.png"
+  },
+  {
+   "name": "train-lcd-train-powered",
+   "output": "docs/train-lcd/images/train-powered.png"
+  },
+  {
+   "name": "train-lcd-ponder",
+   "output": "docs/train-lcd/images/ponder.png"
+  },
+  {
+   "name": "train-lcd-board-sign-display",
+   "output": "docs/train-lcd/images/board-sign-display.png"
+  },
+  {
+   "name": "train-lcd-board-sign-stations",
+   "output": "docs/train-lcd/images/board-sign-stations.png"
+  },
+  {
+   "name": "train-lcd-board-sign-services",
+   "output": "docs/train-lcd/images/board-sign-trains.png"
+  },
+  {
+   "name": "train-lcd-board-sign-through",
+   "output": "docs/train-lcd/images/board-sign-through.png"
+  },
+  {
+   "name": "train-lcd-frame-world",
+   "output": "docs/train-lcd/images/frame-world.png"
+  },
+  {
+   "name": "train-lcd-printed-jre",
+   "output": "docs/train-lcd/images/printed-jre.png"
+  }
+ ]
+}

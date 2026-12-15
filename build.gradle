@@ -60,6 +60,13 @@ neoForge {
                 systemProperty "createtraincontrol.${name}", value.isEmpty() ? "true" : value
                 if (quickPlay[name]) programArguments.addAll("--quickPlaySingleplayer", quickPlay[name])
             }
+            // Documentation screenshots through CFS's harness: -PdocShots=<file.json> (docs/screenshots.md).
+            if (providers.gradleProperty("docShots").isPresent()) {
+                systemProperty "createfrontier.docShots", file(providers.gradleProperty("docShots").get()).absolutePath
+                jvmArguments.add("-Xmx4G")
+                programArguments.addAll("--width", "1280", "--height", "720")
+                if (providers.gradleProperty("docShotsDir").isPresent()) gameDirectory = file(providers.gradleProperty("docShotsDir").get())
+            }
             if (asked.contains("koyaShots")) {
                 gameDirectory = file("run-koya-client")
                 jvmArguments.add("-Xmx5G")
@@ -121,6 +128,9 @@ dependencies {
     implementation("net.createplant:create-refinery-n-reactors:${rnrVersion}") { transitive = false }
     implementation(files(rnrAtomicsJar))
     compileOnly(files(rnrApiJar))
+    if (providers.gradleProperty("docShots").isPresent()) {
+        runtimeOnly("mezz.jei:jei-1.21.1-neoforge:19.27.0.343")
+    }
     implementation("maven.modrinth:create-diesel-generators:${cdg_version_id}") { transitive = false }
     createDistribution("maven.modrinth:create:${create_version_id}") { transitive = false }
     compileOnly(files(provider {

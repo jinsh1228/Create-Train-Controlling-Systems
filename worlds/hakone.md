@@ -8,8 +8,8 @@
 
 ## 始め方
 
-1. Java 21、Minecraft 1.21.1、NeoForge 21.1.249、Create 6.0.10と、[CFSの必須依存MOD](https://github.com/Chemi-Create-Team/Create-Frontier-Science/blob/main/dist/README.md)を用意します。
-2. CFS 0.22.1は駅名の表記と速度制限予告を含むソースからビルドします。検証に使ったリビジョンは下の「検証」を参照してください。固定コミットのRnRのソースとRustの `cargo` を用意し、CFSで `./gradlew "-PcreatePlantDir=<RnRのディレクトリ>" jar` を実行します。生成されたCFSのJARを `mods/` に入れます。
+1. Java 21、Minecraft 1.21.1と、NeoForge 21.1.x、Create 6.0.10以降、Create: Frontier Science（CFS）1.0.20以降、CTCS 0.1.42以降と、CTCSの[依存MOD](../README.md#依存mod)を用意します。
+2. 必要なJARは各配布先から入手して `mods/` に入れます。ワールドZIPにJARは含みません。このワールドはCFSに鉄道機能があった0.22.1で作ったもので、CFS時代のID・保存データはCTCSが読み替えます。
 3. ZIPを展開し、`saves/cfs-hakone-railway-0.22.1/level.dat` となるように置きます。シングルプレイで **CFS 箱根登山電車** を開くと箱根湯本のホームから始まります。クリエイティブ・ピースフルです。持ち物にはレンチ、設定済み時刻表、エンジニアのゴーグルが入っています。
 
 初回にMinecraftが実験的設定の確認を表示したら、**バックアップを作成して読み込む**を選びます。
@@ -27,7 +27,7 @@
 | OH53 | 大平台 | おおひらだい | Ohiradai |
 | Deyama（信号場） | 出山信号場 | でやましんごうじょう | Deyama Signal Station |
 
-駅番号はCreateの駅名に含め、漢字・ひらがな・英語はCFSの駅の表記に保存しています。塔ノ沢の2線は同じ駅名と表記を使います。
+駅番号はCreateの駅名に含め、漢字・ひらがな・英語は駅名の表記（CTCSの[駅名の表記](../docs/train-lcd.md#駅名の表記)）に保存しています。塔ノ沢の2線は同じ駅名と表記を使います。
 
 ## スクリーンショット
 
@@ -43,7 +43,7 @@
 
 ## 実際の路線との対応
 
-箱根湯本〜大平台を収録しています。駅順、塔ノ沢の行き違い、早川橋梁と出山信号場の位置関係を参照し、駅間距離・勾配・曲線・地形をMinecraft用に縮めています。信号と25 km/h標識の位置はこのワールド用です。車両は100形風の外観にCFSのIGBT・ATS・車上蓄電池を載せています。ワールド内の架線と車両の公称電圧は直流10,000 Vです。実車は750 Vと1,500 Vに対応しています。 [箱根登山電車の路線案内](https://www.hakonenavi.jp/hakone-tozan/) · [モハ1形](https://www.hakonenavi.jp/hakone-tozan/type_moha1/)
+箱根湯本〜大平台を収録しています。駅順、塔ノ沢の行き違い、早川橋梁と出山信号場の位置関係を参照し、駅間距離・勾配・曲線・地形をMinecraft用に縮めています。信号と25 km/h標識の位置はこのワールド用です。車両は100形風の外観にIGBT・ATS・車上蓄電池を載せています。ワールド内の架線と車両の公称電圧は直流10,000 Vです。実車は750 Vと1,500 Vに対応しています。 [箱根登山電車の路線案内](https://www.hakonenavi.jp/hakone-tozan/) · [モハ1形](https://www.hakonenavi.jp/hakone-tozan/type_moha1/)
 
 早川橋梁は、石造の橋台で床版を受け、連続した上下の桁と斜材で側面を組み、横桁で左右をつないでいます。床版の下面は逆さ階段で縁取りしています。 [早川橋梁の構造と沿革](https://committees.jsce.or.jp/heritage/node/48) · [Minecraftの鉄道トラス橋の作例](https://www.machihatten.me/entry/v7br)
 

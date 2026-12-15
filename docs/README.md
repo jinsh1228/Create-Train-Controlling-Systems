@@ -2,7 +2,7 @@
 
 [導入と依存MOD](../README.md) · [変更履歴](../CHANGELOG.md) · [開発規約](../AGENTS.md) · [デザイン指針](../DESIGN.md)
 
-Create: Train Controlling Systems（CTCS）の操作、製法、設定値を機能別にまとめています。CTCSは [Create: Frontier Science](https://github.com/Chemi-Create-Team/Create-Frontier-Science/blob/main/README.md)（CFS）が必須です。共通制御コンピュータ・液晶ディスプレイボード・パワー半導体・液晶モジュールなど、CTCSの機器の材料や土台はCFSの文書を参照してください。
+Create: Train Controlling Systems（CTCS）の操作、製法、設定値を機能別にまとめています。CTCSは [Create: Frontier Science](https://github.com/Chemi-Create-Team/Create-Frontier-Science/blob/main/README.md)（CFS）1.0.20以降が必須です（Create: Media Systemsは不要です）。共通制御コンピュータ・液晶ディスプレイボード・パワー半導体・液晶モジュールなど、CTCSの機器の材料や土台はCFSの文書を参照してください。
 
 ## 機能別の文書
 
@@ -20,9 +20,9 @@ Create: Train Controlling Systems（CTCS）の操作、製法、設定値を機�
 | 速度制限と停止信号 | [速度制限標識とATS](train-protection.md) |
 | 空気ブレーキの元空気とコンプレッサー | [床下コンプレッサー](train-air-brake.md) |
 | 車内案内・発車標・時刻表の方面と行先 | [列車用LCD](train-lcd.md) · [駅の発車標](train-lcd/departure-boards.md) · [時刻表の設定](train-lcd.md#時刻表での方面と行先) |
+| 接近・発車メロディ、放送、車内放送、検知器 | [放送と検知器](train-announcements.md) |
 | HTML画面の制作と配布 | [画面の開発](train-lcd/development.md) · [描画構成](train-lcd/architecture.md) · [Web API](train-lcd/web-api.md) · [サーバー画面](train-lcd/server-designs.md) |
 | VVVF設定・走行音・試聴・利用条件 | [音響仕様](train-vvvf-synthesis.md) · [走行音・ジョイント音](train-vvvf-synthesis.md#走行音ジョイント音分岐器の通過音) · [試聴](audio/README.md) · [帰属](third-party-vvvf.md) |
-| 架線に黒い面が出る | [描画対策](archive/railway.md#cee-wire-rendering-fix-016) |
 
 
 ## CFSにある関連文書
@@ -43,8 +43,6 @@ Create: Train Controlling Systems（CTCS）の操作、製法、設定値を機�
 - [南海高野線・泉北線（堺東〜河内長野・中百舌鳥〜和泉中央）](../worlds/koya.md)
 - [京浜東北・根岸線（横浜〜大船）](../worlds/negishi.md)
 - [運行管理テスト（物理路線・待避・単線・配線図）](../worlds/dispatch.md)
-
-- [接近・発車メロディ、放送、車内放送、検知器](train-announcements.md)
 
 ## 計画と調査
 

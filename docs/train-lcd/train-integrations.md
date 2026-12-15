@@ -61,14 +61,14 @@ npm run dev
 .\gradlew.bat runClient -PlcdDev
 ```
 
-API追加を起動済みのクライアントへ反映するには再起動が必要です。ブラウザープレビューの `mock.json` には取付側とカテゴリの例を含めています。
+開発接続はクライアントのJava起動引数 `-Dcreatefrontier.lcdDev=true` で有効になります（[開発手順](development.md)）。API追加を起動済みのクライアントへ反映するには再起動が必要です。ブラウザープレビューの `mock.json` には取付側とカテゴリの例を含めています。
 
 ```powershell
-.\gradlew.bat test --tests net.createfrontier.lcd.DisplayMountTest
+.\gradlew.bat test --tests net.createtraincontrol.lcd.DisplayMountTest
 .\gradlew.bat runGameTestServer
 ```
 
-以下はCreate-TrainLCD単体での確認記録です。CFSへ移行した後の確認は[鉄道の記録](../archive/railway.md#train-lcd-migration-016)を参照してください。
+以下はCreate-TrainLCD単体での確認記録です。CTCSへ移行した後の確認は[鉄道の記録](../archive/railway.md#train-lcd-migration-016)を参照してください。
 
 2026-11-05、取付側の4方位・中央・逆走・停止、複数パネルの位置・土台の向き・傾斜、左右の描画キャッシュの分離を自動テストで確認しました。Navigatorを実際に読み込んだ専用サーバーのGameTestでは、4種類のカテゴリを持つスケジュールから現在区間の名前・UUID・色を取得し、区間切り替え、改名、未設定・未追跡時の動作を確認しています。
 

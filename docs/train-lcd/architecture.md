@@ -2,15 +2,15 @@
 
 ## 責務
 
-Java側がブロック、外装、NBT、権限、リソース読み込み、共有テクスチャを管理します。Rust側がHTML解析、BoaでのJavaScript実行、Blitzのレイアウト、Vello CPUによる画像化を担当します。
+CTCSのJava側がブロック、外装、NBT、権限、駅・列車の情報を管理します。リソース読み込みと共有テクスチャ、描画プロセスの起動はCFSの画面基盤（`net.createfrontier.screen`）が担当します。CFSのRust側がHTML解析、BoaでのJavaScript実行、Blitzのレイアウト、Vello CPUによる画像化を担当します。
 
-Blitz単体にはブラウザー相当のJavaScript/DOM統合がないため、公開されている `ps-blitz-script` を使用します。Windowsでビルドできる組み合わせをCargo.lockへ固定しています。画像とフォント（`@font-face`）のプロバイダーは埋め込まれたdata URLだけを受け付け、外部通信やファイル読み込みは行いません。フォントはTrueType・OpenTypeの1ファイル4 MiBまでです。スクリプトローダーも外部リソースを拒否します。依存ソースの局所的な修正は [native/vendor/README.md](https://github.com/Chemi-Create-Team/Create-Frontier-Science/blob/main/native/vendor/README.md) に記録しています。
+Blitz単体にはブラウザー相当のJavaScript/DOM統合がないため、公開されている `ps-blitz-script` を使用します。Windowsでビルドできる組み合わせをCargo.lockへ固定しています。画像とフォント（`@font-face`）のプロバイダーは埋め込まれたdata URLだけを受け付け、外部通信やファイル読み込みは行いません。フォントはTrueType・OpenTypeの1ファイル4 MiBまでです。スクリプトローダーも外部リソースを拒否します。依存ソースの局所的な修正は、CFSの `native/vendor/README.md` に記録しています。
 
 ビットマップとGIF・WebP・APNGのフレーム合成は `image` クレート、SVGは `usvg` と `resvg` を使います。SVGのマスクやフィルターを省略しないよう、BlitzのSVG描画入口にresvgのキャッシュ付きアダプターを接続しています。画像のデコードは画面単位で共有し、アニメーションのフレームが進まない問い合わせでは再描画を省きます。
 
 JNIではなく標準入出力のバイナリ通信を使います。ドキュメントとレンダラーを同じRustスレッドに保持し、変更されたRGBA画像だけをJavaへ返します。JNIのネイティブクラッシュや描画の停止をJVMへ持ち込まずに切り離せます。通常はクライアントあたり1つの描画プロセスです。
 
-液晶ディスプレイボードに接続した加速器の管理画面も同じHTML描画器を利用します。盤面のクリック位置を固定512×256の座標に換算し、設備の操作をサーバーで検証します。通常のDisplay Linkの文字はNoto Sans JPをMinecraftのTrueType描画で表示します。[液晶ディスプレイボード](https://github.com/Chemi-Create-Team/Create-Frontier-Science/blob/main/docs/lcd-display-board.md)
+CFSの液晶ディスプレイボードも同じHTML描画器を利用します。[液晶ディスプレイボード](https://github.com/Chemi-Create-Team/Create-Frontier-Science/blob/main/docs/lcd-display-board.md)
 
 ## キャッシュとスレッド
 

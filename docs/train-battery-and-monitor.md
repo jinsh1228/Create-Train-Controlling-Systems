@@ -6,12 +6,12 @@
 
 | 名前・ID | 寸法・役割 | 組合せ |
 | --- | --- | --- |
-| 床下蓄電池 `create_frontier_science:underfloor_accumulator` | 1×1×1。筐体はY=0～14/16、上部2/16はCopycat天板。電動補助出力の上限は1個あたり500 kW | CEE電動機、VVVF、必要ならパンタグラフ・通電架線と列車へ組立 |
-| 列車情報モニター `create_frontier_science:train_monitor` | 1×1×1内の支持台＋傾斜パネル。4方向へ配置・レンチ回転。表示面は14×10/16 m | 車両へ接着して組立、またはCreate駅の6方向のいずれかへ隣接配置 |
+| 床下蓄電池 `create_train_controlling_systems:underfloor_accumulator` | 1×1×1。筐体はY=0～14/16、上部2/16はCopycat天板。電動補助出力の上限は1個あたり500 kW | CEE電動機、VVVF、必要ならパンタグラフ・通電架線と列車へ組立 |
+| 列車情報モニター `create_train_controlling_systems:train_monitor` | 1×1×1内の支持台＋傾斜パネル。4方向へ配置・レンチ回転。表示面は14×10/16 m | 車両へ接着して組立、またはCreate駅の6方向のいずれかへ隣接配置 |
 
-蓄電池の天板は他のCFS床下機器と同じCreateのCopycat Panel描画を使います。上面から建材を貼り、Create標準の操作で変更・回収できます。Copycats+は追加必須依存にしません。木材・ガラス等の実素材はアセンブル時の重量計算へ反映します。蓄電池自体を電動機として数えず、設計最高速度・加速表の実行中の再計算は増やしません。
+蓄電池の天板は他のCTCS床下機器と同じCreateのCopycat Panel描画を使います。上面から建材を貼り、Create標準の操作で変更・回収できます。Copycats+は追加必須依存にしません。木材・ガラス等の実素材はアセンブル時の重量計算へ反映します。蓄電池自体を電動機として数えず、設計最高速度・加速表の実行中の再計算は増やしません。
 
-この2種の機器に加え、モニターの表示部には[液晶製造](https://github.com/Chemi-Create-Team/Create-Frontier-Science/blob/main/docs/lcd-manufacturing.md)で作るモジュールを使用します。電池セルはCEE既存の蓄電池を材料として再利用します。列車機器の役割を分ける部材であり、1ブロックだけで発電・牽引を完結する装置ではありません。モニターは既存のCreate計器では得られないCFSのライブ速度上限・組立性能・補助電源状態を同時に表示する目的で追加しました。
+この2種の機器に加え、モニターの表示部には[液晶製造](https://github.com/Chemi-Create-Team/Create-Frontier-Science/blob/main/docs/lcd-manufacturing.md)で作るモジュールを使用します。電池セルはCEE既存の蓄電池を材料として再利用します。列車機器の役割を分ける部材であり、1ブロックだけで発電・牽引を完結する装置ではありません。モニターは既存のCreate計器では得られないCTCSのライブ速度上限・組立性能・補助電源状態を同時に表示する目的で追加しました。
 
 ## 製作レシピ
 
@@ -19,10 +19,10 @@
 
 | 出力 | パターン | 入力のIDと数量 |
 | --- | --- | --- |
-| 床下蓄電池×1 | `SSS / CAC / CBC` | S：`create_refinery_n_reactors:stainless_steel_sheet`×3、C：`create:copper_sheet`×4、A：`electroenergetics:accumulator`×1、B：`create_frontier_science:electronic_control_board`×1 |
-| 列車情報モニター×1 | `SGS / EBE / SPS` | S：ステンレス板×4、G：[液晶表示モジュール](https://github.com/Chemi-Create-Team/Create-Frontier-Science/blob/main/docs/lcd-manufacturing.md) `create_frontier_science:lcd_module`×1、E：電子制御基板×2、B：`create_frontier_science:basic_ic`×1、P：`create:precision_mechanism`×1 |
+| 床下蓄電池×1 | `SSS / CAC / CBC` | S：`create_refinery_n_reactors:stainless_steel_sheet`×3、C：`create:copper_sheet`×4、A：`electroenergetics:accumulator`×1、B：`create_train_controlling_systems:electronic_control_board`×1 |
+| 列車情報モニター×1 | `SGS / EBE / SPS` | S：ステンレス板×4、G：[液晶表示モジュール](https://github.com/Chemi-Create-Team/Create-Frontier-Science/blob/main/docs/lcd-manufacturing.md) `create_train_controlling_systems:lcd_module`×1、E：電子制御基板×2、B：`create_train_controlling_systems:basic_ic`×1、P：`create:precision_mechanism`×1 |
 
-モニターは同じレシピIDのガラス板を液晶モジュールへ更新しています。生成元は `tools/trains.py`、実行用は `data/create_frontier_science/recipe/underfloor_accumulator.json` と `train_monitor.json`。
+モニターは同じレシピIDのガラス板を液晶モジュールへ更新しています。生成元は `tools/cfs-generators/trains.py`、実行用は `data/create_train_controlling_systems/recipe/underfloor_accumulator.json` と `train_monitor.json`。
 
 ## 蓄電・放電
 
@@ -42,15 +42,15 @@
 | 残量の減り | `補助出力÷効率÷20÷(1単位あたりJ)` をtickごとに減らす。1単位あたりJは回生と同じ `max(500 kW, 電動定格÷効率)×trainAccumulatorTime÷20` |
 | 充電 | 補助中はCEEの充電負荷（`electricTrainAccelerationPowerConsumption`）を回路に入れず、CEEの時間式の充電も打ち消す。放電と充電を同時にしない |
 | 表示 | モニターの上段・Display Linkの電池運転表示は補助中も「蓄電池牽引」。架線電圧・受電電力は架線の実測のまま |
-| 切替 | サーバー設定 `create_frontier_science-traction` の `batteryAssist`（既定true）。falseなら補助せず、架線の分だけで走る。架線がない・最低電圧以下での電池運転は設定に関係なく従来どおり |
+| 切替 | サーバー設定 `serverconfig/create_frontier_science-server.toml` の `traction.batteryAssist`（既定true）。falseなら補助せず、架線の分だけで走る。架線がない・最低電圧以下での電池運転は設定に関係なく従来どおり |
 
-CEEの時間式の放電は架線が最低運転電圧以下の間だけ行われるため、補助の残量はCFSが補助出力から精算します。CEEの時間式放電と同じ量を二重に引きません。
+CEEの時間式の放電は架線が最低運転電圧以下の間だけ行われるため、補助の残量はCTCSが補助出力から精算します。CEEの時間式放電と同じ量を二重に引きません。
 
 **CEEの時間式の残量をそのまま使います。kWh/Jによる新しい電池容量ではありません。** CEE 1.1.4の既定値は `trainAccumulatorTime=1200`、`trainAccumulatorChargeTime=1200`。20 TPSなら、容量1個分の標準的な充電・走行に各60秒というゲーム用の時間換算です。実際の消費タイミングはCEEの移動・電源判定と設定に従い、停車中の画面のために新しい電力量モデルは加えていません。同じ出力の効率差を、電池のkWh節約として新たに計算したものではありません。
 
-CFSとCEE純正の蓄電池は列車全体の残量を共有します。CFS電池はCreateの0スロットMounted Storageに自分の割合を保存し、CEEがライブ残量を管理します。これはアイテムを入れられるコンテナではなく、GUIも開きません。保存・アンロード・サーバー再起動で所有する残量を保持し、新しい列車へ組み直したときだけ一度取り込みます。同じ列車へ二重に取り込みません。
+CTCSとCEE純正の蓄電池は列車全体の残量を共有します。CTCS電池はCreateの0スロットMounted Storageに自分の割合を保存し、CEEがライブ残量を管理します。これはアイテムを入れられるコンテナではなく、GUIも開きません。保存・アンロード・サーバー再起動で所有する残量を保持し、新しい列車へ組み直したときだけ一度取り込みます。同じ列車へ二重に取り込みません。
 
-解体時には、その時点の `列車残量÷全蓄電池数` を各CFS蓄電池へ戻します。たとえば2個で総残量0.5なら各0.25です。CEE純正電池自体の解体保存方式までは変更していません。CFS電池を破壊したときは `minecraft:custom_data` の `BatteryCharge` をアイテムへ引き継ぎ、再設置時に復元します。0.15.0の制動時の精算は上記回生仕様を参照してください。
+解体時には、その時点の `列車残量÷全蓄電池数` を各CTCS蓄電池へ戻します。たとえば2個で総残量0.5なら各0.25です。CEE純正電池自体の解体保存方式までは変更していません。CTCS電池を破壊したときは `minecraft:custom_data` の `BatteryCharge` をアイテムへ引き継ぎ、再設置時に復元します。0.15.0の制動時の精算は上記回生仕様を参照してください。
 
 ## モニター
 
@@ -86,8 +86,8 @@ Ponderは「床下蓄電池」と「列車情報モニター」の2編。部品�
 <a id="regeneration-必要な組合せと操作"></a>
 ### 必要な組合せと操作
 
-- 従来と同じGTO / IGBT / SiC床下機器、CFS床下電動機またはCEE電動機、必要な車体・運転台を接着してアセンブルします。制御器がないディーゼル単独編成は回生しません。
-- CFS床下蓄電池またはCEE純正の車上蓄電池を搭載し、通常のCEE架線給電で充電します。CFSの新製電池は空です。
+- 従来と同じGTO / IGBT / SiC床下機器、CTCS床下電動機またはCEE電動機、必要な車体・運転台を接着してアセンブルします。制御器がないディーゼル単独編成は回生しません。
+- CTCS床下蓄電池またはCEE純正の車上蓄電池を搭載し、通常のCEE架線給電で充電します。CTCSの新製電池は空です。
 - 制動時にも制御電源が必要です。CEEの有効電圧、車載Creative電源、または残量0.001を超える車上蓄電池のいずれかを要求します。架線なし・電池空から無料で発電を開始しません。車載Creative電源は音を出せますが、蓄電池へ回生しません。
 - 通常のCreateの減速・逆方向入力、時刻表の駅や信号への制動で作動します。専用ボタン・GUI・新しい配線・運転方式への切替は不要です。
 - 列車の処理を別スレッドへ移すMOD（Create Threaded Trains）を併用しても、回生と減速音は途切れません。列車側は制動で失った運動エネルギーを測って積み、サーバーtickの終わりの精算が1回だけ受け取ります。測定と精算のtick番号がずれても、仕事は次の精算へ引き渡されます。
@@ -110,9 +110,9 @@ Createが実際に `approachTargetSpeed` で落とした速度を使い、1サ�
 
 蓄電池は引き続き**CEEの時間式残量**です。kWh容量を持つ別の電池へ置換しません。回収仕事を時間式残量へ換算する係数だけを、`max(500,000 W, 搭載電動定格÷効率) × trainAccumulatorTime÷20` J/残量1単位とします。既定1200tickなら、GTO 300 kWは30 MJ/単位、IGBT 600 kWは約39.13 MJ/単位、SiC 1 MWは約61.22 MJ/単位です。これはCEE既存のゲーム用消費と両立させる保守的な換算で、物理的な電池容量や厳密な電池回路シミュレーションを追加したものではありません。
 
-CEEは架線がないと、走行中の制動にも通常走行と同じ時間式の消費を適用します。CFSはCEEの公開シミュレーション完了イベントの前後で**実際に減った量だけ**を記録し、制御した電気制動のtickではその消費を戻して、補機2 kW/両相当を差し引きます。その上で制限内の回収量を加えます。CEEが計算を終えなかったtickでは、従来の補完牽引消費を制動へ重複適用しません。非同期計算がtick終了後に完了した場合も、公開イベントで実消費・実充電を照合します。通常走行で先に補完消費したあとCEEが消費した場合は、重なった分だけを戻します。CEEの通常走行・架線充電・残量保存の所有者を置き換えません。
+CEEは架線がないと、走行中の制動にも通常走行と同じ時間式の消費を適用します。CTCSはCEEの公開シミュレーション完了イベントの前後で**実際に減った量だけ**を記録し、制御した電気制動のtickではその消費を戻して、補機2 kW/両相当を差し引きます。その上で制限内の回収量を加えます。CEEが計算を終えなかったtickでは、従来の補完牽引消費を制動へ重複適用しません。非同期計算がtick終了後に完了した場合も、公開イベントで実消費・実充電を照合します。通常走行で先に補完消費したあとCEEが消費した場合は、重なった分だけを戻します。CEEの通常走行・架線充電・残量保存の所有者を置き換えません。
 
-惰行、衝突による速度リセット、脱線、停止・チャンク待ち、外部MODによる直接的な速度変更、駅直前の直接位置合わせからは回収しません。前進・後退・反対方向入力の制動は、実際に落ちた速度の大きさで扱います。未処理の回収仕事は保存せず、再読込後に過去の制動を再精算しません。回収済みの残量は既存のCEE保存とCFS Mounted Storageへ反映し、解体・再設置でも保持します。
+惰行、衝突による速度リセット、脱線、停止・チャンク待ち、外部MODによる直接的な速度変更、駅直前の直接位置合わせからは回収しません。前進・後退・反対方向入力の制動は、実際に落ちた速度の大きさで扱います。未処理の回収仕事は保存せず、再読込後に過去の制動を再精算しません。回収済みの残量は既存のCEE保存とCTCS Mounted Storageへ反映し、解体・再設置でも保持します。
 
 <a id="regeneration-表示とponder"></a>
 ### 表示とPonder
