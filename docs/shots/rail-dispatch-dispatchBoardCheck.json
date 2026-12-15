@@ -1,0 +1,61 @@
+{
+ "flag": "-PdispatchBoardCheck",
+ "shots": [
+  {
+   "name": "dispatch-small",
+   "output": "docs/images/rail-dispatch-board-small.png"
+  },
+  {
+   "name": "dispatch-monitor-closed-block",
+   "output": "docs/images/rail-dispatch-closed-block.png"
+  },
+  {
+   "name": "dispatch-monitor-diagram-selected",
+   "output": "docs/images/rail-dispatch-monitor-diagram-selected.png"
+  },
+  {
+   "name": "dispatch-monitor-diagram-minimum",
+   "output": "docs/images/rail-dispatch-monitor-diagram-small.png"
+  },
+  {
+   "name": "dispatch-monitor-diagram",
+   "output": "docs/images/rail-dispatch-monitor-diagram.png"
+  },
+  {
+   "name": "dispatch-monitor-minimum",
+   "output": "docs/images/rail-dispatch-monitor-small.png"
+  },
+  {
+   "name": "dispatch-monitor",
+   "output": "docs/images/rail-dispatch-monitor.png"
+  },
+  {
+   "name": "dispatch-operation-station",
+   "output": "docs/images/rail-dispatch-operation-station.png"
+  },
+  {
+   "name": "dispatch-operation",
+   "output": "docs/images/rail-dispatch-operation.png"
+  },
+  {
+   "name": "dispatch-operation-services",
+   "output": "docs/images/rail-dispatch-services.png"
+  },
+  {
+   "name": "dispatch-ponder-protection",
+   "output": "docs/images/rail-dispatch-ponder-protection.png"
+  },
+  {
+   "name": "dispatch-ponder-services",
+   "output": "docs/images/rail-dispatch-ponder-services.png"
+  },
+  {
+   "name": "dispatch-ponder-single-track",
+   "output": "docs/images/rail-dispatch-ponder-single-track.png"
+  },
+  {
+   "name": "dispatch-ponder",
+   "output": "docs/images/rail-dispatch-ponder.png"
+  }
+ ]
+}

@@ -58,6 +58,8 @@ CDG小型 `diesel_engine` も編成内の共有燃料を使って300 kWとして
 
 全て3×3クラフト、出力1個、全材料消費、加工時間・温度・回転・電力の追加条件はありません。筐体組立はクリーンルーム外で可能ですが、材料となる精密電子部品の製造条件は維持します。
 
+![JEIの「床下ディーゼルエンジン」のレシピ。ステンレス鋼板で囲み、中央にエンジン部品を置く作業台の配合](images/jei-underfloor-diesel-engine-recipe.png)
+
 S＝`create_refinery_n_reactors:stainless_steel_sheet`、C＝`create:copper_sheet`。他の記号は各行の材料に対応します。
 
 | 製品 | 入力 | パターン |

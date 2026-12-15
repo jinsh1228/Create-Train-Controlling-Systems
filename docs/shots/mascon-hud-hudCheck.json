@@ -1,0 +1,8 @@
+{
+ "flag": "-PhudCheck",
+ "shots": [
+  {"name": "mascon-hud-brake", "output": "docs/images/mascon-hud.png"},
+  {"name": "mascon-hud-power", "output": "docs/images/mascon-hud-night.png", "crop": [0, 600, 960, 480]},
+  {"name": "mascon-hud-small", "output": "docs/images/mascon-hud-ahead.png"}
+ ]
+}

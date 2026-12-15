@@ -19,6 +19,8 @@
 
 いずれも作業台、出力1個、処理時間・温度・回転・電力の条件なし。完成済み部材からの機器組立なのでクリーンルーム外で作れます。材料となる半導体の精密加工は従来のクリーンルーム制約を維持します。全入力を消費し、再利用部品はありません。
 
+![JEIの「列車モニター」のレシピ。ステンレス鋼板・液晶モジュール・基本ICなどを使う作業台の配合](images/jei-train-monitor-recipe.png)
+
 | 出力 | パターン | 入力のIDと数量 |
 | --- | --- | --- |
 | 床下蓄電池×1 | `SSS / CAC / CBC` | S：`create_refinery_n_reactors:stainless_steel_sheet`×3、C：`create:copper_sheet`×4、A：`electroenergetics:accumulator`×1、B：`create_train_controlling_systems:electronic_control_board`×1 |

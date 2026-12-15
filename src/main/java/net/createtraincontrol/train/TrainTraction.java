@@ -107,7 +107,8 @@ public final class TrainTraction {
     private TrainTraction() { }
 
     public static boolean enabled() {
-        return TractionConfig.ENABLED.get() && !ModList.get().isLoaded("create_train_physics");
+        // The client ticks before the config is loaded (title screen, joining); use the default then.
+        return (!TractionConfig.SPEC.isLoaded() || TractionConfig.ENABLED.get()) && !ModList.get().isLoaded("create_train_physics");
     }
 
     public static State state(Train train) {

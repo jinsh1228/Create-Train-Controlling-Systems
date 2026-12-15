@@ -1,0 +1,6 @@
+{
+ "flag": "-PstationNamesCheck",
+ "shots": [
+  {"name": "station-names", "output": "docs/train-lcd/images/station-names.png"}
+ ]
+}
