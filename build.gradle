@@ -26,7 +26,7 @@ def quickPlay = [dispatchTestWorldShot: "ctcs-dispatch-test-shot", lcdUiCheck: "
     koyaShots: "ctcs-koya"]
 def serverChecks = [koyaWorld: [], dispatchProving: []]
 def passThrough = ["lcdCheck.screen", "handlePack", "koyaDesign", "koyaTest.parked", "koyaTest.maxTicks", "dispatchProving.rate",
-    "dispatchTestWorld.rate", "koyaShots.distance", "koyaShots.wait", "koyaTest.laps", "koyaTest.rate", "koyaReport"]
+    "dispatchTestWorld.rate", "koyaShots.distance", "lcdUiCheck.presets", "lcdUiCheck.survival", "koyaShots.wait", "koyaTest.laps", "koyaTest.rate", "koyaReport"]
 
 neoForge {
     version = providers.gradleProperty("neoVersion").getOrElse(neo_version)

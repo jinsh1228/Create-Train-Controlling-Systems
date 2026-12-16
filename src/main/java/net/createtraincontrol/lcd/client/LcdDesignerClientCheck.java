@@ -1,5 +1,6 @@
 package net.createtraincontrol.lcd.client;
 
+import net.minecraft.network.chat.Component;
 import net.createtraincontrol.CreateTrainControl;
 import net.createtraincontrol.registry.CTBlocks;
 
@@ -34,6 +35,10 @@ public final class LcdDesignerClientCheck {
     private static final BlockPos POS = new BlockPos(172, -59, -8);
     private static boolean placed, opened, pending, catalogSeen;
     private static long submitted;
+    private static final boolean PRESETS = Boolean.getBoolean("createtraincontrol.lcdUiCheck.presets");
+    private static final java.util.ArrayDeque<String> PRESET_QUEUE = new java.util.ArrayDeque<>();
+    private static List<DisplayPanel> presetExpected;
+    private static long presetSent;
 
     private LcdDesignerClientCheck() { }
 
@@ -58,6 +63,12 @@ public final class LcdDesignerClientCheck {
         lcd.setConsumedItem(new ItemStack(Blocks.COPPER_BLOCK));
         var player = level.players().getFirst();
         player.setGameMode(GameType.CREATIVE);
+        if (Boolean.getBoolean("createtraincontrol.lcdUiCheck.survival")) {
+            // Presets as an ordinary player: survival, no operator rights, a stack of LCD displays.
+            player.setGameMode(GameType.SURVIVAL);
+            event.getServer().getPlayerList().deop(player.getGameProfile());
+            player.getInventory().add(new ItemStack(net.createtraincontrol.registry.CTItems.TRAIN_LCD_SCREEN.get(), 16));
+        }
         player.setItemInHand(InteractionHand.MAIN_HAND, ItemStack.EMPTY);
         player.connection.teleport(172.5, -59, -13, 0, 6);
         placed = true;
@@ -100,6 +111,10 @@ public final class LcdDesignerClientCheck {
 
     public static void tick(ClientTickEvent.Post event) {
         var mc = Minecraft.getInstance();
+        if (PRESETS && mc.screen instanceof net.minecraft.client.gui.screens.BackupConfirmScreen confirm) {
+            pressPreset(confirm, Component.translatable("selectWorld.backupJoinSkipButton").getString());
+            return;
+        }
         if (mc.level == null || mc.player == null || !(mc.level.getBlockEntity(POS) instanceof LcdBlockEntity lcd)) {
             return;
         }
@@ -108,6 +123,7 @@ public final class LcdDesignerClientCheck {
             opened = true;
             LogUtils.getLogger().info("LCD UI READY: F4 apply/cancel check, F5 3D, F6 editor, F7 catalog, F8 station, F9 presets, F10 server designs, F12 route settings");
         }
+        if (PRESETS && opened && !pending) presets(mc, lcd);
         if (!catalogSeen && StationDataClient.catalog() != null) {
             catalogSeen = true;
             LogUtils.getLogger().info("LCD UI STATION CATALOG RECEIVED: {} choices", StationDataClient.catalog().options().size());
@@ -159,5 +175,83 @@ public final class LcdDesignerClientCheck {
             case GLFW.GLFW_KEY_F12 -> mc.setScreen(new RouteSettingsScreen(editor()));
             default -> { }
         }
+    }
+
+    /** -PlcdUiCheck -PlcdUiCheck.presets: loads every built-in and a saved preset through the preset screen's buttons and applies it. */
+    private static void presets(Minecraft mc, LcdBlockEntity lcd) {
+        if (presetExpected != null) {
+            if (mc.screen != null && mc.level.getGameTime() - presetSent < 300) return;
+            if (!lcd.panels().equals(presetExpected)) {
+                throw new IllegalStateException("Preset was not applied: screen=" + mc.screen + " status=" + status(mc.screen) + " live=" + lcd.panels() + " expected=" + presetExpected);
+            }
+            LogUtils.getLogger().info("LCD PRESET LOADED: {}", PRESET_QUEUE.poll());
+            presetExpected = null;
+            if (PRESET_QUEUE.isEmpty()) {
+                LogUtils.getLogger().info("LCD PRESETS VERIFIED");
+                mc.stop();
+            }
+            return;
+        }
+        if (mc.screen != null && !(mc.screen instanceof LcdScreen)) return;
+        var storage = new LcdPresets(mc.gameDirectory.toPath());
+        if (PRESET_QUEUE.isEmpty()) {
+            LcdPresets.builtIns().forEach(preset -> PRESET_QUEUE.add(preset.name()));
+            try {
+                storage.delete("qa saved");
+                storage.save(new LcdPresets.Preset("qa saved", 3, 2, List.of(new DisplayPanel(DisplayPanel.DEFAULT_CONTENT, 4, 6, 20, 9, 0, 0, 0))));
+            } catch (java.io.IOException exception) {
+                throw new IllegalStateException(exception);
+            }
+            PRESET_QUEUE.add("saved:qa saved");
+        }
+        String name = PRESET_QUEUE.peek();
+        boolean saved = name.startsWith("saved:");
+        var editor = editor();
+        var screen = new LcdPresetScreen(editor, storage);
+        mc.setScreen(screen);
+        if (saved) pressPreset(screen, Component.translatable("create_train_controlling_systems.lcd.preset.saved_tab").getString());
+        String label = saved ? name.substring(6) : Component.translatable("create_train_controlling_systems.lcd.preset.builtin." + name).getString();
+        for (int page = 0; page < 8 && screen.children().stream().noneMatch(widget -> widget instanceof Button button && button.visible
+                && button.getMessage().getString().replace("> ", "").equals(label)); page++) pressPreset(screen, ">");
+        pressPreset(screen, label);
+        pressPreset(screen, Component.translatable("create_train_controlling_systems.lcd.preset.load").getString());
+        if (!(mc.screen instanceof LcdScreen loaded)) throw new IllegalStateException("Preset " + name + " status=" + status(mc.screen));
+        presetExpected = List.copyOf(loaded.panels());
+        LogUtils.getLogger().info("LCD PRESET STATE {}: error={} failure={} panels={}", name, field(loaded, "error"), field(loaded, "applyFailure"), presetExpected);
+        for (var panel : presetExpected) {
+            String error = net.createfrontier.screen.client.ScreenClient.SCREENS.error(panel.content(), StationDataClient.context(panel.content()),
+                    panel.width(), panel.height());
+            if (error != null) LogUtils.getLogger().error("LCD PRESET PREVIEW ERROR {} {}: {}", name, panel.content(), error);
+        }
+        presetSent = mc.level.getGameTime();
+        press(loaded, "gui.done");
+    }
+
+    private static String field(Object screen, String name) {
+        try {
+            var f = screen.getClass().getDeclaredField(name);
+            f.setAccessible(true);
+            var value = f.get(screen);
+            return value instanceof Component c ? c.getString() : String.valueOf(value);
+        } catch (ReflectiveOperationException exception) {
+            return "?";
+        }
+    }
+
+    private static String status(Object screen) {
+        if (screen == null) return null;
+        String failure = field(screen, "applyFailure");
+        return failure.equals("?") ? field(screen, "status") : failure;
+    }
+
+    private static void pressPreset(net.minecraft.client.gui.screens.Screen screen, String text) {
+        for (var widget : screen.children()) {
+            if (widget instanceof Button button && button.visible && button.getMessage().getString().replace("> ", "").equals(text)) {
+                if (!button.active) throw new IllegalStateException("Preset button is disabled: " + text);
+                button.onPress();
+                return;
+            }
+        }
+        throw new IllegalStateException("Missing preset button: " + text);
     }
 }
