@@ -16,7 +16,7 @@ class ScriptTest {
     private static final String CHIME = "1".repeat(64);
     private static final String LINE = "2".repeat(64);
     private static final String RAPID = "3".repeat(64);
-    private static final Var.Values VALUES = new Var.Values("1番線", "快速", "東京", "中央線", "新宿");
+    private static final Var.Values VALUES = new Var.Values("1番線", "快速", "東京", "中央線", "新宿", "右側");
 
     private static Map<String, Float> seconds() {
         return Map.of(CHIME, 2f, LINE, 1.5f, RAPID, 0.5f);
@@ -50,7 +50,7 @@ class ScriptTest {
         Map<String, String> dictionary = Script.index(List.of(new Word(Var.DESTINATION, " Tokyo ", LINE)));
         Script.Resolved script = resolve(List.of(Part.word(Var.DESTINATION)), VALUES.withPlatform("1"), dictionary, new ArrayList<>());
         assertEquals(List.of(AudioClipIds.of("東京")), script.parts());
-        Var.Values english = new Var.Values("", "", "tokyo", "", "");
+        Var.Values english = new Var.Values("", "", "tokyo", "", "", "");
         assertEquals(List.of(LINE), resolve(List.of(Part.word(Var.DESTINATION)), english, dictionary, new ArrayList<>()).parts());
     }
 

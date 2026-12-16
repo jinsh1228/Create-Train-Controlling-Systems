@@ -16,15 +16,19 @@ import net.minecraft.util.Mth;
 /**
  * One broadcast: when it plays ({@link Kind}, for the trains of a station, line and category: patterns, {@link Glob}) and
  * what it plays, the {@link Part}s one after the other (chimes, recorded or spoken sentences, melodies).
- * {@code value} is the seconds before arrival for an approach, and the trigger's number for an in-train announcement.
+ * {@code value} is the seconds before arrival for an approach, the seconds between plays for an idle broadcast, and the
+ * trigger's number for an in-train announcement. {@code synth} rules are written as lines of text to speech (one
+ * {@link Part.Type#TEXT} part a line, on the console's speech tab); the others are put together from parts.
  */
 public record BroadcastRule(UUID id, Kind kind, String station, String line, String category, List<Part> parts,
-                            int volume, int range, Trigger trigger, int value) {
+                            int volume, int range, Trigger trigger, int value, boolean synth) {
     public static final int MAX_RULES = 128;
     public static final int MAX_PARTS = 32;
     public static final int MAX_PATTERN = 64;
     public static final int MAX_RANGE = 128;
     public static final int MAX_VALUE = 3600;
+    /** The shortest time between two plays of an idle broadcast at a station, seconds. */
+    public static final int MIN_IDLE_SECONDS = 10;
 
     /** When a rule plays. */
     public enum Kind {
@@ -35,7 +39,9 @@ public record BroadcastRule(UUID id, Kind kind, String station, String line, Str
         /** From the platform's speakers as a train starts to leave: the doors stay open until it has ended. */
         DEPARTURE(true),
         /** From the train speakers of the train, to those aboard. */
-        INTERIOR(false);
+        INTERIOR(false),
+        /** From the platform's speakers every {@code value} seconds while no train is at or coming into the station. */
+        IDLE(true);
 
         /** Whether it plays from the platform speakers of the station. */
         public final boolean platform;
@@ -104,8 +110,33 @@ public record BroadcastRule(UUID id, Kind kind, String station, String line, Str
     }
 
     public static BroadcastRule create(Kind kind) {
+        return create(kind, false);
+    }
+
+    public static BroadcastRule create(Kind kind, boolean synth) {
         return new BroadcastRule(UUID.randomUUID(), kind, "", "", "", List.of(), 100, kind.platform ? 48 : 32,
-            kind.approach() ? Trigger.BEFORE_ARRIVAL : Trigger.ARRIVAL, kind.approach() ? 20 : 0).clean();
+            kind.approach() ? Trigger.BEFORE_ARRIVAL : Trigger.ARRIVAL, defaultValue(kind), synth).clean();
+    }
+
+    /** The value a rule starts with on becoming {@code kind}: 20 s before arrival, 180 s between idle plays. */
+    public static int defaultValue(Kind kind) {
+        return kind.approach() ? 20 : kind == Kind.IDLE ? 180 : 0;
+    }
+
+    /** The lines of a text to speech rule, one a part. */
+    public List<String> lines() {
+        return parts.stream().filter(part -> part.type() == Part.Type.TEXT).map(Part::text).toList();
+    }
+
+    /** This rule saying {@code script}: a text part for each line that is not blank (at most {@link #MAX_PARTS}). */
+    public BroadcastRule withScript(String script) {
+        List<Part> lines = new ArrayList<>();
+        for (String line : script.split("\\R")) {
+            if (!line.isBlank() && lines.size() < MAX_PARTS) {
+                lines.add(Part.text(line));
+            }
+        }
+        return new BroadcastRule(id, kind, station, line, category, lines, volume, range, trigger, value, synth).clean();
     }
 
     /** This rule with every field brought into range, so nothing a client sent can break the server. */
@@ -117,7 +148,7 @@ public record BroadcastRule(UUID id, Kind kind, String station, String line, Str
         return new BroadcastRule(id == null ? UUID.randomUUID() : id, kind == null ? Kind.INTERIOR : kind,
             cut(station), cut(line), cut(category), List.copyOf(clean),
             Mth.clamp(volume, 0, 100), Mth.clamp(range, 4, MAX_RANGE), trigger == null ? Trigger.ARRIVAL : trigger,
-            Mth.clamp(value, 0, MAX_VALUE));
+            Mth.clamp(value, kind == Kind.IDLE ? MIN_IDLE_SECONDS : 0, MAX_VALUE), synth);
     }
 
     private static String cut(String text) {
@@ -152,6 +183,7 @@ public record BroadcastRule(UUID id, Kind kind, String station, String line, Str
         tag.putInt("Range", range);
         tag.putString("Trigger", trigger.name().toLowerCase(Locale.ROOT));
         tag.putInt("Value", value);
+        tag.putBoolean("Synth", synth);
         return tag;
     }
 
@@ -186,7 +218,7 @@ public record BroadcastRule(UUID id, Kind kind, String station, String line, Str
         return new BroadcastRule(tag.hasUUID("Id") ? tag.getUUID("Id") : UUID.randomUUID(), kind, tag.getString("Station"),
             tag.getString("Line"), tag.getString("Category"), parts,
             tag.contains("Volume") ? tag.getInt("Volume") : 100, tag.contains("Range") ? tag.getInt("Range") : 32, trigger,
-            tag.getInt("Value")).clean();
+            tag.getInt("Value"), tag.getBoolean("Synth")).clean();
     }
 
     private static final StreamCodec<ByteBuf, List<Part>> PARTS = Part.CODEC.apply(net.minecraft.network.codec.ByteBufCodecs.list(MAX_PARTS));
@@ -197,7 +229,7 @@ public record BroadcastRule(UUID id, Kind kind, String station, String line, Str
             FriendlyByteBuf buf = new FriendlyByteBuf(in);
             return new BroadcastRule(buf.readUUID(), Kind.byId(buf.readVarInt()), buf.readUtf(MAX_PATTERN * 4),
                 buf.readUtf(MAX_PATTERN * 4), buf.readUtf(MAX_PATTERN * 4), PARTS.decode(in), buf.readVarInt(), buf.readVarInt(),
-                Trigger.byId(buf.readVarInt()), buf.readVarInt()).clean();
+                Trigger.byId(buf.readVarInt()), buf.readVarInt(), buf.readBoolean()).clean();
         }
 
         @Override
@@ -213,6 +245,7 @@ public record BroadcastRule(UUID id, Kind kind, String station, String line, Str
             buf.writeVarInt(rule.range());
             buf.writeVarInt(rule.trigger().ordinal());
             buf.writeVarInt(rule.value());
+            buf.writeBoolean(rule.synth());
         }
     };
 }

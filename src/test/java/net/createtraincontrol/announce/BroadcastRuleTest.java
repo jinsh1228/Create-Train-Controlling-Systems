@@ -30,15 +30,15 @@ class BroadcastRuleTest {
         String hash = "a".repeat(64);
         BroadcastRule rule = new BroadcastRule(UUID.randomUUID(), Kind.INTERIOR, "S*", "Line 1", "Express",
             List.of(Part.file(hash), Part.word(Var.DESTINATION), Part.text("次は{station}です"), Part.pause(400)), 70, 60,
-            Trigger.PROGRESS, 50).clean();
+            Trigger.PROGRESS, 50, true).clean();
         assertEquals(rule, BroadcastRule.load(rule.save()));
         assertEquals("", new BroadcastRule(UUID.randomUUID(), Kind.INTERIOR, "", "", "", List.of(Part.file("../etc/passwd")), 100, 10,
-            Trigger.ARRIVAL, 0).clean().parts().get(0).audio());
+            Trigger.ARRIVAL, 0, false).clean().parts().get(0).audio());
     }
 
     @Test
     void cleanBringsEveryFieldIntoRange() {
-        BroadcastRule rule = new BroadcastRule(null, null, "x".repeat(500), "a\nb", null, null, 900, 5000, null, -3).clean();
+        BroadcastRule rule = new BroadcastRule(null, null, "x".repeat(500), "a\nb", null, null, 900, 5000, null, -3, false).clean();
         assertEquals(BroadcastRule.MAX_PATTERN, rule.station().length());
         assertEquals("ab", rule.line());
         assertEquals(100, rule.volume());
@@ -65,7 +65,7 @@ class BroadcastRuleTest {
     @Test
     void ruleMatchesTrainAndStationByPattern() {
         BroadcastRule rule = new BroadcastRule(UUID.randomUUID(), Kind.APPROACH, "Central*", "Blue", "", List.of(), 100, 48,
-            Trigger.BEFORE_ARRIVAL, 20);
+            Trigger.BEFORE_ARRIVAL, 20, false);
         assertTrue(rule.forTrain("Blue", "Local"));
         assertFalse(rule.forTrain("Red", "Local"));
         assertTrue(rule.forStation("Central Station"));
@@ -84,7 +84,7 @@ class BroadcastRuleTest {
     @Test
     void partsSurviveTheWire() {
         BroadcastRule rule = new BroadcastRule(UUID.randomUUID(), Kind.DEPARTURE, "", "", "", List.of(Part.word(Var.CATEGORY),
-            Part.text("x"), Part.pause(250), Part.file("b".repeat(64))), 80, 40, Trigger.ARRIVAL, 0).clean();
+            Part.text("x"), Part.pause(250), Part.file("b".repeat(64))), 80, 40, Trigger.ARRIVAL, 0, true).clean();
         var buf = io.netty.buffer.Unpooled.buffer();
         BroadcastRule.CODEC.encode(buf, rule);
         assertEquals(rule, BroadcastRule.CODEC.decode(buf));
@@ -115,5 +115,30 @@ class BroadcastRuleTest {
         List<BroadcastRule> rules = BroadcastRules.loadRules(list);
         assertEquals(1, rules.size());
         assertEquals(List.of(Part.file("b".repeat(64)), Part.file("a".repeat(64))), rules.get(0).parts());
+    }
+
+    @Test
+    void speechScriptIsOneTextPartALineAndIdleKeepsAMinimumInterval() {
+        BroadcastRule rule = BroadcastRule.create(Kind.IDLE, true).withScript("ご案内いたします。\n\n  {駅}駅です。 \r\n" + "x".repeat(300));
+        assertEquals(List.of("ご案内いたします。", "{駅}駅です。", "x".repeat(Part.MAX_TEXT)), rule.lines());
+        assertTrue(rule.synth());
+        assertEquals(180, rule.value());
+        assertEquals(BroadcastRule.MIN_IDLE_SECONDS, new BroadcastRule(rule.id(), Kind.IDLE, "", "", "", rule.parts(), 100, 48,
+            Trigger.ARRIVAL, 1, true).clean().value());
+        assertEquals(rule, BroadcastRule.load(rule.save()));
+    }
+
+    @Test
+    void doorsOpenOnTheSideTheStationSetsForTheWayTrainsStop() {
+        var east = net.minecraft.core.Direction.EAST;
+        var doors = com.simibubi.create.content.decoration.slidingDoor.DoorControl.class;
+        assertEquals("左側", TrainBroadcasts.doorSide(east, Enum.valueOf(doors, "NORTH")));
+        assertEquals("右側", TrainBroadcasts.doorSide(east, Enum.valueOf(doors, "SOUTH")));
+        assertEquals("両側", TrainBroadcasts.doorSide(east, Enum.valueOf(doors, "ALL")));
+        assertEquals("", TrainBroadcasts.doorSide(east, Enum.valueOf(doors, "NONE")));
+        assertEquals("", TrainBroadcasts.doorSide(east, Enum.valueOf(doors, "EAST")));
+        assertEquals("右側", TrainBroadcasts.doorSide(net.minecraft.core.Direction.NORTH, Enum.valueOf(doors, "EAST")));
+        assertEquals("お出口は右側です", new Var.Values("", "", "", "", "", "右側").fill("お出口は{ドア}です"));
+        assertTrue(new Var.Values("", "", "", "", "", "").lacks("お出口は{doors}です"));
     }
 }

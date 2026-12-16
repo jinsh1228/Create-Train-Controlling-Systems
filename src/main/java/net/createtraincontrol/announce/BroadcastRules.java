@@ -95,7 +95,7 @@ public final class BroadcastRules extends SavedData {
             List<Part> parts = new ArrayList<>(melodies.getOrDefault(key, List.of()));
             parts.addAll(others.getOrDefault(key, List.of()));
             rules.add(new BroadcastRule(rule.id(), rule.kind(), rule.station(), rule.line(), rule.category(), parts, rule.volume(),
-                rule.range(), rule.trigger(), rule.value()).clean());
+                rule.range(), rule.trigger(), rule.value(), rule.synth()).clean());
         });
         return rules;
     }

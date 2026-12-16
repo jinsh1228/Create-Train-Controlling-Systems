@@ -24,11 +24,14 @@ import com.simibubi.create.content.trains.entity.CarriageContraptionEntity;
 import com.simibubi.create.content.trains.entity.Train;
 import com.simibubi.create.content.trains.graph.EdgePointType;
 import com.simibubi.create.content.trains.station.GlobalStation;
+import com.simibubi.create.content.trains.station.StationBlockEntity;
+import com.simibubi.create.content.decoration.slidingDoor.DoorControl;
 
 import net.createtraincontrol.lcd.compat.RailwaysNavigator;
 import net.createtraincontrol.train.TrainTraction;
 import net.createtraincontrol.registry.CTAnnounce;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
@@ -70,6 +73,13 @@ public final class TrainBroadcasts {
     private static final ConcurrentLinkedQueue<Departure> DEPARTURES = new ConcurrentLinkedQueue<>();
     private static final List<Later> LATER = new ArrayList<>();
     private static final Map<UUID, List<BlockPos>> SPEAKERS = new HashMap<>();
+    /** The side the doors opened at each station the last time it was loaded. */
+    private static final Map<UUID, String> DOORS = new ConcurrentHashMap<>();
+    /** When each idle broadcast last played (or its interval restarted) at each station: rule id / station id. */
+    private static final Map<String, Long> IDLE_PLAYED = new HashMap<>();
+    /** An idle broadcast keeps quiet while a train is due at the station within this many seconds. */
+    private static final int IDLE_QUIET_SECONDS = 60;
+    private static final int PREPARE_IDLE_TICKS = 200;
     private static long speakersBuilt = Long.MIN_VALUE / 2;
 
     private TrainBroadcasts() { }
@@ -135,8 +145,95 @@ public final class TrainBroadcasts {
         return Script.resolve(rule.parts(), values, dictionary, TrainBroadcasts::secondsOf, speech(server));
     }
 
-    private static Var.Values values(String[] labels, String station, String platform) {
-        return new Var.Values(platform, labels[1], labels[2], labels[0], station);
+    private static Var.Values values(MinecraftServer server, String[] labels, GlobalStation station, String platform) {
+        return new Var.Values(platform, labels[1], labels[2], labels[0], station == null ? "" : station.name, doors(server, station));
+    }
+
+    /**
+     * The side the doors open at {@code station} for those aboard: from the station's door setting (Create's door control)
+     * and the way trains stop there, which is against the station's assembly direction. Read while the station is loaded and
+     * remembered for when it is not; empty when unknown or the doors stay shut.
+     */
+    static String doors(MinecraftServer server, GlobalStation station) {
+        if (station == null) {
+            return "";
+        }
+        ServerLevel level = station.getBlockEntityDimension() == null ? null : server.getLevel(station.getBlockEntityDimension());
+        BlockPos pos = station.getBlockEntityPos();
+        if (level != null && pos != null && level.isLoaded(pos) && level.getBlockEntity(pos) instanceof StationBlockEntity entity
+            && entity.doorControls != null) {
+            Direction assembly = entity.getAssemblyDirection();
+            String side = doorSide(assembly == null ? null : assembly.getOpposite(), entity.doorControls.mode);
+            DOORS.put(station.id, side);
+            return side;
+        }
+        return DOORS.getOrDefault(station.id, "");
+    }
+
+    /** 右側, 左側 or 両側 for a train going {@code travel} with the doors {@code mode} opens; empty for none or unknown. */
+    static String doorSide(Direction travel, DoorControl mode) {
+        if (mode == null || mode == DoorControl.NONE) {
+            return "";
+        }
+        if (mode == DoorControl.ALL) {
+            return "両側";
+        }
+        if (travel == null || travel.getAxis().isVertical()) {
+            return "";
+        }
+        Direction left = travel.getCounterClockWise();
+        return mode.matches(left) ? "左側" : mode.matches(left.getOpposite()) ? "右側" : "";
+    }
+
+    /**
+     * Idle broadcasts: each plays at the platform speakers of its stations every {@code value} seconds while no train is
+     * at the station or due there within {@link #IDLE_QUIET_SECONDS} (or the longest approach broadcast's lead). The
+     * interval starts again whenever a train comes, so they never talk over a train's broadcasts.
+     */
+    private static void idle(MinecraftServer server, long now, List<Train> trains) {
+        List<BroadcastRule> rules = BroadcastRules.snapshot().stream()
+            .filter(rule -> rule.kind() == BroadcastRule.Kind.IDLE && !rule.parts().isEmpty()).toList();
+        if (rules.isEmpty()) {
+            IDLE_PLAYED.clear();
+            return;
+        }
+        double quiet = IDLE_QUIET_SECONDS;
+        for (BroadcastRule rule : BroadcastRules.snapshot()) {
+            if (rule.kind().approach()) {
+                quiet = Math.max(quiet, rule.value());
+            }
+        }
+        Set<UUID> busy = new HashSet<>();
+        for (Train train : trains) {
+            if (train.getCurrentStation() != null) {
+                busy.add(train.getCurrentStation().id);
+            }
+            GlobalStation destination = train.navigation.destination;
+            double speed = Math.abs(train.speed);
+            if (destination != null && speed > 0.01 && train.navigation.distanceToDestination / speed / 20 <= quiet) {
+                busy.add(destination.id);
+            }
+        }
+        for (var graph : Create.RAILWAYS.trackNetworks.values()) {
+            for (GlobalStation station : graph.getPoints(EdgePointType.STATION)) {
+                for (BroadcastRule rule : rules) {
+                    if (!rule.forStation(station.name)) {
+                        continue;
+                    }
+                    String key = rule.id() + "/" + station.id;
+                    Long last = IDLE_PLAYED.get(key);
+                    if (last == null || busy.contains(station.id) || now < last) {
+                        IDLE_PLAYED.put(key, now);
+                    } else if (now - last >= rule.value() * 20L) {
+                        IDLE_PLAYED.put(key, now);
+                        playPlatform(server, station, NO_LABELS, rule);
+                    } else if (now - last >= rule.value() * 20L - PREPARE_IDLE_TICKS && now - last < rule.value() * 20L - PREPARE_IDLE_TICKS + SAMPLE_TICKS) {
+                        // asks for the text to speech a little before, so it is ready when the broadcast plays
+                        playOrMeasure(server, station, NO_LABELS, rule, false);
+                    }
+                }
+            }
+        }
     }
 
     private static boolean matches(BroadcastRule rule, String[] labels, GlobalStation station) {
@@ -200,6 +297,11 @@ public final class TrainBroadcasts {
             } catch (RuntimeException e) {
                 com.mojang.logging.LogUtils.getLogger().warn("Could not look at train {} for broadcasts", train.id, e);
             }
+        }
+        try {
+            idle(server, now, trains);
+        } catch (RuntimeException e) {
+            com.mojang.logging.LogUtils.getLogger().warn("Could not play the idle broadcasts", e);
         }
         if (now % 400 == 0) {
             Set<UUID> ids = new HashSet<>();
@@ -306,11 +408,11 @@ public final class TrainBroadcasts {
         GlobalStation next = heading != null ? heading : here;
         if (next != null) {
             for (BroadcastRule rule : BroadcastRules.snapshot()) {
-                if (!rule.kind().departure() && matches(rule, labels, next)) {
+                if (!rule.kind().departure() && rule.kind() != BroadcastRule.Kind.IDLE && matches(rule, labels, next)) {
                     if (rule.kind().platform) {
                         playOrMeasure(server, next, labels, rule, false);
                     } else {
-                        resolve(server, rule, values(labels, next.name, ""));
+                        resolve(server, rule, values(server, labels, next, ""));
                     }
                 }
             }
@@ -343,7 +445,7 @@ public final class TrainBroadcasts {
         double longest = 0;
         Map<String, Script.Resolved> byLabel = new HashMap<>();
         for (Mouth mouth : mouths(server, station)) {
-            Script.Resolved script = byLabel.computeIfAbsent(mouth.label(), label -> resolve(server, rule, values(labels, station.name, label)));
+            Script.Resolved script = byLabel.computeIfAbsent(mouth.label(), label -> resolve(server, rule, values(server, labels, station, label)));
             if (script.isEmpty()) {
                 continue;
             }
@@ -410,7 +512,7 @@ public final class TrainBroadcasts {
 
     /** Plays {@code rule} to those aboard {@code train}, from the train speakers of the carriage each is on. */
     private static void playInterior(MinecraftServer server, Train train, String[] labels, GlobalStation target, BroadcastRule rule) {
-        Script.Resolved script = resolve(server, rule, values(labels, target == null ? "" : target.name, ""));
+        Script.Resolved script = resolve(server, rule, values(server, labels, target, ""));
         if (script.isEmpty()) {
             return;
         }

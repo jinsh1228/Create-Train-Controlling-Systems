@@ -1,0 +1,104 @@
+{
+ "guiScale": 2,
+ "setup": [
+  "clear @p",
+  "give @p create_train_controlling_systems:broadcast_console"
+ ],
+ "shots": [
+  {
+   "name": "broadcast-synth",
+   "slot": 0,
+   "camera": [
+    0.5,
+    -59,
+    0.5,
+    0,
+    0
+   ],
+   "useItem": true,
+   "openWait": 40,
+   "clicks": [
+    [
+     380,
+     54
+    ]
+   ],
+   "wait": 40,
+   "output": "docs/images/broadcast-synth.png"
+  },
+  {
+   "name": "broadcast-script-open",
+   "keepScreen": true,
+   "clicks": [
+    [
+     402,
+     316
+    ]
+   ],
+   "wait": 20
+  },
+  {
+   "name": "broadcast-script-line1",
+   "keepScreen": true,
+   "type": "まもなく、{番線}に、{種別}、{行き先}行きが参ります。",
+   "keys": [
+    257
+   ],
+   "wait": 20
+  },
+  {
+   "name": "broadcast-script",
+   "keepScreen": true,
+   "type": "黄色い線の内側まで、お下がりください。",
+   "wait": 40,
+   "output": "docs/images/broadcast-script.png"
+  },
+  {
+   "name": "broadcast-script-done",
+   "keepScreen": true,
+   "clicks": [
+    [
+     238,
+     342
+    ]
+   ],
+   "wait": 20
+  },
+  {
+   "name": "broadcast-interior",
+   "keepScreen": true,
+   "clicks": [
+    [
+     320,
+     78
+    ],
+    [
+     320,
+     78
+    ],
+    [
+     320,
+     78
+    ]
+   ],
+   "wait": 40,
+   "output": "docs/images/broadcast-interior.png"
+  },
+  {
+   "name": "broadcast-recorded",
+   "keepScreen": true,
+   "clicks": [
+    [
+     402,
+     30
+    ],
+    [
+     380,
+     54
+    ]
+   ],
+   "wait": 40,
+   "output": "docs/images/broadcast-recorded.png"
+  }
+ ]
+}

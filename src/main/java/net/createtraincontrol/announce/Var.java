@@ -8,7 +8,9 @@ public enum Var {
     CATEGORY("category", "種別"),
     DESTINATION("destination", "行き先"),
     LINE("line", "路線"),
-    STATION("station", "駅");
+    STATION("station", "駅"),
+    /** Which side the doors open at the station: 右側, 左側 or 両側 (from the station's door setting and the way trains stop there). */
+    DOORS("doors", "ドア");
 
     public final String key;
     public final String japanese;
@@ -32,8 +34,8 @@ public enum Var {
     }
 
     /** The values of the variables for one train at one platform; an empty one is unknown. */
-    public record Values(String platform, String category, String destination, String line, String station) {
-        public static final Values NONE = new Values("", "", "", "", "");
+    public record Values(String platform, String category, String destination, String line, String station, String doors) {
+        public static final Values NONE = new Values("", "", "", "", "", "");
 
         public String get(Var var) {
             return switch (var) {
@@ -42,11 +44,12 @@ public enum Var {
                 case DESTINATION -> destination;
                 case LINE -> line;
                 case STATION -> station;
+                case DOORS -> doors;
             };
         }
 
         public Values withPlatform(String label) {
-            return new Values(label == null ? "" : label, category, destination, line, station);
+            return new Values(label == null ? "" : label, category, destination, line, station, doors);
         }
 
         /** Whether {@code template} uses a variable that has no value. */

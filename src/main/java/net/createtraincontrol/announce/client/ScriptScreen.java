@@ -1,0 +1,90 @@
+package net.createtraincontrol.announce.client;
+
+import net.createtraincontrol.announce.BroadcastRule;
+import net.createtraincontrol.announce.Part;
+import net.createtraincontrol.announce.Var;
+import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.components.Button;
+import net.minecraft.client.gui.components.MultiLineEditBox;
+import net.minecraft.client.gui.screens.Screen;
+import net.minecraft.network.chat.CommonComponents;
+import net.minecraft.network.chat.Component;
+
+/**
+ * The lines a text to speech broadcast says, typed in one box: each line is read on its own, with {番線} {種別} {行き先}
+ * {路線} {駅} {ドア} (or {platform} … {doors}) replaced by their values. A line with a variable that has no value is left out.
+ * The variable buttons type their name where the cursor is.
+ */
+final class ScriptScreen extends Screen {
+    private static final String KEY = Draft.KEY;
+    private final Screen parent;
+    private final Draft draft;
+    private MultiLineEditBox box;
+    private String text;
+
+    ScriptScreen(Screen parent, Draft draft) {
+        super(Component.translatable(KEY + "script_title"));
+        this.parent = parent;
+        this.draft = draft;
+        this.text = String.join("\n", draft.rule().lines());
+    }
+
+    @Override
+    protected void init() {
+        int left = width / 2 - 160;
+        int boxHeight = Math.max(48, height - 148);
+        box = new MultiLineEditBox(font, left, 24, 320, boxHeight, Component.translatable(KEY + "script_placeholder." + placeholder()),
+            Component.translatable(KEY + "script_title"));
+        box.setCharacterLimit(BroadcastRule.MAX_PARTS * (Part.MAX_TEXT + 1));
+        box.setValue(text);
+        box.setValueListener(value -> text = value);
+        addRenderableWidget(box);
+        int y = 38 + boxHeight;
+        int x = left;
+        for (Var var : Var.values()) {
+            String token = "{" + var.japanese + "}";
+            addRenderableWidget(Button.builder(Component.literal(token), b -> insert(token)).bounds(x, y, 50, 20)
+                .tooltip(net.minecraft.client.gui.components.Tooltip.create(Component.translatable(KEY + "var_hint." + var.key))).build());
+            x += 54;
+        }
+        addRenderableWidget(Button.builder(CommonComponents.GUI_DONE, b -> {
+            draft.update(rule -> rule.withScript(text));
+            onClose();
+        }).bounds(left, height - 28, 156, 20).build());
+        addRenderableWidget(Button.builder(CommonComponents.GUI_CANCEL, b -> onClose()).bounds(left + 164, height - 28, 156, 20).build());
+        setInitialFocus(box);
+    }
+
+    private String placeholder() {
+        return switch (draft.rule().kind()) {
+            case APPROACH -> "approach";
+            case DEPARTURE, ARRIVAL -> "departure";
+            case IDLE -> "idle";
+            case INTERIOR -> "interior";
+        };
+    }
+
+    /** Types {@code token} at the box's cursor. */
+    private void insert(String token) {
+        setFocused(box);
+        for (char c : token.toCharArray()) {
+            box.charTyped(c, 0);
+        }
+    }
+
+    @Override
+    public void render(GuiGraphics graphics, int mouseX, int mouseY, float partialTick) {
+        super.render(graphics, mouseX, mouseY, partialTick);
+        graphics.drawCenteredString(font, title, width / 2, 8, 0xFFFFFF);
+        int left = width / 2 - 160;
+        graphics.drawWordWrap(font, Component.translatable(KEY + "script_hint"), left, height - 80, 320, 0xAAAAAA);
+        if (!draft.speech) {
+            graphics.drawString(font, Component.translatable(KEY + "speech_off"), left, height - 42, 0xFF9977);
+        }
+    }
+
+    @Override
+    public void onClose() {
+        minecraft.setScreen(parent);
+    }
+}

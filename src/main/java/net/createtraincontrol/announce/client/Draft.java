@@ -19,6 +19,8 @@ final class Draft {
     final List<Word> words;
     final boolean speech;
     int index;
+    /** Which tab of the console is shown: text to speech (true) or recorded parts. */
+    boolean synthTab = true;
 
     Draft(List<BroadcastRule> rules, List<Word> words, boolean speech) {
         this.rules = new ArrayList<>(rules);
@@ -30,8 +32,32 @@ final class Draft {
         return rules.get(index);
     }
 
+    /** The indices of the rules on the shown tab, in order. */
+    List<Integer> shown() {
+        List<Integer> out = new ArrayList<>();
+        for (int i = 0; i < rules.size(); i++) {
+            if (rules.get(i).synth() == synthTab) {
+                out.add(i);
+            }
+        }
+        return out;
+    }
+
+    /** Whether {@link #index} is a rule of the shown tab; if not, it is moved to the tab's first rule when there is one. */
+    boolean hasRule() {
+        if (index >= 0 && index < rules.size() && rules.get(index).synth() == synthTab) {
+            return true;
+        }
+        List<Integer> shown = shown();
+        if (shown.isEmpty()) {
+            return false;
+        }
+        index = shown.getFirst();
+        return true;
+    }
+
     void update(UnaryOperator<BroadcastRule> change) {
-        if (!rules.isEmpty()) {
+        if (hasRule()) {
             rules.set(index, change.apply(rule()).clean());
         }
     }
@@ -46,7 +72,7 @@ final class Draft {
 
     static BroadcastRule withParts(BroadcastRule rule, List<Part> parts) {
         return new BroadcastRule(rule.id(), rule.kind(), rule.station(), rule.line(), rule.category(), parts, rule.volume(),
-            rule.range(), rule.trigger(), rule.value());
+            rule.range(), rule.trigger(), rule.value(), rule.synth());
     }
 
     /** The ids a sound can be picked from: the world's files, but not the ones text to speech made. */

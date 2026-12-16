@@ -19,7 +19,8 @@ import net.minecraft.network.chat.Component;
 import net.neoforged.neoforge.network.PacketDistributor;
 
 /**
- * The broadcast console: the list of broadcasts, one at a time. Each says when it plays (approach, arrival, departure,
+ * The broadcast console, with a tab for text to speech broadcasts (lines typed with variables) and one for broadcasts
+ * put together from recorded parts; each tab lists its broadcasts one at a time. Each says when it plays (approach, arrival, departure,
  * in the train), for which station, line and category (patterns: * and ?), and what: its parts, edited on their own screen.
  * The recorded words the parts can say are edited on another.
  */
@@ -29,6 +30,11 @@ public final class BroadcastScreen extends Screen {
     private final List<Label> labels = new java.util.ArrayList<>();
 
     private record Label(int x, int y, Component text) { }
+
+    private static final List<BroadcastRule.Kind> SYNTH_KINDS = List.of(BroadcastRule.Kind.APPROACH, BroadcastRule.Kind.DEPARTURE,
+        BroadcastRule.Kind.IDLE, BroadcastRule.Kind.INTERIOR);
+    private static final List<BroadcastRule.Kind> RECORDED_KINDS = List.of(BroadcastRule.Kind.APPROACH, BroadcastRule.Kind.ARRIVAL,
+        BroadcastRule.Kind.DEPARTURE, BroadcastRule.Kind.IDLE, BroadcastRule.Kind.INTERIOR);
 
     public static void open(List<BroadcastRule> rules, List<Word> words, boolean speech) {
         Minecraft.getInstance().setScreen(new BroadcastScreen(new Draft(rules, words, speech)));
@@ -40,10 +46,26 @@ public final class BroadcastScreen extends Screen {
     }
 
     private void move(int by) {
-        if (!draft.rules.isEmpty()) {
-            draft.index = Math.floorMod(draft.index + by, draft.rules.size());
+        List<Integer> shown = draft.shown();
+        if (!shown.isEmpty()) {
+            int at = Math.max(0, shown.indexOf(draft.index));
+            draft.index = shown.get(Math.floorMod(at + by, shown.size()));
             rebuildWidgets();
         }
+    }
+
+    /** The kinds a rule on the shown tab can be: text to speech has approach, departure, idle and in-train. */
+    private List<BroadcastRule.Kind> kinds(BroadcastRule.Kind current) {
+        List<BroadcastRule.Kind> kinds = new java.util.ArrayList<>(draft.synthTab ? SYNTH_KINDS : RECORDED_KINDS);
+        if (!kinds.contains(current)) {
+            kinds.add(current);
+        }
+        return kinds;
+    }
+
+    private static BroadcastRule copy(BroadcastRule r, BroadcastRule.Kind kind, String station, String line, String category, int volume,
+                                      int range, BroadcastRule.Trigger trigger, int value) {
+        return new BroadcastRule(r.id(), kind, station, line, category, r.parts(), volume, range, trigger, value, r.synth());
     }
 
     @Override
@@ -55,12 +77,23 @@ public final class BroadcastScreen extends Screen {
     @Override
     protected void init() {
         int left = width / 2 - 160;
-        int top = 24;
+        Button speechTab = addRenderableWidget(Button.builder(Component.translatable(KEY + "tab.synth"), b -> {
+            draft.synthTab = true;
+            rebuildWidgets();
+        }).bounds(left, 20, 156, 20).build());
+        Button recordedTab = addRenderableWidget(Button.builder(Component.translatable(KEY + "tab.recorded"), b -> {
+            draft.synthTab = false;
+            rebuildWidgets();
+        }).bounds(left + 164, 20, 156, 20).build());
+        speechTab.active = !draft.synthTab;
+        recordedTab.active = draft.synthTab;
+        boolean hasRule = draft.hasRule();
+        int top = 44;
         addRenderableWidget(Button.builder(Component.literal("<"), b -> move(-1)).bounds(left, top, 20, 20).build());
         addRenderableWidget(Button.builder(Component.literal(">"), b -> move(1)).bounds(left + 24, top, 20, 20).build());
         addRenderableWidget(Button.builder(Component.translatable(KEY + "add"), b -> {
             if (draft.rules.size() < BroadcastRule.MAX_RULES) {
-                draft.rules.add(BroadcastRule.create(BroadcastRule.Kind.APPROACH));
+                draft.rules.add(BroadcastRule.create(BroadcastRule.Kind.APPROACH, draft.synthTab));
                 draft.index = draft.rules.size() - 1;
                 rebuildWidgets();
             }
@@ -70,39 +103,49 @@ public final class BroadcastScreen extends Screen {
             draft.index = Math.max(0, Math.min(draft.index, draft.rules.size() - 1));
             rebuildWidgets();
         }).bounds(left + 254, top, 66, 20).build());
-        delete.active = !draft.rules.isEmpty();
+        delete.active = hasRule;
         addRenderableWidget(Button.builder(CommonComponents.GUI_DONE, b -> {
             PacketDistributor.sendToServer(new BroadcastRules.Save(draft.rules, draft.words));
             onClose();
         }).bounds(left, height - 28, 156, 20).build());
         addRenderableWidget(Button.builder(CommonComponents.GUI_CANCEL, b -> onClose()).bounds(left + 164, height - 28, 156, 20).build());
         int y = height - 54;
-        addRenderableWidget(Button.builder(Component.translatable(KEY + "words"), b -> minecraft.setScreen(new WordsScreen(this, draft)))
-            .bounds(left, y, 156, 20).build());
-        if (draft.rules.isEmpty()) {
+        if (!draft.synthTab) {
+            addRenderableWidget(Button.builder(Component.translatable(KEY + "words"), b -> minecraft.setScreen(new WordsScreen(this, draft)))
+                .bounds(left, y, 156, 20).build());
+        }
+        if (!hasRule) {
             return;
         }
         BroadcastRule rule = draft.rule();
-        addRenderableWidget(Button.builder(Component.translatable(KEY + "parts", rule.parts().size()),
-            b -> minecraft.setScreen(new PartsScreen(this, draft))).bounds(left + 164, y, 156, 20).build());
-        y = top + 28;
+        if (draft.synthTab) {
+            addRenderableWidget(Button.builder(Component.translatable(KEY + "script", rule.lines().size()),
+                b -> minecraft.setScreen(new ScriptScreen(this, draft))).bounds(left + 164, y, 156, 20).build());
+        } else {
+            addRenderableWidget(Button.builder(Component.translatable(KEY + "parts", rule.parts().size()),
+                b -> minecraft.setScreen(new PartsScreen(this, draft))).bounds(left + 164, y, 156, 20).build());
+        }
+        y = top + 24;
         addRenderableWidget(CycleButton.<BroadcastRule.Kind>builder(kind -> Component.translatable(KEY + "kind." + kind.name().toLowerCase()))
-            .withValues(BroadcastRule.Kind.values()).withInitialValue(rule.kind())
+            .withValues(kinds(rule.kind())).withInitialValue(rule.kind())
             .create(left, y, 320, 20, Component.translatable(KEY + "kind"), (button, kind) -> {
-                draft.update(r -> new BroadcastRule(r.id(), kind, r.station(), r.line(), r.category(), r.parts(), r.volume(), r.range(),
-                    r.trigger(), r.value()));
+                // a number or timing of the kind it was would mean something else now
+                draft.update(r -> copy(r, kind, r.station(), r.line(), r.category(), r.volume(), r.range(),
+                    kind == r.kind() ? r.trigger() : BroadcastRule.Trigger.ARRIVAL, kind == r.kind() ? r.value() : BroadcastRule.defaultValue(kind)));
                 rebuildWidgets();
             }));
         y += 24;
-        field(left, y, KEY + "station", rule.station(), text -> draft.update(r -> new BroadcastRule(r.id(), r.kind(), text, r.line(), r.category(),
-            r.parts(), r.volume(), r.range(), r.trigger(), r.value())));
+        field(left, y, KEY + "station", rule.station(), text -> draft.update(r -> copy(r, r.kind(), text, r.line(), r.category(),
+            r.volume(), r.range(), r.trigger(), r.value())));
         y += 24;
-        field(left, y, KEY + "line", rule.line(), text -> draft.update(r -> new BroadcastRule(r.id(), r.kind(), r.station(), text, r.category(),
-            r.parts(), r.volume(), r.range(), r.trigger(), r.value())));
-        y += 24;
-        field(left, y, KEY + "category", rule.category(), text -> draft.update(r -> new BroadcastRule(r.id(), r.kind(), r.station(), r.line(), text,
-            r.parts(), r.volume(), r.range(), r.trigger(), r.value())));
-        y += 24;
+        if (rule.kind() != BroadcastRule.Kind.IDLE) {
+            field(left, y, KEY + "line", rule.line(), text -> draft.update(r -> copy(r, r.kind(), r.station(), text, r.category(),
+                r.volume(), r.range(), r.trigger(), r.value())));
+            y += 24;
+            field(left, y, KEY + "category", rule.category(), text -> draft.update(r -> copy(r, r.kind(), r.station(), r.line(), text,
+                r.volume(), r.range(), r.trigger(), r.value())));
+            y += 24;
+        }
         addRenderableWidget(new AbstractSliderButton(left, y, 320, 20, Component.empty(), rule.volume() / 100.0) {
             {
                 updateMessage();
@@ -116,32 +159,30 @@ public final class BroadcastScreen extends Screen {
             @Override
             protected void applyValue() {
                 int percent = (int) Math.round(value * 100);
-                draft.update(r -> new BroadcastRule(r.id(), r.kind(), r.station(), r.line(), r.category(), r.parts(), percent, r.range(),
-                    r.trigger(), r.value()));
+                draft.update(r -> copy(r, r.kind(), r.station(), r.line(), r.category(), percent, r.range(), r.trigger(), r.value()));
             }
         });
         y += 24;
         if (rule.kind().platform) {
-            number(left, y, KEY + "range", rule.range(), value -> draft.update(r -> new BroadcastRule(r.id(), r.kind(), r.station(), r.line(),
-                r.category(), r.parts(), r.volume(), value, r.trigger(), r.value())));
+            number(left, y, KEY + "range", rule.range(), value -> draft.update(r -> copy(r, r.kind(), r.station(), r.line(),
+                r.category(), r.volume(), value, r.trigger(), r.value())));
             y += 24;
         }
-        if (rule.kind().approach()) {
-            number(left, y, KEY + "seconds_before", rule.value(), value -> draft.update(r -> new BroadcastRule(r.id(), r.kind(), r.station(),
-                r.line(), r.category(), r.parts(), r.volume(), r.range(), r.trigger(), value)));
+        if (rule.kind().approach() || rule.kind() == BroadcastRule.Kind.IDLE) {
+            number(left, y, KEY + (rule.kind().approach() ? "seconds_before" : "interval"), rule.value(), value -> draft.update(r -> copy(r,
+                r.kind(), r.station(), r.line(), r.category(), r.volume(), r.range(), r.trigger(), value)));
         } else if (rule.kind() == BroadcastRule.Kind.INTERIOR) {
             addRenderableWidget(CycleButton.<BroadcastRule.Trigger>builder(trigger -> Component.translatable(KEY + "trigger." + trigger.name().toLowerCase()))
                 .withValues(BroadcastRule.Trigger.values()).withInitialValue(rule.trigger())
                 .create(left, y, 190, 20, Component.translatable(KEY + "trigger"), (button, trigger) -> {
-                    draft.update(r -> new BroadcastRule(r.id(), r.kind(), r.station(), r.line(), r.category(), r.parts(), r.volume(),
-                        r.range(), trigger, r.value()));
+                    draft.update(r -> copy(r, r.kind(), r.station(), r.line(), r.category(), r.volume(), r.range(), trigger, r.value()));
                     rebuildWidgets();
                 }));
             if (rule.trigger().takesValue) {
                 EditBox value = new EditBox(font, left + 194, y, 126, 20, Component.empty());
                 value.setValue(Integer.toString(rule.value()));
-                value.setResponder(text -> parse(text, number -> draft.update(r -> new BroadcastRule(r.id(), r.kind(), r.station(), r.line(),
-                    r.category(), r.parts(), r.volume(), r.range(), r.trigger(), number))));
+                value.setResponder(text -> parse(text, number -> draft.update(r -> copy(r, r.kind(), r.station(), r.line(),
+                    r.category(), r.volume(), r.range(), r.trigger(), number))));
                 addRenderableWidget(value);
             }
         }
@@ -173,13 +214,19 @@ public final class BroadcastScreen extends Screen {
         super.render(graphics, mouseX, mouseY, partialTick);
         graphics.drawCenteredString(font, title, width / 2, 8, 0xFFFFFF);
         int left = width / 2 - 160;
-        graphics.drawString(font, draft.rules.isEmpty() ? Component.translatable(KEY + "empty")
-            : Component.literal((draft.index + 1) + " / " + draft.rules.size()), left + 50, 30, 0xCCCCCC);
+        List<Integer> shown = draft.shown();
+        graphics.drawString(font, !draft.hasRule() ? Component.translatable(KEY + "empty")
+            : Component.literal((shown.indexOf(draft.index) + 1) + " / " + shown.size()), left + 50, 50, 0xCCCCCC);
+        if (draft.synthTab) {
+            graphics.drawWordWrap(font, Component.translatable(KEY + (draft.speech ? "speech_on" : "speech_off_short")), left, height - 48, 156,
+                draft.speech ? 0x99CC99 : 0xFF9977);
+        }
         for (Label label : labels) {
             graphics.drawString(font, label.text(), label.x(), label.y(), 0xCCCCCC);
         }
-        if (!draft.rules.isEmpty()) {
-            graphics.drawCenteredString(font, Component.translatable(KEY + "hint." + (draft.rule().kind().platform ? "platform" : "interior")),
+        if (draft.hasRule()) {
+            graphics.drawCenteredString(font, Component.translatable(KEY + "hint." + (draft.rule().kind() == BroadcastRule.Kind.IDLE ? "idle"
+                    : draft.rule().kind().platform ? "platform" : "interior")),
                 width / 2, height - 68, 0x999999);
         }
     }
