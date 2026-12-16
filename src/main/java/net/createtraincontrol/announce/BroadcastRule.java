@@ -128,15 +128,43 @@ public record BroadcastRule(UUID id, Kind kind, String station, String line, Str
         return parts.stream().filter(part -> part.type() == Part.Type.TEXT).map(Part::text).toList();
     }
 
-    /** This rule saying {@code script}: a text part for each line that is not blank (at most {@link #MAX_PARTS}). */
-    public BroadcastRule withScript(String script) {
-        List<Part> lines = new ArrayList<>();
+    /** The sound played before the lines of a text to speech rule (an audio id, or "" for none). */
+    public String soundBefore() {
+        return !parts.isEmpty() && parts.get(0).type() == Part.Type.FILE ? parts.get(0).audio() : "";
+    }
+
+    /** The sound played after the lines of a text to speech rule (an audio id, or "" for none). */
+    public String soundAfter() {
+        int last = parts.size() - 1;
+        return last > 0 && parts.get(last).type() == Part.Type.FILE ? parts.get(last).audio() : "";
+    }
+
+    /**
+     * This rule saying {@code script}, a text part for each line that is not blank, between the sounds {@code before}
+     * and {@code after} (audio ids, "" for none). The before sound always takes the first part, even when empty, so
+     * the after sound of a rule without lines stays after.
+     */
+    public BroadcastRule withScript(String script, String before, String after) {
+        List<Part> list = new ArrayList<>();
+        boolean hasAfter = after != null && !after.isEmpty();
+        if ((before != null && !before.isEmpty()) || hasAfter) {
+            list.add(Part.file(before == null ? "" : before));
+        }
+        int max = MAX_PARTS - (hasAfter ? 1 : 0);
         for (String line : script.split("\\R")) {
-            if (!line.isBlank() && lines.size() < MAX_PARTS) {
-                lines.add(Part.text(line));
+            if (!line.isBlank() && list.size() < max) {
+                list.add(Part.text(line));
             }
         }
-        return new BroadcastRule(id, kind, station, line, category, lines, volume, range, trigger, value, synth).clean();
+        if (hasAfter) {
+            list.add(Part.file(after));
+        }
+        return new BroadcastRule(id, kind, station, line, category, list, volume, range, trigger, value, synth).clean();
+    }
+
+    /** This rule saying {@code script}, keeping its sounds before and after. */
+    public BroadcastRule withScript(String script) {
+        return withScript(script, soundBefore(), soundAfter());
     }
 
     /** This rule with every field brought into range, so nothing a client sent can break the server. */

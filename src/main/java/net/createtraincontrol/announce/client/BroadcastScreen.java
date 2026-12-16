@@ -31,7 +31,7 @@ public final class BroadcastScreen extends Screen {
 
     private record Label(int x, int y, Component text) { }
 
-    private static final List<BroadcastRule.Kind> SYNTH_KINDS = List.of(BroadcastRule.Kind.APPROACH, BroadcastRule.Kind.DEPARTURE,
+    private static final List<BroadcastRule.Kind> SYNTH_KINDS = List.of(BroadcastRule.Kind.APPROACH, BroadcastRule.Kind.ARRIVAL, BroadcastRule.Kind.DEPARTURE,
         BroadcastRule.Kind.IDLE, BroadcastRule.Kind.INTERIOR);
     private static final List<BroadcastRule.Kind> RECORDED_KINDS = List.of(BroadcastRule.Kind.APPROACH, BroadcastRule.Kind.ARRIVAL,
         BroadcastRule.Kind.DEPARTURE, BroadcastRule.Kind.IDLE, BroadcastRule.Kind.INTERIOR);

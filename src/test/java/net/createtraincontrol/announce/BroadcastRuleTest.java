@@ -141,4 +141,23 @@ class BroadcastRuleTest {
         assertEquals("お出口は右側です", new Var.Values("", "", "", "", "", "右側").fill("お出口は{ドア}です"));
         assertTrue(new Var.Values("", "", "", "", "", "").lacks("お出口は{doors}です"));
     }
+
+    @Test
+    void soundsBeforeAndAfterTheLinesSurviveEditingTheScript() {
+        String chime = "a".repeat(64), melody = "b".repeat(64);
+        BroadcastRule rule = BroadcastRule.create(Kind.APPROACH, true).withScript("一\n二", chime, melody);
+        assertEquals(List.of(Part.file(chime), Part.text("一"), Part.text("二"), Part.file(melody)), rule.parts());
+        assertEquals(List.of("一", "二"), rule.lines());
+        rule = rule.withScript("三");
+        assertEquals(List.of(Part.file(chime), Part.text("三"), Part.file(melody)), rule.parts());
+        BroadcastRule afterOnly = rule.withScript("", "", melody);
+        assertEquals("", afterOnly.soundBefore());
+        assertEquals(melody, afterOnly.soundAfter());
+        BroadcastRule beforeOnly = rule.withScript("", chime, "");
+        assertEquals(List.of(Part.file(chime)), beforeOnly.parts());
+        assertEquals("", beforeOnly.soundAfter());
+        assertEquals(BroadcastRule.MAX_PARTS, rule.withScript("x\n".repeat(40), chime, melody).parts().size());
+        assertEquals(melody, rule.withScript("x\n".repeat(40), chime, melody).soundAfter());
+        assertEquals(rule, BroadcastRule.load(rule.save()));
+    }
 }
