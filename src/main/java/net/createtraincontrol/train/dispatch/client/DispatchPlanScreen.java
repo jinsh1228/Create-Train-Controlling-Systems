@@ -313,7 +313,8 @@ public final class DispatchPlanScreen extends Screen {
 
     private void cyclePlan(int change) {
         if (!waiting && !plans.isEmpty()) {
-            int index = plans.indexOf(plan());
+            var current = plan();
+            int index = current == null ? -1 : plans.indexOf(current);
             select(plans.get(index < 0 && change < 0 ? plans.size() - 1 : Math.floorMod(index + change, plans.size())));
         }
     }
@@ -355,7 +356,8 @@ public final class DispatchPlanScreen extends Screen {
 
     private void cycleTrain(int change) {
         var list = filtered(trains, trainFilter);
-        int i = list.indexOf(train());
+        var current = train();
+        int i = current == null ? -1 : list.indexOf(current);
         var next = option(list, i < 0 && change < 0 ? -1 : i + change);
         if (next != null) {
             trainId = next.id();
@@ -681,7 +683,8 @@ public final class DispatchPlanScreen extends Screen {
             trainFilter = value;
             searchLater();
             var list = filtered(trains, value);
-            if (!list.contains(train())) {
+            var current = train();
+            if (current == null || !list.contains(current)) {
                 trainId = list.isEmpty() ? "" : list.getFirst().id();
             }
         });
