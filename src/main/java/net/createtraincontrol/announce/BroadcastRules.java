@@ -160,6 +160,20 @@ public final class BroadcastRules extends SavedData {
         }
     }
 
+    /** The clip key of {@link Preview}. */
+    public static final String PREVIEW_KEY = "ctcs/preview";
+
+    /** Client → server: play this rule (as edited, saved or not) to me alone, as it would sound. */
+    public record Preview(BroadcastRule rule) implements CustomPacketPayload {
+        public static final Type<Preview> TYPE = new Type<>(CreateTrainControl.location("broadcast_preview"));
+        public static final StreamCodec<ByteBuf, Preview> CODEC = BroadcastRule.CODEC.map(Preview::new, Preview::rule);
+
+        @Override
+        public Type<Preview> type() {
+            return TYPE;
+        }
+    }
+
     /** Set by the client side: shows the console. */
     @FunctionalInterface
     public interface Opener {
@@ -178,6 +192,12 @@ public final class BroadcastRules extends SavedData {
                 PacketDistributor.sendToPlayer(player, new Open(data.rules(), data.words(), Tts.enabled(), TrainBroadcasts.speakerList(player.server)));
             } else {
                 player.displayClientMessage(Component.translatable("create_train_controlling_systems.broadcast.permission"), true);
+            }
+        });
+        registrar.playToServer(Preview.TYPE, Preview.CODEC, (payload, context) -> {
+            ServerPlayer player = (ServerPlayer) context.player();
+            if (AudioPackets.mayEdit(player)) {
+                TrainBroadcasts.preview(player, payload.rule());
             }
         });
         registrar.playToServer(Save.TYPE, Save.CODEC, (payload, context) -> {

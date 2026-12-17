@@ -249,6 +249,11 @@ public final class ClientAudio {
         }
     }
 
+    /** Stops the clip {@code key} here, as the server's stop would. */
+    public static void stopLocal(String key) {
+        stop(new AudioPackets.StopClip(key));
+    }
+
     private static void stopAll() {
         PLAYING.values().forEach(sound -> Minecraft.getInstance().getSoundManager().stop(sound));
         PLAYING.clear();

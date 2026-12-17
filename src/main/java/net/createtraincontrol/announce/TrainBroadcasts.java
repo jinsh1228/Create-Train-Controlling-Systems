@@ -2,7 +2,9 @@ package net.createtraincontrol.announce;
 
 import java.util.ArrayList;
 import java.util.HashMap;
+import java.util.Arrays;
 import java.util.HashSet;
+import java.util.concurrent.CompletableFuture;
 import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Map;
@@ -35,6 +37,7 @@ import net.minecraft.core.Direction;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.network.chat.Component;
 import net.minecraft.util.Mth;
 import net.minecraft.world.phys.Vec3;
 import net.neoforged.neoforge.event.server.ServerStartedEvent;
@@ -145,12 +148,134 @@ public final class TrainBroadcasts {
     private record Mouth(ServerLevel level, BlockPos pos, String label) { }
 
     public static void started(ServerStartedEvent event) {
+        Tts.started(event.getServer());
         rulesChanged(event.getServer());
+    }
+
+    /** How often the made sentences no broadcast uses are looked for: every 5 minutes. */
+    private static final int SWEEP_TICKS = 6000;
+    private static final Set<UUID> PREVIEWING = ConcurrentHashMap.newKeySet();
+
+    /**
+     * Deletes the text to speech files no broadcast uses any more (see {@link Tts#sweep}): a sentence is wanted while a
+     * text of a rule can still make it, and a word while it names a station, platform or train the world has.
+     */
+    static void sweepSpeech(MinecraftServer server) {
+        List<java.util.regex.Pattern> texts = new ArrayList<>();
+        Set<String> keep = new HashSet<>();
+        for (BroadcastRule rule : BroadcastRules.snapshot()) {
+            for (Part part : rule.parts()) {
+                keep.add(part.audio());
+                if (part.type() == Part.Type.TEXT && !part.text().isEmpty()) {
+                    texts.add(template(part.text()));
+                }
+            }
+        }
+        BroadcastRules.wordSnapshot().forEach(word -> keep.add(word.audio()));
+        Set<String> words = new HashSet<>(List.of("右側", "左側", "両側"));
+        StationNames.stations().forEach(station -> words.add(Tts.clean(station.name)));
+        LABELS.values().forEach(labels -> Arrays.stream(labels).forEach(label -> words.add(Tts.clean(label))));
+        for (String speaker : speakerList(server)) {
+            Arrays.stream(speaker.split("\t")).forEach(cell -> words.add(Tts.clean(cell)));
+        }
+        Tts.sweep(server, text -> words.contains(text) || text.length() >= Tts.MAX_CHARS
+            || texts.stream().anyMatch(pattern -> pattern.matcher(text).matches()), keep);
+    }
+
+    /** What the sentences of {@code text} look like once spoken: its variables match anything. */
+    static java.util.regex.Pattern template(String text) {
+        String clean = text.replaceAll("\\p{Cntrl}", " ").strip();
+        StringBuilder regex = new StringBuilder();
+        for (String piece : clean.split("\\{[^{}]*}", -1)) {
+            if (!regex.isEmpty()) {
+                regex.append("[\\s\\S]*");
+            }
+            regex.append(java.util.regex.Pattern.quote(piece));
+        }
+        return java.util.regex.Pattern.compile("\\s*" + regex + "\\s*");
+    }
+
+    /**
+     * Plays {@code rule} to {@code player} alone, without a train: the platform and station of a speaker that plays it
+     * (else samples), and the line, category and destination of a train of the world (else samples). Sentences not made
+     * yet are made first; until then the player is told it is being made.
+     */
+    static void preview(ServerPlayer player, BroadcastRule rule) {
+        MinecraftServer server = player.server;
+        if (!PREVIEWING.add(player.getUUID())) {
+            player.displayClientMessage(Component.translatable("create_train_controlling_systems.broadcast.preview.busy"), true);
+            return;
+        }
+        Var.Values values = previewValues(server, rule);
+        List<CompletableFuture<Optional<AudioClip>>> making = new ArrayList<>();
+        Script.resolve(rule.parts(), values, dictionary, TrainBroadcasts::secondsOf, text -> {
+            Optional<AudioClip> clip = Tts.cached(server, text);
+            if (clip.isEmpty() && Tts.enabled()) {
+                making.add(Tts.synthesize(server, text));
+            }
+            return clip;
+        });
+        if (!making.isEmpty()) {
+            player.displayClientMessage(Component.translatable("create_train_controlling_systems.broadcast.preview.making", making.size()), true);
+        }
+        CompletableFuture.allOf(making.toArray(CompletableFuture[]::new)).whenComplete((done, error) -> server.execute(() -> {
+            PREVIEWING.remove(player.getUUID());
+            if (player.isRemoved()) {
+                return;
+            }
+            Script.Resolved script = Script.resolve(rule.parts(), values, dictionary, TrainBroadcasts::secondsOf,
+                text -> Tts.cached(server, text));
+            List<ServerPlayer> self = List.of(player);
+            ServerAudio.stop(self, BroadcastRules.PREVIEW_KEY);
+            if (script.isEmpty()) {
+                player.displayClientMessage(Component.translatable("create_train_controlling_systems.broadcast.preview.empty"), true);
+                return;
+            }
+            ServerAudio.playSequence(self, BroadcastRules.PREVIEW_KEY, script.parts(), rule.volume() / 100f, 16, new Anchor.Listener());
+            player.displayClientMessage(Component.translatable("create_train_controlling_systems.broadcast.preview.playing",
+                values.station(), values.platform(), values.category(), values.destination()), true);
+        }));
+    }
+
+    private static Var.Values previewValues(MinecraftServer server, BroadcastRule rule) {
+        String stationName = "";
+        String platform = "";
+        for (String speaker : speakerList(server)) {
+            String[] cells = speaker.split("\t");
+            if (cells.length >= 2 && !cells[0].isEmpty()) {
+                stationName = cells[0];
+                platform = cells[1];
+                break;
+            }
+        }
+        GlobalStation station = null;
+        for (GlobalStation candidate : StationNames.stations()) {
+            if (station == null || candidate.name.equals(stationName)) {
+                station = candidate;
+            }
+            if (candidate.name.equals(stationName)) {
+                break;
+            }
+        }
+        String[] labels = LABELS.values().stream().filter(l -> !l[2].isEmpty()).findFirst()
+            .orElseGet(() -> Create.RAILWAYS.trains.values().stream().map(TrainBroadcasts::labels).filter(l -> !l[2].isEmpty())
+                .findFirst().orElse(NO_LABELS));
+        String name = stationName.isEmpty() && station != null ? station.name : stationName;
+        String doors = doors(server, station);
+        return new Var.Values(or(platform, "1番線"), or(labels[1], "普通"), or(labels[2], or(name, "東京")), or(labels[0], "本線"),
+            or(name, "東京"), or(doors, "左側"));
+    }
+
+    private static String or(String value, String sample) {
+        return value == null || value.isEmpty() ? sample : value;
     }
 
     /** Looks up the length of every file the rules and the dictionary use, so the train tick never has to read one. */
     public static void rulesChanged(MinecraftServer server) {
         BroadcastRules.get(server);
+        if (server.getTickCount() > SWEEP_TICKS) {
+            sweepSpeech(server); // not at start: the trains, whose words are wanted, are not known yet
+        }
         Map<String, Float> seconds = new HashMap<>();
         List<String> ids = new ArrayList<>();
         for (BroadcastRule rule : BroadcastRules.snapshot()) {
@@ -329,6 +454,9 @@ public final class TrainBroadcasts {
     public static void onServerTick(ServerTickEvent.Post event) {
         MinecraftServer server = event.getServer();
         long now = server.getTickCount();
+        if (now % SWEEP_TICKS == 0) {
+            sweepSpeech(server);
+        }
         Departure departure;
         while ((departure = DEPARTURES.poll()) != null) {
             Train train = Create.RAILWAYS.trains.get(departure.train());

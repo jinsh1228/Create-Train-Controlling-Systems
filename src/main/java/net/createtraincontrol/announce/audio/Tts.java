@@ -4,6 +4,7 @@ import java.io.IOException;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 import java.util.concurrent.CompletableFuture;
@@ -124,8 +125,10 @@ public final class Tts {
         try {
             Path file = index(server, key(clean));
             if (Files.isRegularFile(file)) {
-                String id = Files.readString(file, StandardCharsets.UTF_8).strip();
-                return ServerAudio.clip(server, id);
+                String id = Files.readString(file, StandardCharsets.UTF_8).lines().findFirst().orElse("").strip();
+                Optional<AudioClip> clip = ServerAudio.clip(server, id);
+                clip.ifPresent(found -> USED.put(key(clean), now(server)));
+                return clip;
             }
         } catch (IOException e) {
             // not made yet
@@ -152,7 +155,8 @@ public final class Tts {
                 AudioClip clip = AudioStore.put(server, "tts: " + clean, wav);
                 Path file = index(server, key);
                 Files.createDirectories(file.getParent());
-                Files.writeString(file, clip.id(), StandardCharsets.UTF_8);
+                Files.writeString(file, clip.id() + "\n" + clean, StandardCharsets.UTF_8);
+                USED.put(key, now(server));
                 server.execute(() -> ServerAudio.sendCatalog(server));
                 return Optional.of(clip);
             } catch (IOException | RuntimeException e) {
@@ -162,5 +166,87 @@ public final class Tts {
                 RUNNING.remove(key);
             }
         }, WORKER));
+    }
+
+    /** Game ticks a made sentence is kept without being used, if the broadcasts can still say it: 7 days of play. */
+    static final long KEEP_TICKS = 7L * 24 * 60 * 60 * 20;
+    /** Game ticks a made sentence is kept without being used once no broadcast can say it any more: 10 minutes. */
+    static final long UNWANTED_TICKS = 10 * 60 * 20;
+    private static final String USED_FILE = "used.txt";
+    /** When each made sentence (by key) was last played or made, in game ticks of the overworld. */
+    static final Map<String, Long> USED = new ConcurrentHashMap<>();
+
+    private static long now(MinecraftServer server) {
+        return server.overworld().getGameTime();
+    }
+
+    /** Forgets the use times of an earlier world; the next {@link #sweep} reads this world's. */
+    public static void started(MinecraftServer server) {
+        USED.clear();
+        WORKER.execute(() -> {
+            try {
+                Path file = AudioStore.folder(server).resolve("tts").resolve(USED_FILE);
+                if (Files.isRegularFile(file)) {
+                    for (String line : Files.readAllLines(file, StandardCharsets.UTF_8)) {
+                        String[] cells = line.split(" ");
+                        if (cells.length == 2) {
+                            USED.putIfAbsent(cells[0], Long.parseLong(cells[1]));
+                        }
+                    }
+                }
+            } catch (IOException | NumberFormatException e) {
+                LogUtils.getLogger().warn("Could not read the text to speech use times: {}", e.toString());
+            }
+        });
+    }
+
+    /**
+     * Deletes the made sentences that are not used: those {@code wanted} rejects after {@link #UNWANTED_TICKS} without
+     * use, and any after {@link #KEEP_TICKS}. Files in {@code keep} (picked by hand as recordings) stay. Runs on the
+     * engine's thread, so it never races a sentence being made.
+     */
+    public static void sweep(MinecraftServer server, java.util.function.Predicate<String> wanted, java.util.Set<String> keep) {
+        long now = now(server);
+        WORKER.execute(() -> {
+            Path folder = AudioStore.folder(server).resolve("tts");
+            if (!Files.isDirectory(folder)) {
+                return;
+            }
+            int deleted = 0;
+            java.util.Set<String> present = new java.util.HashSet<>();
+            try (var files = Files.list(folder)) {
+                for (Path file : files.filter(f -> f.getFileName().toString().endsWith(".id")).toList()) {
+                    String key = file.getFileName().toString().replace(".id", "");
+                    List<String> lines = Files.readAllLines(file, StandardCharsets.UTF_8);
+                    String id = lines.isEmpty() ? "" : lines.getFirst().strip();
+                    String text = lines.size() > 1 ? lines.get(1) : textOf(server, id);
+                    long idle = now - USED.computeIfAbsent(key, k -> now);
+                    if (!keep.contains(id) && (idle > KEEP_TICKS || idle > UNWANTED_TICKS && text != null && !wanted.test(text))) {
+                        AudioStore.delete(server, id);
+                        Files.deleteIfExists(file);
+                        deleted++;
+                    } else {
+                        present.add(key);
+                    }
+                }
+                USED.keySet().retainAll(present);
+                StringBuilder out = new StringBuilder();
+                USED.forEach((key, tick) -> out.append(key).append(' ').append(tick).append('\n'));
+                Files.writeString(folder.resolve(USED_FILE), out, StandardCharsets.UTF_8);
+            } catch (IOException | RuntimeException e) {
+                LogUtils.getLogger().warn("Could not clean the text to speech files: {}", e.toString());
+            }
+            if (deleted > 0) {
+                LogUtils.getLogger().info("Deleted {} unused text to speech files", deleted);
+                server.execute(() -> ServerAudio.sendCatalog(server));
+            }
+        });
+    }
+
+    /** The text of a file made before 0.1.57 (whose index lacks it), from its name; null if the name was cut short. */
+    private static String textOf(MinecraftServer server, String id) {
+        return AudioStore.find(server, id).map(AudioClip::name)
+                .filter(name -> name.startsWith("tts: ") && name.length() < AudioStore.MAX_NAME_LENGTH)
+                .map(name -> name.substring(5)).orElse(null);
     }
 }

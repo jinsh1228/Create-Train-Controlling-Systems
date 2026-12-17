@@ -1,5 +1,6 @@
 package net.createtraincontrol.announce.client;
 
+import net.createtraincontrol.announce.audio.ClientAudio;
 import java.util.List;
 import java.util.function.Consumer;
 import java.util.function.IntConsumer;
@@ -128,11 +129,14 @@ public final class BroadcastScreen extends net.createtraincontrol.client.ScrollF
         BroadcastRule rule = draft.rule();
         if (draft.synthTab) {
             addRenderableWidget(Button.builder(Component.translatable(KEY + "script", rule.lines().size()),
-                b -> minecraft.setScreen(new ScriptScreen(this, draft))).bounds(left + 164, y, 156, 20).build());
+                b -> minecraft.setScreen(new ScriptScreen(this, draft))).bounds(left + 164, y, 100, 20).build());
         } else {
             addRenderableWidget(Button.builder(Component.translatable(KEY + "parts", rule.parts().size()),
-                b -> minecraft.setScreen(new PartsScreen(this, draft))).bounds(left + 164, y, 156, 20).build());
+                b -> minecraft.setScreen(new PartsScreen(this, draft))).bounds(left + 164, y, 100, 20).build());
         }
+        addRenderableWidget(Button.builder(Component.translatable(KEY + "preview"),
+            b -> PacketDistributor.sendToServer(new BroadcastRules.Preview(draft.rule()))).bounds(left + 268, y, 52, 20)
+            .tooltip(net.minecraft.client.gui.components.Tooltip.create(Component.translatable(KEY + "preview.tooltip"))).build());
         y = top + 24;
         addRenderableWidget(CycleButton.<BroadcastRule.Kind>builder(kind -> Component.translatable(KEY + "kind." + kind.name().toLowerCase()))
             .withValues(kinds(rule.kind())).withInitialValue(rule.kind())
@@ -252,6 +256,7 @@ public final class BroadcastScreen extends net.createtraincontrol.client.ScrollF
 
     @Override
     public void onClose() {
+        ClientAudio.stopLocal(BroadcastRules.PREVIEW_KEY);
         ClientAudioListener.clear();
         Minecraft.getInstance().setScreen(null);
     }
