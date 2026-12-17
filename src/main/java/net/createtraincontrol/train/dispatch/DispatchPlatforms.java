@@ -46,7 +46,7 @@ final class DispatchPlatforms {
         var groups = new HashMap<DispatchTracks.Key, Map<String, List<Choice>>>();
         var passOnly = new HashMap<DispatchTracks.Key, Map<String, List<UUID>>>();
         configured.forEach((key, stations) -> {
-            var line = dispatch.lines.get(key.computer());
+            var line = dispatch.controller(key.route());
             if (line == null || !key.route().equals(line.route) || stations.isEmpty()) {
                 return;
             }

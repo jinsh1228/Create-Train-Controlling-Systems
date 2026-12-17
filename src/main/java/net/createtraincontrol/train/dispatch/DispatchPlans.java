@@ -59,7 +59,7 @@ public final class DispatchPlans extends SavedData {
         }
 
         DispatchTracks.Key home() {
-            return new DispatchTracks.Key(computer, route);
+            return DispatchTracks.Key.of(route);
         }
 
         DispatchTracks.Key controller(int index) {
@@ -150,13 +150,13 @@ public final class DispatchPlans extends SavedData {
         var next = new HashMap<UUID, Binding>();
         assignments.forEach((train, id) -> {
             var plan = plans.get(id);
-            var line = plan == null ? null : dispatch.lines.get(plan.computer());
+            var line = plan == null ? null : dispatch.controller(plan.route());
             if (line != null) {
                 var target = Create.RAILWAYS.trains.get(train);
                 boolean compiled = target != null && compiled(plan, target);
                 int stop = nextStop(plan, target, compiled);
                 var key = controller(plan, target, compiled, stop);
-                var operating = dispatch.lines.get(key.computer());
+                var operating = dispatch.controller(key.route());
                 var single = DispatchTracks.singleSections(key, plan.stops().get(Math.floorMod(stop - 1, plan.stops().size())), plan.stops().get(stop));
                 boolean active = plan.route().equals(line.route) && mayLink(line, operating) && key.route().equals(operating.route)
                     && operating.powered && operating.enabled && !operating.holds(train)
@@ -187,7 +187,7 @@ public final class DispatchPlans extends SavedData {
                 var plan = plans.get(assignments.remove(train));
                 missing.remove(train);
                 if (plan != null) {
-                    touch(new DispatchTracks.Key(plan.computer(), plan.route()));
+                    touch(DispatchTracks.Key.of(plan.route()));
                 }
                 removed = true;
             }
@@ -264,12 +264,12 @@ public final class DispatchPlans extends SavedData {
     }
 
     static boolean belongs(UUID train, DispatchData.Line line) {
-        return line != null && belongs(train, line.computer, line.route);
+        return line != null && belongs(train, line.route);
     }
 
-    static boolean belongs(UUID train, UUID computer, UUID route) {
+    static boolean belongs(UUID train, UUID route) {
         var current = live.get(train);
-        return current != null && current.controller().computer().equals(computer) && current.controller().route().equals(route);
+        return current != null && current.controller().route().equals(route);
     }
 
     static Plan assignedPlan(UUID train) {
@@ -335,11 +335,11 @@ public final class DispatchPlans extends SavedData {
         var linked = new JsonArray();
         var dispatch = DispatchData.get(player.getServer());
         dispatch.lines.values().stream().filter(other -> other != line && other.route != null && !other.route.equals(line.route) && mayLink(line, other))
-            .sorted(Comparator.comparing(other -> other.computer)).forEach(other -> {
-                String name = LineDispatch.routes.stream().filter(route -> route.id().equals(other.route)).map(LineDispatch.Route::name)
-                    .findFirst().orElse(other.route.toString());
-                var choice = option(other.computer, name);
-                choice.addProperty("route", other.route.toString());
+            .map(other -> other.route).distinct().sorted().forEach(route -> {
+                String name = LineDispatch.routes.stream().filter(known -> known.id().equals(route)).map(LineDispatch.Route::name)
+                    .findFirst().orElse(route.toString());
+                var choice = option(DispatchTracks.Key.SHARED, name);
+                choice.addProperty("route", route.toString());
                 linked.add(choice);
             });
         result.add("linked", linked);
@@ -461,7 +461,7 @@ public final class DispatchPlans extends SavedData {
     }
 
     List<Plan> definitions(DispatchData.Line line) {
-        return plans.values().stream().filter(plan -> plan.computer().equals(line.computer) && plan.route().equals(line.route))
+        return plans.values().stream().filter(plan -> plan.route().equals(line.route))
             .sorted(Comparator.comparing(Plan::service).thenComparing(Plan::serviceId)
                 .thenComparing(plan -> plan.parent() != null).thenComparing(Plan::variant).thenComparing(Plan::id)).toList();
     }
@@ -643,12 +643,12 @@ public final class DispatchPlans extends SavedData {
             }
             UUID id = input.has("id") ? UUID.fromString(input.get("id").getAsString()) : null;
             var old = id == null ? null : plans.get(id);
-            if (id != null && (old == null || !old.computer().equals(line.computer) || !old.route().equals(line.route))) {
+            if (id != null && (old == null || !old.route().equals(line.route))) {
                 return Status.INVALID;
             }
             switch (action) {
                 case "save" -> {
-                    if (old == null && plans.values().stream().filter(plan -> plan.computer().equals(line.computer)).count() >= MAX_PLANS) {
+                    if (old == null && plans.values().stream().filter(plan -> plan.route().equals(line.route)).count() >= MAX_PLANS) {
                         return Status.LIMIT;
                     }
                     var stops = new ArrayList<UUID>();
@@ -748,14 +748,14 @@ public final class DispatchPlans extends SavedData {
                         for (var item : input.getAsJsonObject("outgoing").entrySet()) {
                             int index = Integer.parseInt(item.getKey());
                             var value = item.getValue().getAsJsonObject();
-                            UUID computer = UUID.fromString(value.get("id").getAsString());
                             UUID destinationRoute = UUID.fromString(value.get("route").getAsString());
-                            var other = dispatch.lines.get(computer);
-                            if (index < 0 || index >= stops.size() || !mayLink(line, other) || !destinationRoute.equals(other.route)
+                            var other = dispatch.lines.values().stream()
+                                .filter(candidate -> destinationRoute.equals(candidate.route) && mayLink(line, candidate)).findFirst().orElse(null);
+                            if (index < 0 || index >= stops.size() || other == null
                                     || destinationRoute.equals(line.route)) {
                                 return Status.THROUGH_ROUTE;
                             }
-                            outgoing.put(index, new DispatchTracks.Key(computer, destinationRoute));
+                            outgoing.put(index, DispatchTracks.Key.of(destinationRoute));
                         }
                     }
                     for (int i = 0; i < stops.size(); i++) {
@@ -769,7 +769,7 @@ public final class DispatchPlans extends SavedData {
                     if (priority < 0 || priority > 99) {
                         return Status.INVALID;
                     }
-                    var updated = new Plan(planId, line.computer, line.route, service, destination, color, List.copyOf(stops),
+                    var updated = new Plan(planId, DispatchTracks.Key.SHARED, line.route, service, destination, color, List.copyOf(stops),
                         Set.copyOf(turnbacks), Set.copyOf(technicalStops), Map.copyOf(outgoing), revision + 1, parent, variant, Set.copyOf(reverses), priority);
                     plans.put(planId, updated);
                     if (root == null) {
@@ -795,7 +795,7 @@ public final class DispatchPlans extends SavedData {
                     }
                     if (action.equals("unassign")) {
                         var prior = plans.get(assignments.get(train));
-                        if (prior == null || !prior.computer().equals(line.computer) || !prior.route().equals(line.route)) {
+                        if (prior == null || !prior.route().equals(line.route)) {
                             return Status.INVALID;
                         }
                         assignments.remove(train);
@@ -804,8 +804,8 @@ public final class DispatchPlans extends SavedData {
                             return Status.INVALID;
                         }
                         var previous = plans.get(assignments.put(train, id));
-                        if (previous != null && !(previous.computer().equals(line.computer) && previous.route().equals(line.route))) {
-                            touch(new DispatchTracks.Key(previous.computer(), previous.route()));
+                        if (previous != null && !previous.route().equals(line.route)) {
+                            touch(DispatchTracks.Key.of(previous.route()));
                         }
                     }
                 }
@@ -1187,10 +1187,10 @@ public final class DispatchPlans extends SavedData {
                     var link = (CompoundTag) item;
                     int index = link.getInt("Index");
                     if (index >= 0 && index < stops.size()) {
-                        outgoing.put(index, new DispatchTracks.Key(link.getUUID("Computer"), link.getUUID("Route")));
+                        outgoing.put(index, DispatchTracks.Key.of(link.getUUID("Route")));
                     }
                 }
-                var plan = new Plan(tag.getUUID("Id"), tag.getUUID("Computer"), tag.getUUID("Route"), required(tag.getString("Service")),
+                var plan = new Plan(tag.getUUID("Id"), DispatchTracks.Key.SHARED, tag.getUUID("Route"), required(tag.getString("Service")),
                     tag.getString("Destination"), tag.getInt("Color"), List.copyOf(stops),
                     java.util.Arrays.stream(tag.getIntArray("Turnbacks")).filter(index -> index >= 0 && index < stops.size()).boxed()
                         .collect(java.util.stream.Collectors.toUnmodifiableSet()),
@@ -1231,12 +1231,12 @@ public final class DispatchPlans extends SavedData {
                         }
                     }
                 }
-                saved.platformRules.put(new DispatchTracks.Key(tag.getUUID("Computer"), tag.getUUID("Route")), Map.copyOf(ranks));
+                saved.platformRules.putIfAbsent(DispatchTracks.Key.of(tag.getUUID("Route")), Map.copyOf(ranks));
             }
         }
         for (Tag value : root.getList("TrackLayouts", Tag.TAG_COMPOUND)) {
             if (value instanceof CompoundTag tag && tag.hasUUID("Computer") && tag.hasUUID("Route")) {
-                var key = new DispatchTracks.Key(tag.getUUID("Computer"), tag.getUUID("Route"));
+                var key = DispatchTracks.Key.of(tag.getUUID("Route"));
                 var sections = new ArrayList<DispatchTracks.Section>();
                 var encodedSections = tag.get("SectionRecords") instanceof ListTag records ? records
                     : tag.get("Sections") instanceof ListTag list ? list : new ListTag();
@@ -1258,13 +1258,13 @@ public final class DispatchPlans extends SavedData {
                     }
                 }
                 if (sections.size() <= DispatchTracks.MAX_SECTIONS) {
-                    saved.tracks.put(key, List.copyOf(sections));
+                    saved.tracks.merge(key, List.copyOf(sections), (kept, added) -> added.size() > kept.size() ? added : kept);
                 }
             }
         }
         for (Tag value : root.getList("LineRevisions", Tag.TAG_COMPOUND)) {
             if (value instanceof CompoundTag tag && tag.hasUUID("Computer") && tag.hasUUID("Route")) {
-                saved.lineRevisions.put(new DispatchTracks.Key(tag.getUUID("Computer"), tag.getUUID("Route")), tag.getLong("Revision"));
+                saved.lineRevisions.merge(DispatchTracks.Key.of(tag.getUUID("Route")), tag.getLong("Revision"), Math::max);
             }
         }
         return saved;

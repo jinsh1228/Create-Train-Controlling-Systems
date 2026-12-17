@@ -309,6 +309,36 @@ public final class DispatchGameTests {
     }
 
     @GameTest(template = "test_empty")
+    public static void computersOnOneRouteShareItsSettings(GameTestHelper helper) {
+        var data = DispatchData.get(helper.getLevel().getServer());
+        UUID route = UUID.randomUUID();
+        var first = new DispatchData.Line(UUID.randomUUID(), UUID.randomUUID(), "minecraft:overworld", BlockPos.ZERO);
+        var second = new DispatchData.Line(UUID.randomUUID(), first.owner, "minecraft:overworld", BlockPos.ZERO);
+        first.route = route;
+        first.enabled = true;
+        first.interval = 300;
+        first.defaultDwell = 40;
+        first.dwell.put("a/b", 15);
+        data.lines.put(first.computer, first);
+        data.lines.put(second.computer, second);
+        try {
+            second.route = route;
+            data.adoptTargets(second);
+            helper.assertTrue(second.interval == 300 && second.defaultDwell == 40 && second.dwell.equals(first.dwell),
+                "A computer switched to the route takes its targets");
+            second.interval = 60;
+            data.shareTargets(second);
+            helper.assertTrue(first.interval == 60, "An edit on one computer reaches the others on the route");
+            helper.assertTrue(data.controller(route) == first, "The enabled computer controls the shared plans");
+            helper.assertTrue(DispatchTracks.Key.of(first).equals(DispatchTracks.Key.of(second)), "Both computers read the same plans and tracks");
+        } finally {
+            data.lines.remove(first.computer);
+            data.lines.remove(second.computer);
+        }
+        helper.succeed();
+    }
+
+    @GameTest(template = "test_empty")
     public static void removingACopyBeforeItsFirstTickKeepsTheOriginalDispatchSettings(GameTestHelper helper) {
         var level = helper.getLevel();
         var at = new BlockPos(1, 2, 1);

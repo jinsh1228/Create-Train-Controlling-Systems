@@ -175,9 +175,8 @@ public final class LineDispatch {
         }
         var directive = directives.get(train.id);
         return restrictions.stream().anyMatch(restriction -> restriction.owner().equals(train.owner)
-            && (DispatchPlans.belongs(train.id, restriction.line().computer(), restriction.line().route())
-                || directive != null && directive.computer().equals(restriction.line().computer())
-                    && directive.route().equals(restriction.line().route())));
+            && (DispatchPlans.belongs(train.id, restriction.line().route())
+                || directive != null && directive.route().equals(restriction.line().route())));
     }
 
     public static boolean hasClosedBlocks() {
@@ -940,7 +939,7 @@ public final class LineDispatch {
             return null;
         }
         var plan = DispatchPlans.assignedPlan(train.id);
-        if (plan != null && !plan.outgoing().isEmpty() && !DispatchPlans.belongs(train.id, directive.computer(), directive.route())) {
+        if (plan != null && !plan.outgoing().isEmpty() && !DispatchPlans.belongs(train.id, directive.route())) {
             return null;
         }
         return directive;

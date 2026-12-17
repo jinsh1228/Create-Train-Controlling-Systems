@@ -19,6 +19,51 @@ final class DispatchData extends SavedData {
     final Map<UUID, Line> lines = new HashMap<>();
     final Map<UUID, Double> spacing = new java.util.concurrent.ConcurrentHashMap<>();
 
+    /** The line whose computer runs the shared plans of the route: a powered enabled one first, then the lowest id. */
+    Line controller(UUID route) {
+        if (route == null) {
+            return null;
+        }
+        Line best = null;
+        for (var line : lines.values()) {
+            if (route.equals(line.route) && (best == null || rank(line) > rank(best)
+                    || rank(line) == rank(best) && line.computer.compareTo(best.computer) < 0)) {
+                best = line;
+            }
+        }
+        return best;
+    }
+
+    private static int rank(Line line) {
+        return (line.enabled ? 2 : 0) + (line.enabled && line.powered ? 1 : 0);
+    }
+
+    /** Takes the shared targets of the route from another computer on it, when there is one. */
+    void adoptTargets(Line line) {
+        for (var other : lines.values()) {
+            if (other != line && line.route != null && line.route.equals(other.route)) {
+                copyTargets(other, line);
+                return;
+            }
+        }
+    }
+
+    /** Copies the targets of the line to every other computer on the same route. */
+    void shareTargets(Line line) {
+        for (var other : lines.values()) {
+            if (other != line && line.route != null && line.route.equals(other.route)) {
+                copyTargets(line, other);
+            }
+        }
+    }
+
+    private static void copyTargets(Line from, Line to) {
+        to.interval = from.interval;
+        to.defaultDwell = from.defaultDwell;
+        to.dwell.clear();
+        to.dwell.putAll(from.dwell);
+    }
+
     static DispatchData get(MinecraftServer server) {
         return server.overworld().getDataStorage().computeIfAbsent(FACTORY, "cfs_rail_dispatch");
     }
@@ -128,6 +173,9 @@ final class DispatchData extends SavedData {
             }
             data.lines.put(line.computer, line);
         }
+        // Older saves kept the targets per computer; every computer on a route now shows those of its controller.
+        data.lines.values().stream().map(line -> line.route).filter(java.util.Objects::nonNull).distinct().toList()
+            .forEach(route -> data.shareTargets(data.controller(route)));
         return data;
     }
 

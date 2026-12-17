@@ -38,9 +38,16 @@ final class DispatchTracks {
             return this == ANY || origin != null && origin.canApproachFrom(path.entry().edge().node2) == (this == SAME);
         }
     }
+    /** Plans and tracks belong to the route, shared by every computer on it; the computer field is always SHARED. */
     record Key(UUID computer, UUID route) {
+        static final UUID SHARED = new UUID(0, 0);
+
         static Key of(DispatchData.Line line) {
-            return new Key(line.computer, line.route);
+            return of(line.route);
+        }
+
+        static Key of(UUID route) {
+            return new Key(SHARED, route);
         }
     }
     record Endpoints(UUID from, UUID to) { }
@@ -423,7 +430,7 @@ final class DispatchTracks {
 
     private static Layout build(DispatchData.Line line, List<DispatchPlans.Plan> plans, List<Section> sections, Map<UUID, GlobalStation> stations,
                                 Set<UUID> passOnly) {
-        String route = line.computer.toString();
+        String route = line.route.toString();
         var resolved = new ArrayList<Segment>();
         var chosen = new LinkedHashMap<Leg, Segment>();
         var paths = new HashMap<String, RailSectionGraph.Path>();
@@ -549,7 +556,7 @@ final class DispatchTracks {
                 var station = plan.stops().get(i);
                 var segment = chosen.get(new Leg(station, plan.stops().get((i + 1) % plan.stops().size())));
                 var controller = plan.controller(i);
-                calls.add(call(station, controller.computer().toString(),
+                calls.add(call(station, controller.route().toString(),
                     controller.equals(Key.of(line)) && segment != null ? segment.id() : null, plan.turnbacks().contains(i)));
             }
             synthetic.put(plan.id().toString(), new RailServiceConfig.Pattern(plan.id().toString(), plan.service(), List.copyOf(calls), true));
@@ -924,7 +931,7 @@ final class DispatchTracks {
             var train = Create.RAILWAYS.trains.get(id);
             return train == null ? null : new RailDiagram.Where(RailSectionGraph.train(train, 0).head(), train.currentStation, null);
         }).toList();
-        var diagram = RailDiagram.build(layout.config(), layout.paths(), layout.stations(), layout.names(), line.computer.toString(), where, layout.topology(), doors);
+        var diagram = RailDiagram.build(layout.config(), layout.paths(), layout.stations(), layout.names(), line.route.toString(), where, layout.topology(), doors);
         if (!diagram.drawable() || layouts.size() < 2 || LineDispatch.routes.isEmpty()) {
             return diagram;
         }
@@ -951,7 +958,7 @@ final class DispatchTracks {
     }
 
     private static List<RailDiagram.Placement> diagramTracks(Key key, Layout layout) {
-        return RailDiagram.tracks(layout.config(), layout.paths(), layout.stations(), layout.names(), key.computer().toString(), layout.topology());
+        return RailDiagram.tracks(layout.config(), layout.paths(), layout.stations(), layout.names(), key.route().toString(), layout.topology());
     }
 
     static boolean authored(DispatchData.Line line) {

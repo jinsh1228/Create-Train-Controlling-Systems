@@ -402,6 +402,7 @@ public final class DispatchConsole {
                 line.route = choices.get(index < 0 && change < 0 ? choices.size() - 1 : Math.floorMod(index + change, choices.size())).id();
                 DispatchTracks.invalidate();
                 line.dwell.clear();
+                data.adoptTargets(line);
                 line.held.clear();
                 line.suspended.clear();
                 line.released.clear();
@@ -542,6 +543,7 @@ public final class DispatchConsole {
             }
             case SERVICE_SETUP -> { } // The linked board supplies the authenticated interaction position.
         }
+        data.shareTargets(line);
         data.setDirty();
     }
 
