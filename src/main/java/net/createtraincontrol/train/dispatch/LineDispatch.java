@@ -605,6 +605,17 @@ public final class LineDispatch {
         return Map.copyOf(result);
     }
 
+    /** How many ticks behind its timetable the train is at the stop it stands at: 0 when on time, unknown or not dispatched. */
+    public static long lateTicks(Train train) {
+        var control = eligible(train);
+        var visit = visits.get(train.id);
+        if (control == null || visit == null || !visit.matches(control, train) || visit.call == null) {
+            return 0;
+        }
+        long delay = control.calls().getOrDefault(visit.call.entry(), visit.call).delay();
+        return delay == UNKNOWN ? 0 : Math.max(0, delay);
+    }
+
     static int recoveredDwell(int normal, long delay, double spacingDelay) {
         if (normal <= 10 || delay == UNKNOWN || delay <= spacingDelay) {
             return normal;

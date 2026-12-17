@@ -160,4 +160,12 @@ class BroadcastRuleTest {
         assertEquals(melody, rule.withScript("x\n".repeat(40), chime, melody).soundAfter());
         assertEquals(rule, BroadcastRule.load(rule.save()));
     }
+
+    @Test
+    void aLateTrainCutsItsDepartureMelodyByTheDelayButPlaysSomeOfIt() {
+        assertEquals(600, TrainBroadcasts.shortened(600, 0));
+        assertEquals(400, TrainBroadcasts.shortened(600, 200));
+        assertEquals(TrainBroadcasts.MIN_MELODY_TICKS, TrainBroadcasts.shortened(600, 10_000));
+        assertEquals(60, TrainBroadcasts.shortened(60, 10_000));
+    }
 }

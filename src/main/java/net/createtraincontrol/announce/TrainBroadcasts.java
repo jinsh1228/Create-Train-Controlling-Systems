@@ -71,7 +71,10 @@ public final class TrainBroadcasts {
     private static volatile Map<String, Float> clipSeconds = Map.of();
     private static volatile Map<String, String> dictionary = Map.of();
     private static final ConcurrentLinkedQueue<Departure> DEPARTURES = new ConcurrentLinkedQueue<>();
-    private static final List<Later> LATER = new ArrayList<>();
+    /** Departure broadcasts waiting to start or playing, by train. Server thread only. */
+    private static final Map<UUID, Departing> DEPARTING = new HashMap<>();
+    /** A late train's departure melody plays at least this long before it is cut. */
+    static final int MIN_MELODY_TICKS = 100;
     private static final Map<UUID, List<BlockPos>> SPEAKERS = new HashMap<>();
     /** The side the doors opened at each station the last time it was loaded. */
     private static final Map<UUID, String> DOORS = new ConcurrentHashMap<>();
@@ -97,9 +100,27 @@ public final class TrainBroadcasts {
 
     private record Hold(UUID station, int ticks) { }
 
-    private record Departure(UUID train, UUID station) { }
+    /** A departure broadcast to play for {@code train}; {@code cut} ticks after it was asked for it stops (-1: plays out). */
+    private record Departure(UUID train, UUID station, int cut) { }
 
-    private record Later(long due, Runnable run) { }
+    /** The departure broadcast of a train at a station: it starts at {@code start} and is cut at {@code cut}, or as the train leaves. */
+    private static final class Departing {
+        final UUID station;
+        final String[] labels;
+        final List<BroadcastRule> rules;
+        final long start;
+        final long cut;
+        boolean playing;
+
+        Departing(UUID station, String[] labels, List<BroadcastRule> rules, long start, long cut) {
+            this.station = station;
+            this.labels = labels;
+            this.rules = rules;
+            this.start = start;
+            this.cut = cut;
+        }
+    }
+
 
     /** A platform speaker's place and the name of its platform. */
     private record Mouth(ServerLevel level, BlockPos pos, String label) { }
@@ -254,23 +275,23 @@ public final class TrainBroadcasts {
         if (BroadcastRules.snapshot().stream().noneMatch(rule -> rule.kind().departure() && matches(rule, labels, station))) {
             return 0;
         }
-        DEPARTURES.add(new Departure(train.id, station.id));
         Hold hold = HOLD.get(train.id);
         long wait = Math.max(0, ARRIVAL_END.getOrDefault(train.id, 0L) - TrainTraction.currentTick());
         int ticks = hold != null && hold.station().equals(station.id) ? hold.ticks() : 0;
-        return (int) Math.min(MAX_HOLD_TICKS, wait + ticks);
+        int full = (int) Math.min(MAX_HOLD_TICKS, wait + ticks);
+        int held = shortened(full, net.createtraincontrol.train.dispatch.LineDispatch.lateTicks(train));
+        DEPARTURES.add(new Departure(train.id, station.id, held < full ? held : -1));
+        return held;
+    }
+
+    /** How long a departure that takes {@code full} ticks waits when {@code late} ticks behind: the delay comes off, down to {@link #MIN_MELODY_TICKS}. */
+    static int shortened(int full, long late) {
+        return late <= 0 ? full : (int) Math.max(Math.min(full, MIN_MELODY_TICKS), full - late);
     }
 
     public static void onServerTick(ServerTickEvent.Post event) {
         MinecraftServer server = event.getServer();
         long now = server.getTickCount();
-        LATER.removeIf(later -> {
-            if (now >= later.due()) {
-                later.run().run();
-                return true;
-            }
-            return false;
-        });
         Departure departure;
         while ((departure = DEPARTURES.poll()) != null) {
             Train train = Create.RAILWAYS.trains.get(departure.train());
@@ -280,12 +301,13 @@ public final class TrainBroadcasts {
                 long wait = Math.max(0, ARRIVAL_END.getOrDefault(train.id, 0L) - TrainTraction.currentTick());
                 List<BroadcastRule> rules = BroadcastRules.snapshot().stream()
                     .filter(rule -> rule.kind().departure() && matches(rule, labels, station)).toList();
-                if (wait == 0) {
-                    rules.forEach(rule -> playPlatform(server, station, labels, rule));
-                } else {
-                    LATER.add(new Later(now + wait, () -> rules.forEach(rule -> playPlatform(server, station, labels, rule))));
-                }
+                stopDeparture(server, train.id);
+                DEPARTING.put(train.id, new Departing(station.id, labels, rules, now + wait,
+                    departure.cut() < 0 ? Long.MAX_VALUE : now + departure.cut()));
             }
+        }
+        if (!DEPARTING.isEmpty()) {
+            tickDepartures(server, now);
         }
         if (now % SAMPLE_TICKS != 0) {
             return;
@@ -434,6 +456,52 @@ public final class TrainBroadcasts {
             }
         }
         return "";
+    }
+
+    /**
+     * Starts the departure broadcasts that are due, and cuts the ones whose train is late (at their cut tick) or leaves
+     * before they end: driven off by hand, or let go by its schedule.
+     */
+    private static void tickDepartures(MinecraftServer server, long now) {
+        DEPARTING.entrySet().removeIf(entry -> {
+            Departing departing = entry.getValue();
+            Train train = Create.RAILWAYS.trains.get(entry.getKey());
+            GlobalStation station = train == null ? null : train.getCurrentStation();
+            boolean left = station == null || !station.id.equals(departing.station) || Math.abs(train.speed) > 1e-4;
+            if (left || now >= departing.cut) {
+                if (departing.playing) {
+                    stop(server, departing);
+                }
+                return true;
+            }
+            if (!departing.playing && now >= departing.start) {
+                departing.playing = true;
+                departing.rules.forEach(rule -> playPlatform(server, station, departing.labels, rule));
+            }
+            // ponytail: forgotten once past the longest hold; a melody longer than that is not cut when the train leaves.
+            return now - departing.start > MAX_HOLD_TICKS + 200;
+        });
+    }
+
+    private static void stopDeparture(MinecraftServer server, UUID train) {
+        Departing old = DEPARTING.remove(train);
+        if (old != null && old.playing) {
+            stop(server, old);
+        }
+    }
+
+    /** Stops the clips of {@code departing} at the platform speakers of its station. */
+    private static void stop(MinecraftServer server, Departing departing) {
+        GlobalStation station = Create.RAILWAYS.trackNetworks.values().stream()
+            .map(graph -> graph.getPoint(EdgePointType.STATION, departing.station))
+            .filter(java.util.Objects::nonNull).findFirst().orElse(null);
+        if (station == null) {
+            return;
+        }
+        var players = server.getPlayerList().getPlayers();
+        for (Mouth mouth : mouths(server, station)) {
+            departing.rules.forEach(rule -> ServerAudio.stop(players, "ctcs/" + rule.id() + "/" + mouth.pos().asLong()));
+        }
     }
 
     /** Plays {@code rule} from the platform speakers of {@code station}; returns how long the longest script lasts (seconds). */

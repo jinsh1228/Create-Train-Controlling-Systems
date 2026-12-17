@@ -86,4 +86,13 @@ class ScriptTest {
             text -> Optional.empty());
         assertEquals(List.of(CHIME), script.parts());
     }
+
+    @Test
+    void anInteriorAnnouncementPlaysItsChimeBeforeTheSpokenLines() {
+        List<String> spoken = new ArrayList<>();
+        BroadcastRule rule = BroadcastRule.create(BroadcastRule.Kind.INTERIOR, true).withScript("まもなく{駅}です。\nお出口は{ドア}です。", CHIME, "");
+        Script.Resolved script = resolve(rule.parts(), VALUES, Map.of(), spoken);
+        assertEquals(List.of(CHIME, AudioClipIds.of("まもなく新宿です。"), AudioClipIds.of("お出口は右側です。")), script.parts());
+        assertEquals(List.of("まもなく新宿です。", "お出口は右側です。"), spoken);
+    }
 }
