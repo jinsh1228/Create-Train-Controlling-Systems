@@ -13,7 +13,6 @@ import org.junit.jupiter.api.Test;
 
 import net.createtraincontrol.announce.BroadcastRule.Kind;
 import net.createtraincontrol.announce.BroadcastRule.Trigger;
-import net.createtraincontrol.announce.BroadcastRule.Trip;
 
 class BroadcastRuleTest {
     @Test
@@ -46,19 +45,20 @@ class BroadcastRuleTest {
     }
 
     @Test
-    void triggersFireAtTheirPointOfTheTrip() {
-        Trip waiting = new Trip(false, false, 0, 0, Double.POSITIVE_INFINITY);
-        Trip underway = new Trip(true, false, 12, 0.4, 30);
-        Trip arrived = new Trip(false, true, 60, 1, 0);
-        assertTrue(Trigger.DEPARTURE.ready(0, underway));
-        assertFalse(Trigger.DEPARTURE.ready(0, waiting));
-        assertTrue(Trigger.AFTER_DEPARTURE.ready(10, underway));
-        assertFalse(Trigger.AFTER_DEPARTURE.ready(15, underway));
-        assertTrue(Trigger.PROGRESS.ready(40, underway));
-        assertFalse(Trigger.PROGRESS.ready(41, underway));
-        assertTrue(Trigger.BEFORE_ARRIVAL.ready(30, underway));
-        assertFalse(Trigger.BEFORE_ARRIVAL.ready(20, underway));
-        assertTrue(Trigger.ARRIVAL.ready(0, arrived));
+    void oldTimedInteriorAnnouncementsBecomeOnLeavingOrBeforeArrival() {
+        for (Trigger leaving : new Trigger[] {Trigger.DEPARTURE, Trigger.AFTER_DEPARTURE, Trigger.PROGRESS}) {
+            assertEquals(Kind.INTERIOR, new BroadcastRule(UUID.randomUUID(), Kind.INTERIOR, "", "", "", List.of(), 100, 32,
+                leaving, 30, true).clean().kind());
+        }
+        for (Trigger arriving : new Trigger[] {Trigger.ARRIVAL, Trigger.BEFORE_ARRIVAL}) {
+            BroadcastRule rule = new BroadcastRule(UUID.randomUUID(), Kind.INTERIOR, "", "", "", List.of(), 100, 32,
+                arriving, 30, true).clean();
+            assertEquals(Kind.INTERIOR_ARRIVING, rule.kind());
+            assertEquals(0, rule.value());
+            assertEquals(rule, rule.clean());
+            assertEquals(rule, BroadcastRule.load(rule.save()));
+        }
+        assertEquals(Kind.INTERIOR, BroadcastRule.create(Kind.INTERIOR, true).kind());
     }
 
     @Test
@@ -183,7 +183,7 @@ class BroadcastRuleTest {
         assertEquals("", rule.station() + rule.line() + rule.category());
         assertEquals(70, rule.volume());
         assertEquals(20, rule.range());
-        assertEquals(Trigger.ARRIVAL, rule.trigger());
+        assertEquals(Trigger.DEPARTURE, rule.trigger());
         assertEquals(0, rule.value());
         assertFalse(rule.ready(true));
         assertTrue(rule.withScript("hello").ready(true));

@@ -33,7 +33,8 @@ public final class BroadcastScreen extends net.createtraincontrol.client.ScrollF
     private record Label(int x, int y, Component text) { }
 
     private static final List<BroadcastRule.Kind> SYNTH_KINDS = List.of(BroadcastRule.Kind.APPROACH, BroadcastRule.Kind.PASSING,
-        BroadcastRule.Kind.ARRIVAL, BroadcastRule.Kind.DEPARTURE, BroadcastRule.Kind.IDLE, BroadcastRule.Kind.INTERIOR);
+        BroadcastRule.Kind.ARRIVAL, BroadcastRule.Kind.DEPARTURE, BroadcastRule.Kind.IDLE, BroadcastRule.Kind.INTERIOR,
+        BroadcastRule.Kind.INTERIOR_ARRIVING);
     private static final List<BroadcastRule.Kind> RECORDED_KINDS = SYNTH_KINDS;
 
     public static void open(List<BroadcastRule> rules, List<Word> words, boolean speech, List<String> speakers) {
@@ -143,7 +144,7 @@ public final class BroadcastScreen extends net.createtraincontrol.client.ScrollF
             .create(left, y, 320, 20, Component.translatable(KEY + "kind"), (button, kind) -> {
                 // a number or timing of the kind it was would mean something else now
                 draft.update(r -> copy(r, kind, r.station(), r.line(), r.category(), r.volume(), r.range(),
-                    kind == r.kind() ? r.trigger() : BroadcastRule.Trigger.ARRIVAL, kind == r.kind() ? r.value() : BroadcastRule.defaultValue(kind)));
+                    BroadcastRule.Trigger.DEPARTURE, kind == r.kind() ? r.value() : BroadcastRule.defaultValue(kind)));
                 rebuildWidgets();
             }));
         y += 24;
@@ -172,20 +173,6 @@ public final class BroadcastScreen extends net.createtraincontrol.client.ScrollF
         if (rule.kind() == BroadcastRule.Kind.IDLE) {
             number(left, y, KEY + "interval", rule.value(), value -> draft.update(r -> copy(r,
                 r.kind(), r.station(), r.line(), r.category(), r.volume(), r.range(), r.trigger(), value)));
-        } else if (rule.kind() == BroadcastRule.Kind.INTERIOR) {
-            addRenderableWidget(CycleButton.<BroadcastRule.Trigger>builder(trigger -> Component.translatable(KEY + "trigger." + trigger.name().toLowerCase()))
-                .withValues(BroadcastRule.Trigger.values()).withInitialValue(rule.trigger())
-                .create(left, y, 190, 20, Component.translatable(KEY + "trigger"), (button, trigger) -> {
-                    draft.update(r -> copy(r, r.kind(), r.station(), r.line(), r.category(), r.volume(), r.range(), trigger, r.value()));
-                    rebuildWidgets();
-                }));
-            if (rule.trigger().takesValue) {
-                EditBox value = new EditBox(font, left + 194, y, 126, 20, Component.empty());
-                value.setValue(Integer.toString(rule.value()));
-                value.setResponder(text -> parse(text, number -> draft.update(r -> copy(r, r.kind(), r.station(), r.line(),
-                    r.category(), r.volume(), r.range(), r.trigger(), number))));
-                addRenderableWidget(value);
-            }
         }
         statusY = y + 30;
     }
@@ -240,7 +227,7 @@ public final class BroadcastScreen extends net.createtraincontrol.client.ScrollF
                 graphics.drawWordWrap(font, where, left, statusY + 18, 320, draft.speakers.isEmpty() ? 0xFFAA55 : 0xCCCCCC);
             }
             graphics.drawCenteredString(font, Component.translatable(KEY + "hint." + (draft.rule().kind() == BroadcastRule.Kind.IDLE ? "idle"
-                    : draft.rule().kind().onTheWay() ? draft.rule().kind().name().toLowerCase(java.util.Locale.ROOT) : draft.rule().kind().platform ? "platform" : "interior")),
+                    : draft.rule().kind().onTheWay() ? draft.rule().kind().name().toLowerCase(java.util.Locale.ROOT) : draft.rule().kind().platform ? "platform" : draft.rule().kind().name().toLowerCase(java.util.Locale.ROOT))),
                 width / 2, height - 68, 0x999999);
         }
     }

@@ -116,6 +116,8 @@ public final class TrainBroadcasts {
         final Map<UUID, Long> due = new HashMap<>();
         /** The stations whose approach or passing broadcast this train started, until it stops or passes (the melody loops till then). */
         final Map<UUID, GlobalStation> sounding = new HashMap<>();
+        /** Whether a train detector or a station passed lay ahead on this trip: then it gets its before-arrival announcement. */
+        boolean between;
         /** The station the train last stopped at: right behind its front as it leaves, so it is not a station passed. */
         UUID lastStop;
     }
@@ -532,6 +534,7 @@ public final class TrainBroadcasts {
             state.announced.clear();
             state.due.clear();
             state.wayLooked = Long.MIN_VALUE / 2;
+            state.between = false;
         }
         boolean seen = state.seen;
         state.seen = true;
@@ -547,10 +550,6 @@ public final class TrainBroadcasts {
             state.prepared = now;
             prepare(server, train, labels, here, headId == null ? null : destination);
         }
-        double speed = Math.abs(train.speed);
-        BroadcastRule.Trip trip = new BroadcastRule.Trip(headId != null, arrived, (now - state.tripStart) / 20.0,
-            headId == null || state.tripDistance <= 1e-6 ? 1 : Mth.clamp(1 - distance / state.tripDistance, 0, 1),
-            headId == null || speed < 0.01 ? Double.POSITIVE_INFINITY : distance / speed / 20);
         if (arrived) {
             double longest = 0;
             for (BroadcastRule rule : BroadcastRules.snapshot()) {
@@ -562,29 +561,49 @@ public final class TrainBroadcasts {
                 ARRIVAL_END.put(train.id, TrainTraction.currentTick() + (long) Math.ceil(longest * 20));
             }
         }
-        List<BroadcastRule> due = new ArrayList<>();
-        for (BroadcastRule rule : BroadcastRules.snapshot()) {
-            if (rule.parts().isEmpty() || state.fired.contains(rule.id())) {
-                continue;
-            }
-            if (rule.kind() == BroadcastRule.Kind.INTERIOR) {
-                GlobalStation target = rule.trigger() == BroadcastRule.Trigger.ARRIVAL ? here : headId == null ? null : destination;
-                if (target != null && rule.forStation(target.name) && rule.trigger().ready(rule.value(), trip)) {
-                    due.add(rule);
-                }
-            }
-        }
-        onTheWay(server, now, train, state, labels, headId == null ? null : destination);
-        if (due.isEmpty()) {
+        GlobalStation stop = headId == null ? null : destination;
+        onTheWay(server, now, train, state, labels, stop);
+        if (stop == null) {
             return;
         }
-        due.forEach(rule -> state.fired.add(rule.id()));
-        for (BroadcastRule rule : due) {
-            if (rule.kind() == BroadcastRule.Kind.INTERIOR) {
-                GlobalStation target = rule.trigger() == BroadcastRule.Trigger.ARRIVAL ? here : destination;
-                playInterior(server, train, labels, target, rule);
+        // in the train: on leaving, and before the stop once the last detector or station passed on the way is behind
+        state.between |= state.way.size() > 1;
+        boolean arriving = state.between && state.way.size() == 1;
+        long since = state.due.computeIfAbsent(INTERIOR_DUE, id -> now);
+        for (BroadcastRule rule : BroadcastRules.snapshot()) {
+            boolean due = rule.kind() == BroadcastRule.Kind.INTERIOR
+                || rule.kind() == BroadcastRule.Kind.INTERIOR_ARRIVING && arriving;
+            if (due && !rule.parts().isEmpty() && !state.fired.contains(rule.id())
+                && (now - since >= SPEECH_WAIT_TICKS || rule.kind() == BroadcastRule.Kind.INTERIOR_ARRIVING
+                    || interiorSpeechReady(server, rule, labels, stop))) {
+                state.fired.add(rule.id());
+                playInterior(server, train, labels, stop, rule);
             }
         }
+    }
+
+    /** The key of {@link State#due} for the trip's in-train announcement on leaving. */
+    private static final UUID INTERIOR_DUE = new UUID(0, 0);
+
+    /** Whether every line {@code rule} speaks in a train heading for {@code stop} is already made (or text to speech is off). */
+    private static boolean interiorSpeechReady(MinecraftServer server, BroadcastRule rule, String[] labels, GlobalStation stop) {
+        boolean[] missing = {false};
+        Script.Speech base = speech(server);
+        Script.resolve(rule.parts(), interiorValues(server, labels, stop), dictionary, TrainBroadcasts::secondsOf, text -> {
+            var clip = base.speak(text);
+            missing[0] |= clip.isEmpty() && Tts.enabled();
+            return clip;
+        });
+        return !missing[0];
+    }
+
+    /**
+     * The variables of an in-train announcement: the train's line, category and destination, and its next stop with
+     * the platform a platform speaker there names (empty if none does).
+     */
+    private static Var.Values interiorValues(MinecraftServer server, String[] labels, GlobalStation stop) {
+        String platform = mouths(server, stop).stream().map(Mouth::label).filter(label -> !label.isEmpty()).findFirst().orElse("");
+        return values(server, labels, stop, platform);
     }
 
     /** Whether every line {@code rule} speaks at {@code station}'s speakers is already made (or text to speech is off). */
@@ -726,7 +745,7 @@ public final class TrainBroadcasts {
                     if (rule.kind().platform) {
                         playOrMeasure(server, next, labels, rule, false);
                     } else {
-                        resolve(server, rule, values(server, labels, next, ""));
+                        resolve(server, rule, interiorValues(server, labels, next));
                     }
                 }
             }
@@ -924,7 +943,7 @@ public final class TrainBroadcasts {
 
     /** Plays {@code rule} to those aboard {@code train}, from the train speakers of the carriage each is on. */
     private static void playInterior(MinecraftServer server, Train train, String[] labels, GlobalStation target, BroadcastRule rule) {
-        Script.Resolved script = resolve(server, rule, values(server, labels, target, ""));
+        Script.Resolved script = resolve(server, rule, interiorValues(server, labels, target));
         if (script.isEmpty()) {
             return;
         }

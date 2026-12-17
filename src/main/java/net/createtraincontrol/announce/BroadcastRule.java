@@ -39,12 +39,17 @@ public record BroadcastRule(UUID id, Kind kind, String station, String line, Str
         ARRIVAL(true),
         /** From the platform's speakers as a train starts to leave: the doors stay open until it has ended. */
         DEPARTURE(true),
-        /** From the train speakers of the train, to those aboard. */
+        /** From the train speakers of the train, to those aboard, as it leaves a station. */
         INTERIOR(false),
         /** From the platform's speakers every {@code value} seconds while no train is at or coming into the station. */
         IDLE(true),
         /** From the platform's speakers while a train that does not stop there is on its way through. */
-        PASSING(true);
+        PASSING(true),
+        /**
+         * From the train speakers of the train, to those aboard, before it stops: once it has passed the last train
+         * detector or station it does not stop at on the way. A trip with neither has none (only the one on leaving).
+         */
+        INTERIOR_ARRIVING(false);
 
         /** Whether it plays from the platform speakers of the station. */
         public final boolean platform;
@@ -64,6 +69,11 @@ public record BroadcastRule(UUID id, Kind kind, String station, String line, Str
          */
         public boolean onTheWay() {
             return this == APPROACH || this == PASSING;
+        }
+
+        /** Whether it plays inside the train. */
+        public boolean interior() {
+            return this == INTERIOR || this == INTERIOR_ARRIVING;
         }
 
         public boolean departure() {
@@ -86,7 +96,7 @@ public record BroadcastRule(UUID id, Kind kind, String station, String line, Str
         }
     }
 
-    /** When an in-train announcement plays, relative to the trip towards its station. */
+    /** When an in-train announcement played before 0.1.59, which chose a timing; read to sort old ones into the two kinds. */
     public enum Trigger {
         ARRIVAL(false), DEPARTURE(false), AFTER_DEPARTURE(true), PROGRESS(true), BEFORE_ARRIVAL(true);
 
@@ -101,24 +111,6 @@ public record BroadcastRule(UUID id, Kind kind, String station, String line, Str
             return values()[Mth.clamp(id, 0, values().length - 1)];
         }
 
-        /** Whether an announcement with this trigger and {@code value} is due at this point of {@code trip}. */
-        public boolean ready(int value, Trip trip) {
-            return switch (this) {
-                case ARRIVAL -> trip.arrived();
-                case DEPARTURE -> trip.underway();
-                case AFTER_DEPARTURE -> trip.underway() && trip.elapsedSeconds() >= value;
-                case PROGRESS -> trip.underway() && trip.progress() * 100 >= value;
-                case BEFORE_ARRIVAL -> trip.underway() && trip.secondsToArrival() <= value;
-            };
-        }
-    }
-
-    /**
-     * Where a train is on its trip towards a station: {@code underway} while heading there, {@code arrived} on
-     * the tick it stops there. {@code progress} is 0..1 of the route; {@code secondsToArrival} is at the current
-     * speed (infinite when stopped).
-     */
-    public record Trip(boolean underway, boolean arrived, double elapsedSeconds, double progress, double secondsToArrival) {
     }
 
     public static BroadcastRule create(Kind kind) {
@@ -127,7 +119,7 @@ public record BroadcastRule(UUID id, Kind kind, String station, String line, Str
 
     public static BroadcastRule create(Kind kind, boolean synth) {
         return new BroadcastRule(UUID.randomUUID(), kind, "", "", "", List.of(), 100, kind.platform ? 48 : 32,
-            Trigger.ARRIVAL, defaultValue(kind), synth).clean();
+            Trigger.DEPARTURE, defaultValue(kind), synth).clean();
     }
 
     /** The value a rule starts with on becoming {@code kind}: 180 s between idle plays (an approach plays from the last stop on). */
@@ -186,11 +178,16 @@ public record BroadcastRule(UUID id, Kind kind, String station, String line, Str
             parts.stream().limit(MAX_PARTS).forEach(part -> clean.add(part.clean()));
         }
         Kind k = kind == null ? Kind.INTERIOR : kind;
+        // In-train announcements are no longer timed: one plays as the train leaves, the other before it stops. Before
+        // 0.1.59 an in-train one chose a timing; the ones on or before arrival become the second kind.
+        if (k == Kind.INTERIOR && (trigger == Trigger.ARRIVAL || trigger == Trigger.BEFORE_ARRIVAL)) {
+            k = Kind.INTERIOR_ARRIVING;
+        }
         // The console no longer sets a station, line or category: the platform speakers say which station and platform
         // they play, every train is announced, and an old save's values are dropped. Only the kinds that use a timing or
         // a number keep one.
-        Trigger t = k == Kind.INTERIOR && trigger != null ? trigger : Trigger.ARRIVAL;
-        boolean numbered = k == Kind.IDLE || k == Kind.INTERIOR && t.takesValue;
+        Trigger t = Trigger.DEPARTURE;
+        boolean numbered = k == Kind.IDLE;
         return new BroadcastRule(id == null ? UUID.randomUUID() : id, k, "", "", "", List.copyOf(clean),
             Mth.clamp(volume, 0, 100), Mth.clamp(range, 4, MAX_RANGE), t, numbered ? Mth.clamp(value, k == Kind.IDLE ? MIN_IDLE_SECONDS : 0, MAX_VALUE) : 0, synth);
     }

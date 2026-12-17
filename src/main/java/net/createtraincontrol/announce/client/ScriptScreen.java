@@ -114,6 +114,7 @@ final class ScriptScreen extends net.createtraincontrol.client.ScrollFitScreen {
             case DEPARTURE -> "departure";
             case IDLE -> "idle";
             case INTERIOR -> "interior";
+            case INTERIOR_ARRIVING -> "interior_arriving";
         };
     }
 
