@@ -21,7 +21,7 @@ import net.neoforged.neoforge.network.PacketDistributor;
 /**
  * The broadcast console, with a tab for text to speech broadcasts (lines typed with variables) and one for broadcasts
  * put together from recorded parts; each tab lists its broadcasts one at a time. Each says when it plays (approach, arrival, departure,
- * in the train), for which station, line and category (patterns: * and ?), and what: its parts, edited on their own screen.
+ * in the train), for which station (a pattern: * and ?), and what: its parts, edited on their own screen.
  * The recorded words the parts can say are edited on another.
  */
 public final class BroadcastScreen extends net.createtraincontrol.client.ScrollFitScreen {
@@ -143,14 +143,6 @@ public final class BroadcastScreen extends net.createtraincontrol.client.ScrollF
         field(left, y, KEY + "station", rule.station(), text -> draft.update(r -> copy(r, r.kind(), text, r.line(), r.category(),
             r.volume(), r.range(), r.trigger(), r.value())));
         y += 24;
-        if (rule.kind() != BroadcastRule.Kind.IDLE) {
-            field(left, y, KEY + "line", rule.line(), text -> draft.update(r -> copy(r, r.kind(), r.station(), text, r.category(),
-                r.volume(), r.range(), r.trigger(), r.value())));
-            y += 24;
-            field(left, y, KEY + "category", rule.category(), text -> draft.update(r -> copy(r, r.kind(), r.station(), r.line(), text,
-                r.volume(), r.range(), r.trigger(), r.value())));
-            y += 24;
-        }
         addRenderableWidget(new AbstractSliderButton(left, y, 320, 20, Component.empty(), rule.volume() / 100.0) {
             {
                 updateMessage();

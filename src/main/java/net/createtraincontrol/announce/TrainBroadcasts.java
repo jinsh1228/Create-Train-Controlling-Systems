@@ -258,7 +258,7 @@ public final class TrainBroadcasts {
     }
 
     private static boolean matches(BroadcastRule rule, String[] labels, GlobalStation station) {
-        return !rule.parts().isEmpty() && rule.forStation(station.name) && rule.forTrain(labels[0], labels[1]);
+        return !rule.parts().isEmpty() && rule.forStation(station.name);
     }
 
     /**
@@ -397,7 +397,7 @@ public final class TrainBroadcasts {
         }
         List<BroadcastRule> due = new ArrayList<>();
         for (BroadcastRule rule : BroadcastRules.snapshot()) {
-            if (rule.parts().isEmpty() || state.fired.contains(rule.id()) || !rule.forTrain(labels[0], labels[1])) {
+            if (rule.parts().isEmpty() || state.fired.contains(rule.id())) {
                 continue;
             }
             if (rule.kind() == BroadcastRule.Kind.INTERIOR) {

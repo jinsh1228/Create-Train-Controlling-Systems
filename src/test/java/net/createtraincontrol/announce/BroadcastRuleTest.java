@@ -63,11 +63,9 @@ class BroadcastRuleTest {
     }
 
     @Test
-    void ruleMatchesTrainAndStationByPattern() {
+    void ruleMatchesStationByPattern() {
         BroadcastRule rule = new BroadcastRule(UUID.randomUUID(), Kind.APPROACH, "Central*", "Blue", "", List.of(), 100, 48,
             Trigger.BEFORE_ARRIVAL, 20, false);
-        assertTrue(rule.forTrain("Blue", "Local"));
-        assertFalse(rule.forTrain("Red", "Local"));
         assertTrue(rule.forStation("Central Station"));
         assertFalse(rule.forStation("North"));
     }

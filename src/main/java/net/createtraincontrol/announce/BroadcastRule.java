@@ -14,7 +14,8 @@ import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.util.Mth;
 
 /**
- * One broadcast: when it plays ({@link Kind}, for the trains of a station, line and category: patterns, {@link Glob}) and
+ * One broadcast: when it plays ({@link Kind}, at a station: a pattern, {@link Glob}; {@code line} and {@code category} are
+ * kept from older saves and no longer filter, every train is announced) and
  * what it plays, the {@link Part}s one after the other (chimes, recorded or spoken sentences, melodies).
  * {@code value} is the seconds before arrival for an approach, the seconds between plays for an idle broadcast, and the
  * trigger's number for an in-train announcement. {@code synth} rules are written as lines of text to speech (one
@@ -182,11 +183,6 @@ public record BroadcastRule(UUID id, Kind kind, String station, String line, Str
     private static String cut(String text) {
         String clean = text == null ? "" : text.replaceAll("\\p{Cntrl}", "").strip();
         return clean.length() > MAX_PATTERN ? clean.substring(0, MAX_PATTERN) : clean;
-    }
-
-    /** Whether this rule is for a train on {@code line} and {@code category} (either may be unknown, null). */
-    public boolean forTrain(String lineName, String categoryName) {
-        return Glob.matches(line, lineName == null ? "" : lineName) && Glob.matches(category, categoryName == null ? "" : categoryName);
     }
 
     public boolean forStation(String stationName) {
