@@ -1,0 +1,100 @@
+{
+ "guiScale": 3,
+ "setup": [
+  "clear @p",
+  "setblock 0 -60 2 create_train_controlling_systems:train_lcd",
+  "give @p create_train_controlling_systems:broadcast_console"
+ ],
+ "shots": [
+  {
+   "name": "small-broadcast",
+   "slot": 0,
+   "camera": [
+    0.5,
+    -59,
+    0.5,
+    0,
+    0
+   ],
+   "useItem": true,
+   "openWait": 40,
+   "clicks": [
+    [
+     270,
+     54
+    ]
+   ],
+   "wait": 40
+  },
+  {
+   "name": "small-broadcast-bottom",
+   "keepScreen": true,
+   "scroll": [
+    160,
+    90,
+    -20
+   ],
+   "wait": 20
+  },
+  {
+   "name": "small-script",
+   "keepScreen": true,
+   "clicks": [
+    [
+     290,
+     196
+    ]
+   ],
+   "wait": 30
+  },
+  {
+   "name": "small-script-bottom",
+   "keepScreen": true,
+   "scroll": [
+    160,
+    170,
+    -20
+   ],
+   "wait": 20
+  },
+  {
+   "name": "small-script-close",
+   "keepScreen": true,
+   "keys": [
+    256
+   ],
+   "wait": 20
+  },
+  {
+   "name": "small-lcd",
+   "commands": [
+    "clear @p"
+   ],
+   "camera": [
+    0.5,
+    -59,
+    -1,
+    0,
+    30
+   ],
+   "use": [
+    0,
+    -60,
+    2,
+    "north"
+   ],
+   "wait": 40
+  },
+  {
+   "name": "small-lcd-presets",
+   "keepScreen": true,
+   "clicks": [
+    [
+     380,
+     14
+    ]
+   ],
+   "wait": 40
+  }
+ ]
+}

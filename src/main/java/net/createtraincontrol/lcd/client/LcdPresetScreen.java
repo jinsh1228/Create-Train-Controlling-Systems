@@ -18,7 +18,7 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.concurrent.CompletableFuture;
 
-final class LcdPresetScreen extends Screen {
+final class LcdPresetScreen extends net.createtraincontrol.client.ScrollFitScreen {
     private static final Logger LOGGER = LogUtils.getLogger();
     private static final int ROWS = 5;
     private final LcdScreen editor;
@@ -57,14 +57,19 @@ final class LcdPresetScreen extends Screen {
     }
 
     @Override
-    protected void init() {
+    protected int minHeight() {
+        return 244;
+    }
+
+    @Override
+    protected void layout() {
         left = (width - 272) / 2;
         top = (height - 240) / 2;
         rows.clear();
         importButton = addRenderableWidget(Button.builder(label("import"), button -> choose(false))
-                .bounds(left + 144, top + 6, 55, 15).build());
+                .bounds(left + 100, top + 6, 78, 15).build());
         exportButton = addRenderableWidget(Button.builder(label("export"), button -> choose(true))
-                .bounds(left + 205, top + 6, 55, 15).build());
+                .bounds(left + 182, top + 6, 78, 15).build());
         builtInTab = addRenderableWidget(Button.builder(label("built_in"), button -> showBuiltIns(true))
                 .bounds(left + 12, top + 25, 120, 16).tooltip(Tooltip.create(label("built_in_hint"))).build());
         savedTab = addRenderableWidget(Button.builder(label("saved_tab"), button -> showBuiltIns(false))
@@ -327,8 +332,7 @@ final class LcdPresetScreen extends Screen {
     }
 
     @Override
-    public void renderBackground(GuiGraphics graphics, int mouseX, int mouseY, float partialTick) {
-        super.renderBackground(graphics, mouseX, mouseY, partialTick);
+    protected void renderPanel(GuiGraphics graphics, int mouseX, int mouseY, float partialTick) {
         graphics.fill(left, top, left + 272, top + 240, 0xff565c62);
         graphics.renderOutline(left, top, 272, 240, 0xffaab1b6);
         graphics.fill(left + 5, top + 5, left + 267, top + 21, 0xff292e33);

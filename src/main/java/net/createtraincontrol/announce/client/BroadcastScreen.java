@@ -24,7 +24,7 @@ import net.neoforged.neoforge.network.PacketDistributor;
  * in the train), for which station, line and category (patterns: * and ?), and what: its parts, edited on their own screen.
  * The recorded words the parts can say are edited on another.
  */
-public final class BroadcastScreen extends Screen {
+public final class BroadcastScreen extends net.createtraincontrol.client.ScrollFitScreen {
     private static final String KEY = Draft.KEY;
     private final Draft draft;
     private final List<Label> labels = new java.util.ArrayList<>();
@@ -75,7 +75,12 @@ public final class BroadcastScreen extends Screen {
     }
 
     @Override
-    protected void init() {
+    protected int minHeight() {
+        return 310;
+    }
+
+    @Override
+    protected void layout() {
         int left = width / 2 - 160;
         Button speechTab = addRenderableWidget(Button.builder(Component.translatable(KEY + "tab.synth"), b -> {
             draft.synthTab = true;
@@ -210,8 +215,7 @@ public final class BroadcastScreen extends Screen {
     }
 
     @Override
-    public void render(GuiGraphics graphics, int mouseX, int mouseY, float partialTick) {
-        super.render(graphics, mouseX, mouseY, partialTick);
+    protected void renderLabels(GuiGraphics graphics, int mouseX, int mouseY, float partialTick) {
         graphics.drawCenteredString(font, title, width / 2, 8, 0xFFFFFF);
         int left = width / 2 - 160;
         List<Integer> shown = draft.shown();

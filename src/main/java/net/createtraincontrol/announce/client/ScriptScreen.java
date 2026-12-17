@@ -17,7 +17,7 @@ import net.minecraft.network.chat.Component;
  * {路線} {駅} {ドア} (or {platform} … {doors}) replaced by their values. A line with a variable that has no value is left out.
  * The variable buttons type their name where the cursor is. A sound (a chime, a melody) can play before and after the lines.
  */
-final class ScriptScreen extends Screen {
+final class ScriptScreen extends net.createtraincontrol.client.ScrollFitScreen {
     private static final String KEY = Draft.KEY;
     private final Screen parent;
     private final Draft draft;
@@ -48,7 +48,12 @@ final class ScriptScreen extends Screen {
     }
 
     @Override
-    protected void init() {
+    protected int minHeight() {
+        return 260;
+    }
+
+    @Override
+    protected void layout() {
         ClientAudioListener.listen(result -> {
             if (result.error().isEmpty()) {
                 status = Component.translatable(KEY + "uploaded");
@@ -120,8 +125,7 @@ final class ScriptScreen extends Screen {
     }
 
     @Override
-    public void render(GuiGraphics graphics, int mouseX, int mouseY, float partialTick) {
-        super.render(graphics, mouseX, mouseY, partialTick);
+    protected void renderLabels(GuiGraphics graphics, int mouseX, int mouseY, float partialTick) {
         graphics.drawCenteredString(font, title, width / 2, 8, 0xFFFFFF);
         int left = width / 2 - 160;
         // an upload's result stands in for the hint until the screen is opened again

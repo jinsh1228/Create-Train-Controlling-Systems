@@ -20,7 +20,7 @@ import net.createtraincontrol.announce.audio.ClientAudio;
  * The parts of one broadcast, in the order they are played: a sound file (a chime, a melody, a recorded phrase),
  * a word of the dictionary (the platform, category or destination), a text read by text to speech, or a pause.
  */
-final class PartsScreen extends Screen {
+final class PartsScreen extends net.createtraincontrol.client.ScrollFitScreen {
     private static final String KEY = Draft.KEY;
     private static final int ROWS = 5;
     private final Screen parent;
@@ -57,7 +57,12 @@ final class PartsScreen extends Screen {
     }
 
     @Override
-    protected void init() {
+    protected int minHeight() {
+        return 236;
+    }
+
+    @Override
+    protected void layout() {
         ClientAudioListener.listen(result -> {
             if (result.error().isEmpty()) {
                 status = Component.translatable(KEY + "uploaded");
@@ -153,8 +158,7 @@ final class PartsScreen extends Screen {
     }
 
     @Override
-    public void render(GuiGraphics graphics, int mouseX, int mouseY, float partialTick) {
-        super.render(graphics, mouseX, mouseY, partialTick);
+    protected void renderLabels(GuiGraphics graphics, int mouseX, int mouseY, float partialTick) {
         graphics.drawCenteredString(font, title, width / 2, 10, 0xFFFFFF);
         graphics.drawCenteredString(font, status, width / 2, height - 78, 0xFFFF55);
         graphics.drawCenteredString(font, Component.translatable(KEY + "variables"), width / 2, height - 66, 0x999999);

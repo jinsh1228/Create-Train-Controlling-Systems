@@ -20,7 +20,7 @@ import net.minecraft.network.chat.Component;
  * The recorded words: for a platform, category, destination, line or station, the file that says its value, such as
  * "快速" or "1番線". A word part of a broadcast plays the recording; where there is none it is read by text to speech.
  */
-final class WordsScreen extends Screen {
+final class WordsScreen extends net.createtraincontrol.client.ScrollFitScreen {
     private static final String KEY = Draft.KEY;
     private static final int ROWS = 6;
     private final Screen parent;
@@ -50,7 +50,12 @@ final class WordsScreen extends Screen {
     }
 
     @Override
-    protected void init() {
+    protected int minHeight() {
+        return 260;
+    }
+
+    @Override
+    protected void layout() {
         ClientAudioListener.listen(result -> {
             if (result.error().isEmpty()) {
                 status = Component.translatable(KEY + "uploaded");
@@ -122,8 +127,7 @@ final class WordsScreen extends Screen {
     }
 
     @Override
-    public void render(GuiGraphics graphics, int mouseX, int mouseY, float partialTick) {
-        super.render(graphics, mouseX, mouseY, partialTick);
+    protected void renderLabels(GuiGraphics graphics, int mouseX, int mouseY, float partialTick) {
         graphics.drawCenteredString(font, title, width / 2, 10, 0xFFFFFF);
         graphics.drawCenteredString(font, status, width / 2, height - 78, 0xFFFF55);
         graphics.drawCenteredString(font, Component.translatable(KEY + (draft.speech ? "words_hint_speech" : "words_hint_nospeech")),
