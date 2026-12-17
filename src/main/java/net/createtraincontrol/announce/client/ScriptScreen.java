@@ -109,6 +109,7 @@ final class ScriptScreen extends net.createtraincontrol.client.ScrollFitScreen {
     private String placeholder() {
         return switch (draft.rule().kind()) {
             case APPROACH -> "approach";
+            case PASSING -> "passing";
             case ARRIVAL -> "arrival";
             case DEPARTURE -> "departure";
             case IDLE -> "idle";

@@ -12,6 +12,10 @@ LANG = Path(__file__).resolve().parents[1] / 'src/main/resources/assets' / MOD /
 
 # key: (English, Japanese)
 TEXT = {
+    'create_train_controlling_systems.broadcast.script_placeholder.passing': ('e.g. A train is passing through {番線}. Please stand back behind the yellow line.', '例: まもなく、{番線}を、列車が通過します。危ないですから、黄色い線まで、お下がりください。'),
+    'create_train_controlling_systems.broadcast.hint.passing': ('For a train passing through: plays as it leaves or passes the station before (or a train detector after it). A closing melody repeats until it has passed.', 'この駅を通過する列車に、前の駅を発車・通過したとき（その先に列車検知器があれば通過したとき）から鳴り、最後のメロディーは通過までくり返します。'),
+    'create_train_controlling_systems.broadcast.kind.passing': ('Passing (platform)', '通過（ホーム）'),
+    'create_train_controlling_systems.broadcast.hint.approach': ('Plays as the train leaves or passes the station before (or passes a train detector after it). A closing melody repeats until it stops.', '前の駅を発車・通過したとき（その先に列車検知器があれば通過したとき）に鳴り、最後のメロディーは停車までくり返します。'),
     'create_train_controlling_systems.speaker.hint.nearest': ('Choose a station. Until then it plays the broadcasts of the nearest station and says the name typed above as the platform.', '駅を選んでください。選ぶまでは最寄り駅の放送を流し、上に入力した名前を番線として読みます。'),
     'create_train_controlling_systems.speaker.hint': ('The broadcasts of trains stopping at this station and platform play from this speaker.', 'この駅・番線に止まる列車の放送が、このスピーカーから流れます。'),
     'create_train_controlling_systems.speaker.platform_name': ('Platform name', '番線の名前'),
@@ -115,7 +119,6 @@ TEXT = {
     'create_train_controlling_systems.broadcast.file_type': ('WAV / OGG sound', 'WAV / OGG 音声'),
     'create_train_controlling_systems.broadcast.volume': ('Volume: %s%%', '音量: %s%%'),
     'create_train_controlling_systems.broadcast.range': ('Range (blocks)', '範囲(ブロック)'),
-    'create_train_controlling_systems.broadcast.seconds_before': ('Seconds before arrival', '到着の何秒前'),
     'create_train_controlling_systems.broadcast.trigger': ('When', 'タイミング'),
     'create_train_controlling_systems.broadcast.trigger.arrival': ('On arrival', '到着時'),
     'create_train_controlling_systems.broadcast.trigger.departure': ('On departure', '発車時'),

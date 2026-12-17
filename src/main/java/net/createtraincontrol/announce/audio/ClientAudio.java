@@ -199,7 +199,7 @@ public final class ClientAudio {
             }
             boolean ready = true;
             for (String part : pending.play().parts()) {
-                if (ServerAudio.pauseMillis(part) < 0 && file(part) == null) {
+                if (ServerAudio.pauseMillis(part) < 0 && !ServerAudio.LOOP.equals(part) && file(part) == null) {
                     ready = false;
                     if (REQUESTED.add(part)) {
                         PacketDistributor.sendToServer(new AudioPackets.RequestFile(part));
@@ -217,7 +217,12 @@ public final class ClientAudio {
         Util.backgroundExecutor().execute(() -> {
             try {
                 List<ClipDecoder.Pcm> pcm = new ArrayList<>();
+                int loop = -1;
                 for (String part : play.parts()) {
+                    if (ServerAudio.LOOP.equals(part)) {
+                        loop = pcm.size();
+                        continue;
+                    }
                     int pause = ServerAudio.pauseMillis(part);
                     Path file = pause < 0 ? file(part) : null;
                     if (pause >= 0) {
@@ -227,8 +232,9 @@ public final class ClientAudio {
                     }
                 }
                 ClipDecoder.Pcm joined = ClipDecoder.join(pcm);
+                int loopFrom = loop < 0 || loop >= pcm.size() ? -1 : ClipDecoder.offset(pcm, loop);
                 Minecraft.getInstance().execute(() -> begin(
-                        new AudioPackets.PlayClip(play.key(), "", play.volume(), play.range(), play.anchor()), joined));
+                        new AudioPackets.PlayClip(play.key(), "", play.volume(), play.range(), play.anchor()), joined, loopFrom));
             } catch (IOException e) {
                 LogUtils.getLogger().warn("Could not play audio sequence {}", play.key(), e);
             }
@@ -264,6 +270,11 @@ public final class ClientAudio {
     }
 
     private static void begin(AudioPackets.PlayClip play, ClipDecoder.Pcm pcm) {
+        begin(play, pcm, -1);
+    }
+
+    /** Plays {@code pcm}; from byte {@code loopFrom} on (-1: none) it repeats until stopped. */
+    private static void begin(AudioPackets.PlayClip play, ClipDecoder.Pcm pcm, int loopFrom) {
         var mc = Minecraft.getInstance();
         if (mc.level == null || mc.player == null) {
             return;
@@ -280,6 +291,7 @@ public final class ClientAudio {
         if (was != null) {
             mc.getSoundManager().stop(was);
         }
+        sound.loopFrom(loopFrom);
         STARTED.put(sound, System.nanoTime());
         mc.getSoundManager().play(sound);
     }

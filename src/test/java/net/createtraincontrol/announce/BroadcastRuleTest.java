@@ -189,4 +189,16 @@ class BroadcastRuleTest {
         assertTrue(rule.withScript("hello").ready(true));
         assertFalse(rule.withScript("hello").ready(false));
     }
+
+    @Test
+    void approachLoopsItsClosingMelodyOnly() {
+        String chime = "a".repeat(64), melody = "b".repeat(64);
+        BroadcastRule approach = BroadcastRule.create(Kind.APPROACH, true).withScript("x", chime, melody);
+        assertEquals(List.of(chime, "s", "loop:", melody), approach.loopingMelody(List.of(chime, "s", melody)));
+        BroadcastRule spoken = BroadcastRule.create(Kind.APPROACH, true).withScript("x", chime, "");
+        assertEquals(List.of(chime, "s"), spoken.loopingMelody(List.of(chime, "s")));
+        BroadcastRule arrival = BroadcastRule.create(Kind.ARRIVAL, true).withScript("", "", melody);
+        assertEquals(List.of(melody), arrival.loopingMelody(List.of(melody)));
+        assertEquals(0, approach.value());
+    }
 }

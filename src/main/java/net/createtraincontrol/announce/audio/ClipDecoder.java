@@ -121,6 +121,19 @@ public final class ClipDecoder {
         return new Pcm(new AudioFormat(rate, 16, 1, true, false), new byte[(int) (rate * millis / 1000) * 2]);
     }
 
+    /** Where part {@code index} starts in {@link #join}{@code (parts)}, in bytes. */
+    public static int offset(java.util.List<Pcm> parts, int index) {
+        float rate = 8000;
+        for (Pcm part : parts) {
+            rate = Math.max(rate, part.format().getSampleRate());
+        }
+        int bytes = 0;
+        for (int i = 0; i < index && i < parts.size(); i++) {
+            bytes += resample(parts.get(i), rate).bytes().length;
+        }
+        return bytes;
+    }
+
     /** The parts one after the other as one gapless clip, at the highest of their rates (at least 8 kHz). */
     public static Pcm join(java.util.List<Pcm> parts) {
         float rate = 8000;

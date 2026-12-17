@@ -55,6 +55,12 @@ public final class TrainBroadcasts {
     private static final int PREPARE_TICKS = 40;
     /** Ticks between looks at which speakers belong to which station. */
     private static final int SPEAKER_TICKS = 100;
+    /** The longest an approach waits for its text to speech before it plays without the lines not yet made. */
+    private static final int SPEECH_WAIT_TICKS = 200;
+    /** Ticks between looks along a train's way for the stations and train detectors ahead. */
+    private static final int WAY_TICKS = 8;
+    /** How far ahead of the front a station can be and still be the one the train is just leaving. */
+    private static final double LEAVING_BLOCKS = 4;
     /** A speaker belongs to the station nearest it, if that is within this many blocks. */
     private static final double STATION_REACH = 64;
     /** The longest a departure broadcast holds a train (ticks). */
@@ -98,6 +104,17 @@ public final class TrainBroadcasts {
         long labelled = Long.MIN_VALUE / 2;
         long prepared = Long.MIN_VALUE / 2;
         final Set<UUID> fired = new HashSet<>();
+        /** The stations ahead on the way to the stop, in order, with null for each train detector; looked over every so often. */
+        List<GlobalStation> way = List.of();
+        long wayLooked = Long.MIN_VALUE / 2;
+        /** "rule/station" of the approach and passing broadcasts played on this trip. */
+        final Set<String> announced = new HashSet<>();
+        /** When each station's broadcasts were first due on this trip: they wait a little for their text to speech. */
+        final Map<UUID, Long> due = new HashMap<>();
+        /** The stations whose approach or passing broadcast this train started, until it stops or passes (the melody loops till then). */
+        final Map<UUID, GlobalStation> sounding = new HashMap<>();
+        /** The station the train last stopped at: right behind its front as it leaves, so it is not a station passed. */
+        UUID lastStop;
     }
 
     private record Hold(UUID station, int ticks) { }
@@ -221,15 +238,14 @@ public final class TrainBroadcasts {
             return;
         }
         double quiet = IDLE_QUIET_SECONDS;
-        for (BroadcastRule rule : BroadcastRules.snapshot()) {
-            if (rule.kind().approach()) {
-                quiet = Math.max(quiet, rule.value());
-            }
-        }
         Set<UUID> busy = new HashSet<>();
         for (Train train : trains) {
             if (train.getCurrentStation() != null) {
                 busy.add(train.getCurrentStation().id);
+            }
+            State state = STATES.get(train.id);
+            if (state != null) {
+                busy.addAll(state.sounding.keySet());
             }
             GlobalStation destination = train.navigation.destination;
             double speed = Math.abs(train.speed);
@@ -349,7 +365,13 @@ public final class TrainBroadcasts {
         if (now % 400 == 0) {
             Set<UUID> ids = new HashSet<>();
             trains.forEach(train -> ids.add(train.id));
-            STATES.keySet().retainAll(ids);
+            STATES.entrySet().removeIf(entry -> {
+                if (ids.contains(entry.getKey())) {
+                    return false;
+                }
+                stopApproach(server, entry.getKey(), entry.getValue());
+                return true;
+            });
             LABELS.keySet().retainAll(ids);
             HOLD.keySet().retainAll(ids);
             ARRIVAL_END.keySet().retainAll(ids);
@@ -371,14 +393,24 @@ public final class TrainBroadcasts {
         boolean arrived = state.seen && atId != null && !atId.equals(state.at);
         boolean departed = state.seen && atId == null && (state.at != null || headId != null && state.heading != null && !headId.equals(state.heading));
         boolean started = headId != null && state.heading == null && state.at == null;
+        if (!state.seen || departed || started || arrived) {
+            // a new trip, or the stop reached: the last approach's melody ends
+            stopApproach(server, train.id, state);
+        }
         if (!state.seen || departed || started) {
             state.tripStart = now;
             state.tripDistance = distance;
             state.fired.clear();
+            state.announced.clear();
+            state.due.clear();
+            state.wayLooked = Long.MIN_VALUE / 2;
         }
         boolean seen = state.seen;
         state.seen = true;
         state.at = atId;
+        if (atId != null) {
+            state.lastStop = atId;
+        }
         state.heading = headId;
         if (!seen || train.derailed || train.carriages.isEmpty()) {
             return;
@@ -412,11 +444,9 @@ public final class TrainBroadcasts {
                 if (target != null && rule.forStation(target.name) && rule.trigger().ready(rule.value(), trip)) {
                     due.add(rule);
                 }
-            } else if (rule.kind().approach() && headId != null && destination != null && rule.forStation(destination.name)
-                && trip.secondsToArrival() <= rule.value()) {
-                due.add(rule);
             }
         }
+        onTheWay(server, now, train, state, labels, headId == null ? null : destination);
         if (due.isEmpty()) {
             return;
         }
@@ -425,10 +455,123 @@ public final class TrainBroadcasts {
             if (rule.kind() == BroadcastRule.Kind.INTERIOR) {
                 GlobalStation target = rule.trigger() == BroadcastRule.Trigger.ARRIVAL ? here : destination;
                 playInterior(server, train, labels, target, rule);
-            } else {
-                playPlatform(server, destination, labels, rule);
             }
         }
+    }
+
+    /** Whether every line {@code rule} speaks at {@code station}'s speakers is already made (or text to speech is off). */
+    private static boolean speechReady(MinecraftServer server, BroadcastRule rule, String[] labels, GlobalStation station) {
+        boolean[] missing = {false};
+        Script.Speech base = speech(server);
+        Script.Speech watch = text -> {
+            var clip = base.speak(text);
+            missing[0] |= clip.isEmpty() && Tts.enabled();
+            return clip;
+        };
+        mouths(server, station).stream().map(Mouth::label).distinct().forEach(label ->
+            Script.resolve(rule.parts(), values(server, labels, station, label), dictionary, TrainBroadcasts::secondsOf, watch));
+        return !missing[0];
+    }
+
+    private static String approachKey(UUID train, BroadcastRule rule) {
+        return "ctcs/approach/" + train + "/" + rule.id();
+    }
+
+    /** Stops the approach and passing broadcasts (and their looping melody) that {@code train} started. */
+    private static void stopApproach(MinecraftServer server, UUID train, State state) {
+        List.copyOf(state.sounding.values()).forEach(station -> stopAt(server, train, state, station));
+    }
+
+    private static void stopAt(MinecraftServer server, UUID train, State state, GlobalStation station) {
+        state.sounding.remove(station.id);
+        var players = server.getPlayerList().getPlayers();
+        for (Mouth mouth : mouths(server, station)) {
+            for (BroadcastRule rule : BroadcastRules.snapshot()) {
+                if (rule.kind().onTheWay()) {
+                    ServerAudio.stop(players, approachKey(train, rule) + "/" + mouth.pos().asLong());
+                }
+            }
+        }
+    }
+
+    /**
+     * The approach and passing broadcasts: each station ahead is announced once it is the next station on the way (the
+     * train has left or passed the one before) and no train detector is still ahead of it; the stop gets the approach
+     * broadcasts, a station passed on the way the passing ones. A passed station's broadcast ends as the train passes it.
+     */
+    private static void onTheWay(MinecraftServer server, long now, Train train, State state, String[] labels, GlobalStation stop) {
+        if (stop == null) {
+            state.way = List.of();
+            return;
+        }
+        if (now - state.wayLooked >= WAY_TICKS) {
+            state.wayLooked = now;
+            state.way = way(server, train, stop, state.lastStop);
+        }
+        for (GlobalStation passed : List.copyOf(state.sounding.values())) {
+            if (!passed.id.equals(stop.id) && !state.way.contains(passed)) {
+                stopAt(server, train.id, state, passed);
+            }
+        }
+        GlobalStation next = null;
+        for (GlobalStation point : state.way) {
+            if (point == null) {
+                return; // a train detector comes first: the next station is announced once it is passed
+            }
+            next = point;
+            break;
+        }
+        if (next == null) {
+            return;
+        }
+        BroadcastRule.Kind kind = next.id.equals(stop.id) ? BroadcastRule.Kind.APPROACH : BroadcastRule.Kind.PASSING;
+        GlobalStation station = next;
+        List<BroadcastRule> rules = BroadcastRules.snapshot().stream().filter(rule -> rule.kind() == kind && !rule.parts().isEmpty()
+            && !state.announced.contains(rule.id() + "/" + station.id)).toList();
+        if (rules.isEmpty()) {
+            return;
+        }
+        long since = state.due.computeIfAbsent(station.id, id -> now);
+        for (BroadcastRule rule : rules) {
+            // the next stop is only known as the train leaves, so its spoken lines get up to 10 s to be made
+            if (now - since >= SPEECH_WAIT_TICKS || speechReady(server, rule, labels, station)) {
+                state.announced.add(rule.id() + "/" + station.id);
+                state.sounding.put(station.id, station);
+                playOrMeasure(server, mouths(server, station), station, labels, rule, true, approachKey(train.id, rule));
+            }
+        }
+    }
+
+    /**
+     * The stations (null for each train detector) on the train's way to {@code stop}, in order, ending with the stop: the
+     * way Create's navigation will take, from the front of the train (the back when it is to reverse).
+     */
+    static List<GlobalStation> way(MinecraftServer server, Train train, GlobalStation stop, UUID left) {
+        List<GlobalStation> out = new ArrayList<>();
+        var navigation = train.navigation;
+        try {
+            if (train.graph != null && !train.carriages.isEmpty()) {
+                boolean back = navigation.destinationBehindTrain;
+                var from = back ? train.carriages.getLast().getTrailingPoint() : train.carriages.getFirst().getLeadingPoint();
+                if (from.edge != null) {
+                    var scout = new com.simibubi.create.content.trains.entity.TravellingPoint(from.node1, from.node2, from.edge, from.position, from.upsideDown);
+                    TrainSignals signals = TrainSignals.get(server);
+                    scout.travel(train.graph, navigation.distanceToDestination * (back ? -1 : 1), navigation.controlSignalScout(), (distance, point) -> {
+                        if (point.getFirst() instanceof com.simibubi.create.content.trains.observer.TrackObserver observer && signals.isDetector(observer.getId())) {
+                            out.add(null);
+                        } else if (point.getFirst() instanceof GlobalStation station && !station.id.equals(stop.id) && !out.contains(station)
+                            && !(station.id.equals(left) && Math.abs(distance) < LEAVING_BLOCKS)) {
+                            out.add(station);
+                        }
+                        return false;
+                    }, scout.ignoreTurns());
+                }
+            }
+        } catch (RuntimeException e) {
+            com.mojang.logging.LogUtils.getLogger().debug("Could not look ahead of train {}", train.id, e);
+        }
+        out.add(stop);
+        return out;
     }
 
     /**
@@ -536,6 +679,12 @@ public final class TrainBroadcasts {
 
     private static double playOrMeasure(MinecraftServer server, List<Mouth> mouths, GlobalStation station, String[] labels, BroadcastRule rule,
                                         boolean play) {
+        return playOrMeasure(server, mouths, station, labels, rule, play, "ctcs/" + rule.id());
+    }
+
+    /** Plays {@code rule} as the clips {@code key}/speaker; an approach's closing melody loops until it is stopped. */
+    private static double playOrMeasure(MinecraftServer server, List<Mouth> mouths, GlobalStation station, String[] labels, BroadcastRule rule,
+                                        boolean play, String key) {
         double longest = 0;
         Map<String, Script.Resolved> byLabel = new HashMap<>();
         for (Mouth mouth : mouths) {
@@ -546,7 +695,7 @@ public final class TrainBroadcasts {
             longest = Math.max(longest, script.seconds());
             if (play) {
                 ServerAudio.playSequenceAt(mouth.level(), Speakers.mouth(mouth.pos(), mouth.level().getBlockState(mouth.pos()).getValue(Speakers.FACING)),
-                    "ctcs/" + rule.id() + "/" + mouth.pos().asLong(), script.parts(), rule.gain(), rule.range());
+                    key + "/" + mouth.pos().asLong(), rule.loopingMelody(script.parts()), rule.gain(), rule.range());
             }
         }
         return longest;

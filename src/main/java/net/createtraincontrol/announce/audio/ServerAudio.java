@@ -77,6 +77,8 @@ public final class ServerAudio {
 
     /** The prefix of a part of a sequence that is silence: {@code pause:<milliseconds>}. */
     public static final String PAUSE_PREFIX = "pause:";
+    /** A sequence part: what follows loops until the clip is stopped. */
+    public static final String LOOP = "loop:";
 
     /** A sequence part that is {@code millis} of silence. */
     public static String pause(int millis) {
@@ -101,7 +103,7 @@ public final class ServerAudio {
      */
     public static void playSequence(Collection<ServerPlayer> players, String key, List<String> parts, float volume,
                                     float range, Anchor anchor) {
-        List<String> valid = parts.stream().filter(part -> AudioStore.isId(part) || pauseMillis(part) >= 0)
+        List<String> valid = parts.stream().filter(part -> AudioStore.isId(part) || pauseMillis(part) >= 0 || LOOP.equals(part))
                 .limit(AudioPackets.PlaySequence.MAX_PARTS).toList();
         if (players.isEmpty() || valid.isEmpty()) {
             return;

@@ -42,7 +42,9 @@ public record BroadcastRule(UUID id, Kind kind, String station, String line, Str
         /** From the train speakers of the train, to those aboard. */
         INTERIOR(false),
         /** From the platform's speakers every {@code value} seconds while no train is at or coming into the station. */
-        IDLE(true);
+        IDLE(true),
+        /** From the platform's speakers while a train that does not stop there is on its way through. */
+        PASSING(true);
 
         /** Whether it plays from the platform speakers of the station. */
         public final boolean platform;
@@ -53,6 +55,15 @@ public record BroadcastRule(UUID id, Kind kind, String station, String line, Str
 
         public boolean approach() {
             return this == APPROACH;
+        }
+
+        /**
+         * Whether it plays for a train on its way to (approach) or through (passing) the station: from when the train
+         * leaves or passes the station before, or passes a train detector after it, with its closing melody repeating
+         * until the train stops or has passed.
+         */
+        public boolean onTheWay() {
+            return this == APPROACH || this == PASSING;
         }
 
         public boolean departure() {
@@ -116,12 +127,12 @@ public record BroadcastRule(UUID id, Kind kind, String station, String line, Str
 
     public static BroadcastRule create(Kind kind, boolean synth) {
         return new BroadcastRule(UUID.randomUUID(), kind, "", "", "", List.of(), 100, kind.platform ? 48 : 32,
-            kind.approach() ? Trigger.BEFORE_ARRIVAL : Trigger.ARRIVAL, defaultValue(kind), synth).clean();
+            Trigger.ARRIVAL, defaultValue(kind), synth).clean();
     }
 
-    /** The value a rule starts with on becoming {@code kind}: 20 s before arrival, 180 s between idle plays. */
+    /** The value a rule starts with on becoming {@code kind}: 180 s between idle plays (an approach plays from the last stop on). */
     public static int defaultValue(Kind kind) {
-        return kind.approach() ? 20 : kind == Kind.IDLE ? 180 : 0;
+        return kind == Kind.IDLE ? 180 : 0;
     }
 
     /** The lines of a text to speech rule, one a part. */
@@ -178,10 +189,27 @@ public record BroadcastRule(UUID id, Kind kind, String station, String line, Str
         // The console no longer sets a station, line or category: the platform speakers say which station and platform
         // they play, every train is announced, and an old save's values are dropped. Only the kinds that use a timing or
         // a number keep one.
-        Trigger t = k == Kind.INTERIOR ? trigger == null ? Trigger.ARRIVAL : trigger : k.approach() ? Trigger.BEFORE_ARRIVAL : Trigger.ARRIVAL;
-        boolean numbered = k.approach() || k == Kind.IDLE || k == Kind.INTERIOR && t.takesValue;
+        Trigger t = k == Kind.INTERIOR && trigger != null ? trigger : Trigger.ARRIVAL;
+        boolean numbered = k == Kind.IDLE || k == Kind.INTERIOR && t.takesValue;
         return new BroadcastRule(id == null ? UUID.randomUUID() : id, k, "", "", "", List.copyOf(clean),
             Mth.clamp(volume, 0, 100), Mth.clamp(range, 4, MAX_RANGE), t, numbered ? Mth.clamp(value, k == Kind.IDLE ? MIN_IDLE_SECONDS : 0, MAX_VALUE) : 0, synth);
+    }
+
+    /**
+     * {@code parts} (this rule's, resolved) with an approach's closing melody, a sound file as its last part, marked to
+     * loop until the clip is stopped as the train stops.
+     */
+    public List<String> loopingMelody(List<String> parts) {
+        if (!kind.onTheWay() || parts.isEmpty() || this.parts.isEmpty()) {
+            return parts;
+        }
+        Part last = this.parts.getLast();
+        if (last.type() != Part.Type.FILE || !last.audio().equals(parts.getLast())) {
+            return parts;
+        }
+        List<String> out = new ArrayList<>(parts);
+        out.add(out.size() - 1, net.createtraincontrol.announce.audio.ServerAudio.LOOP);
+        return out;
     }
 
     /** Whether this rule makes a sound: it has parts, and its spoken lines can be read when it has any. */

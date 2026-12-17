@@ -75,6 +75,11 @@ public class TrainSignals extends SavedData {
             ? trimmed : "";
     }
 
+    /** Whether {@code observer} is a train detector's track observer. */
+    public boolean isDetector(UUID observer) {
+        return channels.containsKey(observer);
+    }
+
     public boolean isActive(String channel) {
         return !channel.isEmpty() && active.contains(channel);
     }
