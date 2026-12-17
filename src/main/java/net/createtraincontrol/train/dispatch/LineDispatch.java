@@ -963,7 +963,9 @@ public final class LineDispatch {
         if (state != null && state.assembly != null && state.assembly.valid()) {
             ats = !state.ats ? DispatchPanel.Protection.ATS_ABSENT : !protection.guarded() ? DispatchPanel.Protection.ATS_OFF
                 : TrainMascon.atsCutOut(train) ? DispatchPanel.Protection.ATS_CUT_OUT
-                : protection.braking() ? DispatchPanel.Protection.ATS_BRAKING : DispatchPanel.Protection.ATS_READY;
+                : protection.braking() ? DispatchPanel.Protection.ATS_BRAKING
+                : state.potentialWatts > 0 ? DispatchPanel.Protection.ATS_READY
+                : state.air.powerCut() ? DispatchPanel.Protection.TRACTION_AIR : DispatchPanel.Protection.TRACTION_OFF;
         }
         int aspect = ahead.signal();
         double distance = ahead.signalDistance();

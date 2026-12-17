@@ -961,6 +961,11 @@ public final class DispatchLayout {
                 default -> {
                     if (train.delay() >= 30) {
                         found.add(new Alert(i, 1, "delay", train.stop(), null));
+                    } else if (train.protection().ats() == DispatchPanel.Protection.TRACTION_AIR
+                            || train.protection().ats() == DispatchPanel.Protection.TRACTION_OFF
+                            || train.protection().ats() == DispatchPanel.Protection.ATS_OFF) {
+                        found.add(new Alert(i, 2, train.protection().ats() == DispatchPanel.Protection.TRACTION_AIR ? "traction_air"
+                            : train.protection().ats() == DispatchPanel.Protection.TRACTION_OFF ? "traction_off" : "ats_off", train.stop(), null));
                     } else if (train.protection().ats() == DispatchPanel.Protection.ATS_CUT_OUT) {
                         found.add(new Alert(i, 1, "ats_cut_out", train.stop(), null));
                     } else if ("outside".equals(train.state())) {

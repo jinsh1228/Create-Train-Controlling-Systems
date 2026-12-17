@@ -26,6 +26,7 @@ import com.simibubi.create.content.trains.track.TrackMaterial;
 import net.createfrontier.CreateFrontier;
 import net.createtraincontrol.gametest.TrainTractionGameTests;
 import net.createfrontier.registry.FSBlocks;
+import net.createtraincontrol.train.TrainAir;
 import net.createtraincontrol.train.TrainProtection;
 import net.createtraincontrol.train.TrainTraction;
 import net.createmod.catnip.data.Couple;
@@ -373,6 +374,12 @@ public final class DispatchGameTests {
             TrainProtection.survey(train, true);
             helper.assertTrue(LineDispatch.readProtection(train).ats() == DispatchPanel.Protection.ATS_OFF,
                 "An installed unit without auxiliary power is shown as unpowered");
+            TrainTraction.state(train).controlPower = true;
+            TrainTraction.state(train).air.mainReservoir(600);
+            TrainProtection.survey(train, true);
+            helper.assertTrue(LineDispatch.readProtection(train).ats() == DispatchPanel.Protection.TRACTION_AIR,
+                "A powered unit on a train whose traction is cut by low air is not shown as unpowered");
+            TrainTraction.state(train).air.mainReservoir(TrainAir.FULL);
             TrainTraction.state(train).potentialWatts = 1000;
             TrainTraction.state(train).protection.restore(new double[] {45 / 72d, TrainProtection.NONE});
             train.speed = 1;

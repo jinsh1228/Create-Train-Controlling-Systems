@@ -74,6 +74,8 @@ public final class TrainTraction {
         public double dieselWatts;
         public double mechanicalWatts;
         public double potentialWatts;
+        /** Whether the train has any supply for its control circuits (line, battery, creative source or a fuelled diesel), even with traction cut. */
+        public boolean controlPower;
         public double maximumSpeed;
         public double voltage;
         public double electricalWatts;
@@ -527,6 +529,7 @@ public final class TrainTraction {
             state.dieselWatts = 0;
         }
         state.potentialWatts = train.derailed || !valid ? 0 : cut ? 0 : state.ratedDiesel + electricPotential;
+        state.controlPower = !train.derailed && valid && (line || creative || cells || state.ratedDiesel > 0 && fuel > 0);
         state.mechanicalWatts = train.derailed ? 0 : state.dieselWatts + electricDrive;
         state.soundCode = DriveSoundState.code(!train.derailed && valid && electricPotential > 0, demand,
             state.ratedElectric > 0 ? electricDrive / state.ratedElectric : 0,

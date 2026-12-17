@@ -235,7 +235,7 @@ public final class TrainProtection {
         boolean navigating = train.navigation.destination != null;
         // A schedule answers to Create's own signal logic; everything else is driven.
         boolean driven = !navigating || train.runtime.paused || train.runtime.getSchedule() == null;
-        boolean guard = state.ats && state.potentialWatts > 0 && !train.derailed;
+        boolean guard = state.ats && state.controlPower && !train.derailed;
         double found = limit();
         var graph = train.graph;
         var lead = heading > 0 ? train.carriages.getFirst().getLeadingPoint() : train.carriages.getLast().getTrailingPoint();

@@ -692,6 +692,8 @@
   "machine.create_train_controlling_systems.dispatch.ats_cut_out": "ATS cut out",
   "machine.create_train_controlling_systems.dispatch.ats_off": "ATS unpowered",
   "machine.create_train_controlling_systems.dispatch.ats_ready": "ATS ready",
+  "machine.create_train_controlling_systems.dispatch.traction_air": "Traction cut: low main reservoir",
+  "machine.create_train_controlling_systems.dispatch.traction_off": "Insufficient traction power",
   "machine.create_train_controlling_systems.dispatch.block_closed": "Signal block closed to entry.",
   "machine.create_train_controlling_systems.dispatch.block_closed_elsewhere": "This block is closed by another line controller.",
   "machine.create_train_controlling_systems.dispatch.block_inactive": "Enable dispatch before closing a block.",

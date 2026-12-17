@@ -692,6 +692,8 @@
   "machine.create_train_controlling_systems.dispatch.ats_cut_out": "ATS開放中",
   "machine.create_train_controlling_systems.dispatch.ats_off": "ATS無給電",
   "machine.create_train_controlling_systems.dispatch.ats_ready": "ATS待機",
+  "machine.create_train_controlling_systems.dispatch.traction_air": "元空気圧不足で牽引遮断",
+  "machine.create_train_controlling_systems.dispatch.traction_off": "牽引電力不足",
   "machine.create_train_controlling_systems.dispatch.block_closed": "閉塞区間を進入禁止にしました。",
   "machine.create_train_controlling_systems.dispatch.block_closed_elsewhere": "この閉塞区間は別の運行管理コンピュータで進入禁止に設定されています。",
   "machine.create_train_controlling_systems.dispatch.block_inactive": "閉塞区間を進入禁止にするには運行制御を有効にしてください。",

@@ -835,6 +835,8 @@ final class DispatchPainter {
             case DispatchPanel.Protection.ATS_READY -> label("ats_ready");
             case DispatchPanel.Protection.ATS_BRAKING -> label("ats_braking");
             case DispatchPanel.Protection.ATS_CUT_OUT -> label("ats_cut_out");
+            case DispatchPanel.Protection.TRACTION_AIR -> label("traction_air");
+            case DispatchPanel.Protection.TRACTION_OFF -> label("traction_off");
             default -> "";
         };
         String signal = protection.signal() == 0 ? "" : label("signal_aspect." + protection.signal());

@@ -49,7 +49,9 @@ public record DispatchPanel(String line, int color, String status, String time, 
     /** Speeds are km/h. A limit of -1 is lifted, -2 is unknown. Signal 0 means no aspect was read. */
     public record Protection(int ats, int limit, int nextLimit, int signal, int signalDistance, boolean signalWait) {
         public static final int UNKNOWN = -2, LIFTED = -1;
-        public static final int ATS_UNKNOWN = 0, ATS_ABSENT = 1, ATS_OFF = 2, ATS_READY = 3, ATS_BRAKING = 4, ATS_CUT_OUT = 5;
+        public static final int ATS_UNKNOWN = 0, ATS_ABSENT = 1, ATS_OFF = 2, ATS_READY = 3, ATS_BRAKING = 4, ATS_CUT_OUT = 5,
+            /** ATS is powered but the train cannot draw traction: low main reservoir, or no usable line voltage. */
+            TRACTION_AIR = 6, TRACTION_OFF = 7;
         public static final Protection NONE = new Protection(ATS_UNKNOWN, UNKNOWN, UNKNOWN, 0, -1, false);
 
         private CompoundTag save() {
