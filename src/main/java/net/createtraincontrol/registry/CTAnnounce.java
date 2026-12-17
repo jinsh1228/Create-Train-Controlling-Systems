@@ -66,7 +66,21 @@ public final class CTAnnounce {
         return block;
     }
 
+    /**
+     * Create: Media Systems dropped its Train Speaker for this one: once it has none, its id is read as ours, so the
+     * speakers placed with it (on trains too) become ours. While an older CMS still has its own, it is left alone.
+     */
+    static boolean cmsDroppedTrainSpeaker() {
+        var cms = net.neoforged.fml.ModList.get() == null ? null : net.neoforged.fml.ModList.get().getModFileById("create_media_systems");
+        return cms == null || !java.nio.file.Files.exists(cms.getFile().findResource("assets", "create_media_systems", "blockstates", "train_speaker.json"));
+    }
+
     public static void register(IEventBus bus) {
+        if (cmsDroppedTrainSpeaker()) {
+            var cms = net.minecraft.resources.ResourceLocation.fromNamespaceAndPath("create_media_systems", "train_speaker");
+            BLOCKS.addAlias(cms, TRAIN_SPEAKER.getId());
+            CTItems.ITEMS.addAlias(cms, TRAIN_SPEAKER.getId());
+        }
         BLOCKS.register(bus);
         TYPES.register(bus);
     }
