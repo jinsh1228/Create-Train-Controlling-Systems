@@ -1,0 +1,96 @@
+package net.createtraincontrol.announce.client;
+
+import java.util.ArrayList;
+import java.util.LinkedHashSet;
+import java.util.List;
+import java.util.Set;
+import net.createtraincontrol.announce.PlatformSpeakerBlock;
+import net.minecraft.client.Minecraft;
+import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.components.Button;
+import net.minecraft.client.gui.components.CycleButton;
+import net.minecraft.client.gui.components.EditBox;
+import net.minecraft.client.gui.screens.Screen;
+import net.minecraft.network.chat.CommonComponents;
+import net.minecraft.network.chat.Component;
+import net.neoforged.neoforge.network.PacketDistributor;
+
+/** A platform speaker's settings: the station and platform whose broadcasts it plays. */
+public final class SpeakerScreen extends Screen {
+    private static final String KEY = "create_train_controlling_systems.speaker.";
+    private final PlatformSpeakerBlock.Open open;
+    private String station;
+    private String platform;
+
+    public static void open(PlatformSpeakerBlock.Open open) {
+        Minecraft.getInstance().setScreen(new SpeakerScreen(open));
+    }
+
+    private SpeakerScreen(PlatformSpeakerBlock.Open open) {
+        super(Component.translatable("create_train_controlling_systems.screen.platform"));
+        this.open = open;
+        station = open.station();
+        platform = open.platform();
+    }
+
+    private List<String> stations() {
+        Set<String> out = new LinkedHashSet<>();
+        out.add("");
+        out.addAll(open.stations());
+        out.add(station);
+        return new ArrayList<>(out);
+    }
+
+    private List<String> platforms() {
+        Set<String> out = new LinkedHashSet<>();
+        out.add("");
+        for (int i = 0; i < open.stations().size(); i++) {
+            if (open.stations().get(i).equals(station) && !open.platforms().get(i).isEmpty()) {
+                out.add(open.platforms().get(i));
+            }
+        }
+        out.add(platform);
+        return new ArrayList<>(out);
+    }
+
+    @Override
+    protected void init() {
+        int left = width / 2 - 150;
+        int y = height / 2 - 40;
+        addRenderableWidget(CycleButton.<String>builder(name -> name.isEmpty() ? Component.translatable(KEY + "nearest") : Component.literal(name))
+            .withValues(stations()).withInitialValue(station)
+            .create(left, y, 300, 20, Component.translatable(KEY + "station"), (button, value) -> {
+                station = value;
+                platform = "";
+                rebuildWidgets();
+            }));
+        y += 24;
+        if (station.isEmpty()) {
+            // an unset speaker keeps the old way: the nearest station, and a platform name typed in for {platform}
+            EditBox box = new EditBox(font, left + 100, y, 200, 20, Component.translatable(KEY + "platform_name"));
+            box.setMaxLength(128);
+            box.setValue(platform);
+            box.setResponder(text -> platform = text);
+            addRenderableWidget(box);
+        } else {
+            addRenderableWidget(CycleButton.<String>builder(name -> name.isEmpty() ? Component.translatable(KEY + "all") : Component.literal(name))
+                .withValues(platforms()).withInitialValue(platform)
+                .create(left, y, 300, 20, Component.translatable(KEY + "platform"), (button, value) -> platform = value));
+        }
+        addRenderableWidget(Button.builder(CommonComponents.GUI_DONE, button -> {
+            PacketDistributor.sendToServer(new PlatformSpeakerBlock.Assign(open.pos(), station, platform));
+            onClose();
+        }).bounds(width / 2 - 50, height / 2 + 40, 100, 20).build());
+    }
+
+    @Override
+    public void render(GuiGraphics graphics, int mouseX, int mouseY, float partialTick) {
+        super.render(graphics, mouseX, mouseY, partialTick);
+        graphics.drawCenteredString(font, title, width / 2, height / 2 - 62, 0xFFFFFF);
+        if (station.isEmpty()) {
+            graphics.drawString(font, Component.translatable(KEY + "platform_name"), width / 2 - 150, height / 2 - 10, 0xCCCCCC);
+        }
+        graphics.drawWordWrap(font, Component.translatable(KEY + (station.isEmpty() ? "hint.nearest" : "hint")), width / 2 - 150,
+            height / 2 + 12, 300, station.isEmpty() ? 0xFFAA55 : 0x999999);
+    }
+}

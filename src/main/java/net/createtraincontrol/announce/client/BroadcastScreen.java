@@ -36,8 +36,8 @@ public final class BroadcastScreen extends net.createtraincontrol.client.ScrollF
     private static final List<BroadcastRule.Kind> RECORDED_KINDS = List.of(BroadcastRule.Kind.APPROACH, BroadcastRule.Kind.ARRIVAL,
         BroadcastRule.Kind.DEPARTURE, BroadcastRule.Kind.IDLE, BroadcastRule.Kind.INTERIOR);
 
-    public static void open(List<BroadcastRule> rules, List<Word> words, boolean speech) {
-        Minecraft.getInstance().setScreen(new BroadcastScreen(new Draft(rules, words, speech)));
+    public static void open(List<BroadcastRule> rules, List<Word> words, boolean speech, List<String> speakers) {
+        Minecraft.getInstance().setScreen(new BroadcastScreen(new Draft(rules, words, speech, speakers)));
     }
 
     BroadcastScreen(Draft draft) {
@@ -73,6 +73,8 @@ public final class BroadcastScreen extends net.createtraincontrol.client.ScrollF
         labels.clear();
         super.rebuildWidgets();
     }
+
+    private int statusY;
 
     @Override
     protected int minHeight() {
@@ -111,6 +113,8 @@ public final class BroadcastScreen extends net.createtraincontrol.client.ScrollF
         delete.active = hasRule;
         addRenderableWidget(Button.builder(CommonComponents.GUI_DONE, b -> {
             PacketDistributor.sendToServer(new BroadcastRules.Save(draft.rules, draft.words));
+            long ready = draft.rules.stream().filter(r -> r.ready(draft.speech)).count();
+            minecraft.player.displayClientMessage(Component.translatable(KEY + "saved", draft.rules.size(), ready), false);
             onClose();
         }).bounds(left, height - 28, 156, 20).build());
         addRenderableWidget(Button.builder(CommonComponents.GUI_CANCEL, b -> onClose()).bounds(left + 164, height - 28, 156, 20).build());
@@ -139,9 +143,6 @@ public final class BroadcastScreen extends net.createtraincontrol.client.ScrollF
                     kind == r.kind() ? r.trigger() : BroadcastRule.Trigger.ARRIVAL, kind == r.kind() ? r.value() : BroadcastRule.defaultValue(kind)));
                 rebuildWidgets();
             }));
-        y += 24;
-        field(left, y, KEY + "station", rule.station(), text -> draft.update(r -> copy(r, r.kind(), text, r.line(), r.category(),
-            r.volume(), r.range(), r.trigger(), r.value())));
         y += 24;
         addRenderableWidget(new AbstractSliderButton(left, y, 320, 20, Component.empty(), rule.volume() / 100.0) {
             {
@@ -183,6 +184,7 @@ public final class BroadcastScreen extends net.createtraincontrol.client.ScrollF
                 addRenderableWidget(value);
             }
         }
+        statusY = y + 30;
     }
 
     private void field(int left, int y, String key, String initial, Consumer<String> responder) {
@@ -212,7 +214,8 @@ public final class BroadcastScreen extends net.createtraincontrol.client.ScrollF
         int left = width / 2 - 160;
         List<Integer> shown = draft.shown();
         graphics.drawString(font, !draft.hasRule() ? Component.translatable(KEY + "empty")
-            : Component.literal((shown.indexOf(draft.index) + 1) + " / " + shown.size()), left + 50, 50, 0xCCCCCC);
+            : Component.translatable(KEY + "count", shown.indexOf(draft.index) + 1, shown.size(),
+                shown.stream().filter(i -> draft.rules.get(i).ready(draft.speech)).count()), left + 50, 50, 0xCCCCCC);
         if (draft.synthTab) {
             graphics.drawWordWrap(font, Component.translatable(KEY + (draft.speech ? "speech_on" : "speech_off_short")), left, height - 48, 156,
                 draft.speech ? 0x99CC99 : 0xFF9977);
@@ -221,10 +224,31 @@ public final class BroadcastScreen extends net.createtraincontrol.client.ScrollF
             graphics.drawString(font, label.text(), label.x(), label.y(), 0xCCCCCC);
         }
         if (draft.hasRule()) {
+            BroadcastRule rule = draft.rule();
+            String status = rule.ready(draft.speech) ? "ready" : rule.parts().isEmpty() ? (rule.synth() ? "unset_script" : "unset_parts") : "no_speech";
+            graphics.fill(left, statusY - 4, left + 320, statusY + 12, 0x80000000);
+            graphics.drawCenteredString(font, Component.translatable(KEY + "status." + status), width / 2, statusY,
+                status.equals("ready") ? 0x77EE77 : 0xFFAA55);
+            if (rule.kind().platform) {
+                // where it plays: the platform speakers set to a station, as the server listed them on opening
+                Component where = draft.speakers.isEmpty() ? Component.translatable(KEY + "speakers.none")
+                    : Component.translatable(KEY + "speakers", draft.speakers.stream().map(BroadcastScreen::speaker)
+                        .collect(java.util.stream.Collectors.joining(", ")));
+                graphics.drawWordWrap(font, where, left, statusY + 18, 320, draft.speakers.isEmpty() ? 0xFFAA55 : 0xCCCCCC);
+            }
             graphics.drawCenteredString(font, Component.translatable(KEY + "hint." + (draft.rule().kind() == BroadcastRule.Kind.IDLE ? "idle"
                     : draft.rule().kind().platform ? "platform" : "interior")),
                 width / 2, height - 68, 0x999999);
         }
+    }
+
+    /** "station\tplatform\tcount" from the server, as shown: "Station 1 ×2", "Station (all)", "nearest (1)". */
+    private static String speaker(String entry) {
+        String[] f = entry.split("\t", -1);
+        String platform = f.length > 1 ? f[1] : "";
+        String name = f[0].isEmpty() ? Component.translatable("create_train_controlling_systems.speaker.nearest_short", platform).getString()
+            : f[0] + " " + (platform.isEmpty() ? Component.translatable("create_train_controlling_systems.speaker.all").getString() : platform);
+        return name + (f.length > 2 && !f[2].equals("1") ? " ×" + f[2] : "");
     }
 
     @Override

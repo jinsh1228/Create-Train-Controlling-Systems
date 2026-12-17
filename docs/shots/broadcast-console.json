@@ -2,7 +2,8 @@
  "guiScale": 2,
  "setup": [
   "clear @p",
-  "give @p create_train_controlling_systems:broadcast_console"
+  "give @p create_train_controlling_systems:broadcast_console",
+  "setblock 0 -59 3 create_train_controlling_systems:platform_speaker{Station:\"東京\",Platform:\"1番線\"}"
  ],
  "shots": [
   {
@@ -103,6 +104,26 @@
    ],
    "wait": 40,
    "output": "docs/images/broadcast-recorded.png"
+  },
+  {
+   "name": "platform-speaker",
+   "slot": 1,
+   "camera": [
+    0.5,
+    -59,
+    0.5,
+    0,
+    0
+   ],
+   "use": [
+    0,
+    -59,
+    3,
+    "north"
+   ],
+   "openWait": 40,
+   "wait": 20,
+   "output": "docs/images/platform-speaker.png"
   }
  ]
 }

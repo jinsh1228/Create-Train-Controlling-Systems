@@ -110,7 +110,7 @@ final class AnnouncePonderScenes {
 
         scene.overlay().showControls(util.vector().topOf(platformPos), Pointing.DOWN, 50).rightClick();
         say(scene, 100, util.vector().centerOf(platformPos),
-                "Set the platform name on each Platform Speaker with an empty hand, for example \"1番線\". The speaker belongs to the nearest station block.");
+                "Right-click each Platform Speaker with an empty hand and choose the station and platform whose broadcasts it plays.");
         scene.overlay().showControls(util.vector().topOf(platformPos), Pointing.DOWN, 50).rightClick()
                 .withItem(new ItemStack(CTAnnounce.BROADCAST_CONSOLE.get()));
         say(scene, 130, util.vector().centerOf(platformPos),

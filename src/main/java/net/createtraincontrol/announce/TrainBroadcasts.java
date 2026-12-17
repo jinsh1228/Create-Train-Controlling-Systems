@@ -76,6 +76,8 @@ public final class TrainBroadcasts {
     /** A late train's departure melody plays at least this long before it is cut. */
     static final int MIN_MELODY_TICKS = 100;
     private static final Map<UUID, List<BlockPos>> SPEAKERS = new HashMap<>();
+    /** Navigator's station and platform names, read with {@link #SPEAKERS}. */
+    private static Map<String, StationNames.Name> NAMES = Map.of();
     /** The side the doors opened at each station the last time it was loaded. */
     private static final Map<UUID, String> DOORS = new ConcurrentHashMap<>();
     /** When each idle broadcast last played (or its interval restarted) at each station: rule id / station id. */
@@ -235,26 +237,31 @@ public final class TrainBroadcasts {
                 busy.add(destination.id);
             }
         }
-        for (var graph : Create.RAILWAYS.trackNetworks.values()) {
-            for (GlobalStation station : graph.getPoints(EdgePointType.STATION)) {
-                for (BroadcastRule rule : rules) {
-                    if (!rule.forStation(station.name)) {
-                        continue;
-                    }
-                    String key = rule.id() + "/" + station.id;
-                    Long last = IDLE_PLAYED.get(key);
-                    if (last == null || busy.contains(station.id) || now < last) {
-                        IDLE_PLAYED.put(key, now);
-                    } else if (now - last >= rule.value() * 20L) {
-                        IDLE_PLAYED.put(key, now);
-                        playPlatform(server, station, NO_LABELS, rule);
-                    } else if (now - last >= rule.value() * 20L - PREPARE_IDLE_TICKS && now - last < rule.value() * 20L - PREPARE_IDLE_TICKS + SAMPLE_TICKS) {
-                        // asks for the text to speech a little before, so it is ready when the broadcast plays
-                        playOrMeasure(server, station, NO_LABELS, rule, false);
-                    }
+        // Once a station: its platforms (station blocks) share the speakers set to the station as a whole.
+        Map<String, List<GlobalStation>> byStation = new java.util.LinkedHashMap<>();
+        Map<String, StationNames.Name> navigator = names(server);
+        for (GlobalStation station : StationNames.stations()) {
+            byStation.computeIfAbsent(StationNames.of(station, navigator).station(), name -> new ArrayList<>()).add(station);
+        }
+        byStation.forEach((name, platforms) -> {
+            List<Mouth> mouths = platforms.stream().flatMap(station -> mouths(server, station).stream())
+                .collect(java.util.stream.Collectors.toMap(Mouth::pos, mouth -> mouth, (a, b) -> a, java.util.LinkedHashMap::new)).values().stream().toList();
+            GlobalStation station = platforms.getFirst();
+            boolean taken = platforms.stream().anyMatch(platform -> busy.contains(platform.id));
+            for (BroadcastRule rule : rules) {
+                String key = rule.id() + "/" + name;
+                Long last = IDLE_PLAYED.get(key);
+                if (last == null || taken || now < last) {
+                    IDLE_PLAYED.put(key, now);
+                } else if (now - last >= rule.value() * 20L) {
+                    IDLE_PLAYED.put(key, now);
+                    playOrMeasure(server, mouths, station, NO_LABELS, rule, true);
+                } else if (now - last >= rule.value() * 20L - PREPARE_IDLE_TICKS && now - last < rule.value() * 20L - PREPARE_IDLE_TICKS + SAMPLE_TICKS) {
+                    // asks for the text to speech a little before, so it is ready when the broadcast plays
+                    playOrMeasure(server, mouths, station, NO_LABELS, rule, false);
                 }
             }
-        }
+        });
     }
 
     private static boolean matches(BroadcastRule rule, String[] labels, GlobalStation station) {
@@ -524,9 +531,14 @@ public final class TrainBroadcasts {
     }
 
     private static double playOrMeasure(MinecraftServer server, GlobalStation station, String[] labels, BroadcastRule rule, boolean play) {
+        return playOrMeasure(server, mouths(server, station), station, labels, rule, play);
+    }
+
+    private static double playOrMeasure(MinecraftServer server, List<Mouth> mouths, GlobalStation station, String[] labels, BroadcastRule rule,
+                                        boolean play) {
         double longest = 0;
         Map<String, Script.Resolved> byLabel = new HashMap<>();
-        for (Mouth mouth : mouths(server, station)) {
+        for (Mouth mouth : mouths) {
             Script.Resolved script = byLabel.computeIfAbsent(mouth.label(), label -> resolve(server, rule, values(server, labels, station, label)));
             if (script.isEmpty()) {
                 continue;
@@ -540,13 +552,13 @@ public final class TrainBroadcasts {
         return longest;
     }
 
-    /** The loaded platform speakers that belong to {@code station}: the ones nearest it. */
+    /**
+     * The loaded platform speakers that belong to {@code station} (one platform): those set to its station and platform
+     * or to all its platforms, and those set to no station that are nearest it. Each says its platform: the station
+     * block's Navigator platform, else the one it is set to or named.
+     */
     private static List<Mouth> mouths(MinecraftServer server, GlobalStation station) {
-        long now = server.getTickCount();
-        if (now - speakersBuilt >= SPEAKER_TICKS || now < speakersBuilt) {
-            speakersBuilt = now;
-            rebuildSpeakers(server);
-        }
+        refreshSpeakers(server);
         List<Mouth> out = new ArrayList<>();
         if (station.getBlockEntityDimension() == null) {
             return out;
@@ -555,24 +567,50 @@ public final class TrainBroadcasts {
         if (level == null) {
             return out;
         }
+        String platform = StationNames.of(station, NAMES).platform();
         for (BlockPos pos : SPEAKERS.getOrDefault(station.id, List.of())) {
             if (level.isLoaded(pos) && level.getBlockEntity(pos) instanceof PlatformSpeakerBlock.Entity speaker
                 && level.getBlockState(pos).getBlock() instanceof PlatformSpeakerBlock) {
-                out.add(new Mouth(level, pos, speaker.label()));
+                out.add(new Mouth(level, pos, speaker.station().isEmpty() || platform.isEmpty() ? speaker.label() : platform));
             }
         }
         return out;
     }
 
-    /** Works out which station each loaded platform speaker belongs to: the nearest one within {@link #STATION_REACH}. */
+    private static Map<String, StationNames.Name> names(MinecraftServer server) {
+        refreshSpeakers(server);
+        return NAMES;
+    }
+
+    private static void refreshSpeakers(MinecraftServer server) {
+        long now = server.getTickCount();
+        if (now - speakersBuilt >= SPEAKER_TICKS || now < speakersBuilt) {
+            speakersBuilt = now;
+            rebuildSpeakers(server);
+        }
+    }
+
+    /**
+     * Works out which station blocks each loaded platform speaker plays for: those of the station and platform it is
+     * set to, or, set to none, the nearest one within {@link #STATION_REACH}.
+     */
     private static void rebuildSpeakers(MinecraftServer server) {
         SPEAKERS.clear();
-        List<GlobalStation> stations = new ArrayList<>();
-        for (var graph : Create.RAILWAYS.trackNetworks.values()) {
-            stations.addAll(graph.getPoints(EdgePointType.STATION));
-        }
+        NAMES = StationNames.navigator();
+        List<GlobalStation> stations = StationNames.stations();
         for (ServerLevel level : server.getAllLevels()) {
             for (BlockPos speaker : List.copyOf(PlatformSpeakerBlock.loaded(level))) {
+                if (!(level.getBlockEntity(speaker) instanceof PlatformSpeakerBlock.Entity entity)) {
+                    continue;
+                }
+                if (!entity.station().isEmpty()) {
+                    for (GlobalStation candidate : stations) {
+                        if (StationNames.plays(entity.station(), entity.label(), StationNames.of(candidate, NAMES))) {
+                            SPEAKERS.computeIfAbsent(candidate.id, id -> new ArrayList<>()).add(speaker);
+                        }
+                    }
+                    continue;
+                }
                 GlobalStation nearest = null;
                 double best = STATION_REACH * STATION_REACH;
                 for (GlobalStation candidate : stations) {
@@ -590,6 +628,21 @@ public final class TrainBroadcasts {
                 }
             }
         }
+    }
+
+    /** The loaded platform speakers for the broadcast console: "station\tplatform\tcount" (empty station: the nearest). */
+    static List<String> speakerList(MinecraftServer server) {
+        Map<String, Integer> counts = new java.util.TreeMap<>();
+        for (ServerLevel level : server.getAllLevels()) {
+            for (BlockPos pos : List.copyOf(PlatformSpeakerBlock.loaded(level))) {
+                if (level.getBlockEntity(pos) instanceof PlatformSpeakerBlock.Entity speaker) {
+                    counts.merge(speaker.station() + "\t" + speaker.label(), 1, Integer::sum);
+                }
+            }
+        }
+        List<String> out = new ArrayList<>();
+        counts.forEach((name, count) -> out.add(name + "\t" + count));
+        return out;
     }
 
     /** Plays {@code rule} to those aboard {@code train}, from the train speakers of the carriage each is on. */

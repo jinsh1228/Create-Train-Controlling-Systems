@@ -137,10 +137,11 @@ public final class BroadcastRules extends SavedData {
     }
 
     /** Server → client: the rules and words, which open the broadcast console; {@code speech} whether text to speech works. */
-    public record Open(List<BroadcastRule> rules, List<Word> words, boolean speech) implements CustomPacketPayload {
+    public record Open(List<BroadcastRule> rules, List<Word> words, boolean speech, List<String> speakers) implements CustomPacketPayload {
         public static final Type<Open> TYPE = new Type<>(CreateTrainControl.location("broadcast_open"));
         public static final StreamCodec<ByteBuf, Open> CODEC = StreamCodec.composite(
-            RULES, Open::rules, WORDS, Open::words, ByteBufCodecs.BOOL, Open::speech, Open::new);
+            RULES, Open::rules, WORDS, Open::words, ByteBufCodecs.BOOL, Open::speech,
+            ByteBufCodecs.stringUtf8(512).apply(ByteBufCodecs.list(512)), Open::speakers, Open::new);
 
         @Override
         public Type<Open> type() {
@@ -162,19 +163,19 @@ public final class BroadcastRules extends SavedData {
     /** Set by the client side: shows the console. */
     @FunctionalInterface
     public interface Opener {
-        void open(List<BroadcastRule> rules, List<Word> words, boolean speech);
+        void open(List<BroadcastRule> rules, List<Word> words, boolean speech, List<String> speakers);
     }
 
-    public static Opener opener = (rules, words, speech) -> { };
+    public static Opener opener = (rules, words, speech, speakers) -> { };
 
     public static void register(RegisterPayloadHandlersEvent event) {
         var registrar = event.registrar("1");
-        registrar.playToClient(Open.TYPE, Open.CODEC, (payload, context) -> opener.open(payload.rules(), payload.words(), payload.speech()));
+        registrar.playToClient(Open.TYPE, Open.CODEC, (payload, context) -> opener.open(payload.rules(), payload.words(), payload.speech(), payload.speakers()));
         registrar.playToServer(Request.TYPE, Request.CODEC, (payload, context) -> {
             ServerPlayer player = (ServerPlayer) context.player();
             if (AudioPackets.mayEdit(player)) {
                 BroadcastRules data = get(player.server);
-                PacketDistributor.sendToPlayer(player, new Open(data.rules(), data.words(), Tts.enabled()));
+                PacketDistributor.sendToPlayer(player, new Open(data.rules(), data.words(), Tts.enabled(), TrainBroadcasts.speakerList(player.server)));
             } else {
                 player.displayClientMessage(Component.translatable("create_train_controlling_systems.broadcast.permission"), true);
             }

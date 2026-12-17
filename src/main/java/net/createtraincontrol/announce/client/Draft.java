@@ -18,14 +18,17 @@ final class Draft {
     final List<BroadcastRule> rules;
     final List<Word> words;
     final boolean speech;
+    /** The platform speakers set to a station, "station platform" each, as the server listed them on opening. */
+    final List<String> speakers;
     int index;
     /** Which tab of the console is shown: text to speech (true) or recorded parts. */
     boolean synthTab = true;
 
-    Draft(List<BroadcastRule> rules, List<Word> words, boolean speech) {
+    Draft(List<BroadcastRule> rules, List<Word> words, boolean speech, List<String> speakers) {
         this.rules = new ArrayList<>(rules);
         this.words = new ArrayList<>(words);
         this.speech = speech;
+        this.speakers = List.copyOf(speakers);
     }
 
     BroadcastRule rule() {

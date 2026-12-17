@@ -39,8 +39,7 @@ class BroadcastRuleTest {
     @Test
     void cleanBringsEveryFieldIntoRange() {
         BroadcastRule rule = new BroadcastRule(null, null, "x".repeat(500), "a\nb", null, null, 900, 5000, null, -3, false).clean();
-        assertEquals(BroadcastRule.MAX_PATTERN, rule.station().length());
-        assertEquals("ab", rule.line());
+        assertEquals("", rule.station() + rule.line());
         assertEquals(100, rule.volume());
         assertEquals(BroadcastRule.MAX_RANGE, rule.range());
         assertEquals(0, rule.value());
@@ -165,5 +164,29 @@ class BroadcastRuleTest {
         assertEquals(400, TrainBroadcasts.shortened(600, 200));
         assertEquals(TrainBroadcasts.MIN_MELODY_TICKS, TrainBroadcasts.shortened(600, 10_000));
         assertEquals(60, TrainBroadcasts.shortened(60, 10_000));
+    }
+
+    @Test
+    void speakerPlaysForItsStationAndPlatform() {
+        var one = new StationNames.Name("Central", "1");
+        assertTrue(StationNames.plays("Central", "1", one));
+        assertTrue(StationNames.plays("Central", "", one));
+        assertFalse(StationNames.plays("Central", "2", one));
+        assertFalse(StationNames.plays("North", "", one));
+        assertFalse(StationNames.plays("", "", one));
+    }
+
+    @Test
+    void cleanDropsTheFiltersAndKeepsVolumeAndRange() {
+        BroadcastRule rule = new BroadcastRule(UUID.randomUUID(), Kind.ARRIVAL, "Central*", "Blue", "Local", List.of(), 70, 20,
+            Trigger.BEFORE_ARRIVAL, 15, true).clean();
+        assertEquals("", rule.station() + rule.line() + rule.category());
+        assertEquals(70, rule.volume());
+        assertEquals(20, rule.range());
+        assertEquals(Trigger.ARRIVAL, rule.trigger());
+        assertEquals(0, rule.value());
+        assertFalse(rule.ready(true));
+        assertTrue(rule.withScript("hello").ready(true));
+        assertFalse(rule.withScript("hello").ready(false));
     }
 }

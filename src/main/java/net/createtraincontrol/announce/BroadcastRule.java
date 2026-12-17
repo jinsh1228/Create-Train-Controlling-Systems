@@ -174,10 +174,19 @@ public record BroadcastRule(UUID id, Kind kind, String station, String line, Str
         if (parts != null) {
             parts.stream().limit(MAX_PARTS).forEach(part -> clean.add(part.clean()));
         }
-        return new BroadcastRule(id == null ? UUID.randomUUID() : id, kind == null ? Kind.INTERIOR : kind,
-            cut(station), cut(line), cut(category), List.copyOf(clean),
-            Mth.clamp(volume, 0, 100), Mth.clamp(range, 4, MAX_RANGE), trigger == null ? Trigger.ARRIVAL : trigger,
-            Mth.clamp(value, kind == Kind.IDLE ? MIN_IDLE_SECONDS : 0, MAX_VALUE), synth);
+        Kind k = kind == null ? Kind.INTERIOR : kind;
+        // The console no longer sets a station, line or category: the platform speakers say which station and platform
+        // they play, every train is announced, and an old save's values are dropped. Only the kinds that use a timing or
+        // a number keep one.
+        Trigger t = k == Kind.INTERIOR ? trigger == null ? Trigger.ARRIVAL : trigger : k.approach() ? Trigger.BEFORE_ARRIVAL : Trigger.ARRIVAL;
+        boolean numbered = k.approach() || k == Kind.IDLE || k == Kind.INTERIOR && t.takesValue;
+        return new BroadcastRule(id == null ? UUID.randomUUID() : id, k, "", "", "", List.copyOf(clean),
+            Mth.clamp(volume, 0, 100), Mth.clamp(range, 4, MAX_RANGE), t, numbered ? Mth.clamp(value, k == Kind.IDLE ? MIN_IDLE_SECONDS : 0, MAX_VALUE) : 0, synth);
+    }
+
+    /** Whether this rule makes a sound: it has parts, and its spoken lines can be read when it has any. */
+    public boolean ready(boolean speech) {
+        return !parts.isEmpty() && (!synth || speech || lines().isEmpty());
     }
 
     private static String cut(String text) {
