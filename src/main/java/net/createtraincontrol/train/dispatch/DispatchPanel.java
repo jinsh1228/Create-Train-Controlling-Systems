@@ -113,7 +113,7 @@ public record DispatchPanel(String line, int color, String status, String time, 
      *
      * @param position index along {@link #stops()}; fractions lie between two stops, {@link #OFF_MAP} is not drawn
      * @param stop the current station at a platform, otherwise the next stop; empty when unknown
-     * @param eta seconds until the next stop by Navigator's prediction, or -1
+     * @param eta seconds until the next stop by Navigator's prediction; at a station, seconds until it leaves; -1 when unknown
      * @param delay seconds behind the schedule by Navigator's prediction for that stop, or 0
      * @param cars number of cars as Railways Navigator counts them, or 0 when unknown
      */
@@ -258,7 +258,7 @@ public record DispatchPanel(String line, int color, String status, String time, 
         var trains = List.of(
             new Train("Summit", 1.55f, "running", "240, 72, 0", 68, "Quarry", false, 24, 0, false, true, selectTrain,
                 new Protection(Protection.ATS_READY, 75, 45, 2, 32, false), 3),
-            new Train("Depot", 4f, "station", "420, 74, 0", 0, "Quarry", true, -1, 0, false, true, false, Protection.NONE, 3),
+            new Train("Depot", 4f, "station", "420, 74, 0", 0, "Quarry", true, 22, 0, false, true, false, Protection.NONE, 3),
             new Train("Summit", .4f, "signal", "96, 70, 0", 0, "Frontier", false, 40, 75, false, true, false, Protection.NONE, 2));
         return new DispatchPanel("Frontier Line", 0x62c5af, "running", "15:42", true, 120, true, false, false, 0, 1, 0,
             20, List.copyOf(stops), trains);

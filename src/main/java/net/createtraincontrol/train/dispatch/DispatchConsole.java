@@ -213,7 +213,9 @@ public final class DispatchConsole {
             var stop = atStation && member.current() != null ? member.current() : member.next();
             UUID id = info.trainId();
             var next = member.next();
-            int eta = atStation || next == null || next.arrival() == LineDispatch.UNKNOWN ? -1
+            var created = atStation ? com.simibubi.create.Create.RAILWAYS.trains.get(id) : null;
+            int eta = atStation ? created == null ? -1 : LineDispatch.departureSeconds(created, computer.getLevel().getGameTime())
+                : next == null || next.arrival() == LineDispatch.UNKNOWN ? -1
                 : (int) Math.max(0, (next.arrival() - view.now()) / LineDispatch.TICKS);
             int delay = stop == null || stop.delay() == LineDispatch.UNKNOWN ? 0 : (int) Math.max(0, stop.delay() / LineDispatch.TICKS);
             String destination = info.destination().isKnown() ? info.destination().displayName() : "";
@@ -504,6 +506,17 @@ public final class DispatchConsole {
                     return;
                 }
                 toggleHold(selected.train().trainId());
+                confirmPlayer = null;
+            }
+            case DEPART -> {
+                UUID id = selected == null ? null : selected.train().trainId();
+                if (id == null || !line.enabled || !LineDispatch.belongs(line, selected.train()) || selected.calls().isEmpty() || line.holds(id)) {
+                    return;
+                }
+                var train = com.simibubi.create.Create.RAILWAYS.trains.get(id);
+                if (train != null) {
+                    LineDispatch.forceDeparture(train);
+                }
                 confirmPlayer = null;
             }
             case LINE_DWELL_DOWN, LINE_DWELL_UP -> line.defaultDwell = Math.clamp(

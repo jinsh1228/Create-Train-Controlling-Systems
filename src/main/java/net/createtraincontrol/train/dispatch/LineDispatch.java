@@ -145,6 +145,8 @@ public final class LineDispatch {
     private record ProtectionSample(long tick, DispatchPanel.Protection value) {}
     private static final Map<UUID, ProtectionSample> protections = new ConcurrentHashMap<>();
     private static final Map<UUID, Visit> visits = new ConcurrentHashMap<>();
+    /** Trains the operation panel told to leave now, and the station they stood at; forgotten once they stand elsewhere. */
+    private static final Map<UUID, UUID> forcedAt = new ConcurrentHashMap<>();
     private static final Map<StopKey, Departure> departures = new ConcurrentHashMap<>();
     private static final Map<StopKey, Departure> arrivals = new ConcurrentHashMap<>();
     /** Measured running time to each stop at the normal pace, in ticks, smoothed over the trips. */
@@ -660,6 +662,121 @@ public final class LineDispatch {
         return Math.max(ready, now + overdue);
     }
 
+    /**
+     * "Depart now" on the operation panel: the train standing at a station leaves as soon as it can. Its schedule's wait conditions
+     * count as met, and the dwell, the spacing and priority holds, the section departure gate and the departure melody are skipped.
+     * A hold on the train or the line, a busy single line, signals and the door closing still apply. False when it does not stand.
+     */
+    public static boolean forceDeparture(Train train) {
+        var at = train.getCurrentStation();
+        var runtime = train.runtime;
+        if (at == null || Math.abs(train.speed) > 1e-4 || runtime.getSchedule() == null || runtime.paused) {
+            return false;
+        }
+        forcedAt.put(train.id, at.id);
+        if (runtime.state == ScheduleRuntime.State.POST_TRANSIT && runtime.currentEntry >= 0
+                && runtime.currentEntry < runtime.getSchedule().entries.size()) {
+            var columns = runtime.getSchedule().entries.get(runtime.currentEntry).conditions;
+            if (!columns.isEmpty() && !runtime.conditionProgress.isEmpty()) {
+                runtime.conditionProgress.set(0, columns.getFirst().size());
+            }
+        }
+        TrainBrakeRelease.hurry(train);
+        return true;
+    }
+
+    /** Whether the operation panel forced this train's departure from the station it stands at. */
+    public static boolean forced(Train train) {
+        var station = forcedAt.get(train.id);
+        if (station == null) {
+            return false;
+        }
+        var at = train.getCurrentStation();
+        if (at == null || !at.id.equals(station)) {
+            forcedAt.remove(train.id, station);
+            return false;
+        }
+        return true;
+    }
+
+    /**
+     * Seconds until a standing train leaves by what is known now: the timed waits of its schedule, the dispatcher's dwell and
+     * holds, and the departure melody, doors and brake release. -1 when it does not stand at a station or waits for something
+     * without a time (a cargo or redstone condition, a busy single line, a hold).
+     */
+    public static int departureSeconds(Train train, long now) {
+        var runtime = train.runtime;
+        if (train.getCurrentStation() == null || Math.abs(train.speed) > 1e-4 || runtime.getSchedule() == null || runtime.paused) {
+            return -1;
+        }
+        int sequence = TrainBrakeRelease.sequenceLeft(train);
+        if (sequence >= 0) {
+            return (sequence + TICKS - 1) / TICKS;
+        }
+        long wait = 0;
+        if (runtime.state == ScheduleRuntime.State.POST_TRANSIT && runtime.currentEntry >= 0
+                && runtime.currentEntry < runtime.getSchedule().entries.size()) {
+            wait = conditionTicks(runtime.getSchedule().entries.get(runtime.currentEntry).conditions,
+                runtime.conditionProgress, runtime.conditionContext);
+            if (wait < 0) {
+                return -1;
+            }
+        }
+        var control = directives.get(train.id);
+        var visit = visits.get(train.id);
+        if (control != null && control.powered() && visit != null && visit.matches(control, train) && visit.call != null && !forced(train)) {
+            if (control.stopped() || visit.holding == HoldState.STOPPED) {
+                return -1;
+            }
+            int dwell = control.dwell().getOrDefault(visit.call.key(), control.defaultDwell());
+            if (visit.effectiveDwell != null) {
+                dwell = Math.min(dwell, visit.effectiveDwell);
+            }
+            long ready = visit.arrival + dwell * (long) TICKS;
+            if (visit.hold != null) {
+                ready = Math.max(ready, visit.hold.departure());
+            }
+            if (visit.priorityRelease != UNKNOWN) {
+                ready = Math.max(ready, visit.priorityRelease);
+            }
+            if (ready <= now && visit.holding != HoldState.NONE && visit.holding != HoldState.PRIORITY_RELEASED) {
+                return -1; // Held past every known time: a busy single line or the section's departure gate.
+            }
+            // The dispatcher's times include the doors closing and the brake release, which the sequence below counts.
+            wait = Math.max(wait, ready - now - TrainBrakeRelease.dispatchDelay(train, dwell * TICKS));
+        }
+        return (int) ((wait + TrainBrakeRelease.sequenceTicks(train) + TICKS - 1) / TICKS);
+    }
+
+    /**
+     * Ticks until Create's wait conditions of a stop are met: the first group (column) to finish, each group's conditions one after
+     * another. Only timed waits have a time; -1 when every group still has another kind of condition.
+     */
+    static long conditionTicks(List<List<com.simibubi.create.content.trains.schedule.condition.ScheduleWaitCondition>> columns,
+                               List<Integer> progress, List<net.minecraft.nbt.CompoundTag> context) {
+        if (columns.isEmpty()) {
+            return 0;
+        }
+        long best = -1;
+        for (int i = 0; i < columns.size(); i++) {
+            var column = columns.get(i);
+            int done = i < progress.size() ? progress.get(i) : 0;
+            long ticks = 0;
+            for (int j = done; j < column.size() && ticks >= 0; j++) {
+                if (!(column.get(j) instanceof com.simibubi.create.content.trains.schedule.condition.ScheduledDelay delay)) {
+                    ticks = -1;
+                } else {
+                    int elapsed = j == done && i < context.size() ? context.get(i).getInt("Time") : 0;
+                    ticks += Math.max(0, delay.totalWaitTicks() - elapsed);
+                }
+            }
+            if (ticks >= 0 && (best < 0 || ticks < best)) {
+                best = ticks;
+            }
+        }
+        return best;
+    }
+
     /** Move old schedule metadata into the train's own saved dispatch state once. */
     static double migrateSpacing(Train train) {
         var saved = savedData;
@@ -1044,6 +1161,12 @@ public final class LineDispatch {
                 || !(train.runtime.schedule.entries.get(train.runtime.currentEntry).instruction instanceof DestinationInstruction)) {
             return false;
         }
+        if (forced(train)) {
+            visit.priorityRelease = UNKNOWN;
+            boolean single = physical && level instanceof ServerLevel server && RailServices.hold(train, server, visit.arrival, true);
+            visit.holding = single ? HoldState.TIMED : HoldState.NONE;
+            return single;
+        }
         long now = level.getGameTime();
         var updatedCall = control.calls().getOrDefault(visit.call.entry(), visit.call);
         int normalDwell = control.dwell().getOrDefault(visit.call.key(), control.defaultDwell());
@@ -1086,7 +1209,7 @@ public final class LineDispatch {
             }
         }
         if (!waiting && physical && level instanceof ServerLevel server) {
-            waiting = RailServices.hold(train, server, visit.arrival);
+            waiting = RailServices.hold(train, server, visit.arrival, false);
         }
         visit.holding = waiting ? HoldState.TIMED
             : visit.priorityDeadline != UNKNOWN && now >= visit.priorityDeadline ? HoldState.PRIORITY_RELEASED : HoldState.NONE;

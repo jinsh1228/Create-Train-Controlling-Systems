@@ -267,21 +267,35 @@ public final class TrainBroadcasts {
      * the departure waits for with the doors open. May be called from the train tick, whichever thread that runs on.
      */
     public static int departure(Train train) {
+        int full = fullDeparture(train);
+        if (full < 0) {
+            return 0;
+        }
+        int held = shortened(full, net.createtraincontrol.train.dispatch.LineDispatch.lateTicks(train));
+        DEPARTURES.add(new Departure(train.id, train.getCurrentStation().id, held < full ? held : -1));
+        return held;
+    }
+
+    /** How many ticks {@link #departure} would hold a standing train now, without queueing anything; for the departure forecast. */
+    public static int departureTicks(Train train) {
+        int full = fullDeparture(train);
+        return full < 0 ? 0 : shortened(full, net.createtraincontrol.train.dispatch.LineDispatch.lateTicks(train));
+    }
+
+    /** The full departure broadcast of the station a train stands at, in ticks, or -1 when it has none. */
+    private static int fullDeparture(Train train) {
         GlobalStation station = train.getCurrentStation();
         if (station == null) {
-            return 0;
+            return -1;
         }
         String[] labels = LABELS.getOrDefault(train.id, NO_LABELS);
         if (BroadcastRules.snapshot().stream().noneMatch(rule -> rule.kind().departure() && matches(rule, labels, station))) {
-            return 0;
+            return -1;
         }
         Hold hold = HOLD.get(train.id);
         long wait = Math.max(0, ARRIVAL_END.getOrDefault(train.id, 0L) - TrainTraction.currentTick());
         int ticks = hold != null && hold.station().equals(station.id) ? hold.ticks() : 0;
-        int full = (int) Math.min(MAX_HOLD_TICKS, wait + ticks);
-        int held = shortened(full, net.createtraincontrol.train.dispatch.LineDispatch.lateTicks(train));
-        DEPARTURES.add(new Departure(train.id, station.id, held < full ? held : -1));
-        return held;
+        return (int) Math.min(MAX_HOLD_TICKS, wait + ticks);
     }
 
     /** How long a departure that takes {@code full} ticks waits when {@code late} ticks behind: the delay comes off, down to {@link #MIN_MELODY_TICKS}. */

@@ -764,15 +764,24 @@ final class DispatchPainter {
                 boolean showSingleWait = singleWait && !protection.signalWait() && !train.held();
                 String state = showSingleWait ? run.singleTrack() : train.state();
                 int statusColor = showSingleWait ? YELLOW : stateColor(train.state());
-                text(joined(speed, label(state)), statusColor == DIM ? SOFT : statusColor,
+                String status = joined(speed, label(state));
+                // A standing train shows when it leaves on the last row, or after its state when that row carries ATS details.
+                String departure = !train.atStation() || train.held() ? ""
+                    : train.eta() >= 0 ? label("depart_in", duration(train.eta())) : label("depart_unknown");
+                boolean departureRow = !departure.isEmpty() && technical.isEmpty() && run.pending().isEmpty();
+                if (!departureRow) {
+                    status = joined(status, departure);
+                }
+                text(status, statusColor == DIM ? SOFT : statusColor,
                     new BoardBox(info.x(), info.y() + row * 2.15f, info.w(), row * .9f), BoardCanvas.Align.LEFT, .74f);
-                text(technical.isEmpty() && !run.pending().isEmpty() ? label("destination_pending", run.pending())
+                text(departureRow ? departure : technical.isEmpty() && !run.pending().isEmpty() ? label("destination_pending", run.pending())
                     : technical.isEmpty() ? train.coordinates() : technical,
-                    protection.ats() == DispatchPanel.Protection.ATS_BRAKING || protection.signal() == 3 ? RED
+                    departureRow ? WHITE : protection.ats() == DispatchPanel.Protection.ATS_BRAKING || protection.signal() == 3 ? RED
                         : technical.isEmpty() ? DIM : SOFT,
                     new BoardBox(info.x(), info.y() + row * 3.05f, info.w(), row * .9f), BoardCanvas.Align.LEFT, .74f);
                 boolean usable = data.enabled() && train.controllable();
                 button(layout.primary, label(train.held() ? "train_resume" : "train_hold"), usable, train.held() ? 0 : 1);
+                button(layout.depart, label("depart_now"), usable && train.atStation() && !train.held(), 1);
                 if (layout.destinationQueue != null) {
                     button(layout.destinationQueue, label("destination_queue", run.choice()), usable, 0);
                 }

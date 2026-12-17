@@ -702,7 +702,8 @@ public final class RailServices {
             : snapshot.config().services().get(sample.trip().pattern().calls().get(sample.activeLeg()).service());
     }
 
-    static boolean hold(Train train, ServerLevel level, long arrived) {
+    /** Whether a standing train waits to leave; a departure forced from the operation panel waits only for a free single line. */
+    static boolean hold(Train train, ServerLevel level, long arrived, boolean forced) {
         State s = state;
         var sample = samples.get(train.id);
         if (sample == null || sample.station() == null || !sample.operating() || sample.activeLeg() < 0
@@ -716,6 +717,9 @@ public final class RailServices {
         long tick = level.getGameTime();
         if (!validLeg(s, call)) {
             return singleTrack.hold(train, call.sections(), receiving, false, tick);
+        }
+        if (forced) {
+            return singleTrack.hold(train, call.sections(), receiving, true, tick);
         }
         var kind = s.config().services().get(call.service());
         if (!DispatchPlans.forecastsOvertakes(train) && waitForExpress(s, train.id, sample, call.service(), tick)) {

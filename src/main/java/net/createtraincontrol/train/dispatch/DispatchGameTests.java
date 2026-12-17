@@ -166,6 +166,57 @@ public final class DispatchGameTests {
         helper.succeed();
     }
 
+    /** "Depart now" on the operation panel ends a timed wait at once, and the forecast counts the wait down until then. */
+    @GameTest(template = "test_empty")
+    public static void departNowEndsTheTimedWaitAndTheForecastCountsItDown(GameTestHelper helper) {
+        var level = helper.getLevel();
+        var graph = new TrackGraph();
+        Vec3 origin = Vec3.atCenterOf(helper.absolutePos(new BlockPos(2, 2, 2)));
+        var first = new TrackNodeLocation.DiscoveredLocation(level, origin)
+            .withNormal(new Vec3(0, 1, 0)).materialA(TrackMaterial.ANDESITE);
+        var last = new TrackNodeLocation.DiscoveredLocation(level, origin.add(0, 0, 10))
+            .withNormal(new Vec3(0, 1, 0)).materialA(TrackMaterial.ANDESITE);
+        graph.createNodeIfAbsent(first);
+        graph.createNodeIfAbsent(last);
+        graph.connectNodes(level, first, last, null);
+        var station = EdgePointType.STATION.create();
+        station.setId(UUID.randomUUID());
+        station.setLocation(Couple.create(first, last), 3);
+        graph.addPoint(EdgePointType.STATION, station);
+        var train = new Train(UUID.randomUUID(), UUID.randomUUID(), graph, List.of(), List.of(), false, 0);
+        train.currentStation = station.id;
+        var delay = new com.simibubi.create.content.trains.schedule.condition.ScheduledDelay();
+        delay.getData().putInt("Value", 30);
+        var redstone = new com.simibubi.create.content.trains.schedule.condition.StationPoweredCondition();
+        var schedule = new Schedule();
+        schedule.cyclic = true;
+        var instruction = new ChangeTitleInstruction();
+        instruction.getData().putString("Text", "Departing");
+        schedule.entries.add(new ScheduleEntry(instruction, List.of(List.of(redstone), List.of(delay))));
+        train.runtime.setSchedule(schedule, false);
+        var runtime = train.runtime;
+        runtime.state = ScheduleRuntime.State.POST_TRANSIT;
+        runtime.conditionProgress = new java.util.ArrayList<>(List.of(0, 0));
+        var waited = new CompoundTag();
+        waited.putInt("Time", 100);
+        runtime.conditionContext = new java.util.ArrayList<>(List.of(new CompoundTag(), waited));
+        int total = delay.totalWaitTicks();
+        long now = level.getGameTime();
+        helper.assertTrue(LineDispatch.conditionTicks(List.of(List.of(redstone)), List.of(0), List.of(new CompoundTag())) == -1,
+            "A redstone condition has no time");
+        int seconds = LineDispatch.departureSeconds(train, now);
+        helper.assertTrue(total > 100 && seconds == (total - 100 + 19) / 20,
+            "The forecast is the timed group's wait left, not the redstone group's: " + seconds + " s of " + total + " ticks");
+        helper.assertTrue(LineDispatch.forceDeparture(train) && LineDispatch.forced(train), "A standing train can be told to leave");
+        runtime.tick(level);
+        helper.assertTrue(runtime.currentEntry == 1 && runtime.state == ScheduleRuntime.State.PRE_TRANSIT,
+            "Depart now counts the wait conditions as met: entry " + runtime.currentEntry + ", " + runtime.state);
+        train.currentStation = null;
+        helper.assertFalse(LineDispatch.forced(train) || LineDispatch.departureSeconds(train, now) != -1,
+            "Once it has left, the order is forgotten and no departure is forecast");
+        helper.succeed();
+    }
+
     /** ⑮ (CFS computer platform, D19・D24): a stopped computer holds every train, and starting it again releases none of them. */
     @GameTest(template = "test_empty")
     public static void aStoppedComputerHoldsEveryTrainUntilTheOperatorReleasesThem(GameTestHelper helper) {

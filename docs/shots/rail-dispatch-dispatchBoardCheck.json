@@ -56,6 +56,10 @@
   {
    "name": "dispatch-ponder",
    "output": "docs/images/rail-dispatch-ponder.png"
+  },
+  {
+   "name": "dispatch-operation-minimum",
+   "output": "docs/images/rail-dispatch-operation-train.png"
   }
  ]
 }

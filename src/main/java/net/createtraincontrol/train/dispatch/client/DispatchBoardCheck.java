@@ -74,7 +74,7 @@ public final class DispatchBoardCheck {
                 new Sample("monitor-diagram", 14, 4, monitor, DispatchPanel.diagramExample(false, false)),
                 new Sample("monitor-diagram-selected", 9, 3, monitor, DispatchPanel.diagramExample(true, true)),
                 new Sample("monitor-diagram-minimum", 6, 2, monitor, DispatchPanel.diagramExample(false, false)),
-                new Sample("operation", 16, 4, operation, hakone(2, -1, false, false)),
+                new Sample("operation", 16, 4, operation, hakone(3, -1, false, false)),
                 new Sample("monitor-minimum", 6, 2, monitor, hakone(-1, -1, false, false)),
                 new Sample("operation-minimum", 5, 2, operation, hakone(5, -1, false, false)),
                 new Sample("operation-station", 10, 3, operation, hakone(-1, 1, true, false)),
@@ -153,10 +153,10 @@ public final class DispatchBoardCheck {
         var trains = new ArrayList<Train>();
         trains.add(new Train("強羅", 1.3f, "running", "240, 72, 0", 68, "塔ノ沢", false, 24, 0, false, true, train == 0,
             new Protection(Protection.ATS_READY, 75, 45, 1, 96, false), 3));
-        trains.add(new Train("強羅", 4, "station", "520, 140, 0", 0, "宮ノ下", true, -1, 0, false, true, train == 1, Protection.NONE, 3));
+        trains.add(new Train("強羅", 4, "station", "520, 140, 0", 0, "宮ノ下", true, 18, 0, false, true, train == 1, Protection.NONE, 3));
         trains.add(new Train("小田原", 16.6f, "signal", "880, 160, 0", 0, "小涌谷", false, 40, 75, false, true, train == 2,
             new Protection(Protection.ATS_READY, 40, Protection.LIFTED, 3, 12, true), 3));
-        trains.add(new Train("小田原", 19, "waiting", "300, 96, 0", 0, "大平台", true, -1, 0, false, true, train == 3, Protection.NONE, 2));
+        trains.add(new Train("小田原", 19, "waiting", "300, 96, 0", 0, "大平台", true, 47, 0, false, true, train == 3, Protection.NONE, 2));
         trains.add(new Train("桃源台", 9.4f, "running", "1400, 190, 0", 54, "大涌谷", false, 31, 0, false, true, train == 4,
             new Protection(Protection.ATS_ABSENT, -2, -2, 1, 140, false), 4));
         trains.add(new Train("小田原", 13, "held", "1290, 210, 0", 0, "姥子", true, -1, 0, true, true, train == 5,

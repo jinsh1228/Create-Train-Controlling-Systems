@@ -41,7 +41,7 @@ public final class DispatchLayout {
     public enum Action {
         LINE_PREVIOUS, LINE_NEXT, INTERVAL_DOWN, INTERVAL_UP, CONTROL, LINE_STOP,
         PATTERN_PREVIOUS, PATTERN_NEXT, PAGE_PREVIOUS, PAGE_NEXT,
-        LINE_DWELL_DOWN, LINE_DWELL_UP, TRAIN, STATION, HOLD, DWELL_DOWN, DWELL_UP, DWELL_RESET, CLEAR, MAP, DESTINATION_NEXT, DESTINATION_QUEUE, SERVICE_SETUP
+        LINE_DWELL_DOWN, LINE_DWELL_UP, TRAIN, STATION, HOLD, DEPART, DWELL_DOWN, DWELL_UP, DWELL_RESET, CLEAR, MAP, DESTINATION_NEXT, DESTINATION_QUEUE, SERVICE_SETUP
     }
 
     public enum Selection { NONE, TRAIN, STATION }
@@ -96,7 +96,7 @@ public final class DispatchLayout {
     public final List<StationRow> stationRows = new ArrayList<>();
     public BoardBox linePrevious, lineNext, intervalDown, intervalLabel, intervalUp, dwellDown, dwellLabel, dwellUp, control, lineStop;
     public BoardBox serviceSetup;
-    public BoardBox detailInfo, primary, clear, reset, valueDown, valueLabel, valueUp, destinationNext, destinationQueue;
+    public BoardBox detailInfo, primary, depart, clear, reset, valueDown, valueLabel, valueUp, destinationNext, destinationQueue;
 
     public DispatchLayout(DispatchPanel panel, int boardWidth, int boardHeight, View view) {
         this.panel = panel;
@@ -923,14 +923,18 @@ public final class DispatchLayout {
         } else {
             var train = panel.selectedTrain();
             if (train != null && train.run().choices() > 0) {
-                primary = top;
+                // "Hold train" and "Depart now" share the top row beside the destination choice.
+                float half = (top.w() - .07f * s) / 2;
+                primary = new BoardBox(top.x(), top.y(), half, top.h());
+                depart = new BoardBox(top.right() - half, top.y(), half, top.h());
                 float arrow = train.run().choices() > 1 ? Math.min(middle.h(), middle.w() * .3f) : 0;
                 if (arrow > 0) {
                     destinationNext = new BoardBox(middle.right() - arrow, middle.y(), arrow, middle.h());
                 }
                 destinationQueue = new BoardBox(middle.x(), middle.y(), middle.w() - arrow, middle.h());
             } else {
-                primary = new BoardBox(top.x(), top.y(), top.w(), middle.bottom() - top.y());
+                primary = top;
+                depart = middle;
             }
             clear = bottom;
         }
@@ -1032,6 +1036,9 @@ public final class DispatchLayout {
         }
         if (selection == Selection.TRAIN && primary.contains(x, y)) {
             return new Hit(Action.HOLD, -1);
+        }
+        if (selection == Selection.TRAIN && depart != null && depart.contains(x, y)) {
+            return new Hit(Action.DEPART, -1);
         }
         if (selection == Selection.STATION) {
             if (valueDown.contains(x, y)) {

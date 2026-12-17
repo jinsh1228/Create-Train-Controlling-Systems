@@ -142,7 +142,9 @@ public final class TrainBrakeRelease {
             released = false;
             // A stop too short for the doors to open leaves as it always has, without the door time.
             boolean opened = DispatchPlans.atTechnicalStop(train) ? byKey > 0 : now - standing(train) >= DOOR_OPEN_TICKS;
-            int melody = net.createtraincontrol.announce.TrainBroadcasts.departure(train);
+            // A departure forced from the operation panel leaves without its melody.
+            int melody = net.createtraincontrol.train.dispatch.LineDispatch.forced(train) ? 0
+                : net.createtraincontrol.announce.TrainBroadcasts.departure(train);
             melodyUntil = opened ? now + melody : LONG_AGO;
             doors = opened ? melody + DOOR_CLOSE_TICKS : 0;
         }
@@ -156,6 +158,43 @@ public final class TrainBrakeRelease {
             return true;
         }
         return false;
+    }
+
+    /** Ticks until a standing train leaves once its departure sequence has begun, or -1 before it has begun. */
+    public static int sequenceLeft(Train train) {
+        var state = TrainTraction.enabled() ? TrainTraction.state(train) : null;
+        if (state == null || !state.release.holding()) {
+            return -1;
+        }
+        var release = state.release;
+        return (int) Math.max(0, release.started + release.doors + DEPARTURE_TICKS - TrainTraction.currentTick());
+    }
+
+    /** Ticks the departure sequence of a standing train will take once it begins: the melody, the doors closing and the brake release. */
+    public static int sequenceTicks(Train train) {
+        var state = TrainTraction.enabled() ? TrainTraction.state(train) : null;
+        if (state == null || state.assembly == null || !state.assembly.valid()) {
+            return 0;
+        }
+        boolean opened = DispatchPlans.atTechnicalStop(train) ? state.release.byKey > 0
+            : TrainTraction.currentTick() - state.release.standing(train) >= DOOR_OPEN_TICKS;
+        int melody = net.createtraincontrol.train.dispatch.LineDispatch.forced(train) ? 0
+            : net.createtraincontrol.announce.TrainBroadcasts.departureTicks(train);
+        return (opened ? melody + DOOR_CLOSE_TICKS : 0) + DEPARTURE_TICKS;
+    }
+
+    /** A departure forced from the operation panel: a melody that is playing ends now and the doors close. */
+    public static void hurry(Train train) {
+        var state = TrainTraction.enabled() ? TrainTraction.state(train) : null;
+        if (state == null) {
+            return;
+        }
+        var release = state.release;
+        long now = TrainTraction.currentTick();
+        if (release.holding() && now < release.melodyUntil) {
+            release.doors = (int) Math.min(release.doors, now - release.started + DOOR_CLOSE_TICKS);
+        }
+        release.melodyUntil = Math.min(release.melodyUntil, now);
     }
 
     public boolean holding() {
