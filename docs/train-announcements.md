@@ -76,7 +76,7 @@
 
 ### 音声合成サーバー（TTS）のURL
 
-サーバーの `config/create_train_controlling_systems-tts.toml` の `ttsUrl` にVOICEVOX互換エンジンのURL（例 `http://127.0.0.1:50021`）を、`ttsSpeaker` に声の番号を書きます。空欄なら音声合成は無効で、画面に「音声合成: 無効」と出ます。
+サーバーの `config/create_train_controlling_systems-tts.toml` に、音声合成サーバーのURL（`ttsUrl`）と声を書きます。空欄なら音声合成は無効で、画面に「音声合成: 無効」と出ます。書き方は下の[音声合成（TTS）](#音声合成tts)を参照してください。
 
 ## 録音音源の放送（パーツを並べる）
 
@@ -106,7 +106,27 @@
 
 ## 音声合成（TTS）
 
-サーバーの `config/create_train_controlling_systems-tts.toml` に、VOICEVOX互換エンジン（VOICEVOX・COEIROINK・AivisSpeechなど）のURL（`ttsUrl`、例 `http://127.0.0.1:50021`）と声（`ttsSpeaker`）を書きます。空欄なら無効です。合成した音声はワールドの音声ファイルとして保存・配信され、同じ文章は1回しか作りません。列車の接近や停車の少し前から先に作り始めるので、再生の遅れはほとんどありません。間に合わなかった部分は、その回だけ省かれます。URLはクライアントへ送られません。
+サーバーの `config/create_train_controlling_systems-tts.toml` に、使う音声合成サーバーを書きます。`ttsApi` で次の2種類から選びます。`ttsUrl` が空欄なら無効です。
+
+| `ttsApi` | 接続先 | 書く項目 |
+| --- | --- | --- |
+| `voicevox`（既定） | VOICEVOX互換エンジン（VOICEVOX・COEIROINK・AivisSpeechなど） | `ttsUrl`（例 `http://127.0.0.1:50021`）、`ttsSpeaker`（声の番号） |
+| `tts_media_server` | [TTS Media Server](https://github.com/haruyq/tts-media-server) | `ttsUrl`（例 `http://127.0.0.1:8000`）、`ttsPassword`（サーバーの `application.toml` の `[server] password`）、`ttsPlugin`（`voicevox`・`piper_tts`・`coeiroink` など）、`ttsVoice`（話者名）、`ttsStyle`（スタイル名、空欄で話者の既定） |
+
+TTS Media Serverの例です。プラグイン・話者・スタイルの名前は、サーバーの `GET /api/plugins`・`GET /api/speakers`・`GET /api/styles` で確かめられます。`ttsVoice` が空欄の間は無効です。
+
+```toml
+ttsApi = "tts_media_server"
+ttsUrl = "http://127.0.0.1:8000"
+ttsPassword = "change-me-before-exposing"
+ttsPlugin = "voicevox"
+ttsVoice = "ずんだもん"
+ttsStyle = "ノーマル"
+```
+
+CTCSはTTS Media Serverの `POST /api/synthesize` へ `Authorization: Bearer <ttsPassword>` を付けて文章を送り、返ったWAVを使います。1回に読む文章は200文字までです（サーバーの `max_text_length` も200以上にしておきます）。合成に失敗したとき（パスワード違い・話者の名前違いなど）は、サーバーのログに理由が出て、その部分は読まれません。
+
+合成した音声はワールドの音声ファイルとして保存・配信され、同じ文章は1回しか作りません。列車の接近や停車の少し前から先に作り始めるので、再生の遅れはほとんどありません。間に合わなかった部分は、その回だけ省かれます。URLとパスワードはクライアントへ送られません。声・プラグイン・スタイルを変えると、同じ文章も新しい声で作り直します。
 
 ## 列車用
 

@@ -2,6 +2,10 @@
 
 CFS時代（CFS 0.23.5まで）の鉄道機能の履歴は、[CFSの変更履歴](https://github.com/Chemi-Create-Team/Create-Frontier-Science/blob/main/CHANGELOG.md)を参照してください。
 
+## 0.1.47
+
+- **音声合成に[TTS Media Server](https://github.com/haruyq/tts-media-server)を使えるようにしました。** サーバーの `config/create_train_controlling_systems-tts.toml` で `ttsApi = "tts_media_server"` とし、`ttsUrl`・`ttsPassword`・`ttsPlugin`・`ttsVoice`・`ttsStyle` を書くと、合成音声タブの放送（接近・発車前・到着・その他・車内放送）をTTS Media Serverのプラグイン（VOICEVOX・Piper・COEIROINKなど）が読み上げます。既定の `ttsApi = "voicevox"` は従来どおりVOICEVOX互換エンジンを使い、既存の設定と合成済みの音声はそのまま使えます。[設定](docs/train-announcements.md#音声合成tts)。
+
 ## 0.1.46
 
 - **発車前の放送（発車メロディー）の途中切り**：ダイヤより遅れている列車は、遅れの分だけ放送を早く切って発車します（最初の5秒は流します）。放送の途中で列車が駅を離れたとき（手動で発車させたときなど）も、ホームの放送を止めます。遅れていない列車は従来どおり放送の終わりに合わせて発車します。
