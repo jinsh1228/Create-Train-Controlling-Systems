@@ -637,9 +637,12 @@ public final class TrainTraction {
         double total = state.requestedDrive + auxiliary;
         double nominal = TractionConfig.NOMINAL_VOLTAGE.get();
         state.graphDriveFraction = state.requestedDrive / total;
-        // Rated current: on a line above the nominal voltage the drive draws no more current than at full power on nominal.
+        // The converter takes the power it needs: on a line above the nominal voltage it draws less current, not more power
+        // (a fixed resistance would pull (V/nominal)² times the power and sag or stall a 10 kV feed). Below nominal it never
+        // exceeds the rated current of full power on nominal.
+        double line = Math.max(nominal, state.voltage);
         double rated = (state.ratedElectric / state.efficiency + auxiliary) / nominal;
-        double resistance = Math.max(nominal * nominal / total, Math.max(nominal, state.voltage) / rated);
+        double resistance = Math.max(line * line / total, line / rated);
         event.builder.connect(data.groundNode, data.trainNode, ElectricalProperties.resistor(resistance));
     }
 

@@ -552,6 +552,14 @@ public class TrainTractionGameTests {
             double rated = (state.ratedElectric / state.efficiency + 2000) / 3000;
             h.assertTrue(state.requestedDrive > 0 && 6000 / resistance(h, rig, sd) <= rated * (1 + 1e-9),
                 "On a line above the nominal voltage the drive draws no more than its rated current");
+            double total = state.requestedDrive + 2000 + state.air.compressorWatts();
+            h.assertTrue(Math.abs(6000d * 6000 / resistance(h, rig, sd) / total - 1) < 1e-6,
+                "Above the nominal voltage the drive takes the power it needs, not (V/nominal)² times it");
+            state.reading = new TrainTraction.Reading(10_000, 1_000_000, 900_000, TrainTraction.currentTick() + 2);
+            TrainTraction.update(h.getLevel(), rig.train());
+            total = state.requestedDrive + 2000 + state.air.compressorWatts();
+            h.assertTrue(state.requestedDrive > 0 && Math.abs(1e8 / resistance(h, rig, sd) / total - 1) < 1e-6,
+                "A 10 kV line drives the train with the same power as the nominal one");
         } finally {
             Create.RAILWAYS.trains.remove(rig.train().id);
         }
