@@ -29,6 +29,8 @@ Create: Train Controlling Systems（CTCS）は [Create: Frontier Science](https:
 
 ユーザーが版を指定した場合はその指定を使います。指定がない場合は、ゲーム内の機能・挙動・表示などを変更するコミットごとに `gradle.properties` の `mod_version` のパッチ番号を1増やします。ゲーム内に変更を伴わない文書・計画書だけの更新では版を据え置きます。CFSの新しいAPIを使うときは `frontier_version` も上げ、CFS側の版と揃えます。公開済みのタグや履歴は書き換えません。
 
+版を上げたら、配布JARを `dist/` に置いて `dist/SHA256SUMS` に追記し、`dist/README.md`（配布案内）の見出しの版とダウンロードリンク、`README.md` の最新版の表記を新しい版にする（ユーザー指定、2026-12）。
+
 `CHANGELOG.md` は1つの版につき1項目です。操作手順・製法は機能別文書、詳しい検証と当時の判断は `docs/archive/` に記録します。
 
 ## 維持する設計
