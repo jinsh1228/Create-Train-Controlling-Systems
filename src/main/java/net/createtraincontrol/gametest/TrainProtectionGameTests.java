@@ -72,4 +72,34 @@ public class TrainProtectionGameTests {
         }
         h.succeed();
     }
+
+    @GameTest(template = "test_empty")
+    public static void limitsHoldOnTrainsTickedOffTheServerThread(GameTestHelper h) {
+        var rig = TrainTractionGameTests.rig(h, 1, CTBlocks.UNDERFLOOR_DIESEL.get().defaultBlockState());
+        var train = rig.train();
+        TrainTraction.update(h.getLevel(), train);
+        double limit = 10 / 72d;
+        TrainTraction.state(train).protection.restore(new double[] {limit, limit});
+        var station = com.simibubi.create.content.trains.graph.EdgePointType.STATION.create();
+        station.setId(java.util.UUID.randomUUID());
+        train.navigation.destination = station;
+        com.simibubi.create.Create.RAILWAYS.trains.put(train.id, train);
+        double[] target = {Double.NaN};
+        try {
+            // Create Threaded Trains moves trains on its own threads, outside NeoForge's server thread group.
+            var worker = new Thread(new ThreadGroup("threaded trains"), () -> {
+                TrainProtection.survey(train);
+                target[0] = TrainProtection.target(train, 1);
+            }, "train worker");
+            worker.start();
+            worker.join(10_000);
+        } catch (InterruptedException e) {
+            Thread.currentThread().interrupt();
+        } finally {
+            train.navigation.destination = null;
+            com.simibubi.create.Create.RAILWAYS.trains.remove(train.id);
+        }
+        h.assertTrue(Math.abs(target[0] - limit) < 1e-9, "A scheduled train ticked off the server thread still keeps to the passed limit: " + target[0]);
+        h.succeed();
+    }
 }

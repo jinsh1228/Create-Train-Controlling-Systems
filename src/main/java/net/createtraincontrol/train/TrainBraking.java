@@ -235,7 +235,7 @@ public final class TrainBraking {
     /** Reads the track once per train tick, on the thread that moves the train. */
     public static void survey(Train train) {
         var state = TrainTraction.state(train);
-        if (state == null || !TrainTraction.enabled() || net.neoforged.fml.util.thread.EffectiveSide.get().isClient()) {
+        if (state == null || !TrainTraction.enabled() || TrainTraction.clientSide(train)) {
             return;
         }
         double slope = 0;
@@ -296,7 +296,7 @@ public final class TrainBraking {
     }
 
     public static void afterControl(Train train, double before, double target) {
-        if (!TrainTraction.enabled() || net.neoforged.fml.util.thread.EffectiveSide.get().isClient()) {
+        if (!TrainTraction.enabled() || TrainTraction.clientSide(train)) {
             return;
         }
         var state = TrainTraction.state(train);

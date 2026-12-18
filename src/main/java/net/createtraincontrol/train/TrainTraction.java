@@ -126,8 +126,16 @@ public final class TrainTraction {
         TrainMascon.remove(train.id);
     }
 
+    /**
+     * Whether {@code train} is a client's copy. Create Threaded Trains ticks the server's trains off the server thread,
+     * where NeoForge's EffectiveSide says client, so a train Create's server railway holds counts as the server's anyway.
+     */
+    public static boolean clientSide(Train train) {
+        return EffectiveSide.get().isClient() && Create.RAILWAYS.trains.get(train.id) != train;
+    }
+
     public static View view(Train train) {
-        if (EffectiveSide.get().isClient()) {
+        if (clientSide(train)) {
             var reading = CLIENT.get(train.id);
             return reading == null ? null : reading.view();
         }
@@ -174,7 +182,7 @@ public final class TrainTraction {
         if (!enabled()) {
             return original;
         }
-        if (EffectiveSide.get().isClient()) {
+        if (clientSide(train)) {
             var reading = CLIENT.get(train.id);
             return reading == null ? original : (float)reading.view().maxSpeed();
         }
@@ -183,7 +191,7 @@ public final class TrainTraction {
     }
 
     public static float accelerationFactor(Train train, float original) {
-        if (!enabled() || EffectiveSide.get().isClient()) {
+        if (!enabled() || clientSide(train)) {
             return original;
         }
         var state = STATES.computeIfAbsent(train.id, id -> new State());
@@ -268,7 +276,7 @@ public final class TrainTraction {
     }
 
     public static void guardNavigationMotion(Train train, double previousSpeed, long previousControl) {
-        if (!enabled() || EffectiveSide.get().isClient() || train.derailed) {
+        if (!enabled() || clientSide(train) || train.derailed) {
             return;
         }
         if (previousSpeed != 0 && train.speed != 0 && Math.signum(previousSpeed) != Math.signum(train.speed)) {

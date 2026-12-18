@@ -11,7 +11,6 @@ import com.simibubi.create.infrastructure.config.AllConfigs;
 import net.minecraft.core.BlockPos;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.player.Player;
-import net.neoforged.fml.util.thread.EffectiveSide;
 import net.neoforged.neoforge.network.PacketDistributor;
 
 /** Transient driver leases; no control input survives a server restart. */
@@ -231,7 +230,7 @@ public final class TrainMascon {
     }
 
     public static Session session(Train train) {
-        return TrainTraction.enabled() && !EffectiveSide.get().isClient() ? SESSIONS.get(train.id) : null;
+        return TrainTraction.enabled() && !TrainTraction.clientSide(train) ? SESSIONS.get(train.id) : null;
     }
 
     /** The way the driver has set the train to leave: 1 toward its first carriage, 0 without a driver. */

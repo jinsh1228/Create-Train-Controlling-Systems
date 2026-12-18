@@ -929,7 +929,7 @@ public final class LineDispatch {
     }
 
     private static Directive eligible(Train train) {
-        if (net.neoforged.fml.util.thread.EffectiveSide.get().isClient() || train.manualTick || TrainMascon.session(train) != null
+        if (net.createtraincontrol.train.TrainTraction.clientSide(train) || train.manualTick || TrainMascon.session(train) != null
                 || train.derailed || train.runtime.schedule == null || train.runtime.paused
                 || !train.runtime.schedule.cyclic && !RailServices.managed(train.id)) {
             return null;

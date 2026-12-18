@@ -12,7 +12,6 @@ import java.util.UUID;
 import net.createtraincontrol.registry.CTTrains;
 import net.createtraincontrol.train.dispatch.LineDispatch;
 import net.minecraft.world.phys.Vec3;
-import net.neoforged.fml.util.thread.EffectiveSide;
 
 /**
  * Speed limits from the signs a train has passed, and the braking pattern toward the next restriction ahead.
@@ -154,7 +153,7 @@ public final class TrainProtection {
      * leave the way it came.
      */
     public static boolean braking(Train train, double direction) {
-        var state = EffectiveSide.get().isClient() ? null : TrainTraction.state(train);
+        var state = TrainTraction.clientSide(train) ? null : TrainTraction.state(train);
         return state != null && state.protection.braking && (train.speed != 0 || Math.signum(direction) == state.protection.heading);
     }
 
@@ -189,7 +188,7 @@ public final class TrainProtection {
 
     /** Adds the signs to what the train's ends report as they pass points on the track. */
     public static IEdgePointListener passing(Train train, IEdgePointListener original, boolean leading) {
-        if (EffectiveSide.get().isClient() || !TrainTraction.enabled() && !LineDispatch.hasClosedBlocks()) {
+        if (TrainTraction.clientSide(train) || !TrainTraction.enabled() && !LineDispatch.hasClosedBlocks()) {
             return original;
         }
         return (distance, couple) -> {
@@ -217,7 +216,7 @@ public final class TrainProtection {
 
     public static void survey(Train train, boolean dispatch) {
         var state = TrainTraction.state(train);
-        if (state != null && TrainTraction.enabled() && !EffectiveSide.get().isClient() && !train.carriages.isEmpty()) {
+        if (state != null && TrainTraction.enabled() && !TrainTraction.clientSide(train) && !train.carriages.isEmpty()) {
             state.protection.read(train, state, dispatch);
         }
     }
@@ -442,7 +441,7 @@ public final class TrainProtection {
 
     /** The speed Create may steer for: the pattern while it navigates, and a stop while ATS brakes a driven train. */
     public static double target(Train train, double target) {
-        var state = TrainTraction.enabled() && !EffectiveSide.get().isClient() ? TrainTraction.state(train) : null;
+        var state = TrainTraction.enabled() && !TrainTraction.clientSide(train) ? TrainTraction.state(train) : null;
         if (state == null) {
             return target;
         }
