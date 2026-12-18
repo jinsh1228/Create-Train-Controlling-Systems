@@ -376,10 +376,7 @@ public final class TrainTraction {
     private static State prepare(ServerLevel level, Train train) {
         var state = STATES.computeIfAbsent(train.id, id -> new State());
         if (state.assembly == null) {
-            state.assembly = TrainAssemblyData.get(level).getOrCapture(level, train);
-            state.ownVvvf = state.assembly.cars().stream().anyMatch(car -> car.gto() > 0 || car.igbt() > 0 || car.sic() > 0);
-            state.ats = state.assembly.cars().stream().anyMatch(car -> car.ats() > 0);
-            state.compressors = state.assembly.cars().stream().mapToInt(TrainAssembly.Car::compressors).sum();
+            adopt(state, TrainAssemblyData.get(level).getOrCapture(level, train));
             state.air.mainReservoir(TrainAssemblyData.get(level).mainReservoir(train.id));
             state.protection.restore(TrainAssemblyData.get(level).limits(train.id));
             state.activeDiesels = new int[state.assembly.cars().size()];
@@ -390,6 +387,36 @@ public final class TrainTraction {
             state.batteries = TrainBatteryStorage.bind(train);
         }
         return state;
+    }
+
+    private static void adopt(State state, TrainAssembly assembly) {
+        state.assembly = assembly;
+        state.ownVvvf = assembly.cars().stream().anyMatch(car -> car.gto() > 0 || car.igbt() > 0 || car.sic() > 0);
+        state.ats = assembly.cars().stream().anyMatch(car -> car.ats() > 0);
+        state.compressors = assembly.cars().stream().mapToInt(TrainAssembly.Car::compressors).sum();
+    }
+
+    /**
+     * Measures every running train again, after the server config's mass settings changed while the game runs.
+     * A train that measured once keeps that measurement if it cannot be measured now.
+     */
+    public static int remeasure(ServerLevel level) {
+        var data = TrainAssemblyData.get(level);
+        int count = 0;
+        for (Train train : Create.RAILWAYS.trains.values()) {
+            var state = state(train);
+            if (state == null || state.assembly == null) {
+                continue;
+            }
+            var measured = TrainAssembly.capture(level, train);
+            if (!measured.valid() && state.assembly.valid()) {
+                continue;
+            }
+            data.replace(train.id, measured);
+            adopt(state, measured);
+            count++;
+        }
+        return count;
     }
 
     @SubscribeEvent

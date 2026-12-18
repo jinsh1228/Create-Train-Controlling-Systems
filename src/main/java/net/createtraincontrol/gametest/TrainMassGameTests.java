@@ -10,6 +10,7 @@ import com.simibubi.create.Create;
 import net.createfrontier.CreateFrontier;
 import net.createfrontier.registry.FSBlocks;
 import net.createtraincontrol.train.TrainAssemblyData;
+import net.createtraincontrol.train.TractionConfig;
 import net.createtraincontrol.train.TrainTraction;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.registries.BuiltInRegistries;
@@ -193,5 +194,29 @@ public class TrainMassGameTests {
                 close.run();
             }
         });
+    }
+
+    @GameTest(template = "test_empty")
+    public static void changedMassSettingsMeasureRunningTrainsAgain(GameTestHelper h) {
+        var rig = TrainTractionGameTests.rig(h, 1, CTBlocks.UNDERFLOOR_DIESEL.get().defaultBlockState());
+        var train = rig.train();
+        TrainTraction.update(h.getLevel(), train);
+        double before = TrainTraction.state(train).assembly.performance().kilograms();
+        double plate = TractionConfig.HULL_PLATE_METERS.get();
+        double fallback = TractionConfig.FALLBACK_BLOCK_KG.get();
+        com.simibubi.create.Create.RAILWAYS.trains.put(train.id, train);
+        try {
+            TractionConfig.HULL_PLATE_METERS.set(Math.min(1, plate * 10));
+            TractionConfig.FALLBACK_BLOCK_KG.set(Math.min(100_000, fallback * 10));
+            h.assertTrue(TrainTraction.remeasure(h.getLevel()) >= 1, "A reloaded server config measures the running trains again");
+            double after = TrainTraction.state(train).assembly.performance().kilograms();
+            h.assertTrue(after > before && TrainAssemblyData.get(h.getLevel()).getOrCapture(h.getLevel(), train) == TrainTraction.state(train).assembly,
+                "Heavier mass settings weigh the running train more without reassembly, and the world data keeps it");
+        } finally {
+            TractionConfig.HULL_PLATE_METERS.set(plate);
+            TractionConfig.FALLBACK_BLOCK_KG.set(fallback);
+            com.simibubi.create.Create.RAILWAYS.trains.remove(train.id);
+        }
+        h.succeed();
     }
 }

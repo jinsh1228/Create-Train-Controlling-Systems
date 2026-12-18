@@ -107,8 +107,11 @@ public final class CTTrains {
         SOUNDS.register(bus);
         AUDIO.register(bus);
         bus.addListener(CTTrains::capabilities);
+        bus.addListener(net.createtraincontrol.train.ConfigReload::reloading);
         bus.addListener((net.neoforged.neoforge.network.event.RegisterPayloadHandlersEvent event) ->
-            event.registrar("17").playToClient(net.createtraincontrol.train.TrainDrivePacket.TYPE,
+            event.registrar("18").playToClient(net.createtraincontrol.train.ConfigReload.Packet.TYPE,
+                net.createtraincontrol.train.ConfigReload.Packet.CODEC, net.createtraincontrol.train.ConfigReload.Packet::handle)
+                .playToClient(net.createtraincontrol.train.TrainDrivePacket.TYPE,
                 net.createtraincontrol.train.TrainDrivePacket.CODEC, net.createtraincontrol.train.TrainDrivePacket::handle)
                 .playToClient(net.createtraincontrol.train.sound.TrainSoundPacket.TYPE, net.createtraincontrol.train.sound.TrainSoundPacket.CODEC,
                     net.createtraincontrol.train.sound.TrainSoundPacket::handle)

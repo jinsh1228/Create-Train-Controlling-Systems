@@ -82,6 +82,11 @@ public final class TrainAssemblyData extends SavedData {
         return measured;
     }
 
+    public void replace(UUID train, TrainAssembly assembly) {
+        trains.put(train, assembly);
+        setDirty();
+    }
+
     public void retain(Set<UUID> live) {
         if (trains.keySet().retainAll(live)) {
             setDirty();

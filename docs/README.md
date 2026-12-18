@@ -4,6 +4,16 @@
 
 Create: Train Controlling Systems（CTCS）の操作、製法、設定値を機能別にまとめています。CTCSは [Create: Frontier Science](https://github.com/Chemi-Create-Team/Create-Frontier-Science/blob/main/README.md)（CFS）1.0.20以降が必須です（Create: Media Systemsは不要です）。共通制御コンピュータ・液晶ディスプレイボード・パワー半導体・液晶モジュールなど、CTCSの機器の材料や土台はCFSの文書を参照してください。
 
+## 設定ファイル
+
+CTCSの設定は、ゲームを起動したまま書き換えて保存すると、その場で読み込み直します（0.1.64）。シングルプレイでもマルチプレイでも同じです。
+
+| ファイル | 内容 | 読み込み直したとき |
+| --- | --- | --- |
+| `create_frontier_science-server.toml`（サーバー設定。シングルプレイはワールドの `serverconfig/`） | 牽引・質量・公称電圧など | 走行中の全編成の質量を測り直す。接続中のプレイヤーへも送り直す |
+| `config/create_train_controlling_systems-tts.toml` | 放送の音声合成 | 次の合成から新しい設定を使う |
+| `config/create_frontier_science-client.toml`・`-mascon.toml` | 走行音・マスコン・HUD | すぐに反映。走行音の有効・無効の切り替えも含む |
+
 ## 機能別の文書
 
 | 知りたいこと | 文書 |

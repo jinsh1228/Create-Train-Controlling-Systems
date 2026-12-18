@@ -95,6 +95,15 @@ public final class Tts {
     /** The last failure of each sentence (by key) that could not be made, until it is made. */
     private static final Map<String, TtsFailure> FAILURES = new ConcurrentHashMap<>();
 
+    public static ModConfigSpec spec() {
+        return SPEC;
+    }
+
+    /** The settings changed while the game runs: earlier failures no longer say why it fails now. */
+    public static void reloaded() {
+        FAILURES.clear();
+    }
+
     /** Why {@code text} could not be made the last time it was asked for; empty if it was not asked for or was made. */
     public static Optional<TtsFailure> failure(String text) {
         String clean = clean(text);

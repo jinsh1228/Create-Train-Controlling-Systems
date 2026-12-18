@@ -46,10 +46,12 @@ public final class VvvfAudio {
 
     public static boolean enabled() {
         var level = Minecraft.getInstance().level;
-        if (session != level) {
+        // Read each time, so turning the sound on or off in the config takes effect while the game runs.
+        boolean on = level != null && TrainSoundConfig.ENABLED.get() && net.createtraincontrol.train.TrainTraction.enabled();
+        if (session != level || on != sessionEnabled) {
             clear();
             session = level;
-            sessionEnabled = level != null && TrainSoundConfig.ENABLED.get() && net.createtraincontrol.train.TrainTraction.enabled();
+            sessionEnabled = on;
         }
         return sessionEnabled;
     }
