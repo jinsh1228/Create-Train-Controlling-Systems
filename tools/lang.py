@@ -934,6 +934,8 @@ TEXT = {
     'mascon.create_train_controlling_systems.max_speed': ('Max Speed', '最高速度'),
     'mascon.create_train_controlling_systems.neutral_required': ('Return to N', 'Nへ戻す'),
     'mascon.create_train_controlling_systems.next_limit': ('Next Limit', '制限予告'),
+    'mascon.create_train_controlling_systems.no_drive_air': ('No traction: main reservoir below 640 kPa (fit an underfloor compressor)', '力行不可：元空気溜めが640 kPa未満（床下コンプレッサーが必要）'),
+    'mascon.create_train_controlling_systems.no_drive_power': ('No traction: no power (check the catenary, fuel or battery)', '力行不可：動力なし（架線・燃料・蓄電池を確認）'),
     'mascon.create_train_controlling_systems.next_station': ('Next', '次駅'),
     'mascon.create_train_controlling_systems.no_device': ('No joystick found. Check the USB connection and driver.', '入力機器が見つかりません。USB接続とドライバーを確認してください。'),
     'mascon.create_train_controlling_systems.power_column': ('POWER', '力行'),

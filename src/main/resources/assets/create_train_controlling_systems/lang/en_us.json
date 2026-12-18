@@ -923,6 +923,8 @@
   "mascon.create_train_controlling_systems.next_limit": "Next Limit",
   "mascon.create_train_controlling_systems.next_station": "Next",
   "mascon.create_train_controlling_systems.no_device": "No joystick found. Check the USB connection and driver.",
+  "mascon.create_train_controlling_systems.no_drive_air": "No traction: main reservoir below 640 kPa (fit an underfloor compressor)",
+  "mascon.create_train_controlling_systems.no_drive_power": "No traction: no power (check the catenary, fuel or battery)",
   "mascon.create_train_controlling_systems.power_column": "POWER",
   "mascon.create_train_controlling_systems.regeneration": "Regen",
   "mascon.create_train_controlling_systems.tasc_off": "TASC OFF",

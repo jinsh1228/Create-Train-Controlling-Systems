@@ -192,11 +192,24 @@ public final class MasconHud {
         var ahead = MasconClient.ahead();
         ahead(graphics, ahead.station(), MasconClient.stationDistance(), ahead.limit() * 72, ahead.nextLimit() * 72, ahead.nextLimitWarning(), ahead.grade(), ahead.signal(),
             ahead.signalDistance());
+        String cut = noDrive(max, MasconClient.waiting() || view == null, view == null ? Double.NaN : view.mainReservoirKpa());
+        if (cut != null) {
+            graphics.drawCenteredString(mc.font, MasconClient.text(cut), graphics.guiWidth() / 2, graphics.guiHeight() - 94, 0xFFFF5A5A);
+        }
         if (com.simibubi.create.content.trains.TrainHUD.currentPrompt != null
             && com.simibubi.create.content.trains.TrainHUD.promptKeepAlive > 0) {
             graphics.drawCenteredString(mc.font, com.simibubi.create.content.trains.TrainHUD.currentPrompt,
                 graphics.guiWidth() / 2, graphics.guiHeight() - 82, 0xFFF2F5F4);
         }
+    }
+
+    /** Why the drive gives no power, as a lang key under mascon., or null while it has power or the reading is not in. */
+    static String noDrive(double limitKmh, boolean waiting, double mainReservoirKpa) {
+        if (waiting || limitKmh > 0) {
+            return null;
+        }
+        // Below RESTORE the MR cut may still hold; it lets go again at RESTORE.
+        return mainReservoirKpa < net.createtraincontrol.train.TrainAir.RESTORE ? "no_drive_air" : "no_drive_power";
     }
 
     /**

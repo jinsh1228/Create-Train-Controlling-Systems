@@ -923,6 +923,8 @@
   "mascon.create_train_controlling_systems.next_limit": "制限予告",
   "mascon.create_train_controlling_systems.next_station": "次駅",
   "mascon.create_train_controlling_systems.no_device": "入力機器が見つかりません。USB接続とドライバーを確認してください。",
+  "mascon.create_train_controlling_systems.no_drive_air": "力行不可：元空気溜めが640 kPa未満（床下コンプレッサーが必要）",
+  "mascon.create_train_controlling_systems.no_drive_power": "力行不可：動力なし（架線・燃料・蓄電池を確認）",
   "mascon.create_train_controlling_systems.power_column": "力行",
   "mascon.create_train_controlling_systems.regeneration": "回生",
   "mascon.create_train_controlling_systems.tasc_off": "TASC OFF",

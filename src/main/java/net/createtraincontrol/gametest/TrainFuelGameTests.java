@@ -81,6 +81,12 @@ public class TrainFuelGameTests {
         train.speed = .1;
         net.createtraincontrol.train.StalledTrainDocking.tick(train, h.getLevel());
         h.assertTrue(train.getCurrentStation() == null, "A train driven off without a destination leaves the station");
+        station.cancelReservation(train);
+        train.speed = 0;
+        station.blockEntityPos = station.blockEntityPos.offset(20, 0, 0);
+        car.setPos(origin.add(0, 0, 2));
+        h.assertTrue(net.createtraincontrol.train.StalledTrainDocking.dock(train) && train.getCurrentStation() == station,
+            "A train on the station's track point docks though the station block stands away from the track");
         h.succeed();
     }
 

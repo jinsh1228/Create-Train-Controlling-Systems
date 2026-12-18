@@ -1,6 +1,10 @@
 package net.createtraincontrol.train;
 
+import com.simibubi.create.Create;
 import com.simibubi.create.content.trains.entity.Train;
+import com.simibubi.create.content.trains.graph.TrackGraph;
+import net.createmod.catnip.data.Couple;
+import net.minecraft.world.phys.Vec3;
 import com.simibubi.create.content.trains.graph.EdgePointType;
 import com.simibubi.create.content.trains.station.GlobalStation;
 import net.minecraft.world.level.Level;
@@ -53,22 +57,47 @@ public final class StalledTrainDocking {
         return train.runtime.getSchedule() != null && !train.runtime.paused;
     }
 
-    /** A free station whose block is beside one of the train's carriages. */
+    /** A free station whose track point or block is beside one of the train's carriages. */
     static GlobalStation besideStation(Train train) {
         for (GlobalStation station : train.graph.getPoints(EdgePointType.STATION)) {
-            var holder = station.getNearestTrain();
-            if (holder != null && holder != train) {
+            if (!free(station, train)) {
                 continue;
             }
+            // The station block may stand a few blocks off its track, so the point on the track counts as well.
             var block = station.getBlockEntityPos().getCenter();
+            var track = trackPoint(train.graph, station);
             for (var carriage : train.carriages) {
                 var entity = carriage.anyAvailableEntity();
-                if (entity != null && entity.level().dimension().equals(station.getBlockEntityDimension())
-                    && entity.getBoundingBox().inflate(REACH).contains(block)) {
+                if (entity == null || !entity.level().dimension().equals(station.getBlockEntityDimension())) {
+                    continue;
+                }
+                var box = entity.getBoundingBox().inflate(REACH);
+                if (box.contains(block) || track != null && box.contains(track)) {
                     return station;
                 }
             }
         }
         return null;
+    }
+
+    /**
+     * Whether no other train holds the station. A holder that left the railway (reassembled or removed) or that neither
+     * stands at nor heads for the station is stale.
+     */
+    static boolean free(GlobalStation station, Train train) {
+        var holder = station.getNearestTrain();
+        return holder == null || holder == train || Create.RAILWAYS.trains.get(holder.id) != holder
+            || holder.getCurrentStation() != station && holder.navigation.destination != station;
+    }
+
+    /** Where the station sits on its track, or null when its edge is not in the graph. */
+    static Vec3 trackPoint(TrackGraph graph, GlobalStation station) {
+        var first = graph.locateNode(station.edgeLocation.getFirst());
+        var second = graph.locateNode(station.edgeLocation.getSecond());
+        var edge = first == null || second == null ? null : graph.getConnection(Couple.create(first, second));
+        if (edge == null || !(edge.getLength() > 0)) {
+            return null;
+        }
+        return edge.getPosition(graph, Math.clamp(station.getLocationOn(edge) / edge.getLength(), 0, 1));
     }
 }
