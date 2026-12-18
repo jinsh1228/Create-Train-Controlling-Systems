@@ -2,6 +2,10 @@
 
 CFS時代（CFS 0.23.5まで）の鉄道機能の履歴は、[CFSの変更履歴](https://github.com/Chemi-Create-Team/Create-Frontier-Science/blob/main/CHANGELOG.md)を参照してください。
 
+## 0.1.82
+
+- **JR西日本風発車標の文字を、少し太くしました。** 0.1.81の細字（Noto Sans JP Light）は細すぎたため、内蔵フォントを標準の太さのNoto Sans JP Regularに替えました。文書の画像も撮り直しました。
+
 ## 0.1.81
 
 - **JR西日本風発車標の文字を、さらに細くしました。** これまでは、フォントが太字（Noto Sans JP Bold）しか入っていなかったため、標準の太さを指定しても細くなりませんでした。この発車標には細字のNoto Sans JP Light（JIS第1・第2水準の範囲）を内蔵し、実際の発車標と同じく、LEDの文字を1ドット幅の線で描くようにしました。フォントは `tools/build_jrw_font.py` で作り直せます。ライセンス（SIL OFL 1.1）はJARの `META-INF/licenses` に同梱しています。
