@@ -106,12 +106,13 @@ export const outOfService = service => service === '回送';
 /**
  * The notice under the first departure, from where its train is: 'arriving' ("まもなく電車が到着します", orange) from
  * when it leaves the station before (or passes the last train detector on the way) until it stops, then 'leaving'
- * ("まもなく発車します") while it stands at the platform; else null.
+ * ("まもなく発車します") while its departure melody and broadcast play (all the time it stands there when the station
+ * has none, as the server says in `leaving`); else null.
  */
 export function noticeOf(station) {
   const first = Array.isArray(station?.entries) ? station.entries[0] : null;
   if (!first || first.cancelled) return null;
-  return first.standing ? 'leaving' : first.arriving ? 'arriving' : null;
+  return first.leaving ? 'leaving' : first.arriving ? 'arriving' : null;
 }
 
 /**

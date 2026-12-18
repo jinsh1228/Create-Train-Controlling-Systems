@@ -41,8 +41,10 @@ test('order labels, the leaving notice and the approach strip', () => {
   // a train due soon but not yet in does not say it is leaving
   assert.equal(noticeOf({ now: 1000, entries: [{ departureTick: 1500 }] }), null);
   assert.equal(noticeOf({ entries: [{ arriving: true }] }), 'arriving');
-  assert.equal(noticeOf({ entries: [{ standing: true }] }), 'leaving');
-  assert.equal(noticeOf({ entries: [{ standing: true, cancelled: true }] }), null);
+  assert.equal(noticeOf({ entries: [{ standing: true, leaving: true }] }), 'leaving');
+  // standing while the arrival broadcast still plays, before the departure melody: no notice yet
+  assert.equal(noticeOf({ entries: [{ standing: true, leaving: false }] }), null);
+  assert.equal(noticeOf({ entries: [{ standing: true, leaving: true, cancelled: true }] }), null);
   const strip = approachOf(data, { approach: { stations: ['堺', '関西空港'], position: 1.5 } });
   assert.deepEqual(strip.stations.map(s => s.ja), ['関西空港', '堺']);
   assert.equal(strip.at, 0.5);

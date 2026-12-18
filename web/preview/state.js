@@ -130,7 +130,7 @@ const JRE_SAMPLES = {
   }),
   // the first train on its last stretch in, then standing at the platform
   'nankai-lcd-arriving': () => nankaiFirst({ arriving: true }),
-  'nankai-lcd-leaving': () => nankaiFirst({ standing: true, approach: { stations: ['難波'], position: 0 } }),
+  'nankai-lcd-leaving': () => nankaiFirst({ standing: true, leaving: true, approach: { stations: ['難波'], position: 0 } }),
   'hanshin-lcd': () => ({
     data: { station: { kind: 'name', value: '甲子園' }, platform: '1・2/3・4',
       line: { name: '本線', en: 'Main Line', letter: 'HS', color: '#1d3fd1' },

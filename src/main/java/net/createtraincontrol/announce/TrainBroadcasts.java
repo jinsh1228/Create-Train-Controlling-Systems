@@ -728,6 +728,22 @@ public final class TrainBroadcasts {
         return "ctcs/approach/" + train + "/" + rule.id();
     }
 
+    /**
+     * Whether the boards say "leaving soon" for {@code train} standing at a station: while its departure broadcast (the
+     * melody and what follows) plays, where the station has one, else all the time it stands there.
+     */
+    public static boolean leavingSoon(Train train) {
+        GlobalStation station = train == null ? null : train.getCurrentStation();
+        if (station == null) {
+            return false;
+        }
+        if (BroadcastRules.snapshot().stream().noneMatch(rule -> rule.kind().departure() && matches(rule, NO_LABELS, station))) {
+            return true;
+        }
+        Departing departing = DEPARTING.get(train.id);
+        return departing != null && departing.playing && departing.station.equals(station.id);
+    }
+
     /** Whether a train detector still lies between {@code train} and its next stop, as last looked (false when not known). */
     public static boolean detectorAhead(UUID train) {
         State state = STATES.get(train);

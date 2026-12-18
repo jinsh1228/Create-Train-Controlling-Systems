@@ -243,6 +243,7 @@ public final class StationBoards {
             boolean standing = train != null && train.getCurrentStation() != null && !entry.isCancelled()
                 && (entry.visitState() == de.mrjulsen.crn.api.core.StopVisitState.CURRENT || train.getCurrentStation().name.equals(entry.station().name()));
             row.addProperty("standing", standing);
+            row.addProperty("leaving", standing && net.createtraincontrol.announce.TrainBroadcasts.leavingSoon(train));
             row.addProperty("arriving", !standing && approach != null && approach.get("position").getAsDouble() == 0.5
                 && !net.createtraincontrol.announce.TrainBroadcasts.detectorAhead(train.id));
             row.addProperty("cancelled", entry.isCancelled());
