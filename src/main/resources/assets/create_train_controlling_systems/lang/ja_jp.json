@@ -125,7 +125,7 @@
   "create_train_controlling_systems.broadcast.sounds.title": "音源を選ぶ",
   "create_train_controlling_systems.broadcast.sounds.world": "ワールドの音源（CRTなど）",
   "create_train_controlling_systems.broadcast.speakers": "鳴らすホーム用スピーカー：%s",
-  "create_train_controlling_systems.broadcast.speakers.none": "⚠ 読み込まれた範囲に設定済みのホーム用スピーカーがありません。スピーカーを右クリックして駅・番線を選んでください。",
+  "create_train_controlling_systems.broadcast.speakers.none": "⚠読み込まれた範囲に設定済みのホーム用スピーカーがありません。スピーカーを右クリックして駅・番線を選んでください。",
   "create_train_controlling_systems.broadcast.speech_off": "音声合成: 無効（サーバーのconfigでttsUrlを設定）",
   "create_train_controlling_systems.broadcast.speech_off_short": "音声合成: 無効",
   "create_train_controlling_systems.broadcast.speech_on": "音声合成: 有効",

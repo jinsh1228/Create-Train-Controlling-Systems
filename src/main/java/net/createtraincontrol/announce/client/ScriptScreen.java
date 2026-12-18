@@ -35,22 +35,23 @@ final class ScriptScreen extends net.createtraincontrol.client.ScrollFitScreen {
 
     @Override
     protected int minHeight() {
-        return 260;
+        return 284;
     }
 
     @Override
     protected void layout() {
         int left = width / 2 - 160;
-        addRenderableWidget(soundButton(left, true, before, id -> before = id));
-        addRenderableWidget(soundButton(left + 162, false, after, id -> after = id));
-        int boxHeight = Math.max(48, height - 172);
-        box = new MultiLineEditBox(font, left, 48, 320, boxHeight, Component.translatable(KEY + "script_placeholder." + placeholder()),
+        // a row each, so a long file name fits
+        addRenderableWidget(soundButton(left, 24, true, before, id -> before = id));
+        addRenderableWidget(soundButton(left, 48, false, after, id -> after = id));
+        int boxHeight = Math.max(48, height - 196);
+        box = new MultiLineEditBox(font, left, 72, 320, boxHeight, Component.translatable(KEY + "script_placeholder." + placeholder()),
             Component.translatable(KEY + "script_title"));
         box.setCharacterLimit(BroadcastRule.MAX_PARTS * (Part.MAX_TEXT + 1));
         box.setValue(text);
         box.setValueListener(value -> text = value);
         addRenderableWidget(box);
-        int y = 62 + boxHeight;
+        int y = 86 + boxHeight;
         int x = left;
         for (Var var : Var.values()) {
             String token = "{" + var.japanese + "}";
@@ -67,12 +68,12 @@ final class ScriptScreen extends net.createtraincontrol.client.ScrollFitScreen {
     }
 
     /** Opens the sound list; this screen is the parent, so coming back re-runs layout with the typed {@code text}. */
-    private Button soundButton(int x, boolean isBefore, String id, java.util.function.Consumer<String> set) {
+    private Button soundButton(int x, int y, boolean isBefore, String id, java.util.function.Consumer<String> set) {
         Component label = Component.translatable(BroadcastScreen.soundKey(draft.rule().kind(), isBefore));
         return Button.builder(label.copy().append(": ").append(Draft.audioLabel(id)),
             b -> minecraft.setScreen(new SoundPickerScreen(this, label, id, picked -> {
                 set.accept(picked);
-            }))).bounds(x, 24, 158, 20).build();
+            }))).bounds(x, y, 320, 20).build();
     }
 
     private String placeholder() {

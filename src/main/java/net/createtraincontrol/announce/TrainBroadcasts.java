@@ -658,7 +658,7 @@ public final class TrainBroadcasts {
             }
             double longest = 0;
             for (BroadcastRule rule : arrivals) {
-                longest = Math.max(longest, playPlatform(server, here, labels, rule));
+                longest = Math.max(longest, playPlatform(server, here, terminal ? terminusLabels(server, labels, here) : labels, rule));
             }
             if (longest > 0) {
                 ARRIVAL_END.put(train.id, TrainTraction.currentTick() + (long) Math.ceil(longest * 20));
@@ -787,12 +787,13 @@ public final class TrainBroadcasts {
             return;
         }
         long since = state.due.computeIfAbsent(station.id, id -> now);
+        String[] said = kind == BroadcastRule.Kind.TERMINAL_APPROACH ? terminusLabels(server, labels, station) : labels;
         for (BroadcastRule rule : rules) {
             // the next stop is only known as the train leaves, so its spoken lines get up to 10 s to be made
-            if (now - since >= SPEECH_WAIT_TICKS || speechReady(server, rule, labels, station)) {
+            if (now - since >= SPEECH_WAIT_TICKS || speechReady(server, rule, said, station)) {
                 state.announced.add(rule.id() + "/" + station.id);
                 state.sounding.put(station.id, station);
-                playOrMeasure(server, mouths(server, station), station, labels, rule, true, approachKey(train.id, rule));
+                playOrMeasure(server, mouths(server, station), station, said, rule, true, approachKey(train.id, rule));
             }
         }
     }
@@ -874,6 +875,17 @@ public final class TrainBroadcasts {
     private static boolean terminal(MinecraftServer server, Train train, String[] labels, GlobalStation here) {
         var call = net.createtraincontrol.lcd.train.StationBoards.call(train, here.name);
         return call != null && call.terminus() || !labels[2].isEmpty() && plain(server, labels[2]).equals(plain(server, here.name));
+    }
+
+    /**
+     * The labels a train ending its run at {@code here} arrives with: its destination is this station. By the time it
+     * stops Navigator may already show its next run's destination (where it came from), which is not what it arrived as.
+     */
+    static String[] terminusLabels(MinecraftServer server, String[] labels, GlobalStation here) {
+        String[] out = labels.clone();
+        String name = StationNames.of(here, names(server)).station();
+        out[2] = name.isEmpty() ? here.name : name;
+        return out;
     }
 
     /**

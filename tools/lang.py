@@ -24,7 +24,7 @@ TEXT = {
     'create_train_controlling_systems.speaker.all': ('all platforms', '全番線'),
     'create_train_controlling_systems.speaker.platform': ('Platform', '番線'),
     'create_train_controlling_systems.speaker.station': ('Station', '駅'),
-    'create_train_controlling_systems.broadcast.speakers.none': ('⚠ No platform speaker is set up in the loaded area. Right-click one to choose its station and platform.', '⚠ 読み込まれた範囲に設定済みのホーム用スピーカーがありません。スピーカーを右クリックして駅・番線を選んでください。'),
+    'create_train_controlling_systems.broadcast.speakers.none': ('⚠ No platform speaker is set up in the loaded area. Right-click one to choose its station and platform.', '⚠読み込まれた範囲に設定済みのホーム用スピーカーがありません。スピーカーを右クリックして駅・番線を選んでください。'),
     'create_train_controlling_systems.broadcast.speakers': ('Platform speakers: %s', '鳴らすホーム用スピーカー：%s'),
     'create_train_controlling_systems.broadcast.status.no_speech': ('⚠ Text to speech is off: the lines are not read', '⚠ 音声合成が無効のため、セリフは読まれません'),
     'create_train_controlling_systems.broadcast.status.unset_parts': ('⚠ Not set: no parts yet, so it does not play', '⚠ 未設定：パーツがないため鳴りません'),
