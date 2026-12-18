@@ -124,12 +124,13 @@
 
 ## 音声合成（TTS）
 
-サーバーの `config/create_train_controlling_systems-tts.toml` に、使う音声合成サーバーを書きます。`ttsApi` で次の2種類から選びます。`ttsUrl` が空欄なら無効です。`ttsApi` の大文字・小文字や `_`・`-`・空白の違いは問いません（`TTS Media Server`、`tts-media-server` も可）。0.1.62までは表記が少しでも違うと、起動時に `voicevox` へ書き戻されていました（0.1.63で修正）。値は `"` で囲みます。囲まないとファイル全体が読めず、既定値で作り直されます。
+サーバーの `config/create_train_controlling_systems-tts.toml` に、使う音声合成サーバーを書きます。`ttsApi` で次の3種類から選びます。`ttsUrl` が空欄なら無効です。`ttsApi` の大文字・小文字や `_`・`-`・空白の違いは問いません（`TTS Media Server`、`tts-media-server` も可）。0.1.62までは表記が少しでも違うと、起動時に `voicevox` へ書き戻されていました（0.1.63で修正）。値は `"` で囲みます。囲まないとファイル全体が読めず、既定値で作り直されます。
 
 | `ttsApi` | 接続先 | 書く項目 |
 | --- | --- | --- |
 | `voicevox`（既定） | VOICEVOX互換エンジン（VOICEVOX・COEIROINK・AivisSpeechなど） | `ttsUrl`（例 `http://127.0.0.1:50021`）、`ttsSpeaker`（声の番号） |
 | `tts_media_server` | [TTS Media Server](https://github.com/haruyq/tts-media-server) | `ttsUrl`（例 `http://127.0.0.1:8000`）、`ttsPassword`（サーバーの `application.toml` の `[server] password`）、`ttsPlugin`（`voicevox`・`piper_tts`・`coeiroink` など）、`ttsVoice`（話者名）、`ttsStyle`（スタイル名、空欄で話者の既定） |
+| `aitalked` | [aitalked server](https://github.com/yanorei32/aitalked-server)（VOICEROID・ガイノイドTalk、0.1.65） | `ttsUrl`（サーバーを起動したときの `--listen` のアドレス）、`ttsVoice`（声のID。サーバーの `GET /api/voices` の `id`） |
 
 TTS Media Serverの例です。プラグイン・話者・スタイルの名前は、サーバーの `GET /api/plugins`・`GET /api/speakers`・`GET /api/styles` で確かめられます。`ttsVoice` が空欄の間は無効です。
 
@@ -140,6 +141,14 @@ ttsPassword = "change-me-before-exposing"
 ttsPlugin = "voicevox"
 ttsVoice = "ずんだもん"
 ttsStyle = "ノーマル"
+```
+
+aitalked serverの例です。声のIDは `GET /api/voices` で確かめられます。`ttsVoice` が空欄の間は無効です。アクセントの編集には対応していません（サーバー側の制約）。
+
+```toml
+ttsApi = "aitalked"
+ttsUrl = "http://127.0.0.1:8080"  # --listen 127.0.0.1:8080 で起動した場合
+ttsVoice = "（GET /api/voices の id）"
 ```
 
 CTCSはTTS Media Serverの `POST /api/synthesize` へ `Authorization: Bearer <ttsPassword>` を付けて文章を送り、返ったWAVを使います。1回に読む文章は200文字までです（サーバーの `max_text_length` も200以上にしておきます）。合成に失敗したとき（パスワード違い・話者の名前違いなど）は、サーバーのログに理由が出て、その部分は読まれません。

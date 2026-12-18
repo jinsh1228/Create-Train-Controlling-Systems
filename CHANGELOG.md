@@ -2,6 +2,10 @@
 
 CFS時代（CFS 0.23.5まで）の鉄道機能の履歴は、[CFSの変更履歴](https://github.com/Chemi-Create-Team/Create-Frontier-Science/blob/main/CHANGELOG.md)を参照してください。
 
+## 0.1.65
+
+- **放送の音声合成で、[aitalked server](https://github.com/yanorei32/aitalked-server)（VOICEROID・ガイノイドTalk）を使えるようにしました。** `create_train_controlling_systems-tts.toml` に `ttsApi = "aitalked"`、`ttsUrl`（サーバーのアドレス）、`ttsVoice`（`GET /api/voices` の声のID）を書きます。声のIDが違うときは、試聴で理由を表示します。
+
 ## 0.1.64
 
 - **CTCSの設定を、ゲームを起動したまま変更できるようにしました。** シングルプレイでもマルチプレイでも、設定ファイルを書き換えて保存すると、その場で読み込み直します。

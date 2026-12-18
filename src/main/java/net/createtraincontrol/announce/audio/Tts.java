@@ -30,13 +30,16 @@ public final class Tts {
     public static final int MAX_CHARS = 200;
     private static final ModConfigSpec.Builder BUILDER = new ModConfigSpec.Builder();
     private static final String MEDIA_SERVER = "tts_media_server";
+    private static final String AITALKED = "aitalked";
     private static final ModConfigSpec.ConfigValue<String> API = BUILDER
             .comment("voicevox: a VOICEVOX-compatible engine (ttsSpeaker). tts_media_server: a TTS Media Server",
-                    "(github.com/haruyq/tts-media-server; ttsPassword, ttsPlugin, ttsVoice, ttsStyle).")
+                    "(github.com/haruyq/tts-media-server; ttsPassword, ttsPlugin, ttsVoice, ttsStyle).",
+                    "aitalked: an aitalked server (github.com/yanorei32/aitalked-server; ttsVoice).")
             // Any text is kept as written: a list check would put back "voicevox" over a value spelled a little differently.
             .define("ttsApi", "voicevox", value -> value instanceof String);
     private static final ModConfigSpec.ConfigValue<String> URL = BUILDER
-            .comment("Base URL of the engine, e.g. http://127.0.0.1:50021 (VOICEVOX) or http://127.0.0.1:8000 (TTS Media Server).",
+            .comment("Base URL of the engine, e.g. http://127.0.0.1:50021 (VOICEVOX), http://127.0.0.1:8000 (TTS Media Server)",
+                    "or the address the aitalked server listens on.",
                     "Empty turns text to speech off.")
             .define("ttsUrl", "");
     private static final ModConfigSpec.IntValue SPEAKER = BUILDER
@@ -49,7 +52,8 @@ public final class Tts {
             .comment("tts_media_server: the plugin that reads (GET /api/plugins), e.g. voicevox or piper_tts.")
             .define("ttsPlugin", "voicevox");
     private static final ModConfigSpec.ConfigValue<String> VOICE = BUILDER
-            .comment("tts_media_server: the plugin's speaker name (GET /api/speakers). Empty turns text to speech off.")
+            .comment("tts_media_server: the plugin's speaker name (GET /api/speakers). aitalked: the voice id (GET /api/voices).",
+                    "Empty turns text to speech off for both.")
             .define("ttsVoice", "");
     private static final ModConfigSpec.ConfigValue<String> STYLE = BUILDER
             .comment("tts_media_server: the speaker's style (GET /api/styles); empty for its default.")
@@ -67,10 +71,12 @@ public final class Tts {
         byte[] speak(String text) throws IOException;
     }
 
-    static volatile Engine engine = text -> mediaServer()
-            ? TtsMediaServerClient.synthesize(URL.get().trim(), PASSWORD.get(), PLUGIN.get().trim(), VOICE.get().trim(),
-                    STYLE.get().trim(), text)
-            : VoicevoxClient.synthesize(URL.get().trim(), SPEAKER.get(), text);
+    static volatile Engine engine = text -> switch (api(API.get())) {
+        case MEDIA_SERVER -> TtsMediaServerClient.synthesize(URL.get().trim(), PASSWORD.get(), PLUGIN.get().trim(), VOICE.get().trim(),
+                STYLE.get().trim(), text);
+        case AITALKED -> AitalkedClient.synthesize(URL.get().trim(), VOICE.get().trim(), text);
+        default -> VoicevoxClient.synthesize(URL.get().trim(), SPEAKER.get(), text);
+    };
 
     private Tts() {
     }
@@ -118,24 +124,36 @@ public final class Tts {
         if (mediaServer() && PLUGIN.get().isBlank()) {
             return Optional.of(new TtsFailure("no_plugin", FILE));
         }
-        if (mediaServer() && VOICE.get().isBlank()) {
+        if ((mediaServer() || aitalked()) && VOICE.get().isBlank()) {
             return Optional.of(new TtsFailure("no_voice", FILE));
         }
         return Optional.empty();
     }
 
     public static boolean enabled() {
-        return !URL.get().isBlank() && (!mediaServer() || !PLUGIN.get().isBlank() && !VOICE.get().isBlank());
+        return disabled().isEmpty();
     }
 
     private static boolean mediaServer() {
-        return mediaServer(API.get());
+        return api(API.get()).equals(MEDIA_SERVER);
+    }
+
+    private static boolean aitalked() {
+        return api(API.get()).equals(AITALKED);
     }
 
     /** Whether ttsApi names a TTS Media Server, by any case and with or without "_", "-" or spaces. */
     static boolean mediaServer(String api) {
-        String key = api.toLowerCase(java.util.Locale.ROOT).replaceAll("[^a-z0-9]", "");
-        return key.equals("ttsmediaserver") || key.equals("mediaserver");
+        return api(api).equals(MEDIA_SERVER);
+    }
+
+    /** The engine ttsApi names, read by any case and with or without "_", "-" or spaces; VOICEVOX for anything else. */
+    static String api(String api) {
+        return switch (api.toLowerCase(java.util.Locale.ROOT).replaceAll("[^a-z0-9]", "")) {
+            case "ttsmediaserver", "mediaserver" -> MEDIA_SERVER;
+            case "aitalked", "aitalkedserver" -> AITALKED;
+            default -> "voicevox";
+        };
     }
 
     /** What the engine reads of {@code text}: control characters out, cut to {@link #MAX_CHARS}. */
@@ -145,9 +163,11 @@ public final class Tts {
     }
 
     static String key(String text) {
-        String voice = mediaServer()
-                ? MEDIA_SERVER + "\n" + PLUGIN.get().trim() + "\n" + VOICE.get().trim() + "\n" + STYLE.get().trim()
-                : String.valueOf(SPEAKER.get());
+        String voice = switch (api(API.get())) {
+            case MEDIA_SERVER -> MEDIA_SERVER + "\n" + PLUGIN.get().trim() + "\n" + VOICE.get().trim() + "\n" + STYLE.get().trim();
+            case AITALKED -> AITALKED + "\n" + VOICE.get().trim();
+            default -> String.valueOf(SPEAKER.get());
+        };
         return AudioStore.sha256((voice + "\n" + text).getBytes(StandardCharsets.UTF_8));
     }
 
