@@ -39,4 +39,15 @@ public class TrainSpeakerBlock extends Block implements IWrenchable {
     protected BlockState mirror(BlockState state, Mirror mirror) {
         return state.setValue(Speakers.FACING, mirror.mirror(state.getValue(Speakers.FACING)));
     }
+
+    /** Has nothing to set: it says every in-train broadcast; tells so. */
+    @Override
+    protected net.minecraft.world.InteractionResult useWithoutItem(BlockState state, net.minecraft.world.level.Level level,
+            net.minecraft.core.BlockPos pos, net.minecraft.world.entity.player.Player player, net.minecraft.world.phys.BlockHitResult hit) {
+        if (!level.isClientSide) {
+            player.displayClientMessage(net.minecraft.network.chat.Component.translatable("create_train_controlling_systems.broadcast.assign.train")
+                .withStyle(net.minecraft.ChatFormatting.YELLOW), true);
+        }
+        return net.minecraft.world.InteractionResult.sidedSuccess(level.isClientSide);
+    }
 }

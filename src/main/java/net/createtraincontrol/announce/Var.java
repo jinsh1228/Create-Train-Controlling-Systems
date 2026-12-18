@@ -34,8 +34,22 @@ public enum Var {
     }
 
     /** The values of the variables for one train at one platform; an empty one is unknown. */
-    public record Values(String platform, String category, String destination, String line, String station, String doors) {
+    /**
+     * The values as spoken (a station's kana reading where one is set); {@code written} keeps the written name of a value
+     * spoken otherwise, which recorded words are still found by.
+     */
+    public record Values(String platform, String category, String destination, String line, String station, String doors,
+                         java.util.Map<Var, String> written) {
         public static final Values NONE = new Values("", "", "", "", "", "");
+
+        public Values(String platform, String category, String destination, String line, String station, String doors) {
+            this(platform, category, destination, line, station, doors, java.util.Map.of());
+        }
+
+        /** The written form of the value: what a recorded word for it is saved under. */
+        public String written(Var var) {
+            return written.getOrDefault(var, get(var));
+        }
 
         public String get(Var var) {
             return switch (var) {
@@ -49,7 +63,7 @@ public enum Var {
         }
 
         public Values withPlatform(String label) {
-            return new Values(label == null ? "" : label, category, destination, line, station, doors);
+            return new Values(label == null ? "" : label, category, destination, line, station, doors, written);
         }
 
         /** Whether {@code template} uses a variable that has no value. */

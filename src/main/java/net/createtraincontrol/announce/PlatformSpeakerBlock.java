@@ -60,15 +60,32 @@ public class PlatformSpeakerBlock extends Block implements EntityBlock, IWrencha
         return state.setValue(Speakers.FACING, mirror.mirror(state.getValue(Speakers.FACING)));
     }
 
+    /** With the broadcast console in hand the console sets a broadcast here (its useOn), instead of the settings opening. */
+    @Override
+    protected net.minecraft.world.ItemInteractionResult useItemOn(net.minecraft.world.item.ItemStack stack, BlockState state, Level level,
+            BlockPos pos, net.minecraft.world.entity.player.Player player, net.minecraft.world.InteractionHand hand,
+            net.minecraft.world.phys.BlockHitResult hit) {
+        return stack.getItem() instanceof BroadcastConsoleItem ? net.minecraft.world.ItemInteractionResult.SKIP_DEFAULT_BLOCK_INTERACTION
+            : super.useItemOn(stack, state, level, pos, player, hand, hit);
+    }
+
     @Override
     protected net.minecraft.world.InteractionResult useWithoutItem(BlockState state, Level level, BlockPos pos,
             net.minecraft.world.entity.player.Player player, net.minecraft.world.phys.BlockHitResult hit) {
         if (!level.isClientSide && player instanceof net.minecraft.server.level.ServerPlayer server && level.getBlockEntity(pos) instanceof Entity speaker) {
             var names = StationNames.all();
             net.neoforged.neoforge.network.PacketDistributor.sendToPlayer(server, new Open(pos, speaker.station, speaker.label,
-                names.stream().map(StationNames.Name::station).toList(), names.stream().map(StationNames.Name::platform).toList()));
+                names.stream().map(StationNames.Name::station).toList(), names.stream().map(StationNames.Name::platform).toList(),
+                assignedLines(speaker)));
         }
         return net.minecraft.world.InteractionResult.sidedSuccess(level.isClientSide);
+    }
+
+    /** "kind\tfirst words" of each broadcast set to the speaker with the console, for its screen. */
+    private static java.util.List<String> assignedLines(Entity speaker) {
+        var rules = BroadcastRules.snapshot();
+        return speaker.assigned().entrySet().stream().map(e -> e.getKey().name().toLowerCase(java.util.Locale.ROOT) + "\t"
+            + rules.stream().filter(r -> r.id().equals(e.getValue())).findFirst().map(BroadcastConsoleItem::summary).orElse("?")).toList();
     }
 
     @Override
@@ -77,14 +94,15 @@ public class PlatformSpeakerBlock extends Block implements EntityBlock, IWrencha
     }
 
     /** Server → client: shows the speaker's settings, with every station and platform it can be set to (parallel lists). */
-    public record Open(BlockPos pos, String station, String platform, java.util.List<String> stations, java.util.List<String> platforms)
+    public record Open(BlockPos pos, String station, String platform, java.util.List<String> stations, java.util.List<String> platforms,
+                       java.util.List<String> assigned)
             implements net.minecraft.network.protocol.common.custom.CustomPacketPayload {
         public static final Type<Open> TYPE = new Type<>(net.createtraincontrol.CreateTrainControl.location("platform_speaker_open"));
         private static final net.minecraft.network.codec.StreamCodec<io.netty.buffer.ByteBuf, java.util.List<String>> NAMES =
             net.minecraft.network.codec.ByteBufCodecs.stringUtf8(512).apply(net.minecraft.network.codec.ByteBufCodecs.list(4096));
         public static final net.minecraft.network.codec.StreamCodec<io.netty.buffer.ByteBuf, Open> CODEC = net.minecraft.network.codec.StreamCodec.composite(
             BlockPos.STREAM_CODEC, Open::pos, net.minecraft.network.codec.ByteBufCodecs.stringUtf8(512), Open::station,
-            net.minecraft.network.codec.ByteBufCodecs.stringUtf8(512), Open::platform, NAMES, Open::stations, NAMES, Open::platforms, Open::new);
+            net.minecraft.network.codec.ByteBufCodecs.stringUtf8(512), Open::platform, NAMES, Open::stations, NAMES, Open::platforms, NAMES, Open::assigned, Open::new);
 
         @Override
         public Type<Open> type() {
@@ -109,7 +127,7 @@ public class PlatformSpeakerBlock extends Block implements EntityBlock, IWrencha
     public static java.util.function.Consumer<Open> opener = open -> { };
 
     public static void register(net.neoforged.neoforge.network.event.RegisterPayloadHandlersEvent event) {
-        var registrar = event.registrar("1");
+        var registrar = event.registrar("2");
         registrar.playToClient(Open.TYPE, Open.CODEC, (payload, context) -> opener.accept(payload));
         registrar.playToServer(Assign.TYPE, Assign.CODEC, (payload, context) -> {
             var player = context.player();
@@ -148,6 +166,29 @@ public class PlatformSpeakerBlock extends Block implements EntityBlock, IWrencha
             }
         }
 
+        /** Broadcasts set to this speaker with the console, one a kind: of that kind it says only this one. */
+        private final java.util.EnumMap<BroadcastRule.Kind, java.util.UUID> assigned = new java.util.EnumMap<>(BroadcastRule.Kind.class);
+
+        public java.util.Map<BroadcastRule.Kind, java.util.UUID> assigned() {
+            return java.util.Collections.unmodifiableMap(new java.util.EnumMap<>(assigned));
+        }
+
+        /** Sets the broadcast of its kind this speaker says, or with null clears every one set. */
+        public void assign(BroadcastRule.Kind kind, java.util.UUID rule) {
+            if (rule == null) {
+                assigned.clear();
+            } else {
+                assigned.put(kind, rule);
+            }
+            setChanged();
+        }
+
+        /** Whether this speaker says the rule: a speaker with a broadcast set for the kind says only that one. */
+        public static boolean says(java.util.Map<BroadcastRule.Kind, java.util.UUID> assigned, BroadcastRule rule) {
+            java.util.UUID only = assigned.get(rule.kind());
+            return only == null || only.equals(rule.id());
+        }
+
         private static String clip(String text) {
             String clean = text == null ? "" : text.replaceAll("\\p{Cntrl}", "").strip();
             return clean.length() > 128 ? clean.substring(0, 128) : clean;
@@ -165,6 +206,11 @@ public class PlatformSpeakerBlock extends Block implements EntityBlock, IWrencha
             super.saveAdditional(tag, registries);
             tag.putString("Platform", label);
             tag.putString("Station", station);
+            if (!assigned.isEmpty()) {
+                var set = new net.minecraft.nbt.CompoundTag();
+                assigned.forEach((kind, id) -> set.putUUID(kind.name(), id));
+                tag.put("Assigned", set);
+            }
         }
 
         @Override
@@ -172,6 +218,13 @@ public class PlatformSpeakerBlock extends Block implements EntityBlock, IWrencha
             super.loadAdditional(tag, registries);
             label = clip(tag.getString("Platform"));
             station = clip(tag.getString("Station"));
+            assigned.clear();
+            var set = tag.getCompound("Assigned");
+            for (BroadcastRule.Kind kind : BroadcastRule.Kind.values()) {
+                if (set.hasUUID(kind.name())) {
+                    assigned.put(kind, set.getUUID(kind.name()));
+                }
+            }
         }
 
         /** The name is shown in the client's screen. */

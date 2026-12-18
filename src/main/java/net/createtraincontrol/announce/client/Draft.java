@@ -21,8 +21,8 @@ final class Draft {
     /** The platform speakers set to a station, "station platform" each, as the server listed them on opening. */
     final List<String> speakers;
     int index;
-    /** Which tab of the console is shown: text to speech (true) or recorded parts. */
-    boolean synthTab = true;
+    /** Which tab of the console is shown: the broadcasts of one kind. Kept while the game runs. */
+    static BroadcastRule.Kind kindTab = BroadcastRule.Kind.APPROACH;
 
     Draft(List<BroadcastRule> rules, List<Word> words, boolean speech, List<String> speakers) {
         this.rules = new ArrayList<>(rules);
@@ -39,7 +39,7 @@ final class Draft {
     List<Integer> shown() {
         List<Integer> out = new ArrayList<>();
         for (int i = 0; i < rules.size(); i++) {
-            if (rules.get(i).synth() == synthTab) {
+            if (rules.get(i).kind() == kindTab) {
                 out.add(i);
             }
         }
@@ -48,7 +48,7 @@ final class Draft {
 
     /** Whether {@link #index} is a rule of the shown tab; if not, it is moved to the tab's first rule when there is one. */
     boolean hasRule() {
-        if (index >= 0 && index < rules.size() && rules.get(index).synth() == synthTab) {
+        if (index >= 0 && index < rules.size() && rules.get(index).kind() == kindTab) {
             return true;
         }
         List<Integer> shown = shown();

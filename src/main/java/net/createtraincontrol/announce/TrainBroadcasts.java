@@ -148,7 +148,7 @@ public final class TrainBroadcasts {
 
 
     /** A platform speaker's place and the name of its platform. */
-    private record Mouth(ServerLevel level, BlockPos pos, String label) { }
+    private record Mouth(ServerLevel level, BlockPos pos, String label, Map<BroadcastRule.Kind, java.util.UUID> assigned) { }
 
     public static void started(ServerStartedEvent event) {
         Tts.started(event.getServer());
@@ -179,10 +179,12 @@ public final class TrainBroadcasts {
         StationNames.stations().forEach(station -> {
             words.add(Tts.clean(station.name));
             words.add(Tts.clean(plain(server, station.name)));
+            words.add(Tts.clean(reading(server, station.name, "")));
         });
         LABELS.values().forEach(labels -> Arrays.stream(labels).forEach(label -> {
             words.add(Tts.clean(label));
             words.add(Tts.clean(plain(server, label)));
+            words.add(Tts.clean(reading(server, label, "")));
         }));
         for (String speaker : speakerList(server)) {
             Arrays.stream(speaker.split("\t")).forEach(cell -> words.add(Tts.clean(cell)));
@@ -283,8 +285,12 @@ public final class TrainBroadcasts {
                 .findFirst().orElse(NO_LABELS));
         String name = stationName.isEmpty() && station != null ? station.name : stationName;
         String doors = doors(server, station);
-        return new Var.Values(or(platform, "1番線"), or(labels[1], "普通"), or(plain(server, labels[2]), or(plain(server, name), "東京")),
-            or(labels[0], "本線"), or(plain(server, name), "東京"), or(doors, "左側"));
+        String destination = or(plain(server, labels[2]), or(plain(server, name), "東京"));
+        String here = or(plain(server, name), "東京");
+        String destinationRaw = labels[2].isEmpty() ? name : labels[2];
+        return new Var.Values(or(platform, "1番線"), or(labels[1], "普通"), reading(server, destinationRaw, destination),
+            or(labels[0], "本線"), reading(server, name, here), or(doors, "左側"),
+            Map.of(Var.DESTINATION, destination, Var.STATION, here));
     }
 
     private static String or(String value, String sample) {
@@ -332,8 +338,11 @@ public final class TrainBroadcasts {
     }
 
     private static Var.Values values(MinecraftServer server, String[] labels, GlobalStation station, String platform) {
-        return new Var.Values(platform, labels[1], plain(server, labels[2]), labels[0], station == null ? "" : plain(server, station.name),
-            doors(server, station));
+        String destination = plain(server, labels[2]);
+        String here = station == null ? "" : plain(server, station.name);
+        return new Var.Values(platform, labels[1], reading(server, labels[2], destination), labels[0],
+            station == null ? "" : reading(server, station.name, here), doors(server, station),
+            Map.of(Var.DESTINATION, destination, Var.STATION, here));
     }
 
     private static final java.util.regex.Pattern PLATFORM_SUFFIX =
@@ -356,6 +365,23 @@ public final class TrainBroadcasts {
         String name = group == null || group.station().isEmpty() ? raw : group.station();
         kanji = net.createtraincontrol.lcd.train.StationNames.get(server).of(name).kanji();
         return !kanji.isEmpty() ? kanji : withoutPlatform(name);
+    }
+
+    /**
+     * How {@code raw} is read aloud: the kana spelling set on the station (or on its Navigator station group), else
+     * {@code plain}, its plain name.
+     */
+    static String reading(MinecraftServer server, String raw, String plain) {
+        if (raw == null || raw.isBlank()) {
+            return plain;
+        }
+        var spellings = net.createtraincontrol.lcd.train.StationNames.get(server);
+        String kana = spellings.of(raw).kana();
+        if (kana.isEmpty()) {
+            var group = names(server).get(raw);
+            kana = group == null || group.station().isEmpty() ? "" : spellings.of(group.station()).kana();
+        }
+        return kana.isEmpty() ? plain : kana;
     }
 
     static String withoutPlatform(String name) {
@@ -882,6 +908,9 @@ public final class TrainBroadcasts {
         double longest = 0;
         Map<String, Script.Resolved> byLabel = new HashMap<>();
         for (Mouth mouth : mouths) {
+            if (!PlatformSpeakerBlock.Entity.says(mouth.assigned(), rule)) {
+                continue;
+            }
             Script.Resolved script = byLabel.computeIfAbsent(mouth.label(), label -> resolve(server, rule, values(server, labels, station, label)));
             if (script.isEmpty()) {
                 continue;
@@ -914,7 +943,8 @@ public final class TrainBroadcasts {
         for (BlockPos pos : SPEAKERS.getOrDefault(station.id, List.of())) {
             if (level.isLoaded(pos) && level.getBlockEntity(pos) instanceof PlatformSpeakerBlock.Entity speaker
                 && level.getBlockState(pos).getBlock() instanceof PlatformSpeakerBlock) {
-                out.add(new Mouth(level, pos, speaker.station().isEmpty() || platform.isEmpty() ? speaker.label() : platform));
+                out.add(new Mouth(level, pos, speaker.station().isEmpty() || platform.isEmpty() ? speaker.label() : platform,
+                    speaker.assigned()));
             }
         }
         return out;

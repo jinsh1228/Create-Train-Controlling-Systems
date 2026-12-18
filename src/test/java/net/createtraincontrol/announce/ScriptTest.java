@@ -95,4 +95,29 @@ class ScriptTest {
         assertEquals(List.of(CHIME, AudioClipIds.of("まもなく新宿です。"), AudioClipIds.of("お出口は右側です。")), script.parts());
         assertEquals(List.of("まもなく新宿です。", "お出口は右側です。"), spoken);
     }
+
+    @Test
+    void stationsAreSpokenByTheirKanaButRecordedWordsAreFoundByTheWrittenName() {
+        var values = new Var.Values("1番線", "快速", "とうきょう", "中央線", "しんじゅく", "右側",
+            Map.of(Var.DESTINATION, "東京", Var.STATION, "新宿"));
+        Map<String, String> dictionary = Script.index(List.of(new Word(Var.DESTINATION, "東京", LINE)));
+        List<String> spoken = new ArrayList<>();
+        Script.Resolved script = resolve(List.of(Part.word(Var.DESTINATION), Part.word(Var.STATION), Part.text("{station}です")),
+            values, dictionary, spoken);
+        assertEquals(List.of(LINE, AudioClipIds.of("しんじゅく"), AudioClipIds.of("しんじゅくです")), script.parts());
+        assertEquals(List.of("しんじゅく", "しんじゅくです"), spoken);
+        assertEquals("新宿", values.withPlatform("2").written(Var.STATION));
+    }
+
+    @Test
+    void aSpeakerWithABroadcastSetForAKindSaysOnlyThatOne() {
+        BroadcastRule set = BroadcastRule.create(BroadcastRule.Kind.APPROACH, true);
+        BroadcastRule other = BroadcastRule.create(BroadcastRule.Kind.APPROACH, true);
+        BroadcastRule departure = BroadcastRule.create(BroadcastRule.Kind.DEPARTURE, true);
+        var assigned = Map.of(BroadcastRule.Kind.APPROACH, set.id());
+        assertTrue(PlatformSpeakerBlock.Entity.says(assigned, set));
+        assertTrue(!PlatformSpeakerBlock.Entity.says(assigned, other));
+        assertTrue(PlatformSpeakerBlock.Entity.says(assigned, departure));
+        assertTrue(PlatformSpeakerBlock.Entity.says(Map.of(), other));
+    }
 }

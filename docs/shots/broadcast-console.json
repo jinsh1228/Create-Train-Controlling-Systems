@@ -20,7 +20,7 @@
    "openWait": 40,
    "clicks": [
     [
-     380,
+     252,
      54
     ]
    ],
@@ -70,28 +70,12 @@
    "keepScreen": true,
    "clicks": [
     [
-     320,
-     78
+     411,
+     30
     ],
     [
-     320,
-     78
-    ],
-    [
-     320,
-     78
-    ],
-    [
-     320,
-     78
-    ],
-    [
-     320,
-     78
-    ],
-    [
-     320,
-     78
+     252,
+     54
     ]
    ],
    "wait": 40,
@@ -102,16 +86,51 @@
    "keepScreen": true,
    "clicks": [
     [
-     402,
+     181,
      30
     ],
     [
-     380,
+     336,
      54
     ]
    ],
    "wait": 40,
    "output": "docs/images/broadcast-recorded.png"
+  },
+  {
+   "name": "broadcast-save",
+   "keepScreen": true,
+   "clicks": [
+    [
+     170,
+     54
+    ],
+    [
+     238,
+     342
+    ]
+   ],
+   "wait": 20
+  },
+  {
+   "name": "broadcast-assign",
+   "slot": 0,
+   "camera": [
+    0.5,
+    -59,
+    0.5,
+    0,
+    0
+   ],
+   "use": [
+    0,
+    -59,
+    3,
+    "north"
+   ],
+   "wait": 20,
+   "output": "docs/images/broadcast-assign.png",
+   "hud": true
   },
   {
    "name": "platform-speaker",

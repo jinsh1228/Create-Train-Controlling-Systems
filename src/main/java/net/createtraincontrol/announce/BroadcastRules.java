@@ -174,6 +174,21 @@ public final class BroadcastRules extends SavedData {
         }
     }
 
+    /**
+     * Client → server: the broadcast the console was put away on (none: no rule shown). The console in the player's hand
+     * keeps it, and a right-click on a platform speaker with it sets that broadcast there.
+     */
+    public record Select(java.util.Optional<java.util.UUID> rule) implements CustomPacketPayload {
+        public static final Type<Select> TYPE = new Type<>(CreateTrainControl.location("broadcast_select"));
+        public static final StreamCodec<ByteBuf, Select> CODEC = net.minecraft.network.codec.ByteBufCodecs.optional(net.minecraft.core.UUIDUtil.STREAM_CODEC)
+            .map(Select::new, Select::rule);
+
+        @Override
+        public Type<Select> type() {
+            return TYPE;
+        }
+    }
+
     /** Set by the client side: shows the console. */
     @FunctionalInterface
     public interface Opener {
@@ -183,7 +198,7 @@ public final class BroadcastRules extends SavedData {
     public static Opener opener = (rules, words, speech, speakers) -> { };
 
     public static void register(RegisterPayloadHandlersEvent event) {
-        var registrar = event.registrar("1");
+        var registrar = event.registrar("2");
         registrar.playToClient(Open.TYPE, Open.CODEC, (payload, context) -> opener.open(payload.rules(), payload.words(), payload.speech(), payload.speakers()));
         registrar.playToServer(Request.TYPE, Request.CODEC, (payload, context) -> {
             ServerPlayer player = (ServerPlayer) context.player();
@@ -198,6 +213,11 @@ public final class BroadcastRules extends SavedData {
             ServerPlayer player = (ServerPlayer) context.player();
             if (AudioPackets.mayEdit(player)) {
                 TrainBroadcasts.preview(player, payload.rule());
+            }
+        });
+        registrar.playToServer(Select.TYPE, Select.CODEC, (payload, context) -> {
+            if (context.player() instanceof ServerPlayer player && AudioPackets.mayEdit(player)) {
+                BroadcastConsoleItem.select(player, payload.rule().orElse(null));
             }
         });
         registrar.playToServer(Save.TYPE, Save.CODEC, (payload, context) -> {

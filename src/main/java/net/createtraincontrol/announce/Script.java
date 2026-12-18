@@ -66,7 +66,8 @@ public final class Script {
                 case WORD -> {
                     String value = values.get(part.var());
                     if (!value.isEmpty()) {
-                        id = dictionary.getOrDefault(part.var().key + "\n" + Var.normalize(value), "");
+                        id = dictionary.getOrDefault(part.var().key + "\n" + Var.normalize(values.written(part.var())),
+                            dictionary.getOrDefault(part.var().key + "\n" + Var.normalize(value), ""));
                         if (id.isEmpty()) {
                             Optional<AudioClip> spoken = speech.speak(value);
                             if (spoken.isPresent()) {

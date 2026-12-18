@@ -92,5 +92,14 @@ public final class SpeakerScreen extends Screen {
         }
         graphics.drawWordWrap(font, Component.translatable(KEY + (station.isEmpty() ? "hint.nearest" : "hint")), width / 2 - 150,
             height / 2 + 12, 300, station.isEmpty() ? 0xFFAA55 : 0x999999);
+        int y = height / 2 + 68;
+        graphics.drawString(font, Component.translatable(KEY + (open.assigned().isEmpty() ? "assigned.none" : "assigned")),
+            width / 2 - 150, y, 0xCCCCCC);
+        for (String line : open.assigned()) {
+            String[] f = line.split("\t", 2);
+            y += 11;
+            graphics.drawString(font, Component.translatable("create_train_controlling_systems.broadcast.kind." + f[0])
+                .append(": " + (f.length > 1 ? f[1] : "")), width / 2 - 140, y, 0xFFFFFF);
+        }
     }
 }

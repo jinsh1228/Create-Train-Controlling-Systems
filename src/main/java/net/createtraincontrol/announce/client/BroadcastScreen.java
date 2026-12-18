@@ -12,7 +12,6 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.components.AbstractSliderButton;
 import net.minecraft.client.gui.components.Button;
-import net.minecraft.client.gui.components.CycleButton;
 import net.minecraft.client.gui.components.EditBox;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.network.chat.CommonComponents;
@@ -32,10 +31,8 @@ public final class BroadcastScreen extends net.createtraincontrol.client.ScrollF
 
     private record Label(int x, int y, Component text) { }
 
-    private static final List<BroadcastRule.Kind> SYNTH_KINDS = List.of(BroadcastRule.Kind.APPROACH, BroadcastRule.Kind.PASSING,
-        BroadcastRule.Kind.ARRIVAL, BroadcastRule.Kind.DEPARTURE, BroadcastRule.Kind.IDLE, BroadcastRule.Kind.INTERIOR,
-        BroadcastRule.Kind.INTERIOR_ARRIVING);
-    private static final List<BroadcastRule.Kind> RECORDED_KINDS = SYNTH_KINDS;
+    private static final BroadcastRule.Kind[] TABS = {BroadcastRule.Kind.APPROACH, BroadcastRule.Kind.PASSING, BroadcastRule.Kind.ARRIVAL,
+        BroadcastRule.Kind.DEPARTURE, BroadcastRule.Kind.IDLE, BroadcastRule.Kind.INTERIOR, BroadcastRule.Kind.INTERIOR_ARRIVING};
 
     public static void open(List<BroadcastRule> rules, List<Word> words, boolean speech, List<String> speakers) {
         Minecraft.getInstance().setScreen(new BroadcastScreen(new Draft(rules, words, speech, speakers)));
@@ -53,15 +50,6 @@ public final class BroadcastScreen extends net.createtraincontrol.client.ScrollF
             draft.index = shown.get(Math.floorMod(at + by, shown.size()));
             rebuildWidgets();
         }
-    }
-
-    /** The kinds a rule on the shown tab can be: text to speech has approach, departure, idle and in-train. */
-    private List<BroadcastRule.Kind> kinds(BroadcastRule.Kind current) {
-        List<BroadcastRule.Kind> kinds = new java.util.ArrayList<>(draft.synthTab ? SYNTH_KINDS : RECORDED_KINDS);
-        if (!kinds.contains(current)) {
-            kinds.add(current);
-        }
-        return kinds;
     }
 
     private static BroadcastRule copy(BroadcastRule r, BroadcastRule.Kind kind, String station, String line, String category, int volume,
@@ -85,32 +73,37 @@ public final class BroadcastScreen extends net.createtraincontrol.client.ScrollF
     @Override
     protected void layout() {
         int left = width / 2 - 160;
-        Button speechTab = addRenderableWidget(Button.builder(Component.translatable(KEY + "tab.synth"), b -> {
-            draft.synthTab = true;
-            rebuildWidgets();
-        }).bounds(left, 20, 156, 20).build());
-        Button recordedTab = addRenderableWidget(Button.builder(Component.translatable(KEY + "tab.recorded"), b -> {
-            draft.synthTab = false;
-            rebuildWidgets();
-        }).bounds(left + 164, 20, 156, 20).build());
-        speechTab.active = !draft.synthTab;
-        recordedTab.active = draft.synthTab;
+        // One tab a kind; what is shown when the console is put away is what a right-click on a speaker sets there.
+        var tabs = TABS;
+        int tabWidth = (320 - 3 * (tabs.length - 1)) / tabs.length;
+        for (int i = 0; i < tabs.length; i++) {
+            var kind = tabs[i];
+            Button tab = addRenderableWidget(Button.builder(Component.translatable(KEY + "tab.kind." + kind.name().toLowerCase(java.util.Locale.ROOT)), b -> {
+                Draft.kindTab = kind;
+                rebuildWidgets();
+            }).bounds(left + i * (tabWidth + 3), 20, tabWidth, 20)
+                .tooltip(net.minecraft.client.gui.components.Tooltip.create(Component.translatable(KEY + "kind." + kind.name().toLowerCase(java.util.Locale.ROOT))))
+                .build());
+            tab.active = Draft.kindTab != kind;
+        }
         boolean hasRule = draft.hasRule();
         int top = 44;
         addRenderableWidget(Button.builder(Component.literal("<"), b -> move(-1)).bounds(left, top, 20, 20).build());
         addRenderableWidget(Button.builder(Component.literal(">"), b -> move(1)).bounds(left + 24, top, 20, 20).build());
-        addRenderableWidget(Button.builder(Component.translatable(KEY + "add"), b -> {
-            if (draft.rules.size() < BroadcastRule.MAX_RULES) {
-                draft.rules.add(BroadcastRule.create(BroadcastRule.Kind.APPROACH, draft.synthTab));
-                draft.index = draft.rules.size() - 1;
-                rebuildWidgets();
-            }
-        }).bounds(left + 190, top, 60, 20).build());
+        for (boolean synth : new boolean[] {true, false}) {
+            addRenderableWidget(Button.builder(Component.translatable(KEY + (synth ? "add.synth" : "add.recorded")), b -> {
+                if (draft.rules.size() < BroadcastRule.MAX_RULES) {
+                    draft.rules.add(BroadcastRule.create(Draft.kindTab, synth));
+                    draft.index = draft.rules.size() - 1;
+                    rebuildWidgets();
+                }
+            }).bounds(left + (synth ? 52 : 136), top, 80, 20).build());
+        }
         Button delete = addRenderableWidget(Button.builder(Component.translatable(KEY + "delete"), b -> {
             draft.rules.remove(draft.index);
             draft.index = Math.max(0, Math.min(draft.index, draft.rules.size() - 1));
             rebuildWidgets();
-        }).bounds(left + 254, top, 66, 20).build());
+        }).bounds(left + 240, top, 80, 20).build());
         delete.active = hasRule;
         addRenderableWidget(Button.builder(CommonComponents.GUI_DONE, b -> {
             PacketDistributor.sendToServer(new BroadcastRules.Save(draft.rules, draft.words));
@@ -120,7 +113,7 @@ public final class BroadcastScreen extends net.createtraincontrol.client.ScrollF
         }).bounds(left, height - 28, 156, 20).build());
         addRenderableWidget(Button.builder(CommonComponents.GUI_CANCEL, b -> onClose()).bounds(left + 164, height - 28, 156, 20).build());
         int y = height - 54;
-        if (!draft.synthTab) {
+        if (hasRule && !draft.rule().synth()) {
             addRenderableWidget(Button.builder(Component.translatable(KEY + "words"), b -> minecraft.setScreen(new WordsScreen(this, draft)))
                 .bounds(left, y, 156, 20).build());
         }
@@ -128,7 +121,7 @@ public final class BroadcastScreen extends net.createtraincontrol.client.ScrollF
             return;
         }
         BroadcastRule rule = draft.rule();
-        if (draft.synthTab) {
+        if (rule.synth()) {
             addRenderableWidget(Button.builder(Component.translatable(KEY + "script", rule.lines().size()),
                 b -> minecraft.setScreen(new ScriptScreen(this, draft))).bounds(left + 164, y, 100, 20).build());
         } else {
@@ -139,14 +132,8 @@ public final class BroadcastScreen extends net.createtraincontrol.client.ScrollF
             b -> PacketDistributor.sendToServer(new BroadcastRules.Preview(draft.rule()))).bounds(left + 268, y, 52, 20)
             .tooltip(net.minecraft.client.gui.components.Tooltip.create(Component.translatable(KEY + "preview.tooltip"))).build());
         y = top + 24;
-        addRenderableWidget(CycleButton.<BroadcastRule.Kind>builder(kind -> Component.translatable(KEY + "kind." + kind.name().toLowerCase()))
-            .withValues(kinds(rule.kind())).withInitialValue(rule.kind())
-            .create(left, y, 320, 20, Component.translatable(KEY + "kind"), (button, kind) -> {
-                // a number or timing of the kind it was would mean something else now
-                draft.update(r -> copy(r, kind, r.station(), r.line(), r.category(), r.volume(), r.range(),
-                    BroadcastRule.Trigger.DEPARTURE, kind == r.kind() ? r.value() : BroadcastRule.defaultValue(kind)));
-                rebuildWidgets();
-            }));
+        labels.add(new Label(left + 200, y + 6, Component.translatable(KEY + "type",
+            Component.translatable(KEY + (rule.synth() ? "tab.synth" : "tab.recorded")))));
         y += 24;
         addRenderableWidget(new AbstractSliderButton(left, y, 320, 20, Component.empty(), rule.volume() / 100.0) {
             {
@@ -205,8 +192,8 @@ public final class BroadcastScreen extends net.createtraincontrol.client.ScrollF
         List<Integer> shown = draft.shown();
         graphics.drawString(font, !draft.hasRule() ? Component.translatable(KEY + "empty")
             : Component.translatable(KEY + "count", shown.indexOf(draft.index) + 1, shown.size(),
-                shown.stream().filter(i -> draft.rules.get(i).ready(draft.speech)).count()), left + 50, 50, 0xCCCCCC);
-        if (draft.synthTab) {
+                shown.stream().filter(i -> draft.rules.get(i).ready(draft.speech)).count()), left, 74, 0xCCCCCC);
+        if (draft.hasRule() && draft.rule().synth()) {
             graphics.drawWordWrap(font, Component.translatable(KEY + (draft.speech ? "speech_on" : "speech_off_short")), left, height - 48, 156,
                 draft.speech ? 0x99CC99 : 0xFF9977);
         }
@@ -225,6 +212,8 @@ public final class BroadcastScreen extends net.createtraincontrol.client.ScrollF
                     : Component.translatable(KEY + "speakers", draft.speakers.stream().map(BroadcastScreen::speaker)
                         .collect(java.util.stream.Collectors.joining(", ")));
                 graphics.drawWordWrap(font, where, left, statusY + 18, 320, draft.speakers.isEmpty() ? 0xFFAA55 : 0xCCCCCC);
+                graphics.drawWordWrap(font, Component.translatable(KEY + "assign.hint"), left,
+                    statusY + 22 + font.split(where, 320).size() * 9, 320, 0x88BBFF);
             }
             graphics.drawCenteredString(font, Component.translatable(KEY + "hint." + (draft.rule().kind() == BroadcastRule.Kind.IDLE ? "idle"
                     : draft.rule().kind().onTheWay() ? draft.rule().kind().name().toLowerCase(java.util.Locale.ROOT) : draft.rule().kind().platform ? "platform" : draft.rule().kind().name().toLowerCase(java.util.Locale.ROOT))),
@@ -249,6 +238,8 @@ public final class BroadcastScreen extends net.createtraincontrol.client.ScrollF
 
     @Override
     public void onClose() {
+        // the console remembers the broadcast it was put away on; a right-click on a speaker sets that one there
+        PacketDistributor.sendToServer(new BroadcastRules.Select(draft.hasRule() ? java.util.Optional.of(draft.rule().id()) : java.util.Optional.empty()));
         ClientAudio.stopLocal(BroadcastRules.PREVIEW_KEY);
         ClientAudioListener.clear();
         Minecraft.getInstance().setScreen(null);
