@@ -190,6 +190,10 @@ tasks.named("processResources", ProcessResources).configure {
     from("docs/third-party-vvvf.md") {
         into("META-INF")
     }
+    // The JR West board embeds a light Noto Sans JP subset (tools/build_jrw_font.py).
+    from("licenses/fonts/noto-sans-jp-OFL.txt") {
+        into("META-INF/licenses")
+    }
 }
 
 tasks.withType(JavaCompile).configureEach {
