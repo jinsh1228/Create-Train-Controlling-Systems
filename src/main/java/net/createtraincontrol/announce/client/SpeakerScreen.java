@@ -82,9 +82,17 @@ public final class SpeakerScreen extends Screen {
         }
         for (int i = 0; i < assigned.size(); i++) {
             String line = assigned.get(i);
-            addRenderableWidget(Button.builder(Component.translatable(KEY + "assigned.remove"), button -> {
-                PacketDistributor.sendToServer(new PlatformSpeakerBlock.Unassign(open.pos(), line.split("\t", 2)[0]));
-                assigned.remove(line);
+            boolean off = line.endsWith("\t\toff");
+            int at = i;
+            addRenderableWidget(Button.builder(Component.translatable(KEY + (off ? "assigned.restore" : "assigned.remove")), button -> {
+                String kind = line.split("\t", 2)[0];
+                PacketDistributor.sendToServer(new PlatformSpeakerBlock.Unassign(open.pos(), kind));
+                // as the server does: a removed broadcast leaves the kind silent, removing that plays them all again
+                if (off) {
+                    assigned.remove(at);
+                } else {
+                    assigned.set(at, kind + "\t\toff");
+                }
                 rebuildWidgets();
             }).bounds(width / 2 + 104, height / 2 + 79 + i * 14, 46, 13).build());
         }
@@ -106,9 +114,11 @@ public final class SpeakerScreen extends Screen {
         graphics.drawString(font, Component.translatable(KEY + (assigned.isEmpty() ? "assigned.none" : "assigned")),
             width / 2 - 150, height / 2 + 68, 0xCCCCCC);
         for (int i = 0; i < assigned.size(); i++) {
-            String[] f = assigned.get(i).split("\t", 2);
+            String[] f = assigned.get(i).split("\t", 3);
+            boolean off = f.length > 2;
             graphics.drawString(font, font.plainSubstrByWidth(Component.translatable("create_train_controlling_systems.broadcast.kind." + f[0])
-                .getString() + ": " + (f.length > 1 ? f[1] : ""), 236), width / 2 - 140, height / 2 + 82 + i * 14, 0xFFFFFF);
+                .getString() + ": " + (off ? Component.translatable(KEY + "assigned.off").getString() : f.length > 1 ? f[1] : ""), 236),
+                width / 2 - 140, height / 2 + 82 + i * 14, off ? 0xFF8888 : 0xFFFFFF);
         }
     }
 }

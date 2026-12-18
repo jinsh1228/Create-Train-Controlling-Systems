@@ -81,11 +81,12 @@ public class PlatformSpeakerBlock extends Block implements EntityBlock, IWrencha
         return net.minecraft.world.InteractionResult.sidedSuccess(level.isClientSide);
     }
 
-    /** "kind\tfirst words" of each broadcast set to the speaker with the console, for its screen. */
+    /** "kind\tfirst words" of each broadcast set to the speaker with the console, for its screen; "kind\t\toff" for a kind it does not play. */
     private static java.util.List<String> assignedLines(Entity speaker) {
         var rules = BroadcastRules.snapshot();
         return speaker.assigned().entrySet().stream().map(e -> e.getKey().name().toLowerCase(java.util.Locale.ROOT) + "\t"
-            + rules.stream().filter(r -> r.id().equals(e.getValue())).findFirst().map(BroadcastConsoleItem::summary).orElse("?")).toList();
+            + (Entity.NONE.equals(e.getValue()) ? "\toff"
+            : rules.stream().filter(r -> r.id().equals(e.getValue())).findFirst().map(BroadcastConsoleItem::summary).orElse("?"))).toList();
     }
 
     @Override
@@ -208,13 +209,27 @@ public class PlatformSpeakerBlock extends Block implements EntityBlock, IWrencha
         }
 
         /** Clears the broadcast set for {@code kind}: the speaker says every one of that kind for its station again. */
+        /** Set for a kind in {@link #assigned}: the speaker plays no broadcast of that kind. */
+        public static final java.util.UUID NONE = new java.util.UUID(0, 0);
+
+        /**
+         * Removes the broadcast set for {@code kind}: the speaker then plays none of that kind (else it would go back to
+         * playing all of them, the removed one too). Removing that again lets it play all of them.
+         */
         public void unassign(BroadcastRule.Kind kind) {
-            if (assigned.remove(kind) != null) {
-                setChanged();
+            java.util.UUID was = assigned.get(kind);
+            if (was == null) {
+                return;
             }
+            if (NONE.equals(was)) {
+                assigned.remove(kind);
+            } else {
+                assigned.put(kind, NONE);
+            }
+            setChanged();
         }
 
-        /** Whether this speaker says the rule: a speaker with a broadcast set for the kind says only that one. */
+        /** Whether this speaker says the rule: a speaker with a broadcast set for the kind says only that one (none for {@link #NONE}). */
         public static boolean says(java.util.Map<BroadcastRule.Kind, java.util.UUID> assigned, BroadcastRule rule) {
             java.util.UUID only = assigned.get(rule.kind());
             return only == null || only.equals(rule.id());

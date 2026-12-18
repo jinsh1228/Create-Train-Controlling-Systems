@@ -174,6 +174,19 @@ class BroadcastRuleTest {
     }
 
     @Test
+    void aLateTrainCutsOnlyTheMelodyAndPlaysTheLinesAfterIt() {
+        // 600 ticks of which the last 200 are the lines after the melody: only the 400 before them are cut
+        assertEquals(600, TrainBroadcasts.held(600, 200, 0));
+        assertEquals(500, TrainBroadcasts.held(600, 200, 100));
+        assertEquals(TrainBroadcasts.MIN_MELODY_TICKS + 200, TrainBroadcasts.held(600, 200, 10_000));
+        BroadcastRule departure = BroadcastRule.create(Kind.DEPARTURE, true).withScript("一\n二", "melody", "");
+        assertEquals(List.of("一", "二"), departure.afterMelody().lines());
+        assertEquals("", departure.afterMelody().soundBefore());
+        BroadcastRule spoken = BroadcastRule.create(Kind.DEPARTURE, true).withScript("一", "", "");
+        assertEquals(spoken.parts(), spoken.afterMelody().parts());
+    }
+
+    @Test
     void speakerPlaysForItsStationAndPlatform() {
         var one = new StationNames.Name("Central", "1");
         assertTrue(StationNames.plays("Central", "1", one));

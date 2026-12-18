@@ -15,8 +15,8 @@ final class FilePicker {
     /** The chosen file, or null. */
     static Path pick() {
         try (MemoryStack stack = MemoryStack.stackPush()) {
-            PointerBuffer filters = stack.mallocPointer(2);
-            filters.put(stack.UTF8("*.wav")).put(stack.UTF8("*.ogg")).flip();
+            PointerBuffer filters = stack.mallocPointer(3);
+            filters.put(stack.UTF8("*.wav")).put(stack.UTF8("*.ogg")).put(stack.UTF8("*.mp3")).flip();
             String picked = TinyFileDialogs.tinyfd_openFileDialog(Component.translatable(Draft.KEY + "upload").getString(), "", filters,
                 Component.translatable(Draft.KEY + "file_type").getString(), false);
             return picked == null ? null : Path.of(picked);

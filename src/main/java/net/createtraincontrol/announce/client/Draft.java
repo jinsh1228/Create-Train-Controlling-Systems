@@ -24,9 +24,13 @@ final class Draft {
     /** Which tab of the console is shown: the broadcasts of one kind. Kept while the game runs. */
     static BroadcastRule.Kind kindTab = BroadcastRule.Kind.APPROACH;
 
-    /** The tab a kind is shown on: the terminal arrival broadcast is on the arrival tab. */
+    /** The tab a kind is shown on: the terminal arrival and approach broadcasts are on the arrival and approach tabs. */
     static BroadcastRule.Kind tab(BroadcastRule.Kind kind) {
-        return kind == BroadcastRule.Kind.TERMINAL_ARRIVAL ? BroadcastRule.Kind.ARRIVAL : kind;
+        return switch (kind) {
+            case TERMINAL_ARRIVAL -> BroadcastRule.Kind.ARRIVAL;
+            case TERMINAL_APPROACH -> BroadcastRule.Kind.APPROACH;
+            default -> kind;
+        };
     }
 
     Draft(List<BroadcastRule> rules, List<Word> words, boolean speech, List<String> speakers) {

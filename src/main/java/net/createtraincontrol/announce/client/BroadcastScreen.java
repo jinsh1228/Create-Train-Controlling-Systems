@@ -143,11 +143,13 @@ public final class BroadcastScreen extends net.createtraincontrol.client.ScrollF
         labels.add(new Label(left + 200, y + 6, Component.translatable(KEY + "type",
             Component.translatable(KEY + (rule.synth() ? "tab.synth" : "tab.recorded")))));
         y += 24;
-        if (Draft.tab(rule.kind()) == BroadcastRule.Kind.ARRIVAL) {
-            // one tab for both: the arrival broadcast of trains that go on, and of those ending their run here
+        BroadcastRule.Kind tab = Draft.tab(rule.kind());
+        if (tab == BroadcastRule.Kind.ARRIVAL || tab == BroadcastRule.Kind.APPROACH) {
+            // one tab for both: the arrival (approach) broadcast of trains that go on, and of those ending their run here
+            BroadcastRule.Kind terminal = tab == BroadcastRule.Kind.ARRIVAL ? BroadcastRule.Kind.TERMINAL_ARRIVAL : BroadcastRule.Kind.TERMINAL_APPROACH;
             addRenderableWidget(CycleButton.<BroadcastRule.Kind>builder(kind -> Component.translatable(KEY + "arrival_for."
                     + kind.name().toLowerCase(java.util.Locale.ROOT)))
-                .withValues(BroadcastRule.Kind.ARRIVAL, BroadcastRule.Kind.TERMINAL_ARRIVAL).withInitialValue(rule.kind())
+                .withValues(tab, terminal).withInitialValue(rule.kind())
                 .create(left, y, 320, 20, Component.translatable(KEY + "arrival_for"), (button, kind) -> {
                     draft.update(r -> copy(r, kind, r.station(), r.line(), r.category(), r.volume(), r.range(), r.trigger(), r.value()));
                     rebuildWidgets();
@@ -202,6 +204,7 @@ public final class BroadcastScreen extends net.createtraincontrol.client.ScrollF
         String which = before ? "sound_before" : "sound_after";
         return switch (kind) {
             case APPROACH, PASSING, DEPARTURE -> KEY + which + "." + kind.name().toLowerCase(java.util.Locale.ROOT);
+            case TERMINAL_APPROACH -> KEY + which + ".approach";
             default -> KEY + which;
         };
     }

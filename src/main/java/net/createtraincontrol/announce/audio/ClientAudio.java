@@ -100,18 +100,22 @@ public final class ClientAudio {
     public static void upload(Path path, String name) {
         Util.backgroundExecutor().execute(() -> {
             try {
-                byte[] bytes = Files.readAllBytes(path);
-                Minecraft.getInstance().execute(() -> {
-                    PacketDistributor.sendToServer(new AudioPackets.UploadStart(name, bytes.length));
-                    for (int at = 0; at < bytes.length; at += AudioPackets.CHUNK) {
-                        PacketDistributor.sendToServer(new AudioPackets.UploadChunk(
-                                java.util.Arrays.copyOfRange(bytes, at, Math.min(bytes.length, at + AudioPackets.CHUNK))));
-                    }
-                });
+                byte[] bytes = Mp3.storable(path);
+                Minecraft.getInstance().execute(() -> upload(bytes, name));
             } catch (IOException e) {
-                Minecraft.getInstance().execute(() -> uploadListener.accept(new AudioPackets.UploadResult("", "io")));
+                String reason = "size".equals(e.getMessage()) || "format".equals(e.getMessage()) ? e.getMessage() : "io";
+                Minecraft.getInstance().execute(() -> uploadListener.accept(new AudioPackets.UploadResult("", reason)));
             }
         });
+    }
+
+    /** Sends {@code bytes} (a WAV or Ogg) to the server as {@code name}; {@link #onUploaded} hears how it went. Client thread. */
+    public static void upload(byte[] bytes, String name) {
+        PacketDistributor.sendToServer(new AudioPackets.UploadStart(name, bytes.length));
+        for (int at = 0; at < bytes.length; at += AudioPackets.CHUNK) {
+            PacketDistributor.sendToServer(new AudioPackets.UploadChunk(
+                    java.util.Arrays.copyOfRange(bytes, at, Math.min(bytes.length, at + AudioPackets.CHUNK))));
+        }
     }
 
     /** Removes the file {@code id} from the world (needs the player to be allowed to). */

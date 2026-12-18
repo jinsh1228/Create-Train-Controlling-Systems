@@ -51,7 +51,9 @@ public record BroadcastRule(UUID id, Kind kind, String station, String line, Str
          */
         INTERIOR_ARRIVING(false),
         /** From the platform's speakers as a train stops at the end of its run (its terminus): instead of {@link #ARRIVAL} there. */
-        TERMINAL_ARRIVAL(true);
+        TERMINAL_ARRIVAL(true),
+        /** From the platform's speakers while a train that ends its run here is on its way in: instead of {@link #APPROACH} for it. */
+        TERMINAL_APPROACH(true);
 
         /** Whether it plays from the platform speakers of the station. */
         public final boolean platform;
@@ -61,7 +63,7 @@ public record BroadcastRule(UUID id, Kind kind, String station, String line, Str
         }
 
         public boolean approach() {
-            return this == APPROACH;
+            return this == APPROACH || this == TERMINAL_APPROACH;
         }
 
         /**
@@ -70,7 +72,7 @@ public record BroadcastRule(UUID id, Kind kind, String station, String line, Str
          * until the train stops or has passed.
          */
         public boolean onTheWay() {
-            return this == APPROACH || this == PASSING;
+            return this == APPROACH || this == PASSING || this == TERMINAL_APPROACH;
         }
 
         /** Whether it plays inside the train. */
@@ -171,6 +173,15 @@ public record BroadcastRule(UUID id, Kind kind, String station, String line, Str
     /** This rule saying {@code script}, keeping its sounds before and after. */
     public BroadcastRule withScript(String script) {
         return withScript(script, soundBefore(), soundAfter());
+    }
+
+    /**
+     * What of a departure is not cut when the train is late: a text to speech rule's lines (and what follows them)
+     * after its melody, all of it when it has no melody; nothing of a recorded one.
+     */
+    public BroadcastRule afterMelody() {
+        List<Part> rest = !synth ? List.of() : parts.isEmpty() || parts.get(0).type() != Part.Type.FILE ? parts : parts.subList(1, parts.size());
+        return new BroadcastRule(id, kind, station, line, category, List.copyOf(rest), volume, range, trigger, value, synth);
     }
 
     /** This rule with every field brought into range, so nothing a client sent can break the server. */

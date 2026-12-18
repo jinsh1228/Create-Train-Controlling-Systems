@@ -151,7 +151,16 @@ final class SoundPickerScreen extends Screen {
     private void choose() {
         Row row = list.getSelected();
         if (row != null) {
-            String id = row.local != null ? SoundFolder.use(row.local) : row.id;
+            String id;
+            try {
+                id = row.local != null ? SoundFolder.use(row.local) : row.id;
+            } catch (java.io.IOException e) {
+                // an MP3 that does not decode or is too long even at a low rate
+                String reason = "size".equals(e.getMessage()) ? "size" : "format";
+                minecraft.player.displayClientMessage(Component.translatable("create_train_controlling_systems.audio.error." + reason)
+                    .withStyle(net.minecraft.ChatFormatting.RED), false);
+                return;
+            }
             picked.accept(id);
             minecraft.setScreen(parent);
         }

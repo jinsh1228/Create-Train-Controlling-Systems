@@ -33,7 +33,7 @@
    "clicks": [
     [
      239,
-     102
+     126
     ]
    ],
    "wait": 40,
@@ -251,7 +251,8 @@
     "north"
    ],
    "openWait": 40,
-   "wait": 20
+   "wait": 20,
+   "output": "docs/images/platform-speaker-removed.png"
   }
  ]
 }

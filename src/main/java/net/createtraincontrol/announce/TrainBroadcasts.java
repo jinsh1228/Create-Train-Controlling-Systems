@@ -127,7 +127,7 @@ public final class TrainBroadcasts {
         UUID lastStop;
     }
 
-    private record Hold(UUID station, int ticks) { }
+    private record Hold(UUID station, int ticks, int tail) { }
 
     /** A departure broadcast to play for {@code train}; {@code cut} ticks after it was asked for it stops (-1: plays out). */
     private record Departure(UUID train, UUID station, int cut) { }
@@ -142,6 +142,8 @@ public final class TrainBroadcasts {
         final long start;
         final long cut;
         boolean playing;
+        /** Cut for being late: the melody stopped and the lines after it are playing. */
+        boolean tailing;
 
         Departing(UUID station, String[] labels, List<BroadcastRule> rules, long start, long cut) {
             this.station = station;
@@ -496,35 +498,45 @@ public final class TrainBroadcasts {
      * the departure waits for with the doors open. May be called from the train tick, whichever thread that runs on.
      */
     public static int departure(Train train) {
-        int full = fullDeparture(train);
-        if (full < 0) {
+        int[] full = fullDeparture(train);
+        if (full == null) {
             return 0;
         }
-        int held = shortened(full, net.createtraincontrol.train.dispatch.LineDispatch.lateTicks(train));
-        DEPARTURES.add(new Departure(train.id, train.getCurrentStation().id, held < full ? held : -1));
+        int held = held(full[0], full[1], net.createtraincontrol.train.dispatch.LineDispatch.lateTicks(train));
+        // a late train's melody is cut where its lines after the melody start, so they still play out
+        DEPARTURES.add(new Departure(train.id, train.getCurrentStation().id, held < full[0] ? held - full[1] : -1));
         return held;
     }
 
     /** How many ticks {@link #departure} would hold a standing train now, without queueing anything; for the departure forecast. */
     public static int departureTicks(Train train) {
-        int full = fullDeparture(train);
-        return full < 0 ? 0 : shortened(full, net.createtraincontrol.train.dispatch.LineDispatch.lateTicks(train));
+        int[] full = fullDeparture(train);
+        return full == null ? 0 : held(full[0], full[1], net.createtraincontrol.train.dispatch.LineDispatch.lateTicks(train));
     }
 
-    /** The full departure broadcast of the station a train stands at, in ticks, or -1 when it has none. */
-    private static int fullDeparture(Train train) {
+    /**
+     * The full departure broadcast of the station a train stands at, in ticks, and how much of its end is the lines
+     * after the melody (never cut), or null when it has none.
+     */
+    private static int[] fullDeparture(Train train) {
         GlobalStation station = train.getCurrentStation();
         if (station == null) {
-            return -1;
+            return null;
         }
         String[] labels = LABELS.getOrDefault(train.id, NO_LABELS);
         long wait = Math.max(0, ARRIVAL_END.getOrDefault(train.id, 0L) - TrainTraction.currentTick());
         if (wait == 0 && BroadcastRules.snapshot().stream().noneMatch(rule -> rule.kind().departure() && matches(rule, labels, station))) {
-            return -1;
+            return null;
         }
         Hold hold = HOLD.get(train.id);
-        int ticks = hold != null && hold.station().equals(station.id) ? hold.ticks() : 0;
-        return (int) Math.min(MAX_HOLD_TICKS, wait + ticks);
+        boolean here = hold != null && hold.station().equals(station.id);
+        int full = (int) Math.min(MAX_HOLD_TICKS, wait + (here ? hold.ticks() : 0));
+        return new int[] {full, Math.min(full, here ? hold.tail() : 0)};
+    }
+
+    /** How long a departure of {@code full} ticks, the last {@code tail} of them never cut, waits when {@code late} ticks behind. */
+    static int held(int full, int tail, long late) {
+        return shortened(full - tail, late) + tail;
     }
 
     /** How long a departure that takes {@code full} ticks waits when {@code late} ticks behind: the delay comes off, down to {@link #MIN_MELODY_TICKS}. */
@@ -763,8 +775,12 @@ public final class TrainBroadcasts {
         if (next == null) {
             return;
         }
-        BroadcastRule.Kind kind = next.id.equals(stop.id) ? BroadcastRule.Kind.APPROACH : BroadcastRule.Kind.PASSING;
         GlobalStation station = next;
+        BroadcastRule.Kind kind = !next.id.equals(stop.id) ? BroadcastRule.Kind.PASSING
+            // a train ending its run here gets the terminal approach broadcast, where the station has one
+            : terminal(server, train, labels, station) && BroadcastRules.snapshot().stream()
+                .anyMatch(rule -> rule.kind() == BroadcastRule.Kind.TERMINAL_APPROACH && !rule.parts().isEmpty())
+            ? BroadcastRule.Kind.TERMINAL_APPROACH : BroadcastRule.Kind.APPROACH;
         List<BroadcastRule> rules = BroadcastRules.snapshot().stream().filter(rule -> rule.kind() == kind && !rule.parts().isEmpty()
             && !state.announced.contains(rule.id() + "/" + station.id)).toList();
         if (rules.isEmpty()) {
@@ -823,13 +839,19 @@ public final class TrainBroadcasts {
         }
         if (here != null) {
             double longest = 0;
+            double tail = 0;
             String[] leaving = departureLabels(train, labels, here);
             for (BroadcastRule rule : BroadcastRules.snapshot()) {
                 if (rule.kind().departure() && matches(rule, leaving, here)) {
                     longest = Math.max(longest, playOrMeasure(server, here, leaving, rule, false));
+                    BroadcastRule rest = rule.afterMelody();
+                    if (!rest.parts().isEmpty()) {
+                        tail = Math.max(tail, playOrMeasure(server, here, leaving, rest, false));
+                    }
                 }
             }
-            HOLD.put(train.id, new Hold(here.id, (int) Math.min(MAX_HOLD_TICKS, Math.ceil(longest * 20))));
+            HOLD.put(train.id, new Hold(here.id, (int) Math.min(MAX_HOLD_TICKS, Math.ceil(longest * 20)),
+                (int) Math.min(MAX_HOLD_TICKS, Math.ceil(tail * 20))));
         }
         GlobalStation next = heading != null ? heading : here;
         if (next != null) {
@@ -898,11 +920,19 @@ public final class TrainBroadcasts {
             Train train = Create.RAILWAYS.trains.get(entry.getKey());
             GlobalStation station = train == null ? null : train.getCurrentStation();
             boolean left = station == null || !station.id.equals(departing.station) || Math.abs(train.speed) > 1e-4;
-            if (left || now >= departing.cut) {
+            if (left) {
                 if (departing.playing) {
                     stop(server, departing);
                 }
                 return true;
+            }
+            if (now >= departing.cut && !departing.tailing) {
+                // late: the arrival broadcast and the melody stop, the lines after the melody play out
+                departing.tailing = true;
+                departing.playing = true;
+                stop(server, departing);
+                departing.rules.stream().map(BroadcastRule::afterMelody).filter(rest -> !rest.parts().isEmpty())
+                    .forEach(rest -> playPlatform(server, station, departing.labels, rest));
             }
             if (!departing.playing && now >= departing.start) {
                 departing.playing = true;

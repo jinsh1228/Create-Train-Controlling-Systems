@@ -119,5 +119,7 @@ class ScriptTest {
         assertTrue(!PlatformSpeakerBlock.Entity.says(assigned, other));
         assertTrue(PlatformSpeakerBlock.Entity.says(assigned, departure));
         assertTrue(PlatformSpeakerBlock.Entity.says(Map.of(), other));
+        // a removed broadcast leaves its kind silent at the speaker, not back to playing every one
+        assertTrue(!PlatformSpeakerBlock.Entity.says(Map.of(BroadcastRule.Kind.APPROACH, PlatformSpeakerBlock.Entity.NONE), set));
     }
 }
