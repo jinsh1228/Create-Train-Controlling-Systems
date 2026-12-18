@@ -6,7 +6,7 @@ P = 'create_train_controlling_systems:'
 SHOTS = [  # file, preset, screen
  ('hanshin-lcd', 'hanshin-lcd', 'hanshin_lcd_departures'), ('jre-led', 'jre-led', 'jre_led_departures'),
  ('jre-lcd', 'jre-lcd', 'jre_lcd_departures'), ('jrw-led', 'jrw-led', 'jrw_led_departures'),
- ('jrw-led-notices', 'jrw-led-notices', 'jrw_led_departures'), ('jrw-led-leaving', 'jrw-led-leaving', 'jrw_led_departures'),
+ ('jrw-led-notices', 'jrw-led-notices', 'jrw_led_departures'), ('jrw-led-leaving', 'jrw-led-leaving', 'jrw_led_departures'), ('jrw-approach', 'jrw-led-approach', 'jrw_led_departures'),
  ('nankai-lcd', 'nankai-lcd', 'nankai_lcd_departures'), ('nankai-lcd-arriving', 'nankai-lcd-arriving', 'nankai_lcd_departures'), ('nankai-lcd-leaving', 'nankai-lcd-leaving', 'nankai_lcd_departures'),
  ('nankai-concourse', 'nankai-concourse', 'nankai_lcd_concourse', '640x256'),
  ('jre-led-platform', 'jre-led-platform', 'jre_led_platform_departures', '1024x256'), ('west-vision', 'west-vision', 'west_vision'),
