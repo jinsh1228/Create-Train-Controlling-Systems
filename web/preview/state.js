@@ -31,6 +31,8 @@ export const PRESETS = [
   { id: 'jre-lcd', label: 'フルカラー発車標風（京浜東北線 蒲田の例）', group: '駅の発車案内', screen: 'create_train_controlling_systems:jre_lcd_departures' },
   { id: 'jrw-led', label: 'JR西日本 LED発車標風（大阪環状線 大阪の例）', group: '駅の発車案内', screen: 'create_train_controlling_systems:jrw_led_departures' },
   { id: 'nankai-lcd', label: '南海 フルカラー発車標風（新今宮 3番線の例）', group: '駅の発車案内', screen: 'create_train_controlling_systems:nankai_lcd_departures' },
+  { id: 'nankai-lcd-arriving', label: '南海 フルカラー発車標風（まもなく到着）', group: '駅の発車案内', screen: 'create_train_controlling_systems:nankai_lcd_departures' },
+  { id: 'nankai-lcd-leaving', label: '南海 フルカラー発車標風（まもなく発車）', group: '駅の発車案内', screen: 'create_train_controlling_systems:nankai_lcd_departures' },
   { id: 'hanshin-lcd', label: '阪神 フルカラー発車標風（甲子園の例）', group: '駅の発車案内', screen: 'create_train_controlling_systems:hanshin_lcd_departures' },
   { id: 'nankai-concourse', label: '南海 大型発車標風（難波 1〜4番線の例）', group: '駅の発車案内', screen: 'create_train_controlling_systems:nankai_lcd_concourse' },
   { id: 'jre-led-platform', label: 'JR東日本 LED発車標風・番線入り（東海道線 東京の例）', group: '駅の発車案内',
@@ -126,6 +128,9 @@ const JRE_SAMPLES = {
         scheduledTime: '14:12', departureTime: '14:14', departureTick: 13800, delayed: true, carriages: 4 }),
     ] },
   }),
+  // the first train on its last stretch in, then standing at the platform
+  'nankai-lcd-arriving': () => nankaiFirst({ arriving: true }),
+  'nankai-lcd-leaving': () => nankaiFirst({ standing: true, leaving: true, approach: { stations: ['難波'], position: 0 } }),
   'hanshin-lcd': () => ({
     data: { station: { kind: 'name', value: '甲子園' }, platform: '1・2/3・4',
       line: { name: '本線', en: 'Main Line', letter: 'HS', color: '#1d3fd1' },
@@ -195,6 +200,12 @@ const JRE_SAMPLES = {
     ] },
   }),
 };
+
+function nankaiFirst(change) {
+  const sample = JRE_SAMPLES['nankai-lcd']();
+  sample.station.entries[0] = { ...sample.station.entries[0], ...change };
+  return sample;
+}
 
 /** Each preset starts clean, so switching modes never keeps another station's response. */
 export function makeMock(initial, preset, screen = '') {

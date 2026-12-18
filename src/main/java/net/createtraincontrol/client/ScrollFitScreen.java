@@ -38,6 +38,9 @@ public abstract class ScrollFitScreen extends Screen {
         height = Math.max(visible, minHeight());
         scroll = Math.max(0, Math.min(scroll, height - visible));
         layout();
+        // a layout may find it needs another height (text that wraps): scroll over what it really takes
+        height = Math.max(visible, minHeight());
+        scroll = Math.max(0, Math.min(scroll, height - visible));
         shift(-scroll);
     }
 
@@ -51,7 +54,9 @@ public abstract class ScrollFitScreen extends Screen {
 
     @Override
     public boolean mouseScrolled(double mouseX, double mouseY, double scrollX, double scrollY) {
-        if (super.mouseScrolled(mouseX, mouseY, scrollX, scrollY)) {
+        // the wheel scrolls the screen over a cycle button, rather than changing its value unseen
+        boolean cycle = getChildAt(mouseX, mouseY).filter(child -> child instanceof net.minecraft.client.gui.components.CycleButton<?>).isPresent();
+        if (!cycle && super.mouseScrolled(mouseX, mouseY, scrollX, scrollY)) {
             return true;
         }
         int next = Math.max(0, Math.min(height - visible, scroll - (int) Math.round(scrollY * STEP)));

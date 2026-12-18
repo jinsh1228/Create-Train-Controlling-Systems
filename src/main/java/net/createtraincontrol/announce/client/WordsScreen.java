@@ -48,9 +48,13 @@ final class WordsScreen extends net.createtraincontrol.client.ScrollFitScreen {
         }
     }
 
+    /** Where the last layout ended: the height it needs. */
+    private int laidOut = 236;
+    private int hintY;
+
     @Override
     protected int minHeight() {
-        return 260;
+        return laidOut;
     }
 
     @Override
@@ -84,7 +88,8 @@ final class WordsScreen extends net.createtraincontrol.client.ScrollFitScreen {
             }).bounds(left + 312, y, 20, 20).build());
             y += 24;
         }
-        int bottom = height - 28;
+        // under the rows: the page buttons, the hint and Back, one under the other
+        int bottom = y + 52;
         addRenderableWidget(Button.builder(Component.literal("<"), b -> {
             page = Math.max(0, page - 1);
             rebuildWidgets();
@@ -100,14 +105,24 @@ final class WordsScreen extends net.createtraincontrol.client.ScrollFitScreen {
                 rebuildWidgets();
             }
         }).bounds(left + 50, bottom - 48, 100, 20).build());
-        addRenderableWidget(Button.builder(CommonComponents.GUI_BACK, b -> onClose()).bounds(left + 80, bottom, 180, 20).build());
+        hintY = bottom - 22;
+        int back = hintY + Math.max(1, font.split(hint(), 320).size()) * 9 + 6;
+        addRenderableWidget(Button.builder(CommonComponents.GUI_BACK, b -> onClose()).bounds(width / 2 - 90, back, 180, 20).build());
+        laidOut = back + 28;
     }
 
     @Override
     protected void renderLabels(GuiGraphics graphics, int mouseX, int mouseY, float partialTick) {
         graphics.drawCenteredString(font, title, width / 2, 10, 0xFFFFFF);
-        graphics.drawCenteredString(font, Component.translatable(KEY + (draft.speech ? "words_hint_speech" : "words_hint_nospeech")),
-            width / 2, height - 66, 0x999999);
+        int y = hintY;
+        for (var line : font.split(hint(), 320)) {
+            graphics.drawCenteredString(font, line, width / 2, y, 0x999999);
+            y += 9;
+        }
+    }
+
+    private Component hint() {
+        return Component.translatable(KEY + (draft.speech ? "words_hint_speech" : "words_hint_nospeech"));
     }
 
     @Override

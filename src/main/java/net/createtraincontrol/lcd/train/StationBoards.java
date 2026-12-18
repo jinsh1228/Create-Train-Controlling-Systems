@@ -129,17 +129,24 @@ public final class StationBoards {
         try {
             now = RailwayBackendApi.getCurrentTime();
             if (!RailwayBackendApi.isActive()) return snapshot(target, label, now, "inactive", List.of(), names);
-            var query = BoardQuery.defaults().from(now).withDuplicates(true).withCancelled(true).withoutDivertedAway(true);
+            var query = BoardQuery.defaults().withDuplicates(true).withCancelled(true).withoutDivertedAway(true);
+            long at = now;
+            java.util.function.Predicate<BoardEntry> late = entry -> entry.visitState() != de.mrjulsen.crn.api.core.StopVisitState.PASSED
+                && entry.realtime().departure() >= 0 && entry.realtime().departure() < at;
             List<BoardEntry> entries;
             if (target.kind().equals("tag")) {
                 var tag = RailwayBackendApi.getStationTag(UUID.fromString(target.value())).orElse(null);
                 if (tag == null) return snapshot(target, label, now, "missing", List.of(), names);
                 label = tag.getTagName().get();
-                entries = RailwayBackendApi.getBoard(tag, query.matching(entry -> target.matchesPlatform(entry.platform())));
+                java.util.function.Predicate<BoardEntry> here = entry -> target.matchesPlatform(entry.platform());
+                entries = withLate(RailwayBackendApi.getBoard(tag, query.from(now).matching(here)),
+                    RailwayBackendApi.getBoard(tag, query.matching(here.and(late))));
             } else {
                 if (!RailwayBackendApi.getKnownStations().contains(target.value())) return snapshot(target, label, now, "missing", List.of(), names);
-                entries = RailwayBackendApi.getBoard(target.value(), query.matching(entry -> entry.station().name().equals(target.value())
-                    && target.matchesPlatform(entry.platform())));
+                java.util.function.Predicate<BoardEntry> here = entry -> entry.station().name().equals(target.value())
+                    && target.matchesPlatform(entry.platform());
+                entries = withLate(RailwayBackendApi.getBoard(target.value(), query.from(now).matching(here)),
+                    RailwayBackendApi.getBoard(target.value(), query.matching(here.and(late))));
             }
             return snapshot(target, label, now, "ok", entries, names);
         } catch (RuntimeException | LinkageError error) {
@@ -231,6 +238,14 @@ public final class StationBoards {
             row.addProperty("scheduledTime", time(scheduled));
             row.addProperty("departureTime", time(estimated));
             row.addProperty("departureTick", estimated);
+            // where the train is for this call: standing at the platform, or on the last stretch in (from the station
+            // before, or from the last train detector on the way, as the approach broadcast starts)
+            boolean standing = train != null && train.getCurrentStation() != null && !entry.isCancelled()
+                && (entry.visitState() == de.mrjulsen.crn.api.core.StopVisitState.CURRENT || train.getCurrentStation().name.equals(entry.station().name()));
+            row.addProperty("standing", standing);
+            row.addProperty("leaving", standing && net.createtraincontrol.announce.TrainBroadcasts.leavingSoon(train));
+            row.addProperty("arriving", !standing && approach != null && approach.get("position").getAsDouble() == 0.5
+                && !net.createtraincontrol.announce.TrainBroadcasts.detectorAhead(train.id));
             row.addProperty("cancelled", entry.isCancelled());
             row.addProperty("delayed", scheduled >= 0 && estimated > scheduled && (entry.isDelayed(CallDirection.DEPARTURE) || estimated - scheduled >= 20));
             rows.add(row);
@@ -297,8 +312,29 @@ public final class StationBoards {
     }
 
     private static long departureTick(BoardEntry entry, long now) {
-        return LineDispatch.boardDeparture(Create.RAILWAYS.trains.get(entry.trainId()), entry.entryIndex(),
+        long tick = LineDispatch.boardDeparture(Create.RAILWAYS.trains.get(entry.trainId()), entry.entryIndex(),
             entry.realtime().arrival(), entry.realtime().departure(), true, now);
+        return notBefore(tick, entry, now);
+    }
+
+    /** A call the train has not left yet does not leave before now, however late its prediction has become. */
+    static long notBefore(long tick, BoardEntry entry, long now) {
+        return tick >= 0 && tick < now && entry.visitState() != de.mrjulsen.crn.api.core.StopVisitState.PASSED ? now : tick;
+    }
+
+    /**
+     * The board's calls with the late ones put back. Asked for calls from now, Navigator rolls a call whose predicted
+     * departure has already gone by on to the train's next cycle; so a late train still standing at the station before
+     * (or on its way) dropped off the board, or showed a cycle later, until its prediction caught up. {@code late} are
+     * the calls not yet passed whose departure is past: they take the place of their rolled copies.
+     */
+    static List<BoardEntry> withLate(List<BoardEntry> upcoming, List<BoardEntry> late) {
+        if (late.isEmpty()) return upcoming;
+        var out = new ArrayList<BoardEntry>(late);
+        for (var entry : upcoming) {
+            if (late.stream().noneMatch(call -> call.trainId().equals(entry.trainId()) && call.entryIndex() == entry.entryIndex())) out.add(entry);
+        }
+        return out;
     }
 
     /** What the train's schedule signs it as at the stop of this departure. */
@@ -389,7 +425,9 @@ public final class StationBoards {
         }
         var station = train.getCurrentStation();
         var destination = train.navigation.destination;
-        boolean atStop = runtime.state != ScheduleRuntime.State.IN_TRANSIT && station != null;
+        // Still at a station while already set on its way (held for its departure broadcast, or waiting on a signal)
+        // is still at that station: else the board put a train standing at the station before between the two.
+        boolean atStop = station != null;
         int cursor = Math.min(runtime.currentEntry, schedule.entries.size());
         String activeStation;
         if (atStop) {
