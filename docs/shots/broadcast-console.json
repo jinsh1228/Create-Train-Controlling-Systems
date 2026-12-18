@@ -70,7 +70,7 @@
    "keepScreen": true,
    "clicks": [
     [
-     411,
+     418,
      30
     ],
     [
@@ -86,7 +86,7 @@
    "keepScreen": true,
    "clicks": [
     [
-     181,
+     178,
      30
     ],
     [
@@ -98,11 +98,27 @@
    "output": "docs/images/broadcast-recorded.png"
   },
   {
+   "name": "broadcast-terminal",
+   "keepScreen": true,
+   "clicks": [
+    [
+     298,
+     30
+    ],
+    [
+     252,
+     54
+    ]
+   ],
+   "wait": 40,
+   "output": "docs/images/broadcast-terminal.png"
+  },
+  {
    "name": "broadcast-departure",
    "keepScreen": true,
    "clicks": [
     [
-     319,
+     338,
      30
     ],
     [
@@ -118,7 +134,7 @@
    "keepScreen": true,
    "clicks": [
     [
-     181,
+     178,
      30
     ],
     [

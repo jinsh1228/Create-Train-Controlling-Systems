@@ -137,6 +137,27 @@ public final class TrainLcdStationBoardGameTests {
         helper.succeed();
     }
 
+    @GameTest(template = "test_empty")
+    public static void callTellsTerminusAndNextDepartureDestination(GameTestHelper helper) {
+        var a = StationRef.of("A");
+        var category = TrainCategoryRef.NONE;
+        var train = UUID.randomUUID();
+        var arrival = call(train, a, category, "A", true, false, 1);
+        var turnBack = call(train, a, category, "B", false, true, 2);
+        var result = StationBoards.call(List.of(arrival, turnBack), train, "A", 9500);
+        helper.assertTrue(result != null && result.terminus() && result.departingDestination().equals("B"), "Terminus must announce the next section destination: " + result);
+        var through = StationBoards.call(List.of(call(train, a, category, "C", false, false, 1)), train, "A", 9500);
+        helper.assertTrue(through != null && !through.terminus() && through.departingDestination().equals("C"), "A through stop keeps its own destination");
+        helper.succeed();
+    }
+
+    private static BoardEntry call(UUID train, StationRef station, TrainCategoryRef category, String destination, boolean terminus, boolean originating, int index) {
+        return new BoardEntry(train, UUID.randomUUID(), "Train", 2,
+                LineRef.NONE, category, LineRef.NONE, category, station, station, StationRef.NONE,
+                destination, StationRef.NONE, StopTimes.UNKNOWN, new StopTimes(9000, 10000, 10000), ServiceState.IN_SERVICE,
+                StopVisitState.UPCOMING, index, 0, terminus, originating, false, List.of(), List.of());
+    }
+
     private static BoardEntry entry(StationRef station, TrainCategoryRef category, String name, String destination,
                                     ServiceState state, StopTimes scheduled) {
         return new BoardEntry(UUID.randomUUID(), UUID.randomUUID(), name, 2,

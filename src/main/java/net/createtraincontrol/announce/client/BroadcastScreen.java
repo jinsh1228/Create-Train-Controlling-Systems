@@ -33,7 +33,7 @@ public final class BroadcastScreen extends net.createtraincontrol.client.ScrollF
     private record Label(int x, int y, Component text) { }
 
     private static final BroadcastRule.Kind[] TABS = {BroadcastRule.Kind.APPROACH, BroadcastRule.Kind.PASSING, BroadcastRule.Kind.ARRIVAL,
-        BroadcastRule.Kind.DEPARTURE, BroadcastRule.Kind.IDLE, BroadcastRule.Kind.INTERIOR, BroadcastRule.Kind.INTERIOR_ARRIVING};
+        BroadcastRule.Kind.TERMINAL_ARRIVAL, BroadcastRule.Kind.DEPARTURE, BroadcastRule.Kind.IDLE, BroadcastRule.Kind.INTERIOR, BroadcastRule.Kind.INTERIOR_ARRIVING};
 
     public static void open(List<BroadcastRule> rules, List<Word> words, boolean speech, List<String> speakers) {
         Minecraft.getInstance().setScreen(new BroadcastScreen(new Draft(rules, words, speech, speakers)));
@@ -245,7 +245,7 @@ public final class BroadcastScreen extends net.createtraincontrol.client.ScrollF
                     statusY + 22 + font.split(where, 320).size() * 9, 320, 0x88BBFF);
             }
             graphics.drawCenteredString(font, Component.translatable(KEY + "hint." + (draft.rule().kind() == BroadcastRule.Kind.IDLE ? "idle"
-                    : draft.rule().kind().onTheWay() ? draft.rule().kind().name().toLowerCase(java.util.Locale.ROOT) : draft.rule().kind().platform ? "platform" : draft.rule().kind().name().toLowerCase(java.util.Locale.ROOT))),
+                    : draft.rule().kind().onTheWay() || draft.rule().kind() == BroadcastRule.Kind.TERMINAL_ARRIVAL ? draft.rule().kind().name().toLowerCase(java.util.Locale.ROOT) : draft.rule().kind().platform ? "platform" : draft.rule().kind().name().toLowerCase(java.util.Locale.ROOT))),
                 width / 2, height - 68, 0x999999);
         }
     }

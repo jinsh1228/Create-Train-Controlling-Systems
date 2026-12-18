@@ -78,6 +78,10 @@ public final class TrainBroadcasts {
     private static final Map<UUID, Hold> HOLD = new ConcurrentHashMap<>();
     /** The tick (of {@link TrainTraction#currentTick}) at which each train's arrival broadcast ends. */
     private static final Map<UUID, Long> ARRIVAL_END = new ConcurrentHashMap<>();
+    /** The arrival broadcasts playing for a train and where: cut with its departure broadcast when a late train leaves early. */
+    private static final Map<UUID, Arrival> ARRIVING = new ConcurrentHashMap<>();
+
+    private record Arrival(UUID station, List<BroadcastRule> rules) { }
     private static volatile Map<String, Float> clipSeconds = Map.of();
     private static volatile Map<String, String> dictionary = Map.of();
     private static final ConcurrentLinkedQueue<Departure> DEPARTURES = new ConcurrentLinkedQueue<>();
@@ -133,6 +137,8 @@ public final class TrainBroadcasts {
         final UUID station;
         final String[] labels;
         final List<BroadcastRule> rules;
+        /** The arrival broadcasts still playing at the station, cut with this one. */
+        List<BroadcastRule> arrivals = List.of();
         final long start;
         final long cut;
         boolean playing;
@@ -512,11 +518,11 @@ public final class TrainBroadcasts {
             return -1;
         }
         String[] labels = LABELS.getOrDefault(train.id, NO_LABELS);
-        if (BroadcastRules.snapshot().stream().noneMatch(rule -> rule.kind().departure() && matches(rule, labels, station))) {
+        long wait = Math.max(0, ARRIVAL_END.getOrDefault(train.id, 0L) - TrainTraction.currentTick());
+        if (wait == 0 && BroadcastRules.snapshot().stream().noneMatch(rule -> rule.kind().departure() && matches(rule, labels, station))) {
             return -1;
         }
         Hold hold = HOLD.get(train.id);
-        long wait = Math.max(0, ARRIVAL_END.getOrDefault(train.id, 0L) - TrainTraction.currentTick());
         int ticks = hold != null && hold.station().equals(station.id) ? hold.ticks() : 0;
         return (int) Math.min(MAX_HOLD_TICKS, wait + ticks);
     }
@@ -537,13 +543,18 @@ public final class TrainBroadcasts {
             Train train = Create.RAILWAYS.trains.get(departure.train());
             if (train != null && train.getCurrentStation() != null && train.getCurrentStation().id.equals(departure.station())) {
                 GlobalStation station = train.getCurrentStation();
-                String[] labels = LABELS.getOrDefault(train.id, NO_LABELS);
+                String[] labels = departureLabels(train, LABELS.getOrDefault(train.id, NO_LABELS), station);
                 long wait = Math.max(0, ARRIVAL_END.getOrDefault(train.id, 0L) - TrainTraction.currentTick());
                 List<BroadcastRule> rules = BroadcastRules.snapshot().stream()
                     .filter(rule -> rule.kind().departure() && matches(rule, labels, station)).toList();
                 stopDeparture(server, train.id);
-                DEPARTING.put(train.id, new Departing(station.id, labels, rules, now + wait,
-                    departure.cut() < 0 ? Long.MAX_VALUE : now + departure.cut()));
+                Departing departing = new Departing(station.id, labels, rules, now + wait,
+                    departure.cut() < 0 ? Long.MAX_VALUE : now + departure.cut());
+                Arrival arrival = ARRIVING.remove(train.id);
+                if (arrival != null && arrival.station().equals(station.id) && wait > 0) {
+                    departing.arrivals = arrival.rules();
+                }
+                DEPARTING.put(train.id, departing);
             }
         }
         if (!DEPARTING.isEmpty()) {
@@ -578,6 +589,7 @@ public final class TrainBroadcasts {
             LABELS.keySet().retainAll(ids);
             HOLD.keySet().retainAll(ids);
             ARRIVAL_END.keySet().retainAll(ids);
+            ARRIVING.keySet().retainAll(ids);
         }
     }
 
@@ -624,14 +636,21 @@ public final class TrainBroadcasts {
             prepare(server, train, labels, here, headId == null ? null : destination);
         }
         if (arrived) {
+            // at the end of its run a train gets the terminal arrival broadcast, where the station has one
+            boolean terminal = terminal(server, train, labels, here);
+            List<BroadcastRule> arrivals = BroadcastRules.snapshot().stream()
+                .filter(rule -> rule.kind() == BroadcastRule.Kind.TERMINAL_ARRIVAL && matches(rule, labels, here)).toList();
+            if (!terminal || arrivals.isEmpty()) {
+                arrivals = BroadcastRules.snapshot().stream()
+                    .filter(rule -> rule.kind() == BroadcastRule.Kind.ARRIVAL && matches(rule, labels, here)).toList();
+            }
             double longest = 0;
-            for (BroadcastRule rule : BroadcastRules.snapshot()) {
-                if (rule.kind() == BroadcastRule.Kind.ARRIVAL && matches(rule, labels, here)) {
-                    longest = Math.max(longest, playPlatform(server, here, labels, rule));
-                }
+            for (BroadcastRule rule : arrivals) {
+                longest = Math.max(longest, playPlatform(server, here, labels, rule));
             }
             if (longest > 0) {
                 ARRIVAL_END.put(train.id, TrainTraction.currentTick() + (long) Math.ceil(longest * 20));
+                ARRIVING.put(train.id, new Arrival(here.id, arrivals));
             }
         }
         GlobalStation stop = headId == null ? null : destination;
@@ -804,9 +823,10 @@ public final class TrainBroadcasts {
         }
         if (here != null) {
             double longest = 0;
+            String[] leaving = departureLabels(train, labels, here);
             for (BroadcastRule rule : BroadcastRules.snapshot()) {
-                if (rule.kind().departure() && matches(rule, labels, here)) {
-                    longest = Math.max(longest, playOrMeasure(server, here, labels, rule, false));
+                if (rule.kind().departure() && matches(rule, leaving, here)) {
+                    longest = Math.max(longest, playOrMeasure(server, here, leaving, rule, false));
                 }
             }
             HOLD.put(train.id, new Hold(here.id, (int) Math.min(MAX_HOLD_TICKS, Math.ceil(longest * 20))));
@@ -823,6 +843,32 @@ public final class TrainBroadcasts {
                 }
             }
         }
+    }
+
+    /**
+     * Whether {@code here} ends the train's run: Navigator's board says its call there is a terminus, or its
+     * destination is this station.
+     */
+    private static boolean terminal(MinecraftServer server, Train train, String[] labels, GlobalStation here) {
+        var call = net.createtraincontrol.lcd.train.StationBoards.call(train, here.name);
+        return call != null && call.terminus() || !labels[2].isEmpty() && plain(server, labels[2]).equals(plain(server, here.name));
+    }
+
+    /**
+     * The labels a train leaving {@code here} is announced with: at the end of its run it turns back, so its destination
+     * is that of its next departure from here (as the station board shows it), not this station.
+     */
+    private static String[] departureLabels(Train train, String[] labels, GlobalStation here) {
+        MinecraftServer server = net.neoforged.neoforge.server.ServerLifecycleHooks.getCurrentServer();
+        if (server == null || labels[2].isEmpty() || !plain(server, labels[2]).equals(plain(server, here.name))) {
+            return labels;
+        }
+        var call = net.createtraincontrol.lcd.train.StationBoards.call(train, here.name);
+        if (call == null || call.departingDestination().isEmpty()
+            || plain(server, call.departingDestination()).equals(plain(server, here.name))) {
+            return labels;
+        }
+        return new String[] {labels[0], labels[1], call.departingDestination()};
     }
 
     /** The line, category and destination of {@code train}, as Create Railways Navigator names them; empty where it doesn't. */
@@ -885,6 +931,7 @@ public final class TrainBroadcasts {
         var players = server.getPlayerList().getPlayers();
         for (Mouth mouth : mouths(server, station)) {
             departing.rules.forEach(rule -> ServerAudio.stop(players, "ctcs/" + rule.id() + "/" + mouth.pos().asLong()));
+            departing.arrivals.forEach(rule -> ServerAudio.stop(players, "ctcs/" + rule.id() + "/" + mouth.pos().asLong()));
         }
     }
 

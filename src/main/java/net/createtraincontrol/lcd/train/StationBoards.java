@@ -195,7 +195,7 @@ public final class StationBoards {
             var signs = signs(entry);
             var configured = net.createtraincontrol.train.dispatch.RailServices.upcoming(entry.trainId(), entry.entryIndex(), entry.category().id(), entry.line().id());
             boolean customDestination = configured != null && !configured.destination().isEmpty();
-            String destination = text(customDestination ? configured.destination() : signs.destination() == null ? entry.destinationText() : signs.destination());
+            String destination = destinationText(entry, signs, configured);
             stations.put(destination, !customDestination && signs.destination() == null ? name(entry.destination()) : destination);
             signs.directionStations().forEach(station -> stations.putIfAbsent(text(station), station));
             row.addProperty("trainId", entry.trainId().toString());
@@ -248,6 +248,47 @@ public final class StationBoards {
             }
         }
         return result;
+    }
+
+    private static String destinationText(BoardEntry entry, ScheduleSigns.Signs signs, net.createtraincontrol.train.dispatch.RailServices.Sign configured) {
+        boolean custom = configured != null && !configured.destination().isEmpty();
+        return text(custom ? configured.destination() : signs.destination() == null ? entry.destinationText() : signs.destination());
+    }
+
+    /** What the station board knows of a train's call at a station: whether it ends its section there, and where its next departure from there goes ("" if unknown). */
+    public record Call(boolean terminus, String departingDestination) { }
+
+    /** The call of {@code train} at the station named {@code station} that is current or next; null when Navigator is inactive, incompatible, or has none. */
+    public static Call call(Train train, String station) {
+        try {
+            if (train == null || !RailwayBackendApi.isActive()) return null;
+            long now = RailwayBackendApi.getCurrentTime();
+            // From a while back so a train already standing (arrival past) is still listed.
+            var query = BoardQuery.defaults().from(Math.max(0, now - 1200)).withDuplicates(true).withoutDivertedAway(true)
+                .matching(entry -> entry.trainId().equals(train.id) && entry.station().name().equals(station));
+            return call(RailwayBackendApi.getBoard(station, query), train.id, station, now);
+        } catch (RuntimeException | LinkageError error) {
+            return null;
+        }
+    }
+
+    /** Picks the entry of {@code train} at {@code station} nearest to {@code now}; at a terminus the next originating entry there gives the departure. */
+    public static Call call(List<BoardEntry> entries, UUID train, String station, long now) {
+        var mine = entries.stream().filter(entry -> entry.trainId().equals(train) && entry.station().name().equals(station)).toList();
+        var current = mine.stream().min(Comparator.comparingLong(entry -> Math.abs(callTick(entry) - now))).orElse(null);
+        if (current == null) return null;
+        var departing = current;
+        if (current.terminus() && !current.originating()) {
+            departing = mine.stream().filter(entry -> entry != current && entry.originating() && callTick(entry) >= callTick(current))
+                .min(Comparator.comparingLong(StationBoards::callTick)).orElse(null);
+        }
+        return new Call(current.terminus(), departing == null ? "" : destinationText(departing, signs(departing),
+            net.createtraincontrol.train.dispatch.RailServices.upcoming(departing.trainId(), departing.entryIndex(), departing.category().id(), departing.line().id())));
+    }
+
+    private static long callTick(BoardEntry entry) {
+        long departure = entry.realtime().departure();
+        return departure >= 0 ? departure : entry.realtime().arrival();
     }
 
     private static boolean passengerDeparture(BoardEntry entry) {

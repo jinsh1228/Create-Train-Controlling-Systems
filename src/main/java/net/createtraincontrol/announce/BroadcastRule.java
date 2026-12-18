@@ -49,7 +49,9 @@ public record BroadcastRule(UUID id, Kind kind, String station, String line, Str
          * From the train speakers of the train, to those aboard, before it stops: once it has passed the last train
          * detector or station it does not stop at on the way. A trip with neither has none (only the one on leaving).
          */
-        INTERIOR_ARRIVING(false);
+        INTERIOR_ARRIVING(false),
+        /** From the platform's speakers as a train stops at the end of its run (its terminus): instead of {@link #ARRIVAL} there. */
+        TERMINAL_ARRIVAL(true);
 
         /** Whether it plays from the platform speakers of the station. */
         public final boolean platform;
