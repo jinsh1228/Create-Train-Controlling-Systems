@@ -208,4 +208,17 @@ class BroadcastRuleTest {
         assertEquals(List.of(melody), arrival.loopingMelody(List.of(melody)));
         assertEquals(0, approach.value());
     }
+
+    @Test
+    void choosingASoundOnTheConsoleKeepsTheLines() {
+        String chime = "a".repeat(64), melody = "b".repeat(64);
+        BroadcastRule rule = BroadcastRule.create(BroadcastRule.Kind.DEPARTURE, true).withScript("ドアが閉まります\nご注意ください", "", "");
+        BroadcastRule melodyFirst = rule.withScript(String.join("\n", rule.lines()), melody, rule.soundAfter());
+        assertEquals(java.util.List.of("ドアが閉まります", "ご注意ください"), melodyFirst.lines());
+        assertEquals(melody, melodyFirst.soundBefore());
+        BroadcastRule both = melodyFirst.withScript(String.join("\n", melodyFirst.lines()), chime, melody);
+        assertEquals(chime, both.soundBefore());
+        assertEquals(melody, both.soundAfter());
+        assertEquals(melodyFirst.lines(), both.lines());
+    }
 }

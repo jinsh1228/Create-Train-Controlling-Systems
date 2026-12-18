@@ -98,9 +98,33 @@
    "output": "docs/images/broadcast-recorded.png"
   },
   {
+   "name": "broadcast-departure",
+   "keepScreen": true,
+   "clicks": [
+    [
+     319,
+     30
+    ],
+    [
+     252,
+     54
+    ]
+   ],
+   "wait": 40,
+   "output": "docs/images/broadcast-departure.png"
+  },
+  {
    "name": "broadcast-save",
    "keepScreen": true,
    "clicks": [
+    [
+     181,
+     30
+    ],
+    [
+     170,
+     54
+    ],
     [
      170,
      54

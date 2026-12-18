@@ -12,6 +12,7 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.components.AbstractSliderButton;
 import net.minecraft.client.gui.components.Button;
+import net.minecraft.client.gui.components.CycleButton;
 import net.minecraft.client.gui.components.EditBox;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.network.chat.CommonComponents;
@@ -135,6 +136,25 @@ public final class BroadcastScreen extends net.createtraincontrol.client.ScrollF
         labels.add(new Label(left + 200, y + 6, Component.translatable(KEY + "type",
             Component.translatable(KEY + (rule.synth() ? "tab.synth" : "tab.recorded")))));
         y += 24;
+        if (rule.synth() && (rule.kind().onTheWay() || rule.kind() == BroadcastRule.Kind.DEPARTURE)) {
+            // the sounds of a station broadcast, named for what they are: an approach's chime and closing melody, a
+            // departure's melody and the lines after it
+            List<String> ids = Draft.audioIds();
+            addRenderableWidget(CycleButton.<String>builder(Draft::audioLabel).withValues(ids)
+                .withInitialValue(ids.contains(rule.soundBefore()) ? rule.soundBefore() : "")
+                .create(left, y, 158, 20, Component.translatable(soundKey(rule.kind(), true)),
+                    (button, id) -> draft.update(r -> r.withScript(String.join("\n", r.lines()), id, r.soundAfter()))));
+            if (rule.kind() == BroadcastRule.Kind.DEPARTURE) {
+                addRenderableWidget(Button.builder(Component.translatable(KEY + "script.departure", rule.lines().size()),
+                    b -> minecraft.setScreen(new ScriptScreen(this, draft))).bounds(left + 162, y, 158, 20).build());
+            } else {
+                addRenderableWidget(CycleButton.<String>builder(Draft::audioLabel).withValues(ids)
+                    .withInitialValue(ids.contains(rule.soundAfter()) ? rule.soundAfter() : "")
+                    .create(left + 162, y, 158, 20, Component.translatable(soundKey(rule.kind(), false)),
+                        (button, id) -> draft.update(r -> r.withScript(String.join("\n", r.lines()), r.soundBefore(), id))));
+            }
+            y += 24;
+        }
         addRenderableWidget(new AbstractSliderButton(left, y, 320, 20, Component.empty(), rule.volume() / 100.0) {
             {
                 updateMessage();
@@ -162,6 +182,15 @@ public final class BroadcastScreen extends net.createtraincontrol.client.ScrollF
                 r.kind(), r.station(), r.line(), r.category(), r.volume(), r.range(), r.trigger(), value)));
         }
         statusY = y + 30;
+    }
+
+    /** The name of a text to speech rule's sound before or after its lines, for its kind ("chime", "approach melody"…). */
+    static String soundKey(BroadcastRule.Kind kind, boolean before) {
+        String which = before ? "sound_before" : "sound_after";
+        return switch (kind) {
+            case APPROACH, PASSING, DEPARTURE -> KEY + which + "." + kind.name().toLowerCase(java.util.Locale.ROOT);
+            default -> KEY + which;
+        };
     }
 
     private void field(int left, int y, String key, String initial, Consumer<String> responder) {

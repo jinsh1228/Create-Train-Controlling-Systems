@@ -72,10 +72,10 @@ final class ScriptScreen extends net.createtraincontrol.client.ScrollFitScreen {
         java.util.List<String> ids = Draft.audioIds();
         addRenderableWidget(CycleButton.<String>builder(Draft::audioLabel).withValues(ids)
             .withInitialValue(ids.contains(before) ? before : "")
-            .create(left, 24, 124, 20, Component.translatable(KEY + "sound_before"), (button, id) -> before = id));
+            .create(left, 24, 124, 20, Component.translatable(BroadcastScreen.soundKey(draft.rule().kind(), true)), (button, id) -> before = id));
         addRenderableWidget(CycleButton.<String>builder(Draft::audioLabel).withValues(ids)
             .withInitialValue(ids.contains(after) ? after : "")
-            .create(left + 128, 24, 124, 20, Component.translatable(KEY + "sound_after"), (button, id) -> after = id));
+            .create(left + 128, 24, 124, 20, Component.translatable(BroadcastScreen.soundKey(draft.rule().kind(), false)), (button, id) -> after = id));
         addRenderableWidget(Button.builder(Component.translatable(KEY + "upload"), b -> {
             java.nio.file.Path path = FilePicker.pick();
             if (path != null) {
