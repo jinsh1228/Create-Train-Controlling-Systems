@@ -771,8 +771,10 @@ public final class DispatchTestWorld {
         Direction right = Direction.SOUTH.getCounterClockWise();
         for (int x = 0; x < width; x++) {
             for (int y = 0; y < height; y++) {
+                // The power board is the terminal corner (back, bottom, far end); it feeds the whole board.
+                var block = x == width - 1 && y == 0 ? FSBlocks.POWER_BOARD : FSBlocks.DISPLAY_BOARD;
                 level.setBlock(root.relative(right, x).above(y),
-                    FSBlocks.DISPLAY_BOARD.get().defaultBlockState().setValue(DisplayBoardBlock.FACING, Direction.SOUTH), 3);
+                    block.get().defaultBlockState().setValue(DisplayBoardBlock.FACING, Direction.SOUTH), 3);
             }
         }
         BoardStructure.rebuild(level, root);
