@@ -28,7 +28,6 @@ final class WordsScreen extends net.createtraincontrol.client.ScrollFitScreen {
     private int page;
     private int rebuildAt = -1;
     private int ticks;
-    private Component status = Component.empty();
 
     WordsScreen(Screen parent, Draft draft) {
         super(Component.translatable(KEY + "words_title"));
@@ -56,20 +55,6 @@ final class WordsScreen extends net.createtraincontrol.client.ScrollFitScreen {
 
     @Override
     protected void layout() {
-        ClientAudioListener.listen(result -> {
-            if (result.error().isEmpty()) {
-                status = Component.translatable(KEY + "uploaded");
-                for (int i = 0; i < draft.words.size(); i++) {
-                    if (draft.words.get(i).audio().isEmpty()) {
-                        set(i, new Word(draft.words.get(i).var(), draft.words.get(i).value(), result.id()));
-                        break;
-                    }
-                }
-            } else {
-                status = Component.translatable("create_train_controlling_systems.audio.error." + result.error());
-            }
-            rebuildAt = ticks + 10;
-        });
         int left = width / 2 - 170;
         int pages = Math.max(1, (draft.words.size() + ROWS - 1) / ROWS);
         page = Math.min(page, pages - 1);
@@ -89,11 +74,10 @@ final class WordsScreen extends net.createtraincontrol.client.ScrollFitScreen {
             value.setValue(word.value());
             value.setResponder(text -> set(at, new Word(draft.words.get(at).var(), text, draft.words.get(at).audio())));
             addRenderableWidget(value);
-            List<String> ids = Draft.audioIds();
-            addRenderableWidget(CycleButton.<String>builder(Draft::audioLabel).withValues(ids)
-                .withInitialValue(ids.contains(word.audio()) ? word.audio() : "")
-                .create(left + 178, y, 130, 20, Component.empty(),
-                    (button, id) -> set(at, new Word(draft.words.get(at).var(), draft.words.get(at).value(), id))));
+            addRenderableWidget(Button.builder(Draft.audioLabel(word.audio()),
+                b -> minecraft.setScreen(new SoundPickerScreen(this, Component.translatable(KEY + "sounds.title"), word.audio(),
+                    picked -> set(at, new Word(draft.words.get(at).var(), draft.words.get(at).value(), picked)))))
+                .bounds(left + 178, y, 130, 20).build());
             addRenderableWidget(Button.builder(Component.literal("✕"), b -> {
                 draft.words.remove(at);
                 rebuildWidgets();
@@ -116,20 +100,12 @@ final class WordsScreen extends net.createtraincontrol.client.ScrollFitScreen {
                 rebuildWidgets();
             }
         }).bounds(left + 50, bottom - 48, 100, 20).build());
-        addRenderableWidget(Button.builder(Component.translatable(KEY + "upload"), b -> {
-            Path path = FilePicker.pick();
-            if (path != null) {
-                status = Component.translatable(KEY + "uploading", path.getFileName().toString());
-                ClientAudio.upload(path, path.getFileName().toString());
-            }
-        }).bounds(left + 154, bottom - 48, 100, 20).build());
         addRenderableWidget(Button.builder(CommonComponents.GUI_BACK, b -> onClose()).bounds(left + 80, bottom, 180, 20).build());
     }
 
     @Override
     protected void renderLabels(GuiGraphics graphics, int mouseX, int mouseY, float partialTick) {
         graphics.drawCenteredString(font, title, width / 2, 10, 0xFFFFFF);
-        graphics.drawCenteredString(font, status, width / 2, height - 78, 0xFFFF55);
         graphics.drawCenteredString(font, Component.translatable(KEY + (draft.speech ? "words_hint_speech" : "words_hint_nospeech")),
             width / 2, height - 66, 0x999999);
     }

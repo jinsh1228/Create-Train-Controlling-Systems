@@ -44,6 +44,13 @@ public final class BroadcastScreen extends net.createtraincontrol.client.ScrollF
         this.draft = draft;
     }
 
+    /** A button showing a sound of the rule; it opens the list to choose another. */
+    private Button soundButton(int x, int y, boolean before, String id, Consumer<String> set) {
+        Component label = Component.translatable(soundKey(draft.rule().kind(), before));
+        return Button.builder(label.copy().append(": ").append(Draft.audioLabel(id)),
+            b -> minecraft.setScreen(new SoundPickerScreen(this, label, id, set))).bounds(x, y, 158, 20).build();
+    }
+
     private void move(int by) {
         List<Integer> shown = draft.shown();
         if (!shown.isEmpty()) {
@@ -139,19 +146,14 @@ public final class BroadcastScreen extends net.createtraincontrol.client.ScrollF
         if (rule.synth() && (rule.kind().onTheWay() || rule.kind() == BroadcastRule.Kind.DEPARTURE)) {
             // the sounds of a station broadcast, named for what they are: an approach's chime and closing melody, a
             // departure's melody and the lines after it
-            List<String> ids = Draft.audioIds();
-            addRenderableWidget(CycleButton.<String>builder(Draft::audioLabel).withValues(ids)
-                .withInitialValue(ids.contains(rule.soundBefore()) ? rule.soundBefore() : "")
-                .create(left, y, 158, 20, Component.translatable(soundKey(rule.kind(), true)),
-                    (button, id) -> draft.update(r -> r.withScript(String.join("\n", r.lines()), id, r.soundAfter()))));
+            addRenderableWidget(soundButton(left, y, true, rule.soundBefore(),
+                id -> draft.update(r -> r.withScript(String.join("\n", r.lines()), id, r.soundAfter()))));
             if (rule.kind() == BroadcastRule.Kind.DEPARTURE) {
                 addRenderableWidget(Button.builder(Component.translatable(KEY + "script.departure", rule.lines().size()),
                     b -> minecraft.setScreen(new ScriptScreen(this, draft))).bounds(left + 162, y, 158, 20).build());
             } else {
-                addRenderableWidget(CycleButton.<String>builder(Draft::audioLabel).withValues(ids)
-                    .withInitialValue(ids.contains(rule.soundAfter()) ? rule.soundAfter() : "")
-                    .create(left + 162, y, 158, 20, Component.translatable(soundKey(rule.kind(), false)),
-                        (button, id) -> draft.update(r -> r.withScript(String.join("\n", r.lines()), r.soundBefore(), id))));
+                addRenderableWidget(soundButton(left + 162, y, false, rule.soundAfter(),
+                    id -> draft.update(r -> r.withScript(String.join("\n", r.lines()), r.soundBefore(), id))));
             }
             y += 24;
         }

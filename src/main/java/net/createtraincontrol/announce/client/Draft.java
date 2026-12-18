@@ -78,18 +78,7 @@ final class Draft {
             rule.range(), rule.trigger(), rule.value(), rule.synth());
     }
 
-    /** The ids a sound can be picked from: the world's files, but not the ones text to speech made. */
-    static List<String> audioIds() {
-        List<String> ids = new ArrayList<>();
-        ids.add("");
-        for (AudioClip clip : ClientAudio.clips()) {
-            if (!clip.name().startsWith("tts: ")) {
-                ids.add(clip.id());
-            }
-        }
-        return ids;
-    }
-
+    /** The name of the sound with this id, for a button. */
     static Component audioLabel(String id) {
         if (id.isEmpty()) {
             return Component.translatable(KEY + "no_audio");
@@ -100,6 +89,7 @@ final class Draft {
                 return Component.literal(clip.seconds() > 0 ? name + " (" + Math.round(clip.seconds()) + "s)" : name);
             }
         }
-        return Component.literal(id.substring(0, 8));
+        String local = SoundFolder.nameOf(id);
+        return Component.literal(local != null ? local : id.substring(0, 8));
     }
 }

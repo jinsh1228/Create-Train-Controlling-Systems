@@ -28,7 +28,6 @@ final class PartsScreen extends net.createtraincontrol.client.ScrollFitScreen {
     private int page;
     private int rebuildAt = -1;
     private int ticks;
-    private Component status = Component.empty();
 
     PartsScreen(Screen parent, Draft draft) {
         super(Component.translatable(KEY + "parts_title"));
@@ -63,23 +62,6 @@ final class PartsScreen extends net.createtraincontrol.client.ScrollFitScreen {
 
     @Override
     protected void layout() {
-        ClientAudioListener.listen(result -> {
-            if (result.error().isEmpty()) {
-                status = Component.translatable(KEY + "uploaded");
-                int empty = -1;
-                for (int i = 0; i < parts().size() && empty < 0; i++) {
-                    if (parts().get(i).type() == Part.Type.FILE && parts().get(i).audio().isEmpty()) {
-                        empty = i;
-                    }
-                }
-                if (empty >= 0) {
-                    draft.setPart(empty, part -> Part.file(result.id()));
-                }
-            } else {
-                status = Component.translatable("create_train_controlling_systems.audio.error." + result.error());
-            }
-            rebuildAt = ticks + 10;
-        });
         int left = width / 2 - 170;
         List<Part> parts = parts();
         int pages = Math.max(1, (parts.size() + ROWS - 1) / ROWS);
@@ -103,10 +85,10 @@ final class PartsScreen extends net.createtraincontrol.client.ScrollFitScreen {
             int content = left + 106;
             switch (part.type()) {
                 case FILE -> {
-                    List<String> ids = Draft.audioIds();
-                    addRenderableWidget(CycleButton.<String>builder(Draft::audioLabel).withValues(ids)
-                        .withInitialValue(ids.contains(part.audio()) ? part.audio() : "")
-                        .create(content, y, 200, 20, Component.empty(), (button, id) -> draft.setPart(at, p -> Part.file(id))));
+                    Component label = Component.translatable(KEY + "part.file");
+                    addRenderableWidget(Button.builder(label.copy().append(": ").append(Draft.audioLabel(part.audio())),
+                        b -> minecraft.setScreen(new SoundPickerScreen(this, label, part.audio(),
+                            picked -> draft.setPart(at, p -> Part.file(picked))))).bounds(content, y, 200, 20).build());
                 }
                 case WORD -> addRenderableWidget(CycleButton.<Var>builder(var -> Component.translatable(KEY + "var." + var.key))
                     .withValues(Var.values()).withInitialValue(part.var())
@@ -143,13 +125,6 @@ final class PartsScreen extends net.createtraincontrol.client.ScrollFitScreen {
                 edit(list -> list.add(Part.file("")));
             }
         }).bounds(left + 50, bottom - 48, 100, 20).build());
-        addRenderableWidget(Button.builder(Component.translatable(KEY + "upload"), b -> {
-            Path path = FilePicker.pick();
-            if (path != null) {
-                status = Component.translatable(KEY + "uploading", path.getFileName().toString());
-                ClientAudio.upload(path, path.getFileName().toString());
-            }
-        }).bounds(left + 154, bottom - 48, 100, 20).build());
         addRenderableWidget(Button.builder(CommonComponents.GUI_BACK, b -> onClose()).bounds(left + 80, bottom, 180, 20).build());
     }
 
@@ -160,7 +135,6 @@ final class PartsScreen extends net.createtraincontrol.client.ScrollFitScreen {
     @Override
     protected void renderLabels(GuiGraphics graphics, int mouseX, int mouseY, float partialTick) {
         graphics.drawCenteredString(font, title, width / 2, 10, 0xFFFFFF);
-        graphics.drawCenteredString(font, status, width / 2, height - 78, 0xFFFF55);
         graphics.drawCenteredString(font, Component.translatable(KEY + "variables"), width / 2, height - 66, 0x999999);
     }
 

@@ -28,6 +28,33 @@
    "output": "docs/images/broadcast-synth.png"
   },
   {
+   "name": "broadcast-sounds",
+   "keepScreen": true,
+   "clicks": [
+    [
+     239,
+     102
+    ]
+   ],
+   "wait": 40,
+   "output": "docs/images/broadcast-sounds.png"
+  },
+  {
+   "name": "broadcast-sounds-pick",
+   "keepScreen": true,
+   "clicks": [
+    [
+     300,
+     86
+    ],
+    [
+     210,
+     342
+    ]
+   ],
+   "wait": 20
+  },
+  {
    "name": "broadcast-script-open",
    "keepScreen": true,
    "clicks": [

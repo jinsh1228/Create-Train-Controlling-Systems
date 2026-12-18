@@ -3,10 +3,8 @@ package net.createtraincontrol.announce.client;
 import net.createtraincontrol.announce.BroadcastRule;
 import net.createtraincontrol.announce.Part;
 import net.createtraincontrol.announce.Var;
-import net.createtraincontrol.announce.audio.ClientAudio;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.components.Button;
-import net.minecraft.client.gui.components.CycleButton;
 import net.minecraft.client.gui.components.MultiLineEditBox;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.network.chat.CommonComponents;
@@ -25,9 +23,6 @@ final class ScriptScreen extends net.createtraincontrol.client.ScrollFitScreen {
     private String text;
     private String before;
     private String after;
-    private Component status = Component.empty();
-    private int ticks;
-    private int rebuildAt = -1;
 
     ScriptScreen(Screen parent, Draft draft) {
         super(Component.translatable(KEY + "script_title"));
@@ -39,50 +34,15 @@ final class ScriptScreen extends net.createtraincontrol.client.ScrollFitScreen {
     }
 
     @Override
-    public void tick() {
-        ticks++;
-        if (rebuildAt >= 0 && ticks >= rebuildAt) {
-            rebuildAt = -1;
-            rebuildWidgets();
-        }
-    }
-
-    @Override
     protected int minHeight() {
         return 260;
     }
 
     @Override
     protected void layout() {
-        ClientAudioListener.listen(result -> {
-            if (result.error().isEmpty()) {
-                status = Component.translatable(KEY + "uploaded");
-                // the upload fills the first empty sound
-                if (before.isEmpty()) {
-                    before = result.id();
-                } else if (after.isEmpty()) {
-                    after = result.id();
-                }
-            } else {
-                status = Component.translatable("create_train_controlling_systems.audio.error." + result.error());
-            }
-            rebuildAt = ticks + 10;
-        });
         int left = width / 2 - 160;
-        java.util.List<String> ids = Draft.audioIds();
-        addRenderableWidget(CycleButton.<String>builder(Draft::audioLabel).withValues(ids)
-            .withInitialValue(ids.contains(before) ? before : "")
-            .create(left, 24, 124, 20, Component.translatable(BroadcastScreen.soundKey(draft.rule().kind(), true)), (button, id) -> before = id));
-        addRenderableWidget(CycleButton.<String>builder(Draft::audioLabel).withValues(ids)
-            .withInitialValue(ids.contains(after) ? after : "")
-            .create(left + 128, 24, 124, 20, Component.translatable(BroadcastScreen.soundKey(draft.rule().kind(), false)), (button, id) -> after = id));
-        addRenderableWidget(Button.builder(Component.translatable(KEY + "upload"), b -> {
-            java.nio.file.Path path = FilePicker.pick();
-            if (path != null) {
-                status = Component.translatable(KEY + "uploading", path.getFileName().toString());
-                ClientAudio.upload(path, path.getFileName().toString());
-            }
-        }).bounds(left + 256, 24, 64, 20).build());
+        addRenderableWidget(soundButton(left, true, before, id -> before = id));
+        addRenderableWidget(soundButton(left + 162, false, after, id -> after = id));
         int boxHeight = Math.max(48, height - 172);
         box = new MultiLineEditBox(font, left, 48, 320, boxHeight, Component.translatable(KEY + "script_placeholder." + placeholder()),
             Component.translatable(KEY + "script_title"));
@@ -104,6 +64,15 @@ final class ScriptScreen extends net.createtraincontrol.client.ScrollFitScreen {
         }).bounds(left, height - 28, 156, 20).build());
         addRenderableWidget(Button.builder(CommonComponents.GUI_CANCEL, b -> onClose()).bounds(left + 164, height - 28, 156, 20).build());
         setInitialFocus(box);
+    }
+
+    /** Opens the sound list; this screen is the parent, so coming back re-runs layout with the typed {@code text}. */
+    private Button soundButton(int x, boolean isBefore, String id, java.util.function.Consumer<String> set) {
+        Component label = Component.translatable(BroadcastScreen.soundKey(draft.rule().kind(), isBefore));
+        return Button.builder(label.copy().append(": ").append(Draft.audioLabel(id)),
+            b -> minecraft.setScreen(new SoundPickerScreen(this, label, id, picked -> {
+                set.accept(picked);
+            }))).bounds(x, 24, 158, 20).build();
     }
 
     private String placeholder() {
@@ -130,9 +99,7 @@ final class ScriptScreen extends net.createtraincontrol.client.ScrollFitScreen {
     protected void renderLabels(GuiGraphics graphics, int mouseX, int mouseY, float partialTick) {
         graphics.drawCenteredString(font, title, width / 2, 8, 0xFFFFFF);
         int left = width / 2 - 160;
-        // an upload's result stands in for the hint until the screen is opened again
-        graphics.drawWordWrap(font, status.getString().isEmpty() ? Component.translatable(KEY + "script_hint") : status,
-            left, height - 80, 320, status.getString().isEmpty() ? 0xAAAAAA : 0xCCCCCC);
+        graphics.drawWordWrap(font, Component.translatable(KEY + "script_hint"), left, height - 80, 320, 0xAAAAAA);
         if (!draft.speech) {
             graphics.drawString(font, Component.translatable(KEY + "speech_off"), left, height - 42, 0xFF9977);
         }
@@ -140,7 +107,6 @@ final class ScriptScreen extends net.createtraincontrol.client.ScrollFitScreen {
 
     @Override
     public void onClose() {
-        ClientAudioListener.clear();
         minecraft.setScreen(parent);
     }
 }
