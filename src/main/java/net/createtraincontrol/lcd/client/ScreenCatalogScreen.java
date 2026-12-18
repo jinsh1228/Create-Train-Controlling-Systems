@@ -26,6 +26,8 @@ final class ScreenCatalogScreen extends Screen {
     private int top;
     private int panelWidth;
     private int listWidth;
+    /** The list scrolls inside the panel: there are more screens than fit. */
+    private int scroll;
 
     ScreenCatalogScreen(LcdScreen editor) {
         super(ScreenCatalog.label("title"));
@@ -42,19 +44,18 @@ final class ScreenCatalogScreen extends Screen {
         top = (height - 236) / 2;
         listWidth = (panelWidth - 36) / 2;
         rows.clear();
-        int y = top + 27;
-        String group = null;
         for (var entry : ScreenCatalog.ENTRIES) {
-            if (!entry.group().equals(group)) {
-                group = entry.group();
-                y += 12;
-            }
             rows.add(addRenderableWidget(Button.builder(entry.name(), button -> select(entry))
-                    .bounds(left + 12, y, listWidth, 18)
+                    .bounds(left + 12, 0, listWidth, 18)
                     .tooltip(Tooltip.create(Component.empty().append(entry.description()).append("\n" + entry.id())))
                     .build()));
-            y += 21;
         }
+        int at = selected == null ? -1 : ScreenCatalog.ENTRIES.indexOf(selected);
+        if (at >= 0) {
+            // the chosen screen in view
+            scroll = Math.max(0, rowOffset(at) + 18 - (listBottom() - listTop()));
+        }
+        layoutRows();
         use = addRenderableWidget(Button.builder(ScreenCatalog.label("use"), button -> {
             editor.useScreen(selected.id());
             onClose();
@@ -62,6 +63,56 @@ final class ScreenCatalogScreen extends Screen {
         addRenderableWidget(Button.builder(Component.translatable("gui.back"), button -> onClose())
                 .bounds(left + panelWidth - 76, top + 211, 64, 18).build());
         updateButtons();
+    }
+
+    private int listTop() {
+        return top + 27;
+    }
+
+    private int listBottom() {
+        return top + 229;
+    }
+
+    /** Where row {@code index} is below the top of the list, unscrolled: each group starts with its 12 px heading. */
+    private static int rowOffset(int index) {
+        int y = 0;
+        String group = null;
+        for (int i = 0; i <= index; i++) {
+            var entry = ScreenCatalog.ENTRIES.get(i);
+            if (!entry.group().equals(group)) {
+                group = entry.group();
+                y += 12;
+            }
+            if (i < index) {
+                y += 21;
+            }
+        }
+        return y;
+    }
+
+    private int maxScroll() {
+        int content = ScreenCatalog.ENTRIES.isEmpty() ? 0 : rowOffset(ScreenCatalog.ENTRIES.size() - 1) + 18;
+        return Math.max(0, content - (listBottom() - listTop()));
+    }
+
+    /** Moves the rows by the scroll; those not wholly inside the list are hidden. */
+    private void layoutRows() {
+        scroll = Math.max(0, Math.min(scroll, maxScroll()));
+        for (int i = 0; i < rows.size(); i++) {
+            int y = listTop() + rowOffset(i) - scroll;
+            rows.get(i).setY(y);
+            rows.get(i).visible = y >= listTop() && y + 18 <= listBottom();
+        }
+    }
+
+    @Override
+    public boolean mouseScrolled(double mouseX, double mouseY, double scrollX, double scrollY) {
+        if (mouseX < left + 12 + listWidth + 6 && maxScroll() > 0) {
+            scroll -= (int) Math.round(scrollY * 21);
+            layoutRows();
+            return true;
+        }
+        return super.mouseScrolled(mouseX, mouseY, scrollX, scrollY);
     }
 
     private void select(ScreenCatalog.Entry entry) {
@@ -85,16 +136,26 @@ final class ScreenCatalogScreen extends Screen {
         graphics.renderOutline(left, top, panelWidth, 236, 0xffaab1b6);
         graphics.fill(left + 5, top + 5, left + panelWidth - 5, top + 21, 0xff292e33);
         graphics.drawString(font, title, left + 12, top + 9, 0xffedf0ed);
-        int y = top + 27;
         String group = null;
-        for (var entry : ScreenCatalog.ENTRIES) {
+        for (int i = 0; i < ScreenCatalog.ENTRIES.size(); i++) {
+            var entry = ScreenCatalog.ENTRIES.get(i);
             if (!entry.group().equals(group)) {
                 group = entry.group();
-                graphics.drawString(font, ScreenCatalog.label("group." + group), left + 12, y, 0xffe3b765);
-                y += 12;
+                int y = listTop() + rowOffset(i) - 12 - scroll;
+                if (y >= listTop() && y + 9 <= listBottom()) {
+                    graphics.drawString(font, ScreenCatalog.label("group." + group), left + 12, y, 0xffe3b765);
+                }
             }
-            y += 21;
         }
+        if (maxScroll() > 0) {
+            // a scroll bar beside the list
+            int track = listBottom() - listTop();
+            int bar = Math.max(12, track * track / (track + maxScroll()));
+            int barTop = listTop() + (track - bar) * scroll / maxScroll();
+            graphics.fill(left + 13 + listWidth, listTop(), left + 16 + listWidth, listBottom(), 0x40000000);
+            graphics.fill(left + 13 + listWidth, barTop, left + 16 + listWidth, barTop + bar, 0xc0ffffff);
+        }
+        int y;
         int x = left + listWidth + 24;
         int previewWidth = panelWidth - listWidth - 36;
         int previewHeight = previewWidth / 2;

@@ -95,6 +95,40 @@
     ]
    ],
    "wait": 40
+  },
+  {
+   "name": "small-lcd-catalog",
+   "camera": [
+    0.5,
+    -59,
+    -1,
+    0,
+    30
+   ],
+   "use": [
+    0,
+    -60,
+    2,
+    "north"
+   ],
+   "openWait": 40,
+   "clicks": [
+    [
+     393,
+     31
+    ]
+   ],
+   "wait": 40
+  },
+  {
+   "name": "small-lcd-catalog-bottom",
+   "keepScreen": true,
+   "scroll": [
+    100,
+    150,
+    -20
+   ],
+   "wait": 20
   }
  ]
 }

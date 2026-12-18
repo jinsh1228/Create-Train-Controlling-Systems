@@ -97,7 +97,7 @@
    "keepScreen": true,
    "clicks": [
     [
-     418,
+     411,
      30
     ],
     [
@@ -113,7 +113,7 @@
    "keepScreen": true,
    "clicks": [
     [
-     178,
+     181,
      30
     ],
     [
@@ -129,12 +129,16 @@
    "keepScreen": true,
    "clicks": [
     [
-     298,
+     273,
      30
     ],
     [
      252,
      54
+    ],
+    [
+     320,
+     102
     ]
    ],
    "wait": 40,
@@ -145,7 +149,7 @@
    "keepScreen": true,
    "clicks": [
     [
-     338,
+     319,
      30
     ],
     [
@@ -161,7 +165,7 @@
    "keepScreen": true,
    "clicks": [
     [
-     178,
+     181,
      30
     ],
     [
@@ -218,6 +222,36 @@
    "openWait": 40,
    "wait": 20,
    "output": "docs/images/platform-speaker.png"
+  },
+  {
+   "name": "platform-speaker-remove",
+   "keepScreen": true,
+   "clicks": [
+    [
+     447,
+     265
+    ]
+   ],
+   "wait": 20
+  },
+  {
+   "name": "platform-speaker-after",
+   "slot": 1,
+   "camera": [
+    0.5,
+    -59,
+    0.5,
+    0,
+    0
+   ],
+   "use": [
+    0,
+    -59,
+    3,
+    "north"
+   ],
+   "openWait": 40,
+   "wait": 20
   }
  ]
 }

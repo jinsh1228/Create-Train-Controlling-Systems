@@ -19,6 +19,8 @@ import net.neoforged.neoforge.network.PacketDistributor;
 public final class SpeakerScreen extends Screen {
     private static final String KEY = "create_train_controlling_systems.speaker.";
     private final PlatformSpeakerBlock.Open open;
+    /** "kind\tfirst words" of the broadcasts set with the console, less those removed here. */
+    private final List<String> assigned;
     private String station;
     private String platform;
 
@@ -29,6 +31,7 @@ public final class SpeakerScreen extends Screen {
     private SpeakerScreen(PlatformSpeakerBlock.Open open) {
         super(Component.translatable("create_train_controlling_systems.screen.platform"));
         this.open = open;
+        assigned = new java.util.ArrayList<>(open.assigned());
         station = open.station();
         platform = open.platform();
     }
@@ -77,6 +80,14 @@ public final class SpeakerScreen extends Screen {
                 .withValues(platforms()).withInitialValue(platform)
                 .create(left, y, 300, 20, Component.translatable(KEY + "platform"), (button, value) -> platform = value));
         }
+        for (int i = 0; i < assigned.size(); i++) {
+            String line = assigned.get(i);
+            addRenderableWidget(Button.builder(Component.translatable(KEY + "assigned.remove"), button -> {
+                PacketDistributor.sendToServer(new PlatformSpeakerBlock.Unassign(open.pos(), line.split("\t", 2)[0]));
+                assigned.remove(line);
+                rebuildWidgets();
+            }).bounds(width / 2 + 104, height / 2 + 79 + i * 14, 46, 13).build());
+        }
         addRenderableWidget(Button.builder(CommonComponents.GUI_DONE, button -> {
             PacketDistributor.sendToServer(new PlatformSpeakerBlock.Assign(open.pos(), station, platform));
             onClose();
@@ -92,14 +103,12 @@ public final class SpeakerScreen extends Screen {
         }
         graphics.drawWordWrap(font, Component.translatable(KEY + (station.isEmpty() ? "hint.nearest" : "hint")), width / 2 - 150,
             height / 2 + 12, 300, station.isEmpty() ? 0xFFAA55 : 0x999999);
-        int y = height / 2 + 68;
-        graphics.drawString(font, Component.translatable(KEY + (open.assigned().isEmpty() ? "assigned.none" : "assigned")),
-            width / 2 - 150, y, 0xCCCCCC);
-        for (String line : open.assigned()) {
-            String[] f = line.split("\t", 2);
-            y += 11;
-            graphics.drawString(font, Component.translatable("create_train_controlling_systems.broadcast.kind." + f[0])
-                .append(": " + (f.length > 1 ? f[1] : "")), width / 2 - 140, y, 0xFFFFFF);
+        graphics.drawString(font, Component.translatable(KEY + (assigned.isEmpty() ? "assigned.none" : "assigned")),
+            width / 2 - 150, height / 2 + 68, 0xCCCCCC);
+        for (int i = 0; i < assigned.size(); i++) {
+            String[] f = assigned.get(i).split("\t", 2);
+            graphics.drawString(font, font.plainSubstrByWidth(Component.translatable("create_train_controlling_systems.broadcast.kind." + f[0])
+                .getString() + ": " + (f.length > 1 ? f[1] : ""), 236), width / 2 - 140, height / 2 + 82 + i * 14, 0xFFFFFF);
         }
     }
 }

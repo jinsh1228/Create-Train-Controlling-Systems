@@ -33,7 +33,7 @@ public final class BroadcastScreen extends net.createtraincontrol.client.ScrollF
     private record Label(int x, int y, Component text) { }
 
     private static final BroadcastRule.Kind[] TABS = {BroadcastRule.Kind.APPROACH, BroadcastRule.Kind.PASSING, BroadcastRule.Kind.ARRIVAL,
-        BroadcastRule.Kind.TERMINAL_ARRIVAL, BroadcastRule.Kind.DEPARTURE, BroadcastRule.Kind.IDLE, BroadcastRule.Kind.INTERIOR, BroadcastRule.Kind.INTERIOR_ARRIVING};
+        BroadcastRule.Kind.DEPARTURE, BroadcastRule.Kind.IDLE, BroadcastRule.Kind.INTERIOR, BroadcastRule.Kind.INTERIOR_ARRIVING};
 
     public static void open(List<BroadcastRule> rules, List<Word> words, boolean speech, List<String> speakers) {
         Minecraft.getInstance().setScreen(new BroadcastScreen(new Draft(rules, words, speech, speakers)));
@@ -143,6 +143,17 @@ public final class BroadcastScreen extends net.createtraincontrol.client.ScrollF
         labels.add(new Label(left + 200, y + 6, Component.translatable(KEY + "type",
             Component.translatable(KEY + (rule.synth() ? "tab.synth" : "tab.recorded")))));
         y += 24;
+        if (Draft.tab(rule.kind()) == BroadcastRule.Kind.ARRIVAL) {
+            // one tab for both: the arrival broadcast of trains that go on, and of those ending their run here
+            addRenderableWidget(CycleButton.<BroadcastRule.Kind>builder(kind -> Component.translatable(KEY + "arrival_for."
+                    + kind.name().toLowerCase(java.util.Locale.ROOT)))
+                .withValues(BroadcastRule.Kind.ARRIVAL, BroadcastRule.Kind.TERMINAL_ARRIVAL).withInitialValue(rule.kind())
+                .create(left, y, 320, 20, Component.translatable(KEY + "arrival_for"), (button, kind) -> {
+                    draft.update(r -> copy(r, kind, r.station(), r.line(), r.category(), r.volume(), r.range(), r.trigger(), r.value()));
+                    rebuildWidgets();
+                }));
+            y += 24;
+        }
         if (rule.synth() && (rule.kind().onTheWay() || rule.kind() == BroadcastRule.Kind.DEPARTURE)) {
             // the sounds of a station broadcast, named for what they are: an approach's chime and closing melody, a
             // departure's melody and the lines after it

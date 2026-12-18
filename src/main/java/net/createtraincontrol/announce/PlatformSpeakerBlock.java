@@ -123,17 +123,41 @@ public class PlatformSpeakerBlock extends Block implements EntityBlock, IWrencha
         }
     }
 
+    /** Client → server: this speaker no longer has a broadcast of {@code kind} (a {@link BroadcastRule.Kind} name) set. */
+    public record Unassign(BlockPos pos, String kind) implements net.minecraft.network.protocol.common.custom.CustomPacketPayload {
+        public static final Type<Unassign> TYPE = new Type<>(net.createtraincontrol.CreateTrainControl.location("platform_speaker_unassign"));
+        public static final net.minecraft.network.codec.StreamCodec<io.netty.buffer.ByteBuf, Unassign> CODEC = net.minecraft.network.codec.StreamCodec.composite(
+            BlockPos.STREAM_CODEC, Unassign::pos, net.minecraft.network.codec.ByteBufCodecs.stringUtf8(64), Unassign::kind, Unassign::new);
+
+        @Override
+        public Type<Unassign> type() {
+            return TYPE;
+        }
+    }
+
     /** Set by the client side: shows the speaker's settings. */
     public static java.util.function.Consumer<Open> opener = open -> { };
 
     public static void register(net.neoforged.neoforge.network.event.RegisterPayloadHandlersEvent event) {
-        var registrar = event.registrar("2");
+        var registrar = event.registrar("3");
         registrar.playToClient(Open.TYPE, Open.CODEC, (payload, context) -> opener.accept(payload));
         registrar.playToServer(Assign.TYPE, Assign.CODEC, (payload, context) -> {
             var player = context.player();
             if (player.level().isLoaded(payload.pos()) && player.position().distanceToSqr(payload.pos().getCenter()) <= 64
                 && player.level().getBlockEntity(payload.pos()) instanceof Entity speaker) {
                 speaker.set(payload.station(), payload.platform());
+            }
+        });
+        registrar.playToServer(Unassign.TYPE, Unassign.CODEC, (payload, context) -> {
+            if (context.player() instanceof net.minecraft.server.level.ServerPlayer player
+                && net.createtraincontrol.announce.audio.AudioPackets.mayEdit(player)
+                && player.level().isLoaded(payload.pos()) && player.position().distanceToSqr(payload.pos().getCenter()) <= 64
+                && player.level().getBlockEntity(payload.pos()) instanceof Entity speaker) {
+                for (BroadcastRule.Kind kind : BroadcastRule.Kind.values()) {
+                    if (kind.name().equalsIgnoreCase(payload.kind())) {
+                        speaker.unassign(kind);
+                    }
+                }
             }
         });
     }
@@ -181,6 +205,13 @@ public class PlatformSpeakerBlock extends Block implements EntityBlock, IWrencha
                 assigned.put(kind, rule);
             }
             setChanged();
+        }
+
+        /** Clears the broadcast set for {@code kind}: the speaker says every one of that kind for its station again. */
+        public void unassign(BroadcastRule.Kind kind) {
+            if (assigned.remove(kind) != null) {
+                setChanged();
+            }
         }
 
         /** Whether this speaker says the rule: a speaker with a broadcast set for the kind says only that one. */
