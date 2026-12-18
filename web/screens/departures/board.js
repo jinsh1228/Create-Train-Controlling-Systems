@@ -36,6 +36,11 @@ export function boardFor(data = {}, station = null, count = 4) {
       carriages: Number.isInteger(entry.carriages) && entry.carriages > 0 ? entry.carriages : null,
       via: Array.isArray(entry.via) ? entry.via.map(text).filter(Boolean) : [],
       approach: approachOf(entry.approach),
+      // Where the train is about this stop, as the server reads it: on its last stretch in, standing at the platform,
+      // and with its departure melody and broadcast playing (all its stop when the station has none).
+      arriving: entry.arriving === true,
+      standing: entry.standing === true,
+      leaving: entry.leaving === true,
     };
   });
   return { title, state, rows };

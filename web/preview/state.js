@@ -30,6 +30,8 @@ export const PRESETS = [
   { id: 'jre-led', label: 'LED発車標風（高崎線の例）', group: '駅の発車案内', screen: 'create_train_controlling_systems:jre_led_departures' },
   { id: 'jre-lcd', label: 'フルカラー発車標風（京浜東北線 蒲田の例）', group: '駅の発車案内', screen: 'create_train_controlling_systems:jre_lcd_departures' },
   { id: 'jrw-led', label: 'JR西日本 LED発車標風（大阪環状線 大阪の例）', group: '駅の発車案内', screen: 'create_train_controlling_systems:jrw_led_departures' },
+  { id: 'jrw-led-notices', label: 'JR西日本 LED発車標風（停車中・電車がまいります）', group: '駅の発車案内', screen: 'create_train_controlling_systems:jrw_led_departures' },
+  { id: 'jrw-led-leaving', label: 'JR西日本 LED発車標風（まもなく発車）', group: '駅の発車案内', screen: 'create_train_controlling_systems:jrw_led_departures' },
   { id: 'nankai-lcd', label: '南海 フルカラー発車標風（新今宮 3番線の例）', group: '駅の発車案内', screen: 'create_train_controlling_systems:nankai_lcd_departures' },
   { id: 'nankai-lcd-arriving', label: '南海 フルカラー発車標風（まもなく到着）', group: '駅の発車案内', screen: 'create_train_controlling_systems:nankai_lcd_departures' },
   { id: 'nankai-lcd-leaving', label: '南海 フルカラー発車標風（まもなく発車）', group: '駅の発車案内', screen: 'create_train_controlling_systems:nankai_lcd_departures' },
@@ -130,6 +132,9 @@ const JRE_SAMPLES = {
   }),
   // the first train on its last stretch in, then standing at the platform
   'nankai-lcd-arriving': () => nankaiFirst({ arriving: true }),
+  // two trains at the board's platforms: the first standing, the next on its last stretch in; then the first leaving
+  'jrw-led-notices': () => jrwFirst({ standing: true }, { arriving: true }),
+  'jrw-led-leaving': () => jrwFirst({ standing: true, leaving: true }, {}),
   'nankai-lcd-leaving': () => nankaiFirst({ standing: true, leaving: true, approach: { stations: ['難波'], position: 0 } }),
   'hanshin-lcd': () => ({
     data: { station: { kind: 'name', value: '甲子園' }, platform: '1・2/3・4',
@@ -204,6 +209,14 @@ const JRE_SAMPLES = {
 function nankaiFirst(change) {
   const sample = JRE_SAMPLES['nankai-lcd']();
   sample.station.entries[0] = { ...sample.station.entries[0], ...change };
+  return sample;
+}
+
+function jrwFirst(first, second) {
+  const sample = JRE_SAMPLES['jrw-led']();
+  const [a, b] = sample.station.entries;
+  sample.station.entries[0] = { ...a, ...first, approach: { stations: ['天満', '桜ノ宮', '京橋'], position: 0 } };
+  sample.station.entries[1] = { ...b, ...second };
   return sample;
 }
 
