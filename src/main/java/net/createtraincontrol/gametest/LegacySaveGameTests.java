@@ -54,4 +54,38 @@ public class LegacySaveGameTests {
         h.assertTrue(points.size() == 1 && points.iterator().next().limit() == 40, "Old speed limit points read: " + points.size());
         h.succeed();
     }
+
+    @GameTest(template = "test_empty")
+    public static void cfsSpeedLimitSignsStayOnTheirTrackEdges(GameTestHelper h) throws Exception {
+        var registries = h.getLevel().registryAccess();
+        var graph = new com.simibubi.create.content.trains.graph.TrackGraph();
+        Vec3 origin = Vec3.atCenterOf(h.absolutePos(new BlockPos(1, 2, 1)));
+        var a = new TrackNodeLocation.DiscoveredLocation(h.getLevel(), origin).withNormal(new Vec3(0, 1, 0))
+            .materialA(com.simibubi.create.content.trains.track.TrackMaterial.ANDESITE);
+        var b = new TrackNodeLocation.DiscoveredLocation(h.getLevel(), origin.add(16, 0, 0)).withNormal(new Vec3(0, 1, 0))
+            .materialA(com.simibubi.create.content.trains.track.TrackMaterial.ANDESITE);
+        graph.createNodeIfAbsent(a);
+        graph.createNodeIfAbsent(b);
+        graph.connectNodes(h.getLevel(), a, b, null);
+        var point = CTTrains.SPEED_LIMIT.create();
+        point.setId(UUID.randomUUID());
+        point.limit(25);
+        point.setLocation(Couple.create(a, b), 4);
+        point.blockEntityPos = BlockPos.ZERO;
+        point.blockEntityDimension = h.getLevel().dimension();
+        graph.addPoint(CTTrains.SPEED_LIMIT, point);
+        var palette = new DimensionPalette();
+        // A world saved by CFS names the type with its own id, both in the graph's point list and on each edge.
+        String snbt = graph.write(registries, palette).toString()
+            .replace(CTTrains.SPEED_LIMIT.getId().toString(), "create_frontier_science:speed_limit");
+        var loaded = com.simibubi.create.content.trains.graph.TrackGraph.read(net.minecraft.nbt.TagParser.parseTag(snbt), registries, palette);
+        var na = loaded.locateNode(a);
+        var nb = loaded.locateNode(b);
+        for (var edge : java.util.List.of(loaded.getConnectionsFrom(na).get(nb), loaded.getConnectionsFrom(nb).get(na))) {
+            var on = edge.getEdgeData().getPoints().stream().filter(p -> p instanceof net.createtraincontrol.train.SpeedLimitPoint).toList();
+            h.assertTrue(on.size() == 1 && ((net.createtraincontrol.train.SpeedLimitPoint) on.getFirst()).limit() == 25,
+                "A CFS-era sign is listed on its edge, where passing trains and ATS look for it: " + on.size());
+        }
+        h.succeed();
+    }
 }
