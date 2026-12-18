@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { approachOf, bandColor, bandText, countOf, directionsOf, leaving, orderOf, stopsOf, trainName } from '../screens/nankai-lcd/board.js';
+import { approachOf, bandColor, bandText, countOf, directionsOf, noticeOf, orderOf, stopsOf, trainName } from '../screens/nankai-lcd/board.js';
 
 const data = { line: { letter: 'NK' }, stations: [{ name: '関西空港', en: 'Kansai-Airport', number: '32' }, { name: '堺', en: 'Sakai', number: '11' }],
   services: [{ name: '特急', en: 'Ltd. Exp.' }] };
@@ -38,9 +38,11 @@ test('named trains drop their number; rows fit the panel height', () => {
 
 test('order labels, the leaving notice and the approach strip', () => {
   assert.deepEqual([0, 1, 2, 3].map(i => orderOf(i)?.ja ?? null), ['先発', '次発', '次々発', null]);
-  assert.equal(leaving({ now: 1000, entries: [{ departureTick: 1500 }] }), true);
-  assert.equal(leaving({ now: 1000, entries: [{ departureTick: 1700 }] }), false);
-  assert.equal(leaving({ now: 1000, entries: [{ departureTick: 1500, cancelled: true }] }), false);
+  // a train due soon but not yet in does not say it is leaving
+  assert.equal(noticeOf({ now: 1000, entries: [{ departureTick: 1500 }] }), null);
+  assert.equal(noticeOf({ entries: [{ arriving: true }] }), 'arriving');
+  assert.equal(noticeOf({ entries: [{ standing: true }] }), 'leaving');
+  assert.equal(noticeOf({ entries: [{ standing: true, cancelled: true }] }), null);
   const strip = approachOf(data, { approach: { stations: ['堺', '関西空港'], position: 1.5 } });
   assert.deepEqual(strip.stations.map(s => s.ja), ['関西空港', '堺']);
   assert.equal(strip.at, 0.5);

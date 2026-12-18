@@ -103,12 +103,15 @@ export function orderOf(index) {
 /** 回送 trains show only "回　送" over "Out of Service". */
 export const outOfService = service => service === '回送';
 
-/** Whether the first departure leaves within 30 seconds (Navigator ticks, 20 a second): "まもなく発車します". */
-export function leaving(station) {
+/**
+ * The notice under the first departure, from where its train is: 'arriving' ("まもなく電車が到着します", orange) from
+ * when it leaves the station before (or passes the last train detector on the way) until it stops, then 'leaving'
+ * ("まもなく発車します") while it stands at the platform; else null.
+ */
+export function noticeOf(station) {
   const first = Array.isArray(station?.entries) ? station.entries[0] : null;
-  if (!first || first.cancelled || typeof first.departureTick !== 'number' || typeof station.now !== 'number') return false;
-  const seconds = (first.departureTick - station.now) / 20;
-  return seconds >= 0 && seconds <= 30;
+  if (!first || first.cancelled) return null;
+  return first.standing ? 'leaving' : first.arriving ? 'arriving' : null;
 }
 
 /**

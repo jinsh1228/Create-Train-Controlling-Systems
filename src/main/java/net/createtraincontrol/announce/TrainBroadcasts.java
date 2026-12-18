@@ -728,6 +728,20 @@ public final class TrainBroadcasts {
         return "ctcs/approach/" + train + "/" + rule.id();
     }
 
+    /** Whether a train detector still lies between {@code train} and its next stop, as last looked (false when not known). */
+    public static boolean detectorAhead(UUID train) {
+        State state = STATES.get(train);
+        if (state == null) {
+            return false;
+        }
+        for (GlobalStation point : state.way) {
+            if (point == null) {
+                return true;
+            }
+        }
+        return false;
+    }
+
     /** Stops the approach and passing broadcasts (and their looping melody) that {@code train} started. */
     private static void stopApproach(MinecraftServer server, UUID train, State state) {
         List.copyOf(state.sounding.values()).forEach(station -> stopAt(server, train, state, station));

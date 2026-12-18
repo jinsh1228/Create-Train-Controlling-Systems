@@ -85,6 +85,20 @@ class StationBoardsTest {
             true, new java.util.HashMap<>());
     }
 
+    @Test
+    void aLateTrainNotYetInKeepsItsCallInsteadOfTheNextCycle() {
+        UUID late = UUID.randomUUID();
+        var stale = entry(late, 50, 100);
+        var rolled = entry(late, 4050, 4100);
+        var other = entry(UUID.randomUUID(), 900, 1200);
+        assertEquals(List.of(stale, other), StationBoards.withLate(List.of(rolled, other), List.of(stale)));
+        assertEquals(List.of(rolled, other), StationBoards.withLate(List.of(rolled, other), List.of()));
+        // it is shown as leaving now at the earliest, not in the past
+        assertEquals(1000, StationBoards.notBefore(100, stale, 1000));
+        assertEquals(1200, StationBoards.notBefore(1200, other, 1000));
+        assertEquals(-1, StationBoards.notBefore(-1, stale, 1000));
+    }
+
     private static BoardEntry entry(UUID train, long arrival, long departure) {
         return new BoardEntry(train, UUID.randomUUID(), "Test train", 2,
                 LineRef.NONE, TrainCategoryRef.NONE, LineRef.NONE, TrainCategoryRef.NONE,

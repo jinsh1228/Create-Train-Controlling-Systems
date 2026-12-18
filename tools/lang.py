@@ -85,6 +85,8 @@ TEXT = {
     'create_train_controlling_systems.broadcast.sound_after.passing': ('Passing melody', '通過メロディ'),
     'create_train_controlling_systems.broadcast.sound_before.departure': ('Departure melody', '発車メロディ'),
     'create_train_controlling_systems.broadcast.sound_after.departure': ('After', '最後の音源'),
+    'create_train_controlling_systems.broadcast.sound_before.idle': ('Chime', '放送前のチャイム'),
+    'create_train_controlling_systems.broadcast.sound_after.idle': ('After', '最後の音源'),
     'create_train_controlling_systems.broadcast.script.departure': ('Lines after melody: %s…', '発車メロディ後のセリフ: %s行…'),
     'create_train_controlling_systems.broadcast.script_placeholder.departure': ('e.g. The {category} train for {destination} is about to leave from {platform}.', '例: {番線}から、{種別}、{行き先}行きが発車いたします。'),
     'create_train_controlling_systems.broadcast.script_placeholder.idle': ('e.g. Thank you for travelling with us today.', '例: 本日も、ご利用いただきまして、ありがとうございます。'),

@@ -1,6 +1,6 @@
 import { mount, useLcd } from '@trainlcd/sdk';
 import { boardFor } from '../departures/board.js';
-import { approachOf, bandColor, bandText, countOf, directionsOf, leaving, orderOf, outOfService, stopsOf, trainName } from './board.js';
+import { approachOf, bandColor, bandText, countOf, directionsOf, noticeOf, orderOf, outOfService, stopsOf, trainName } from './board.js';
 import './style.css';
 
 // Departure board after Nankai's full-colour platform boards: a plate with the platform number and directions,
@@ -68,6 +68,11 @@ function Stops({ row, data, names, width }) {
   </div>;
 }
 
+/** A word with its reading over it, as the board prints 電車 and 到着. */
+function Ruby({ base, over }) {
+  return <span class="ruby"><i>{over}</i>{base}</span>;
+}
+
 function Strip({ strip, width }) {
   const slots = [...strip.stations, { ja: '当駅', en: 'THIS STATION', here: true }];
   const box = Math.min(130, (width - 12 - (slots.length - 1) * 30) / slots.length);
@@ -84,7 +89,7 @@ function Board() {
   const { data, station, width, height } = useLcd();
   const inner = width - PLATE;
   const names = station?.stationNames ?? null;
-  const notice = leaving(station);
+  const notice = noticeOf(station);
   // The first departure's approach strip, worked out before counting rows so it can take its space.
   const first = boardFor(data, station, 1).rows[0];
   const strip = !notice && first ? approachOf(data, first, names) : null;
@@ -110,7 +115,11 @@ function Board() {
         : <>
           <Departure row={board.rows[0]} index={0} data={data} names={names} width={inner} />
           <Stops row={board.rows[0]} data={data} names={names} width={inner} />
-          {notice && <div class="notice"><b>まもなく発車します</b><small>The train is leaving</small></div>}
+          {notice === 'leaving' && <div class="notice blink"><b>まもなく発車します</b><small>The train is leaving</small></div>}
+          {notice === 'arriving' && <div class="notice arriving blink">
+            <b>まもなく<Ruby base="電車" over="でんしゃ" />が<Ruby base="到着" over="とうちゃく" />します</b>
+            <small>The train will be soon arriving</small>
+          </div>}
           {strip && <Strip strip={strip} width={inner} />}
           {!notice && board.rows.slice(1).map((row, index) => <>
             <div class="rule" />

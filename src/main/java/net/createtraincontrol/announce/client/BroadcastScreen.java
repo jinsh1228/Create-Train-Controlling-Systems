@@ -159,13 +159,14 @@ public final class BroadcastScreen extends net.createtraincontrol.client.ScrollF
                 }));
             y += 24;
         }
-        if (rule.synth() && (rule.kind().onTheWay() || rule.kind() == BroadcastRule.Kind.DEPARTURE)) {
+        if (rule.synth() && (rule.kind().onTheWay() || rule.kind() == BroadcastRule.Kind.DEPARTURE || rule.kind() == BroadcastRule.Kind.IDLE)) {
             // the sounds of a station broadcast, named for what they are, a row each so a long file name fits: an
-            // approach's chime and closing melody, a departure's melody (its lines after the melody are the script)
+            // approach's chime and closing melody, a departure's melody (its lines after the melody are the script), the
+            // chime of one of the other (idle) broadcasts
             addRenderableWidget(soundButton(left, y, true, rule.soundBefore(),
                 id -> draft.update(r -> r.withScript(String.join("\n", r.lines()), id, r.soundAfter()))));
             y += 24;
-            if (rule.kind() != BroadcastRule.Kind.DEPARTURE) {
+            if (rule.kind().onTheWay()) {
                 addRenderableWidget(soundButton(left, y, false, rule.soundAfter(),
                     id -> draft.update(r -> r.withScript(String.join("\n", r.lines()), r.soundBefore(), id))));
                 y += 24;
@@ -239,7 +240,7 @@ public final class BroadcastScreen extends net.createtraincontrol.client.ScrollF
     static String soundKey(BroadcastRule.Kind kind, boolean before) {
         String which = before ? "sound_before" : "sound_after";
         return switch (kind) {
-            case APPROACH, PASSING, DEPARTURE -> KEY + which + "." + kind.name().toLowerCase(java.util.Locale.ROOT);
+            case APPROACH, PASSING, DEPARTURE, IDLE -> KEY + which + "." + kind.name().toLowerCase(java.util.Locale.ROOT);
             case TERMINAL_APPROACH -> KEY + which + ".approach";
             default -> KEY + which;
         };

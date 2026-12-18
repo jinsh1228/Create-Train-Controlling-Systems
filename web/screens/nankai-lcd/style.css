@@ -68,5 +68,11 @@ section { position: absolute; top: 0; height: 100%; }
           border-top: 1.5px solid #e8e8e8; line-height: 1.1; color: #3ddc5a; }
 .notice b { font-size: 26px; letter-spacing: .08em; }
 .notice small { font-size: 10px; margin-top: 2px; }
+.notice.arriving { color: #ff8c1a; }
+.notice .ruby { display: inline-flex; flex-direction: column; align-items: center; vertical-align: bottom; }
+.notice .ruby i { font-style: normal; font-size: 8px; letter-spacing: .1em; line-height: 1; }
+/* shown 0.5 s, gone 0.2 s */
+.notice.blink { animation: notice-blink .7s step-end infinite; }
+@keyframes notice-blink { 0% { opacity: 1; } 71.4286% { opacity: 0; } }
 .message { flex: 1; min-height: 0; display: flex; align-items: center; justify-content: center; font-size: 18px; color: #ffd400; }
 .band.center { justify-content: center; }
