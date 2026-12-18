@@ -858,7 +858,6 @@
   "machine.create_train_controlling_systems.train.profile.mitsubishi_sic": "Mitsubishi SiC",
   "machine.create_train_controlling_systems.train.profile.release_e235": "E235 release (from Create: Real Train)",
   "machine.create_train_controlling_systems.train.profile.release_exhaust": "Short exhaust (classic)",
-  "machine.create_train_controlling_systems.train.profile.release_whistle": "Whistling release (E131-500 style)",
   "machine.create_train_controlling_systems.train.profile.sic": "Generic SiC",
   "machine.create_train_controlling_systems.train.profile.siemens_gto": "Siemens GTO",
   "machine.create_train_controlling_systems.train.profile.siemens_gto_table": "Siemens GTO (table synth)",

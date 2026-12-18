@@ -268,15 +268,16 @@ public class VvvfVariantGameTests {
     public static void compressorChoosesTheBrakeReleaseSound(GameTestHelper h) {
         var compressor = net.createtraincontrol.train.UnderfloorKind.COMPRESSOR;
         h.assertTrue(VvvfVariants.choices(compressor).equals(net.createtraincontrol.train.sound.BrakeReleaseSounds.ALL)
-            && VvvfVariants.normalize(compressor, "").equals(net.createtraincontrol.train.sound.BrakeReleaseSounds.WHISTLE)
+            && VvvfVariants.normalize(compressor, "").equals(net.createtraincontrol.train.sound.BrakeReleaseSounds.E235)
+            && VvvfVariants.normalize(compressor, "release_whistle").equals(net.createtraincontrol.train.sound.BrakeReleaseSounds.E235)
             && VvvfVariants.normalize(compressor, net.createtraincontrol.train.sound.BrakeReleaseSounds.EXHAUST)
                 .equals(net.createtraincontrol.train.sound.BrakeReleaseSounds.EXHAUST),
-            "A compressor offers the release sounds and defaults to the whistle");
+            "A compressor offers the release sounds and defaults to the E235's, also for the old whistle");
         var car = new net.createtraincontrol.train.TrainAssembly.Car(30_000, 0, 0, 0, 0, 0, 0, 0, 1, 0, "");
-        h.assertTrue(car.releaseSound().equals(net.createtraincontrol.train.sound.BrakeReleaseSounds.WHISTLE)
+        h.assertTrue(car.releaseSound().equals(net.createtraincontrol.train.sound.BrakeReleaseSounds.E235)
             && net.createtraincontrol.train.sound.BrakeReleaseSounds.event(net.createtraincontrol.train.sound.BrakeReleaseSounds.EXHAUST)
                 == net.createtraincontrol.registry.CTTrains.BRAKE_RELEASE.get()
-            && net.createtraincontrol.train.sound.BrakeReleaseSounds.event("") == net.createtraincontrol.registry.CTTrains.BRAKE_RELEASE_WHISTLE.get()
+            && net.createtraincontrol.train.sound.BrakeReleaseSounds.event("") == net.createtraincontrol.registry.CTTrains.BRAKE_RELEASE_E235.get()
             && net.createtraincontrol.train.sound.BrakeReleaseSounds.event(net.createtraincontrol.train.sound.BrakeReleaseSounds.E235)
                 == net.createtraincontrol.registry.CTTrains.BRAKE_RELEASE_E235.get(),
             "Each release sound maps to its sound event");

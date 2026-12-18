@@ -103,7 +103,6 @@ def write(name, pcm):
 
 def generate():
     write('brake_release', release_pcm())
-    write('brake_release_whistle', whistle_release_pcm())
 
 
 if __name__ == '__main__':

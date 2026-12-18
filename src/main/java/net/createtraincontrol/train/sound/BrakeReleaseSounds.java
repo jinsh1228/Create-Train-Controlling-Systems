@@ -6,25 +6,23 @@ import net.minecraft.sounds.SoundEvent;
 
 /** Brake release sounds; each compressor carries one, chosen with the wrench as a VVVF unit's sound is. */
 public final class BrakeReleaseSounds {
-    /** A falling valve whistle, after a modern commuter EMU (E131-500). The default. */
-    public static final String WHISTLE = "release_whistle";
     /** The short exhaust used before 0.1.31. */
     public static final String EXHAUST = "release_exhaust";
-    /** The E235's release, taken from Create: Real Train (its e235_brake_release). */
+    /** The E235's release, taken from Create: Real Train (its e235_brake_release). The default. */
     public static final String E235 = "release_e235";
-    public static final List<String> ALL = List.of(WHISTLE, EXHAUST, E235);
+    /** Before 0.1.60 the default was a synthesized falling whistle ("release_whistle"); it now plays the E235's. */
+    public static final List<String> ALL = List.of(E235, EXHAUST);
 
     private BrakeReleaseSounds() { }
 
     public static String normalize(String id) {
-        return ALL.contains(id) ? id : WHISTLE;
+        return ALL.contains(id) ? id : E235;
     }
 
     public static SoundEvent event(String id) {
         return switch (normalize(id)) {
             case EXHAUST -> CTTrains.BRAKE_RELEASE.get();
-            case E235 -> CTTrains.BRAKE_RELEASE_E235.get();
-            default -> CTTrains.BRAKE_RELEASE_WHISTLE.get();
+            default -> CTTrains.BRAKE_RELEASE_E235.get();
         };
     }
 

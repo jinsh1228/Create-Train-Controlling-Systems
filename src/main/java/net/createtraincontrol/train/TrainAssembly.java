@@ -26,7 +26,7 @@ public record TrainAssembly(List<Car> cars, TrainPerformance performance, double
         String releaseSound) {
         public Car(double kilograms, int diesels, int ownDiesels, int motors, int gto, int igbt, int sic, int ats, int compressors, int resistors, String soundProfile) {
             this(kilograms, diesels, ownDiesels, motors, gto, igbt, sic, ats, compressors, resistors, soundProfile,
-                compressors > 0 ? net.createtraincontrol.train.sound.BrakeReleaseSounds.WHISTLE : "");
+                compressors > 0 ? net.createtraincontrol.train.sound.BrakeReleaseSounds.E235 : "");
         }
 
         public Car(double kilograms, int diesels, int ownDiesels, int motors, int gto, int igbt, int sic, int ats, int compressors, String soundProfile) {
@@ -205,10 +205,10 @@ public record TrainAssembly(List<Car> cars, TrainPerformance performance, double
         return blocks;
     }
 
-    /** The release sound of the leading car that has a compressor; the whistle for a train without one. */
+    /** The release sound of the leading car that has a compressor; the E235's for a train without one. */
     public String releaseSound() {
         return cars.stream().map(Car::releaseSound).filter(id -> !id.isEmpty()).findFirst()
-            .orElse(net.createtraincontrol.train.sound.BrakeReleaseSounds.WHISTLE);
+            .orElse(net.createtraincontrol.train.sound.BrakeReleaseSounds.E235);
     }
 
     public String soundProfile() {

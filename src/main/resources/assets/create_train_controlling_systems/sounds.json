@@ -9,12 +9,6 @@
       "create_train_controlling_systems:train/brake_release"
     ]
   },
-  "brake_release_whistle": {
-    "subtitle": "subtitle.create_train_controlling_systems.brake_release",
-    "sounds": [
-      "create_train_controlling_systems:train/brake_release_whistle"
-    ]
-  },
   "brake_release_e235": {
     "subtitle": "subtitle.create_train_controlling_systems.brake_release",
     "sounds": [

@@ -31,8 +31,6 @@ public final class CTTrains {
         () -> net.minecraft.sounds.SoundEvent.createVariableRangeEvent(CreateTrainControl.location("vvvf_synth")));
     public static final DeferredHolder<net.minecraft.sounds.SoundEvent, net.minecraft.sounds.SoundEvent> BRAKE_RELEASE = AUDIO.register("brake_release",
         () -> net.minecraft.sounds.SoundEvent.createVariableRangeEvent(CreateTrainControl.location("brake_release")));
-    public static final DeferredHolder<net.minecraft.sounds.SoundEvent, net.minecraft.sounds.SoundEvent> BRAKE_RELEASE_WHISTLE = AUDIO.register("brake_release_whistle",
-        () -> net.minecraft.sounds.SoundEvent.createVariableRangeEvent(CreateTrainControl.location("brake_release_whistle")));
     public static final DeferredHolder<net.minecraft.sounds.SoundEvent, net.minecraft.sounds.SoundEvent> BRAKE_RELEASE_E235 = AUDIO.register("brake_release_e235",
         () -> net.minecraft.sounds.SoundEvent.createVariableRangeEvent(CreateTrainControl.location("brake_release_e235")));
     /** Rail joint, turnout and rolling sounds made by tools/generate_rail_audio.py; played by RailSounds and CarriageRailSoundMixin. */
