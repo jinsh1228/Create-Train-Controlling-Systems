@@ -124,7 +124,7 @@
 
 ## 音声合成（TTS）
 
-サーバーの `config/create_train_controlling_systems-tts.toml` に、使う音声合成サーバーを書きます。`ttsApi` で次の2種類から選びます。`ttsUrl` が空欄なら無効です。
+サーバーの `config/create_train_controlling_systems-tts.toml` に、使う音声合成サーバーを書きます。`ttsApi` で次の2種類から選びます。`ttsUrl` が空欄なら無効です。`ttsApi` の大文字・小文字や `_`・`-`・空白の違いは問いません（`TTS Media Server`、`tts-media-server` も可）。0.1.62までは表記が少しでも違うと、起動時に `voicevox` へ書き戻されていました（0.1.63で修正）。値は `"` で囲みます。囲まないとファイル全体が読めず、既定値で作り直されます。
 
 | `ttsApi` | 接続先 | 書く項目 |
 | --- | --- | --- |

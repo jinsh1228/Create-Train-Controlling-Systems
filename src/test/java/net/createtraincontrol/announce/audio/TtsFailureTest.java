@@ -13,6 +13,14 @@ class TtsFailureTest {
     }
 
     @Test
+    void ttsApiIsReadAsWrittenWhateverItsSpelling() {
+        for (String api : new String[] {"tts_media_server", "TTS Media Server", "tts-media-server", " TtsMediaServer "}) {
+            org.junit.jupiter.api.Assertions.assertTrue(Tts.mediaServer(api), api);
+        }
+        org.junit.jupiter.api.Assertions.assertFalse(Tts.mediaServer("voicevox"));
+    }
+
+    @Test
     void engineAnswersNameTheSettingThatIsWrong() {
         assertEquals("password", answer(401, "{\"detail\":\"Invalid password\"}"));
         assertEquals("plugin", answer(404, "{\"detail\":\"Plugin not found: voicevx\"}"));

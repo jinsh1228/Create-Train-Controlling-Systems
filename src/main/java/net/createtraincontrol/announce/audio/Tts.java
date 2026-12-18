@@ -33,7 +33,8 @@ public final class Tts {
     private static final ModConfigSpec.ConfigValue<String> API = BUILDER
             .comment("voicevox: a VOICEVOX-compatible engine (ttsSpeaker). tts_media_server: a TTS Media Server",
                     "(github.com/haruyq/tts-media-server; ttsPassword, ttsPlugin, ttsVoice, ttsStyle).")
-            .defineInList("ttsApi", "voicevox", java.util.Arrays.asList("voicevox", MEDIA_SERVER));
+            // Any text is kept as written: a list check would put back "voicevox" over a value spelled a little differently.
+            .define("ttsApi", "voicevox", value -> value instanceof String);
     private static final ModConfigSpec.ConfigValue<String> URL = BUILDER
             .comment("Base URL of the engine, e.g. http://127.0.0.1:50021 (VOICEVOX) or http://127.0.0.1:8000 (TTS Media Server).",
                     "Empty turns text to speech off.")
@@ -119,7 +120,13 @@ public final class Tts {
     }
 
     private static boolean mediaServer() {
-        return MEDIA_SERVER.equals(API.get());
+        return mediaServer(API.get());
+    }
+
+    /** Whether ttsApi names a TTS Media Server, by any case and with or without "_", "-" or spaces. */
+    static boolean mediaServer(String api) {
+        String key = api.toLowerCase(java.util.Locale.ROOT).replaceAll("[^a-z0-9]", "");
+        return key.equals("ttsmediaserver") || key.equals("mediaserver");
     }
 
     /** What the engine reads of {@code text}: control characters out, cut to {@link #MAX_CHARS}. */
