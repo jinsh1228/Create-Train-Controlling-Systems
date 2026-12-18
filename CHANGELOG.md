@@ -2,6 +2,10 @@
 
 CFS時代（CFS 0.23.5まで）の鉄道機能の履歴は、[CFSの変更履歴](https://github.com/Chemi-Create-Team/Create-Frontier-Science/blob/main/CHANGELOG.md)を参照してください。
 
+## 0.1.66
+
+- **放送の行き先・駅名に番線が入ってしまう不具合を直しました。** `{行き先}` と `{駅}` は、列車用LCDと同じ単純な駅名で読みます。駅に漢字表記を設定していればそれを、なければNavigatorの駅名を使います。どちらもなければ、Createの駅名から末尾の番線（`1番線`・`2番のりば` など）を除いて読みます。
+
 ## 0.1.65
 
 - **放送の音声合成で、[aitalked server](https://github.com/yanorei32/aitalked-server)（VOICEROID・ガイノイドTalk）を使えるようにしました。** `create_train_controlling_systems-tts.toml` に `ttsApi = "aitalked"`、`ttsUrl`（サーバーのアドレス）、`ttsVoice`（`GET /api/voices` の声のID）を書きます。声のIDが違うときは、試聴で理由を表示します。

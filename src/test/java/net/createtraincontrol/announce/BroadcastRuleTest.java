@@ -16,6 +16,13 @@ import net.createtraincontrol.announce.BroadcastRule.Trigger;
 
 class BroadcastRuleTest {
     @Test
+    void stationNamesAreReadWithoutTheirPlatform() {
+        for (String[] pair : new String[][] {{"東京 1番線", "東京"}, {"新宿３番線", "新宿"}, {"大宮(2番のりば)", "大宮"}, {"品川", "品川"}, {"12番線", "12番線"}}) {
+            org.junit.jupiter.api.Assertions.assertEquals(pair[1], TrainBroadcasts.withoutPlatform(pair[0]), pair[0]);
+        }
+    }
+
+    @Test
     void globMatchesCaseInsensitiveWithWildcards() {
         assertTrue(Glob.matches("", "Anything"));
         assertTrue(Glob.matches("tokyo*", "Tokyo Central"));

@@ -176,8 +176,14 @@ public final class TrainBroadcasts {
         }
         BroadcastRules.wordSnapshot().forEach(word -> keep.add(word.audio()));
         Set<String> words = new HashSet<>(List.of("右側", "左側", "両側"));
-        StationNames.stations().forEach(station -> words.add(Tts.clean(station.name)));
-        LABELS.values().forEach(labels -> Arrays.stream(labels).forEach(label -> words.add(Tts.clean(label))));
+        StationNames.stations().forEach(station -> {
+            words.add(Tts.clean(station.name));
+            words.add(Tts.clean(plain(server, station.name)));
+        });
+        LABELS.values().forEach(labels -> Arrays.stream(labels).forEach(label -> {
+            words.add(Tts.clean(label));
+            words.add(Tts.clean(plain(server, label)));
+        }));
         for (String speaker : speakerList(server)) {
             Arrays.stream(speaker.split("\t")).forEach(cell -> words.add(Tts.clean(cell)));
         }
@@ -277,8 +283,8 @@ public final class TrainBroadcasts {
                 .findFirst().orElse(NO_LABELS));
         String name = stationName.isEmpty() && station != null ? station.name : stationName;
         String doors = doors(server, station);
-        return new Var.Values(or(platform, "1番線"), or(labels[1], "普通"), or(labels[2], or(name, "東京")), or(labels[0], "本線"),
-            or(name, "東京"), or(doors, "左側"));
+        return new Var.Values(or(platform, "1番線"), or(labels[1], "普通"), or(plain(server, labels[2]), or(plain(server, name), "東京")),
+            or(labels[0], "本線"), or(plain(server, name), "東京"), or(doors, "左側"));
     }
 
     private static String or(String value, String sample) {
@@ -326,7 +332,35 @@ public final class TrainBroadcasts {
     }
 
     private static Var.Values values(MinecraftServer server, String[] labels, GlobalStation station, String platform) {
-        return new Var.Values(platform, labels[1], labels[2], labels[0], station == null ? "" : station.name, doors(server, station));
+        return new Var.Values(platform, labels[1], plain(server, labels[2]), labels[0], station == null ? "" : plain(server, station.name),
+            doors(server, station));
+    }
+
+    private static final java.util.regex.Pattern PLATFORM_SUFFIX =
+        java.util.regex.Pattern.compile("[\\s　]*[(（]?[0-9０-９]+[ 　]*(番線|番のりば|番乗り場|番ホーム|番)[)）]?$");
+
+    /**
+     * The plain name of a station as the train LCD shows it, for {@code {station}} and {@code {destination}}: the kanji
+     * spelling set on the station, else Navigator's station group, else the Create name without a trailing platform
+     * such as "1番線".
+     */
+    static String plain(MinecraftServer server, String raw) {
+        if (raw == null || raw.isBlank()) {
+            return raw == null ? "" : raw;
+        }
+        String kanji = net.createtraincontrol.lcd.train.StationNames.get(server).of(raw).kanji();
+        if (!kanji.isEmpty()) {
+            return kanji;
+        }
+        var group = names(server).get(raw);
+        String name = group == null || group.station().isEmpty() ? raw : group.station();
+        kanji = net.createtraincontrol.lcd.train.StationNames.get(server).of(name).kanji();
+        return !kanji.isEmpty() ? kanji : withoutPlatform(name);
+    }
+
+    static String withoutPlatform(String name) {
+        String plain = PLATFORM_SUFFIX.matcher(name).replaceFirst("").strip();
+        return plain.isEmpty() ? name : plain;
     }
 
     /**
