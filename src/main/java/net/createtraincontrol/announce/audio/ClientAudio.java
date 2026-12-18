@@ -195,6 +195,9 @@ public final class ClientAudio {
             PendingSequence pending = it.next();
             if (System.currentTimeMillis() - pending.since() > WAIT_MILLIS) {
                 it.remove();
+                // let the files that never came be asked for again by the next play
+                pending.play().parts().forEach(REQUESTED::remove);
+                previewFailed(pending.play().key(), "not_received");
                 continue;
             }
             boolean ready = true;
@@ -235,8 +238,9 @@ public final class ClientAudio {
                 int loopFrom = loop < 0 || loop >= pcm.size() ? -1 : ClipDecoder.offset(pcm, loop);
                 Minecraft.getInstance().execute(() -> begin(
                         new AudioPackets.PlayClip(play.key(), "", play.volume(), play.range(), play.anchor()), joined, loopFrom));
-            } catch (IOException e) {
+            } catch (IOException | RuntimeException e) {
                 LogUtils.getLogger().warn("Could not play audio sequence {}", play.key(), e);
+                Minecraft.getInstance().execute(() -> previewFailed(play.key(), "undecodable"));
             }
         });
     }
@@ -246,6 +250,15 @@ public final class ClientAudio {
         ClipSound sound = PLAYING.remove(stop.key());
         if (sound != null) {
             Minecraft.getInstance().getSoundManager().stop(sound);
+        }
+    }
+
+    /** Tells the player why the broadcast console's preview ({@code key}) did not play; other clips fail quietly. */
+    private static void previewFailed(String key, String reason) {
+        var player = Minecraft.getInstance().player;
+        if (player != null && net.createtraincontrol.announce.BroadcastRules.PREVIEW_KEY.equals(key)) {
+            player.displayClientMessage(net.minecraft.network.chat.Component.translatable(
+                "create_train_controlling_systems.broadcast.preview." + reason).withStyle(net.minecraft.ChatFormatting.RED), false);
         }
     }
 

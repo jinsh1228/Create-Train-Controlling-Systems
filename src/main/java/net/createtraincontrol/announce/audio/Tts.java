@@ -91,6 +91,29 @@ public final class Tts {
 
     private static final String FILE = "create_train_controlling_systems-tts.toml";
 
+    /** The last failure of each sentence (by key) that could not be made, until it is made. */
+    private static final Map<String, TtsFailure> FAILURES = new ConcurrentHashMap<>();
+
+    /** Why {@code text} could not be made the last time it was asked for; empty if it was not asked for or was made. */
+    public static Optional<TtsFailure> failure(String text) {
+        String clean = clean(text);
+        return clean.isEmpty() ? Optional.empty() : Optional.ofNullable(FAILURES.get(key(clean)));
+    }
+
+    /** Why text to speech is off (which setting is missing); empty when it is on. */
+    public static Optional<TtsFailure> disabled() {
+        if (URL.get().isBlank()) {
+            return Optional.of(new TtsFailure("no_url", FILE));
+        }
+        if (mediaServer() && PLUGIN.get().isBlank()) {
+            return Optional.of(new TtsFailure("no_plugin", FILE));
+        }
+        if (mediaServer() && VOICE.get().isBlank()) {
+            return Optional.of(new TtsFailure("no_voice", FILE));
+        }
+        return Optional.empty();
+    }
+
     public static boolean enabled() {
         return !URL.get().isBlank() && (!mediaServer() || !PLUGIN.get().isBlank() && !VOICE.get().isBlank());
     }
@@ -152,15 +175,23 @@ public final class Tts {
                     return have;
                 }
                 byte[] wav = engine.speak(clean);
-                AudioClip clip = AudioStore.put(server, "tts: " + clean, wav);
+                AudioClip clip;
+                try {
+                    clip = AudioStore.put(server, "tts: " + clean, wav);
+                } catch (IOException e) {
+                    throw TtsFailure.of(e, URL.get().trim());
+                }
                 Path file = index(server, key);
                 Files.createDirectories(file.getParent());
                 Files.writeString(file, clip.id() + "\n" + clean, StandardCharsets.UTF_8);
                 USED.put(key, now(server));
                 server.execute(() -> ServerAudio.sendCatalog(server));
+                FAILURES.remove(key);
                 return Optional.of(clip);
             } catch (IOException | RuntimeException e) {
-                LogUtils.getLogger().warn("Text to speech failed for \"{}\": {}", clean, e.toString());
+                TtsFailure failure = TtsFailure.of(e, URL.get().trim());
+                FAILURES.put(key, failure);
+                LogUtils.getLogger().warn("Text to speech failed for \"{}\": {}", clean, failure.getMessage());
                 return Optional.<AudioClip>empty();
             } finally {
                 RUNNING.remove(key);

@@ -28,21 +28,22 @@ public final class VoicevoxClient {
                     .timeout(Duration.ofSeconds(15)).POST(HttpRequest.BodyPublishers.noBody()).build(),
                     HttpResponse.BodyHandlers.ofString(StandardCharsets.UTF_8));
             if (query.statusCode() != 200) {
-                throw new IOException("audio_query answered " + query.statusCode());
+                throw TtsFailure.answer(query.statusCode(), query.body(), baseUrl, "", Integer.toString(speaker), "");
             }
             HttpResponse<byte[]> wav = HTTP.send(HttpRequest.newBuilder(URI.create(base + "/synthesis?speaker=" + speaker))
                     .timeout(Duration.ofSeconds(60)).header("Content-Type", "application/json")
                     .POST(HttpRequest.BodyPublishers.ofString(query.body(), StandardCharsets.UTF_8)).build(),
                     HttpResponse.BodyHandlers.ofByteArray());
             if (wav.statusCode() != 200) {
-                throw new IOException("synthesis answered " + wav.statusCode());
+                throw TtsFailure.answer(wav.statusCode(), new String(wav.body(), StandardCharsets.UTF_8), baseUrl, "",
+                    Integer.toString(speaker), "");
             }
             return wav.body();
         } catch (InterruptedException e) {
             Thread.currentThread().interrupt();
-            throw new IOException("interrupted", e);
-        } catch (IllegalArgumentException e) {
-            throw new IOException("bad TTS URL", e);
+            throw new TtsFailure("other", "interrupted");
+        } catch (IOException | RuntimeException e) {
+            throw TtsFailure.of(e, baseUrl);
         }
     }
 }

@@ -35,22 +35,19 @@ public final class TtsMediaServerClient {
         body.add("options", options);
         try {
             HttpResponse<byte[]> wav = HTTP.send(HttpRequest.newBuilder(URI.create(base + "/api/synthesize"))
-                    .timeout(Duration.ofSeconds(60)).header("Content-Type", "application/json")
+                    .timeout(Duration.ofSeconds(120)).header("Content-Type", "application/json")
                     .header("Authorization", "Bearer " + password)
                     .POST(HttpRequest.BodyPublishers.ofString(body.toString(), StandardCharsets.UTF_8)).build(),
                     HttpResponse.BodyHandlers.ofByteArray());
             if (wav.statusCode() != 200) {
-                String detail = new String(wav.body(), StandardCharsets.UTF_8);
-                throw new IOException("TTS Media Server answered " + wav.statusCode()
-                        + (wav.statusCode() == 401 ? " (check ttsPassword)" : "") + ": "
-                        + (detail.length() > 200 ? detail.substring(0, 200) : detail));
+                throw TtsFailure.answer(wav.statusCode(), new String(wav.body(), StandardCharsets.UTF_8), baseUrl, plugin, speaker, style);
             }
             return wav.body();
         } catch (InterruptedException e) {
             Thread.currentThread().interrupt();
-            throw new IOException("interrupted", e);
-        } catch (IllegalArgumentException e) {
-            throw new IOException("bad TTS URL", e);
+            throw new TtsFailure("other", "interrupted");
+        } catch (IOException | RuntimeException e) {
+            throw TtsFailure.of(e, baseUrl);
         }
     }
 }

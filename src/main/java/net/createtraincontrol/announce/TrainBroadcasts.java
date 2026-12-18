@@ -18,6 +18,7 @@ import net.createtraincontrol.announce.audio.Boarding;
 import net.createtraincontrol.announce.audio.AudioClip;
 import net.createtraincontrol.announce.audio.ServerAudio;
 import net.createtraincontrol.announce.audio.Tts;
+import net.createtraincontrol.announce.audio.TtsFailure;
 import java.util.Optional;
 
 import com.google.gson.JsonObject;
@@ -210,10 +211,14 @@ public final class TrainBroadcasts {
         }
         Var.Values values = previewValues(server, rule);
         List<CompletableFuture<Optional<AudioClip>>> making = new ArrayList<>();
+        List<String> asked = new ArrayList<>();
         Script.resolve(rule.parts(), values, dictionary, TrainBroadcasts::secondsOf, text -> {
             Optional<AudioClip> clip = Tts.cached(server, text);
-            if (clip.isEmpty() && Tts.enabled()) {
-                making.add(Tts.synthesize(server, text));
+            if (clip.isEmpty()) {
+                asked.add(text);
+                if (Tts.enabled()) {
+                    making.add(Tts.synthesize(server, text));
+                }
             }
             return clip;
         });
@@ -229,6 +234,14 @@ public final class TrainBroadcasts {
                 text -> Tts.cached(server, text));
             List<ServerPlayer> self = List.of(player);
             ServerAudio.stop(self, BroadcastRules.PREVIEW_KEY);
+            // what could not be spoken, and why: the setting that is missing, or the engine's answer
+            List<String> unspoken = asked.stream().filter(text -> Tts.cached(server, text).isEmpty()).toList();
+            if (!unspoken.isEmpty()) {
+                TtsFailure why = Tts.disabled().or(() -> unspoken.stream().map(Tts::failure).flatMap(Optional::stream).findFirst())
+                    .orElse(new TtsFailure("unknown", ""));
+                player.sendSystemMessage(Component.translatable("create_train_controlling_systems.broadcast.preview.failed",
+                    unspoken.size(), why.message()).withStyle(net.minecraft.ChatFormatting.RED));
+            }
             if (script.isEmpty()) {
                 player.displayClientMessage(Component.translatable("create_train_controlling_systems.broadcast.preview.empty"), true);
                 return;

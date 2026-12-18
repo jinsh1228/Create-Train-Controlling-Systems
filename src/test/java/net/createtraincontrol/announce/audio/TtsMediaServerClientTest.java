@@ -49,7 +49,7 @@ class TtsMediaServerClientTest {
 
             IOException denied = assertThrows(IOException.class,
                     () -> TtsMediaServerClient.synthesize(base, "wrong", "voicevox", "a", "", "x"));
-            assertTrue(denied.getMessage().contains("401"), denied.getMessage());
+            assertEquals("password", ((TtsFailure) denied).reason, denied.getMessage());
         } finally {
             server.stop(0);
         }

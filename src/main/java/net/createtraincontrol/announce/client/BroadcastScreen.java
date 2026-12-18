@@ -241,6 +241,12 @@ public final class BroadcastScreen extends net.createtraincontrol.client.ScrollF
         return name + (f.length > 2 && !f[2].equals("1") ? " ×" + f[2] : "");
     }
 
+    /** Not a pause: in single player a paused game holds the preview's sound (and the world) still. */
+    @Override
+    public boolean isPauseScreen() {
+        return false;
+    }
+
     @Override
     public void onClose() {
         ClientAudio.stopLocal(BroadcastRules.PREVIEW_KEY);
