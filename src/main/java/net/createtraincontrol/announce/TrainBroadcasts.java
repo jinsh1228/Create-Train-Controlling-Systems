@@ -63,6 +63,8 @@ public final class TrainBroadcasts {
     private static final int SPEECH_WAIT_TICKS = 200;
     /** Ticks between looks along a train's way for the stations and train detectors ahead. */
     private static final int WAY_TICKS = 8;
+    /** How long a passing broadcast (its melody) plays on after the train has gone by the station: 10 s. */
+    static final int PASSED_TICKS = 200;
     /** How far ahead of the front a station can be and still be the one the train is just leaving. */
     private static final double LEAVING_BLOCKS = 4;
     /** A speaker belongs to the station nearest it, if that is within this many blocks. */
@@ -121,6 +123,8 @@ public final class TrainBroadcasts {
         final Map<UUID, Long> due = new HashMap<>();
         /** The stations whose approach or passing broadcast this train started, until it stops or passes (the melody loops till then). */
         final Map<UUID, GlobalStation> sounding = new HashMap<>();
+        /** When the train went by each sounding station it passed: its broadcast plays on for {@link #PASSED_TICKS}. */
+        final Map<UUID, Long> passed = new HashMap<>();
         /** Whether a train detector or a station passed lay ahead on this trip: then it gets its before-arrival announcement. */
         boolean between;
         /** The station the train last stopped at: right behind its front as it leaves, so it is not a station passed. */
@@ -602,8 +606,9 @@ public final class TrainBroadcasts {
         boolean departed = state.seen && atId == null && (state.at != null || headId != null && state.heading != null && !headId.equals(state.heading));
         boolean started = headId != null && state.heading == null && state.at == null;
         if (!state.seen || departed || started || arrived) {
-            // a new trip, or the stop reached: the last approach's melody ends
-            stopApproach(server, train.id, state);
+            // a new trip, or the stop reached: the last approach's melody ends (a station just passed plays on for its 10 s)
+            List.copyOf(state.sounding.values()).stream().filter(station -> !state.passed.containsKey(station.id))
+                .forEach(station -> stopAt(server, train.id, state, station));
         }
         if (!state.seen || departed || started) {
             state.tripStart = now;
@@ -746,6 +751,7 @@ public final class TrainBroadcasts {
 
     private static void stopAt(MinecraftServer server, UUID train, State state, GlobalStation station) {
         state.sounding.remove(station.id);
+        state.passed.remove(station.id);
         var players = server.getPlayerList().getPlayers();
         for (Mouth mouth : mouths(server, station)) {
             for (BroadcastRule rule : BroadcastRules.snapshot()) {
@@ -759,21 +765,25 @@ public final class TrainBroadcasts {
     /**
      * The approach and passing broadcasts: each station ahead is announced once it is the next station on the way (the
      * train has left or passed the one before) and no train detector is still ahead of it; the stop gets the approach
-     * broadcasts, a station passed on the way the passing ones. A passed station's broadcast ends as the train passes it.
+     * broadcasts, a station passed on the way the passing ones. A passed station's broadcast plays on for 10 s
+     * after the train has gone by it.
      */
     private static void onTheWay(MinecraftServer server, long now, Train train, State state, String[] labels, GlobalStation stop) {
-        if (stop == null) {
-            state.way = List.of();
-            return;
-        }
-        if (now - state.wayLooked >= WAY_TICKS) {
+        if (stop != null && now - state.wayLooked >= WAY_TICKS) {
             state.wayLooked = now;
             state.way = way(server, train, stop, state.lastStop);
         }
         for (GlobalStation passed : List.copyOf(state.sounding.values())) {
-            if (!passed.id.equals(stop.id) && !state.way.contains(passed)) {
+            if (stop != null && !passed.id.equals(stop.id) && !state.way.contains(passed)) {
+                state.passed.putIfAbsent(passed.id, now);
+            }
+            if (passedLongEnough(state.passed.get(passed.id), now)) {
                 stopAt(server, train.id, state, passed);
             }
+        }
+        if (stop == null) {
+            state.way = List.of();
+            return;
         }
         GlobalStation next = null;
         for (GlobalStation point : state.way) {
@@ -807,6 +817,11 @@ public final class TrainBroadcasts {
                 playOrMeasure(server, mouths(server, station), station, said, rule, true, approachKey(train.id, rule));
             }
         }
+    }
+
+    /** Whether a station the train went by at {@code passedAt} (null: not yet) has had its 10 s of passing melody. */
+    static boolean passedLongEnough(Long passedAt, long now) {
+        return passedAt != null && now - passedAt >= PASSED_TICKS;
     }
 
     /**

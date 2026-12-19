@@ -66,25 +66,33 @@ function Row({ row, widths, here }) {
   </div>;
 }
 
-/** A pentagon pointing right, outlined, or filled where the train is. */
+/**
+ * A pentagon pointing right, outlined, with a filled copy over it where the train is. The copy blinks every second,
+ * and being its own nodes it never inherits the outline's colours in the in-game renderer.
+ */
 function Box({ label, x, width, lit }) {
-  const h = 28, tip = 10;
-  return <div class={`box${lit ? ' lit' : ''}`} style={{ left: `${x}px`, width: `${width}px` }}>
-    <div class={`body${lit ? ' lit' : ''}`} style={{ width: `${width - tip}px`, height: `${h}px` }} />
+  const h = 28, tip = 10, size = `${fit(label, width - tip - 8, 20)}px`;
+  const pentagon = filled => <>
+    <div class={`body${filled ? ' lit' : ''}`} style={{ width: `${width - tip}px`, height: `${h}px` }} />
     <svg style={{ left: `${width - tip - 1}px` }} width={tip + 1} height={h} viewBox={`0 0 ${tip + 1} ${h}`}>
       <polyline points={`0,1 1,1 ${tip},${h / 2} 1,${h - 1} 0,${h - 1}`}
-        fill={lit ? LED.orange : 'none'} stroke={LED.orange} stroke-width="2" />
+        fill={filled ? LED.orange : 'none'} stroke={LED.orange} stroke-width="2" />
     </svg>
-    <span key={lit ? 'lit' : 'dark'} class={lit ? 'lit' : undefined} style={{ fontSize: `${fit(label, width - tip - 8, 20)}px` }}>{label}</span>
+    <span class={filled ? 'lit' : undefined} style={{ fontSize: size }}>{label}</span>
+  </>;
+  return <div class="box" style={{ left: `${x}px`, width: `${width}px` }}>
+    {pentagon(false)}
+    {lit && <div key="fill" class="fill">{pentagon(true)}</div>}
   </div>;
 }
 
-/** The hollow arrow between two boxes, filled while the train runs between them. */
+/** The hollow arrow between two boxes, with a blinking filled copy over it while the train runs between them. */
 function Arrow({ x, width, lit }) {
-  return <svg class="arrow" style={{ left: `${x}px` }} width={width} height="20" viewBox="0 0 30 20">
-    <polygon points="1,6 16,6 16,1 29,10 16,19 16,14 1,14" fill={lit ? LED.orange : 'none'} stroke={LED.orange} stroke-width="1.8"
-      stroke-linejoin="round" />
+  const arrow = filled => <svg class={`arrow${filled ? ' fill' : ''}`} style={{ left: `${x}px` }} width={width} height="20" viewBox="0 0 30 20">
+    <polygon points="1,6 16,6 16,1 29,10 16,19 16,14 1,14" fill={filled ? LED.orange : 'none'} stroke={LED.orange}
+      stroke-width="1.8" stroke-linejoin="round" />
   </svg>;
+  return <>{arrow(false)}{lit && arrow(true)}</>;
 }
 
 function Approach({ rows, width }) {

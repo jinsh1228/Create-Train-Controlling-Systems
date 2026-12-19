@@ -59,8 +59,11 @@ main { position: relative; flex: 1; min-height: 0; margin: 0 8px 6px; background
 .box { top: 1px; height: 28px; color: #ff9a1a; }
 /* The body is a bordered block and only the tip an SVG beside the name, so no renderer paints a fill over the name. */
 .box .body { position: absolute; left: 0; top: 0; border: 2px solid #ff9a1a; border-right: none; }
-/* The lit class sits on each part itself, and the label is rebuilt when it lights: the in-game renderer keeps a stale text colour otherwise. */
 .box .body.lit { background: #ff9a1a; }
+/* The filled copy over the station or stretch the train is on, shown 1 s and gone 1 s like the notices. */
+.box .fill { position: absolute; inset: 0; animation: jrw-fill 2s step-end infinite; }
+.arrow.fill { animation: jrw-fill 2s step-end infinite; }
+@keyframes jrw-fill { 0% { opacity: 1; } 50% { opacity: 0; } }
 .box svg { position: absolute; top: 0; }
 .box span { position: absolute; left: 4px; right: 12px; top: 0; bottom: 0; display: flex; align-items: center; justify-content: center;
             white-space: nowrap; line-height: 1; }
