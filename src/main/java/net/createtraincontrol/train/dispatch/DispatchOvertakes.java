@@ -330,7 +330,11 @@ final class DispatchOvertakes {
             long heldAtSignal = train.navigation.waitingForSignal != null && Math.abs(train.speed) < .01
                 ? train.navigation.ticksWaitingForSignal : 0;
             long arrival = Math.max(forecast, freeFlowArrival + heldAtSignal);
-            legs.add(new Leg(plan.controller(before), running, null, destination, time + heldAtSignal, arrival, motion));
+            // A train already running covers the line at its own pace: the slack Navigator expects (a stop at the
+            // destination, a platform still occupied) belongs to the end of the leg, not to every block of it.
+            boolean moving = Math.abs(train.speed) >= .01 && heldAtSignal == 0;
+            legs.add(new Leg(plan.controller(before), running, null, destination, time + heldAtSignal,
+                moving ? freeFlowArrival : arrival, motion));
             time = Math.max(arrival + dwell(frame, train, plan.controller(next), next), timings.at(next, true, frame.tick()));
             fromIndex = next;
             from = destination.id;

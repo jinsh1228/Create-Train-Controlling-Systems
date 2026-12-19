@@ -63,13 +63,14 @@ public final class DispatchPlanProving {
     /** Eastbound yard platforms; each train stands west of its platform, so it is built facing east. */
     private static final int[] YARDS = {28, 58, 88, 118};
     /** Train name, service, and the yard it is assembled at. Locals first at the front. */
-    private static final String[][] FLEET = {{"Local-1", "Local"}, {"Rapid-1", "Rapid"}, {"Special-1", "Special"}, {"Local-2", "Local"}};
+    private static final String[][] FLEET = java.util.Arrays.stream(System.getProperty("createtraincontrol.dispatchPlanProving.fleet",
+        "Local-1,Rapid-1,Special-1,Local-2").split(",")).map(name -> new String[] {name, name.substring(0, name.indexOf('-'))}).toArray(String[][]::new);
     private static final Map<String, Integer> PRIORITY = Map.of("Local", 0, "Rapid", 10, "Special", 20);
 
     private static final Map<String, StationBlockEntity> STATIONS = new LinkedHashMap<>();
     private static final Map<BlockPos, String> NAMES = new HashMap<>();
     private static final List<Train> TRAINS = new ArrayList<>();
-    private static final List<String> RELEASE_ORDER = List.of("Local-2", "Special-1", "Rapid-1", "Local-1");
+    private static final List<String> RELEASE_ORDER = List.of(System.getProperty("createtraincontrol.dispatchPlanProving.order", "Local-2,Special-1,Rapid-1,Local-1").split(","));
     private static final Map<Train, Object[]> PENDING = new LinkedHashMap<>();
     private static final Map<UUID, Long> AT_SINCE = new HashMap<>();
     /** The schedule each train was given, to put back after an "unschedule" disturbance. */
@@ -84,6 +85,7 @@ public final class DispatchPlanProving {
     private static final Map<UUID, Long> STILL = new HashMap<>();
     private static int ticks;
     private static long started;
+    private static final Map<UUID, String> STATES = new HashMap<>();
     private static boolean built, assembled, configured, reported;
     private static DispatchData.Line line;
 
@@ -175,6 +177,8 @@ public final class DispatchPlanProving {
                 case "hold" -> {
                     train.targetSpeed = 0;
                     train.approachTargetSpeed(1);
+                    // A driver braking hard: about a second from walking pace, a few seconds from line speed.
+                    train.speed = Math.signum(train.speed) * Math.max(0, Math.abs(train.speed) - .02);
                     train.manualTick = true;
                 }
                 case "unschedule" -> {
@@ -251,7 +255,26 @@ public final class DispatchPlanProving {
                     PASSING.remove(train.id);
                 }
             }
+            if (station != null && Boolean.getBoolean("createtraincontrol.dispatchPlanProving.decisions") && at % 10 == 0 && service(train).equals("Local")) {
+                var hold = DispatchPlans.priorityHold(train);
+                var others = new StringBuilder();
+                for (var other : TRAINS) {
+                    if (other != train && !service(other).equals("Local")) {
+                        others.append(String.format(" %s[%s dest=%s %.0f blocks, %d km/h]", other.name.getString(),
+                            other.getCurrentStation() == null ? "-" : other.getCurrentStation().name,
+                            other.navigation.destination == null ? "-" : other.navigation.destination.name, other.navigation.distanceToDestination,
+                            Math.round(Math.abs(other.speed) * 72)));
+                    }
+                }
+                LogUtils.getLogger().info("DISPATCH PLAN PROVING STAND t={} {} at {}: hold={}{}", at, train.name.getString(), station.name,
+                    hold.map(value -> "until " + value.release()).orElse("none"), others);
+            }
             if (station != null) {
+                String state = LineDispatch.holdingState(train);
+                if (!state.equals(STATES.put(train.id, state))) {
+                    LogUtils.getLogger().info("DISPATCH PLAN PROVING STATE t={} {} at {}: line={} priorityHold={}", at, train.name.getString(),
+                        station.name, state, DispatchPlans.priorityHold(train).map(value -> "until " + value.release()).orElse("none"));
+                }
                 long dwelt = AT_SINCE.computeIfAbsent(train.id, ignored -> at);
                 if (at - dwelt >= 500 && (at - dwelt) % 100 == 0) {
                     LogUtils.getLogger().info("DISPATCH PLAN PROVING HELD t={} {} at {} for {} ticks: line={} priorityHold={} state={}", at, train.name.getString(),

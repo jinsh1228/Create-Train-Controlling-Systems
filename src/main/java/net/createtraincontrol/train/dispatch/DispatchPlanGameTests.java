@@ -1274,6 +1274,11 @@ public final class DispatchPlanGameTests {
             rapid.navigation.waitingForSignal = null;
             saved.publish(lines);
             helper.assertTrue(DispatchPlans.waitForHigher(local), "A recovering rapid can again catch the ordinary train");
+            rapid.speed = 1;
+            saved.publish(lines);
+            helper.assertTrue(DispatchPlans.waitForHigher(local), "A rapid already running keeps holding the ordinary train");
+            rapid.speed = 0;
+            saved.publish(lines);
             setPlatformRank(helper, saved, line, player, c, 1);
             setPlatformRank(helper, saved, line, player, nearRefuge, 2);
             saved.publish(lines);
