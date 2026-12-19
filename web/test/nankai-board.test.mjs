@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
+import { readFile } from 'node:fs/promises';
 import { approachOf, bandColor, bandText, countOf, directionsOf, noticeOf, orderOf, stopsOf, trainName } from '../screens/nankai-lcd/board.js';
 
 const data = { line: { letter: 'NK' }, stations: [{ name: '関西空港', en: 'Kansai-Airport', number: '32' }, { name: '堺', en: 'Sakai', number: '11' }],
@@ -65,4 +66,14 @@ test('concourse rows follow the setting, else the panel height', async () => {
   const row = { service: '急行', destination: '堺東', via: ['和泉中央'] };
   assert.equal(remarksOf(data, row).ja, '和泉中央・堺東');
   assert.equal(remarksOf(data, { ...row, service: '各停' }).plain, true);
+});
+
+test('the approach strip blinks orange every second, with square corners', async () => {
+  const css = await readFile(new URL('../screens/nankai-lcd/style.css', import.meta.url), 'utf8');
+  assert.match(css, /\.swap-a \{ animation: blink-a 2s step-end infinite; \}/);
+  assert.match(css, /\.swap-b, \.fill \{ animation: blink-b 2s step-end infinite; \}/);
+  assert.match(css, /\.fill \{[^}]*background: #ffa217/);
+  assert.doesNotMatch(css, /border-radius/);
+  assert.doesNotMatch(css, /\.mark/);
+  assert.doesNotMatch(css, /\.slot\.on \{ background: #ffd400/);
 });

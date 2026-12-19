@@ -73,14 +73,28 @@ function Ruby({ base, over }) {
   return <span class="ruby"><i>{over}</i>{base}</span>;
 }
 
+/** A solid block arrow. The lit one is shown and hidden every second. */
+const Arrow = () => <svg viewBox="0 0 40 32" width="100%" height="100%">
+  <path d="M3 11 H21 V4 L37 16 L21 28 V21 H3 Z" fill="currentColor" />
+</svg>;
+
 function Strip({ strip, width }) {
   const slots = [...strip.stations, { ja: '当駅', en: 'THIS STATION', here: true }];
   const box = Math.min(130, (width - 12 - (slots.length - 1) * 30) / slots.length);
+  const body = slot => <>
+    <b style={{ fontSize: `${fit(slot.ja, box - 6, 16)}px` }}>{slot.ja}</b>
+    {(slot.en || slot.here) && <small>{slot.here ? slot.en : `${slot.en}${slot.number ? ` (${slot.number})` : ''}`}</small>}
+  </>;
   return <div class="strip">{slots.map((slot, index) => <>
-    {index > 0 && <div class={`arrow${strip.at === index - 0.5 ? ' on' : ''}`}>⇒</div>}
+    {index > 0 && (strip.at === index - 0.5
+      ? <div class="arrow on"><span class="swap-a"><Arrow /></span></div>
+      : <div class="arrow"><Arrow /></div>)}
     <div class={`slot${strip.at === index ? ' on' : ''}${slot.here ? ' here' : ''}`} style={{ width: `${box}px` }}>
-      <b style={{ fontSize: `${fit(slot.ja, box - 6, 16)}px` }}>{slot.ja}</b>
-      {(slot.en || slot.here) && <small>{slot.here ? slot.en : `${slot.en}${slot.number ? ` (${slot.number})` : ''}`}</small>}
+      {slot.here && <span class="rim" />}
+      {body(slot)}
+      {strip.at === index && <>
+        <span class="fill swap-b">{body(slot)}</span>
+      </>}
     </div>
   </>)}</div>;
 }
