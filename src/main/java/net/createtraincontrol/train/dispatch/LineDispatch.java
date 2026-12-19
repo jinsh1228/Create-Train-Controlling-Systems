@@ -145,6 +145,12 @@ public final class LineDispatch {
     private record ProtectionSample(long tick, DispatchPanel.Protection value) {}
     private static final Map<UUID, ProtectionSample> protections = new ConcurrentHashMap<>();
     private static final Map<UUID, Visit> visits = new ConcurrentHashMap<>();
+
+    /** The state of the departure hold the line controller keeps on a train (for the proving harnesses' logs). */
+    static String holdingState(Train train) {
+        var visit = visits.get(train.id);
+        return visit == null ? "no-visit" : visit.holding + (visit.hold == null ? "" : "+hold");
+    }
     /** Trains the operation panel told to leave now, and the station they stood at; forgotten once they stand elsewhere. */
     private static final Map<UUID, UUID> forcedAt = new ConcurrentHashMap<>();
     private static final Map<StopKey, Departure> departures = new ConcurrentHashMap<>();

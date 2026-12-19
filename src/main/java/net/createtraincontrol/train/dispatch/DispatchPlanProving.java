@@ -71,6 +71,8 @@ public final class DispatchPlanProving {
     private static final List<Train> TRAINS = new ArrayList<>();
     private static final List<String> RELEASE_ORDER = List.of("Local-2", "Special-1", "Rapid-1", "Local-1");
     private static final Map<Train, Object[]> PENDING = new LinkedHashMap<>();
+    private static final Map<UUID, Long> AT_SINCE = new HashMap<>();
+    private static final java.util.Set<UUID> PASSING = new java.util.HashSet<>();
     private static final Map<UUID, String> AT = new HashMap<>();
     private static final Map<UUID, Long> STILL = new HashMap<>();
     private static int ticks;
@@ -152,6 +154,25 @@ public final class DispatchPlanProving {
                 } else {
                     AT.put(train.id, here);
                 }
+            }
+            var head = train.graph == null || train.carriages.isEmpty() ? null : train.carriages.getFirst().getLeadingPoint().getPosition(train.graph);
+            if (head != null) {
+                boolean inside = head.x >= 360 && head.x <= 400;
+                if (inside && PASSING.add(train.id)) {
+                    LogUtils.getLogger().info("DISPATCH PLAN PROVING EVENT t={} {} pass Mid x={}", at, train.name.getString(), Math.round(head.x));
+                } else if (!inside && Math.abs(head.x - 380) > 40) {
+                    PASSING.remove(train.id);
+                }
+            }
+            if (station != null) {
+                long dwelt = AT_SINCE.computeIfAbsent(train.id, ignored -> at);
+                if (at - dwelt >= 500 && (at - dwelt) % 100 == 0) {
+                    LogUtils.getLogger().info("DISPATCH PLAN PROVING HELD t={} {} at {} for {} ticks: line={} priorityHold={} state={}", at, train.name.getString(),
+                        station.name, at - dwelt, LineDispatch.holdingState(train), DispatchPlans.priorityHold(train).isPresent(),
+                        train.runtime.state);
+                }
+            } else {
+                AT_SINCE.remove(train.id);
             }
             if (station == null && Math.abs(train.speed) < .01 && !train.derailed) {
                 long since = STILL.merge(train.id, 1L, Long::sum);

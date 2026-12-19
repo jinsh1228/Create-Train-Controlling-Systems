@@ -59,11 +59,12 @@ public class TrainAirGameTests {
     @GameTest(template = "test_empty")
     public static void brakeDemandRenewedEveryOtherTickSpendsTheReservoirOnce(GameTestHelper h) {
         var air = new TrainAir();
+        // The train's tick settles the air first and then asks for the brake, as in the game.
         for (int tick = 1; tick <= 200; tick++) {
+            air.tick(.05, 1, 0, true, tick);
             if (tick % 2 == 1) {
                 air.blend(5, false, 0, tick);
             }
-            air.tick(.05, 1, 0, true, tick);
         }
         h.assertTrue(near(air.brakeCylinder(), 400), "The cylinders stay applied between renewals");
         // 400 kPa of BC from the reservoir once (24 kPa), then only the leak over 10 s.
