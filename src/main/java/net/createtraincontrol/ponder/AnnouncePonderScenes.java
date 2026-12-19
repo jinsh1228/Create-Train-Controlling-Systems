@@ -10,14 +10,11 @@ import net.createmod.ponder.api.scene.SceneBuilder;
 import net.createmod.ponder.api.scene.SceneBuildingUtil;
 import net.createmod.ponder.api.scene.Selection;
 import net.createtraincontrol.announce.Speakers;
-import net.createtraincontrol.announce.TrainSignalReceiverBlock;
 import net.createtraincontrol.registry.CTAnnounce;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.world.item.ItemStack;
-import net.minecraft.world.level.block.Blocks;
-import net.minecraft.world.level.block.RedstoneLampBlock;
 import net.minecraft.world.phys.Vec3;
 
 /** Ponder scenes of the train detector, the signal receiver and the station and train broadcasts. */
@@ -39,7 +36,7 @@ final class AnnouncePonderScenes {
 
     static void detector(SceneBuilder builder, SceneBuildingUtil util) {
         CreateSceneBuilder scene = new CreateSceneBuilder(builder);
-        scene.title("train_detector", "Signalling Trains Anywhere");
+        scene.title("train_detector", "Marking the Way Between Stations");
         scene.configureBasePlate(0, 0, 12);
         scene.scaleSceneView(.8f);
         scene.showBasePlate();
@@ -50,21 +47,15 @@ final class AnnouncePonderScenes {
         }
 
         BlockPos detector = util.grid().at(5, 1, 4);
-        BlockPos receiver = util.grid().at(1, 1, 1);
-        BlockPos lamp = util.grid().at(2, 1, 1);
+        BlockPos track = util.grid().at(5, 1, 7);
         scene.world().setBlock(detector, CTAnnounce.TRAIN_DETECTOR.get().defaultBlockState(), false);
         scene.world().showSection(util.select().position(detector), Direction.DOWN);
         scene.idle(10);
-        scene.overlay().showControls(util.vector().topOf(util.grid().at(5, 1, 7)), Pointing.DOWN, 40).rightClick()
+        scene.overlay().showControls(util.vector().topOf(track), Pointing.DOWN, 40).rightClick()
                 .withItem(new ItemStack(CTAnnounce.TRAIN_DETECTOR_ITEM.get()));
         say(scene, 80, util.vector().centerOf(detector), "Place a Train Detector like a Train Observer: right-click the track first, then place it nearby.");
-
-        scene.world().setBlock(receiver, CTAnnounce.TRAIN_SIGNAL_RECEIVER.get().defaultBlockState(), false);
-        scene.world().setBlock(lamp, Blocks.REDSTONE_LAMP.defaultBlockState(), false);
-        scene.world().showSection(util.select().fromTo(receiver, lamp), Direction.DOWN);
-        scene.idle(10);
-        scene.overlay().showControls(util.vector().topOf(receiver), Pointing.DOWN, 40).rightClick();
-        say(scene, 90, util.vector().centerOf(receiver), "Give the detector and a Train Signal Receiver the same channel (empty hand). Receivers can be anywhere.");
+        say(scene, 90, util.vector().topOf(track),
+                "Its direction is set like a signal's when you pick the track: it only counts trains heading the way a signal placed the same way would control.");
 
         Selection train = util.select().fromTo(3, 2, 6, 7, 3, 8);
         ElementLink<WorldSectionElement> trainElement = scene.world().showIndependentSection(train, Direction.DOWN);
@@ -73,15 +64,10 @@ final class AnnouncePonderScenes {
         scene.world().moveSection(trainElement, util.vector().of(12, 0, 0), 80);
         scene.world().animateBogey(util.grid().at(5, 2, 7), -12f, 80);
         scene.idle(30);
-        scene.world().setBlock(receiver, CTAnnounce.TRAIN_SIGNAL_RECEIVER.get().defaultBlockState()
-                .setValue(TrainSignalReceiverBlock.POWERED, true), false);
-        scene.world().setBlock(lamp, Blocks.REDSTONE_LAMP.defaultBlockState().setValue(RedstoneLampBlock.LIT, true), false);
-        scene.effects().indicateRedstone(receiver);
-        say(scene, 90, util.vector().centerOf(receiver), PonderPalette.GREEN,
-                "While a train is over the detector, every receiver on its channel gives a redstone signal of 15. Distance and unloaded chunks don't matter.");
-        scene.world().setBlock(receiver, CTAnnounce.TRAIN_SIGNAL_RECEIVER.get().defaultBlockState(), false);
-        scene.world().setBlock(lamp, Blocks.REDSTONE_LAMP.defaultBlockState(), false);
-        scene.idle(30);
+        say(scene, 100, util.vector().topOf(track), PonderPalette.GREEN,
+                "The broadcasts take it as a point between stations: the approach and before-arrival announcements wait until the train has passed the last one before its stop.");
+        scene.overlay().showControls(util.vector().topOf(detector), Pointing.DOWN, 40).rightClick();
+        say(scene, 80, util.vector().centerOf(detector), "Right-click it with an empty hand to make it count trains both ways, or one way again.");
     }
 
     static void broadcast(SceneBuilder builder, SceneBuildingUtil util) {

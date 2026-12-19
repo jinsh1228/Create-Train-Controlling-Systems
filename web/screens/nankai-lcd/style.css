@@ -78,8 +78,12 @@ section { position: absolute; top: 0; height: 100%; }
 .notice b { font-size: 26px; letter-spacing: .08em; }
 .notice small { font-size: 10px; margin-top: 2px; }
 .notice.arriving { color: #ff8c1a; }
-.notice .ruby { display: inline-flex; flex-direction: column; align-items: center; vertical-align: bottom; }
-.notice .ruby i { font-style: normal; font-size: 8px; letter-spacing: .1em; line-height: 1; }
+/* The readings sit above their kanji out of the line, so the kanji stay plain text on the kana's baseline (the
+   renderer put an inline box around them a few pixels high). Each glyph is 1em wide plus the .08em spacing. */
+.notice b { position: relative; }
+.notice.arriving b { margin-top: 9px; }
+.notice .reading { position: absolute; bottom: calc(100% - 5px); text-align: center; white-space: nowrap; line-height: 1; }
+.notice .reading i { font-style: normal; font-size: 8px; letter-spacing: .1em; }
 /* shown 1 s, gone 1 s */
 .notice.blink { animation: notice-blink 2s step-end infinite; }
 @keyframes notice-blink { 0% { opacity: 1; } 50% { opacity: 0; } }

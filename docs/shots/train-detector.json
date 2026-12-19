@@ -1,0 +1,30 @@
+{
+ "guiScale": 2,
+ "setup": [
+  "clear @p",
+  "fill -2 -60 0 10 -60 0 create:track[shape=xo]",
+  "setblock 2 -60 2 create_train_controlling_systems:train_detector{TargetTrack:[I;0,0,-2],TargetDirection:1b,Ortho:1b}",
+  "setblock 6 -60 2 create_train_controlling_systems:train_detector{TargetTrack:[I;0,0,-2],TargetDirection:1b,Ortho:1b,OneWay:0b}"
+ ],
+ "setupWait": 60,
+ "shots": [
+  {
+   "name": "train-detector-direction",
+   "camera": [
+    4.5,
+    -56,
+    5.5,
+    180,
+    45
+   ],
+   "wait": 80,
+   "output": "docs/images/train-detector-direction.png",
+   "crop": [
+    170,
+    300,
+    940,
+    260
+   ]
+  }
+ ]
+}

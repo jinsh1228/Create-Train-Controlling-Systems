@@ -46,7 +46,7 @@ public class BroadcastWayGameTests {
             observer.setId(detector);
             observer.setLocation(Couple.create(a, b), 60);
             graph.addPoint(EdgePointType.OBSERVER, observer);
-            signals.setChannel(detector, "test");
+            signals.set(detector, false);
 
             Train train = train(graph, a, b, 10.5);
             train.navigation.destination = stop;
@@ -63,6 +63,59 @@ public class BroadcastWayGameTests {
             helper.succeed();
         } finally {
             signals.remove(detector);
+            Create.RAILWAYS.trackNetworks.remove(graph.id);
+        }
+    }
+
+    /** A one-way detector is on the way only of trains heading the way it faces, as a Create signal; passing it is noted. */
+    @GameTest(template = "test_empty")
+    public static void oneWayDetectorCountsOnlyTrainsHeadingItsWay(GameTestHelper helper) {
+        var level = helper.getLevel();
+        var graph = new TrackGraph();
+        Create.RAILWAYS.trackNetworks.put(graph.id, graph);
+        UUID facing = UUID.randomUUID();
+        UUID against = UUID.randomUUID();
+        TrainSignals signals = TrainSignals.get(level.getServer());
+        try {
+            Vec3 origin = Vec3.atBottomCenterOf(helper.absolutePos(new BlockPos(2, 2, 2)));
+            var a = node(level, graph, origin, 0);
+            var b = node(level, graph, origin, 100);
+            graph.connectNodes(level, a, b, null);
+            GlobalStation stop = station(graph, a, b, 90, "Stop");
+            var towardsB = EdgePointType.OBSERVER.create();
+            towardsB.setId(facing);
+            towardsB.setLocation(Couple.create(a, b), 40);
+            graph.addPoint(EdgePointType.OBSERVER, towardsB);
+            var towardsA = EdgePointType.OBSERVER.create();
+            towardsA.setId(against);
+            towardsA.setLocation(Couple.create(b, a), 40);
+            graph.addPoint(EdgePointType.OBSERVER, towardsA);
+            signals.set(facing, true);
+            signals.set(against, true);
+
+            Train train = train(graph, a, b, 10.5);
+            train.navigation.destination = stop;
+            train.navigation.distanceToDestination = 79.5;
+            List<GlobalStation> way = TrainBroadcasts.way(level.getServer(), train, stop, null);
+            helper.assertTrue(way.equals(Arrays.asList(null, stop)),
+                "Heading for B only the detector facing B is on the way: " + names(way));
+
+            signals.set(against, false);
+            way = TrainBroadcasts.way(level.getServer(), train, stop, null);
+            helper.assertTrue(way.equals(Arrays.asList(null, null, stop)), "A two-way detector counts both ways: " + names(way));
+            signals.set(against, true);
+
+            var nodeA = graph.locateNode(a);
+            var nodeB = graph.locateNode(b);
+            var listener = train.frontSignalListener();
+            listener.test(0.0, net.createmod.catnip.data.Pair.of(towardsA, Couple.create(nodeA, nodeB)));
+            helper.assertTrue(TrainSignals.lastPassed(train.id) == Long.MIN_VALUE, "Going over the detector facing A towards B is not noted");
+            listener.test(0.0, net.createmod.catnip.data.Pair.of(towardsB, Couple.create(nodeA, nodeB)));
+            helper.assertTrue(TrainSignals.lastPassed(train.id) == level.getServer().getTickCount(), "Going over the detector facing B towards B is noted");
+            helper.succeed();
+        } finally {
+            signals.remove(facing);
+            signals.remove(against);
             Create.RAILWAYS.trackNetworks.remove(graph.id);
         }
     }

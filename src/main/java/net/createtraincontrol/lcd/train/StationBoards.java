@@ -249,7 +249,7 @@ public final class StationBoards {
             row.addProperty("standing", standing);
             row.addProperty("leaving", standing && net.createtraincontrol.announce.TrainBroadcasts.leavingSoon(train));
             row.addProperty("arriving", !standing && approach != null && approach.get("position").getAsDouble() == 0.5
-                && !net.createtraincontrol.announce.TrainBroadcasts.detectorAhead(train.id));
+                && arriving(net.createtraincontrol.announce.TrainBroadcasts.lastStretch(train.id), entry.station()));
             row.addProperty("cancelled", entry.isCancelled());
             row.addProperty("delayed", scheduled >= 0 && estimated > scheduled && (entry.isDelayed(CallDirection.DEPARTURE) || estimated - scheduled >= 20));
             rows.add(row);
@@ -365,6 +365,11 @@ public final class StationBoards {
     }
 
     /** The Create station name behind a Navigator station, which a board may show under its tag name. */
+    /** Whether the train is on the last stretch to {@code stop}'s station (see TrainBroadcasts#lastStretch). */
+    private static boolean arriving(com.simibubi.create.content.trains.station.GlobalStation stretch, StationRef stop) {
+        return stretch != null && stretch.name.equals(name(stop));
+    }
+
     private static String name(StationRef station) {
         return station == null || !station.isKnown() ? null : station.name();
     }
@@ -377,11 +382,36 @@ public final class StationBoards {
 
     private static JourneySnapshot journey(UUID train) {
         try {
-            return RailwayBackendApi.getJourney(train).orElse(null);
+            return RailwayBackendApi.getJourney(train).map(StationBoards::shown).orElse(null);
         } catch (RuntimeException | LinkageError error) {
             report(error);
             return null;
         }
+    }
+
+    /**
+     * {@code journey} without its current stop when that is a station hidden from Navigator's boards (a signal box
+     * without passengers): Navigator keeps it in while the train heads for or stands at it, which put its name in the
+     * approach strip and, at the head of a section, hid where the section starts (its origin showed as a call).
+     */
+    public static JourneySnapshot shown(JourneySnapshot journey) {
+        int current = journey.currentStopIndex();
+        if (current < 0 || current >= journey.stops().size() || !hidden(journey.stops().get(current))) {
+            return journey;
+        }
+        int order = journey.stops().get(current).stopIndex();
+        java.util.function.UnaryOperator<List<StopSnapshot>> without = stops -> stops.stream().filter(stop -> stop.stopIndex() != order).toList();
+        var sections = journey.sections().stream().map(section -> new de.mrjulsen.crn.api.core.snapshot.SectionSnapshot(
+            section.index(), section.entryIndex(), section.line(), section.category(), section.origin(), section.destination(),
+            without.apply(section.stops()), -1, section.usable(), section.defaultSection(), section.includesNextSectionStart())).toList();
+        return new JourneySnapshot(journey.trainId(), journey.trainName(), journey.line(), journey.cyclic(), journey.totalDuration(),
+            without.apply(journey.stops()), sections, -1, journey.currentSectionIndex());
+    }
+
+    private static boolean hidden(StopSnapshot stop) {
+        var settings = de.mrjulsen.crn.data.settings.GlobalSettings.getInstance();
+        return java.util.stream.Stream.of(stop.stationFilter(), name(stop.scheduledStation()), name(stop.station()))
+            .anyMatch(name -> name != null && settings.isStationBlacklisted(name));
     }
 
     private static List<StationRef> publicStopovers(BoardEntry board, Train train, JourneySnapshot journey, int call) {
@@ -463,6 +493,16 @@ public final class StationBoards {
                 live = i;
                 break;
             }
+        }
+        int heading = cursor;
+        if (live < 0 && stops.stream().noneMatch(stop -> stop.entryIndex() == heading)) {
+            // heading for or standing at a stop the boards do not show: the train is on its way to the next one shown
+            atStop = false;
+            for (int i = 0; i < stops.size(); i++) {
+                int entry = stops.get(i).entryIndex();
+                if (entry > cursor && (live < 0 || entry < stops.get(live).entryIndex())) live = i;
+            }
+            if (live < 0 && journey.cyclic() && !stops.isEmpty()) live = 0;
         }
         boolean managed = DispatchPlans.stopAt(train, stops.get(target).entryIndex()) != null;
         return routeApproach(stops.stream().map(StopSnapshot::station).toList(), target, journey.cyclic(), live, atStop,

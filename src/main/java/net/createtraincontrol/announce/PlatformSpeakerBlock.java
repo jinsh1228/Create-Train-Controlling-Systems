@@ -35,6 +35,9 @@ public class PlatformSpeakerBlock extends Block implements EntityBlock, IWrencha
         registerDefaultState(defaultBlockState().setValue(Speakers.FACING, Direction.UP));
     }
 
+    /** Bumped as a platform speaker loads, so the broadcasts look at the speakers again soon after (server thread). */
+    static int loads;
+
     /** The positions of the loaded platform speakers in {@code level}. */
     public static Set<BlockPos> loaded(Level level) {
         return LOADED.getOrDefault(level.dimension(), Set.of());
@@ -166,7 +169,7 @@ public class PlatformSpeakerBlock extends Block implements EntityBlock, IWrencha
     }
 
     /** Keeps itself in {@link #loaded}, the station and platform it is set to, and (unset speakers) its platform name. */
-    public static class Entity extends BlockEntity implements ChannelHolder {
+    public static class Entity extends BlockEntity {
         private String station = "";
         private String label = "";
 
@@ -256,13 +259,6 @@ public class PlatformSpeakerBlock extends Block implements EntityBlock, IWrencha
             return clean.length() > 128 ? clean.substring(0, 128) : clean;
         }
 
-        /** Sets the platform's name; the channel of a {@link ChannelHolder} is this speaker's. */
-        @Override
-        public void setChannel(String channel) {
-            label = TrainSignals.normalize(channel);
-            setChanged();
-        }
-
         @Override
         protected void saveAdditional(net.minecraft.nbt.CompoundTag tag, net.minecraft.core.HolderLookup.Provider registries) {
             super.saveAdditional(tag, registries);
@@ -305,6 +301,7 @@ public class PlatformSpeakerBlock extends Block implements EntityBlock, IWrencha
             super.onLoad();
             if (level != null && !level.isClientSide) {
                 LOADED.computeIfAbsent(level.dimension(), key -> ConcurrentHashMap.newKeySet()).add(worldPosition.immutable());
+                loads++;
             }
         }
 

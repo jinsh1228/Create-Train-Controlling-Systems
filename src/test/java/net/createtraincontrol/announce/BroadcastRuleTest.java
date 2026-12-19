@@ -77,12 +77,11 @@ class BroadcastRuleTest {
     }
 
     @Test
-    void detectorChannelIsActiveWhileAnyTrainIsOverIt() {
-        UUID a = UUID.randomUUID();
-        UUID b = UUID.randomUUID();
-        Map<UUID, String> channels = Map.of(a, "gate", b, "");
-        assertEquals(Set.of("gate"), TrainSignals.activeChannels(channels, java.util.List.of(Set.of(a, b))));
-        assertEquals(Set.of(), TrainSignals.activeChannels(channels, java.util.List.of(Set.of(b))));
+    void oneWayDetectorOnlyCountsTrainsHeadingTheWayItFaces() {
+        assertTrue(TrainSignals.counts(true, true));
+        assertFalse(TrainSignals.counts(true, false));
+        assertTrue(TrainSignals.counts(false, true));
+        assertTrue(TrainSignals.counts(false, false));
     }
 
     @Test
@@ -270,5 +269,19 @@ class BroadcastRuleTest {
         assertEquals(java.util.List.of(), TrainBroadcasts.stopsAfter(stops, "恵比寿", "恵比寿"));
         // a loop stops listing once it comes round to the station again
         assertEquals(java.util.List.of("B", "C"), TrainBroadcasts.stopsAfter(java.util.List.of("A", "B", "C", "A", "B"), "A", ""));
+    }
+
+    @Test
+    void inTheTrainTheNextStopIsTheStopItIsHeadingFor() {
+        var stops = java.util.List.of("新宿", "代々木", "原宿", "渋谷", "恵比寿");
+        var onward = TrainBroadcasts.onward(TrainBroadcasts.stopsAfter(stops, "原宿", "恵比寿"), "原宿", true);
+        assertEquals("原宿", onward.getFirst());
+        assertEquals("原宿、渋谷", TrainBroadcasts.between(onward, "恵比寿"));
+        // heading for the terminus: it is the next stop, with none on the way
+        var last = TrainBroadcasts.onward(TrainBroadcasts.stopsAfter(stops, "恵比寿", "恵比寿"), "恵比寿", true);
+        assertEquals(java.util.List.of("恵比寿"), last);
+        assertEquals("", TrainBroadcasts.between(last, "恵比寿"));
+        // at a platform it stays the stop after the station
+        assertEquals("渋谷", TrainBroadcasts.onward(TrainBroadcasts.stopsAfter(stops, "原宿", "恵比寿"), "原宿", false).getFirst());
     }
 }

@@ -41,9 +41,8 @@ public class CreateTrainControl {
         net.createtraincontrol.announce.audio.Tts.register(container);
         net.createtraincontrol.announce.audio.ServerAudio.register(modEventBus);
         modEventBus.addListener((net.neoforged.neoforge.network.event.RegisterPayloadHandlersEvent event) ->
-            net.createtraincontrol.announce.audio.AudioPackets.registerPayloads(event.registrar("1")));
+            net.createtraincontrol.announce.audio.AudioPackets.registerPayloads(event.registrar("2")));
         modEventBus.addListener(net.createtraincontrol.announce.BroadcastRules::register);
-        modEventBus.addListener(net.createtraincontrol.announce.TrainSignals::register);
         modEventBus.addListener(net.createtraincontrol.announce.PlatformSpeakerBlock::register);
         NeoForge.EVENT_BUS.addListener(net.createtraincontrol.announce.TrainSignals::onServerTick);
         NeoForge.EVENT_BUS.addListener(net.createtraincontrol.announce.TrainBroadcasts::onServerTick);

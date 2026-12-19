@@ -4,7 +4,6 @@ import java.util.List;
 import java.util.UUID;
 
 import net.createtraincontrol.registry.CTAnnounce;
-import net.createtraincontrol.announce.client.ChannelScreen;
 
 import org.jetbrains.annotations.Nullable;
 
@@ -20,6 +19,7 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.network.chat.Component;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.Level;
@@ -31,9 +31,9 @@ import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.Vec3;
 
 /**
- * Train detector: placed onto a track like Create's Train Observer (right-click the track first). While a train is
- * over it, its channel is on for every {@link TrainSignalReceiverBlock} with that channel, at any distance and even
- * with this block's chunk unloaded (see {@link TrainSignals}). Empty hand: set the channel.
+ * Train detector: placed onto a track like Create's Train Observer (right-click the track first). The broadcasts treat
+ * it as a point between stations (see {@link TrainSignals}). Like a Create signal it faces the way the player looked
+ * when picking the track, and then only counts for trains heading that way; empty hand toggles one-way / two-way.
  */
 public class TrainDetectorBlock extends Block implements IBE<TrainDetectorBlock.Entity>, IWrenchable {
     public TrainDetectorBlock(Properties properties) {
@@ -43,8 +43,10 @@ public class TrainDetectorBlock extends Block implements IBE<TrainDetectorBlock.
     @Override
     protected InteractionResult useWithoutItem(BlockState state, Level level, BlockPos pos, Player player,
                                                BlockHitResult hit) {
-        if (level.isClientSide && level.getBlockEntity(pos) instanceof Entity detector) {
-            ChannelScreen.open(detector.channel, pos);
+        if (!level.isClientSide && level.getBlockEntity(pos) instanceof Entity detector) {
+            detector.setOneWay(!detector.oneWay);
+            player.displayClientMessage(Component.translatable(detector.oneWay
+                ? "create_train_controlling_systems.train_detector.one_way" : "create_train_controlling_systems.train_detector.two_way"), true);
         }
         return InteractionResult.sidedSuccess(level.isClientSide);
     }
@@ -68,10 +70,11 @@ public class TrainDetectorBlock extends Block implements IBE<TrainDetectorBlock.
         return CTAnnounce.TRAIN_DETECTOR_ENTITY.get();
     }
 
-    public static class Entity extends SmartBlockEntity implements ChannelHolder {
+    public static class Entity extends SmartBlockEntity {
         public TrackTargetingBehaviour<TrackObserver> edgePoint;
-        private String channel = "";
-        /** The observer whose channel is in {@link TrainSignals}; re-registered if Create replaces it. */
+        /** Counts only for trains heading the way it faces (new detectors); detectors from before 0.1.106 count both ways. */
+        private boolean oneWay = true;
+        /** The observer that is in {@link TrainSignals}; re-registered if Create replaces it. */
         @Nullable
         private UUID registered;
 
@@ -84,9 +87,12 @@ public class TrainDetectorBlock extends Block implements IBE<TrainDetectorBlock.
             behaviours.add(edgePoint = new TrackTargetingBehaviour<>(this, EdgePointType.OBSERVER));
         }
 
-        @Override
-        public void setChannel(String channel) {
-            this.channel = TrainSignals.normalize(channel);
+        public boolean oneWay() {
+            return oneWay;
+        }
+
+        public void setOneWay(boolean oneWay) {
+            this.oneWay = oneWay;
             setChanged();
             sendData();
             register();
@@ -104,20 +110,21 @@ public class TrainDetectorBlock extends Block implements IBE<TrainDetectorBlock.
         private void register() {
             TrackObserver observer = edgePoint.getEdgePoint();
             if (level instanceof ServerLevel server && observer != null) {
-                TrainSignals.get(server.getServer()).setChannel(observer.getId(), channel);
+                TrainSignals.get(server.getServer()).set(observer.getId(), oneWay);
                 registered = observer.getId();
             }
         }
 
         @Override
         protected void write(CompoundTag tag, HolderLookup.Provider registries, boolean clientPacket) {
-            tag.putString("Channel", channel);
+            tag.putBoolean("OneWay", oneWay);
             super.write(tag, registries, clientPacket);
         }
 
         @Override
         protected void read(CompoundTag tag, HolderLookup.Provider registries, boolean clientPacket) {
-            channel = TrainSignals.normalize(tag.getString("Channel"));
+            // placed from the item: no key, so one-way; saved before 0.1.106 (with a channel): two-way, as it always was
+            oneWay = tag.contains("OneWay") ? tag.getBoolean("OneWay") : !tag.contains("Channel");
             super.read(tag, registries, clientPacket);
         }
 

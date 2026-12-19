@@ -103,20 +103,33 @@ public final class ServerAudio {
      */
     public static void playSequence(Collection<ServerPlayer> players, String key, List<String> parts, float volume,
                                     float range, Anchor anchor) {
+        playSequence(players, key, parts, volume, range, anchor, 0);
+    }
+
+    /** {@link #playSequence} starting {@code startMillis} into it (a looping melody wraps round). */
+    public static void playSequence(Collection<ServerPlayer> players, String key, List<String> parts, float volume,
+                                    float range, Anchor anchor, int startMillis) {
         List<String> valid = parts.stream().filter(part -> AudioStore.isId(part) || pauseMillis(part) >= 0 || LOOP.equals(part))
                 .limit(AudioPackets.PlaySequence.MAX_PARTS).toList();
         if (players.isEmpty() || valid.isEmpty()) {
             return;
         }
-        var packet = new AudioPackets.PlaySequence(key, valid, Math.max(0, Math.min(1, volume)), Math.max(1, range), anchor);
+        var packet = new AudioPackets.PlaySequence(key, valid, Math.max(0, Math.min(1, volume)), Math.max(1, range), anchor,
+                Math.max(0, startMillis));
         players.forEach(player -> PacketDistributor.sendToPlayer(player, packet));
     }
 
     /** {@link #playSequence} at {@code at}, for the players of {@code level} within {@code range} blocks of it. */
     public static void playSequenceAt(ServerLevel level, Vec3 at, String key, List<String> parts, float volume, float range) {
+        playSequenceAt(level, at, key, parts, volume, range, 0);
+    }
+
+    /** {@link #playSequenceAt} starting {@code startMillis} into it. */
+    public static void playSequenceAt(ServerLevel level, Vec3 at, String key, List<String> parts, float volume, float range,
+                                      int startMillis) {
         List<ServerPlayer> near = level.players().stream()
                 .filter(player -> player.position().distanceToSqr(at) <= (double) range * range).toList();
-        playSequence(near, key, parts, volume, range, new Anchor.Fixed(at));
+        playSequence(near, key, parts, volume, range, new Anchor.Fixed(at), startMillis);
     }
 
     /** Stops the clip {@code key} for {@code players}. */

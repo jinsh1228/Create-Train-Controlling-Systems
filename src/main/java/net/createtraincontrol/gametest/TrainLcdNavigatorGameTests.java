@@ -213,6 +213,25 @@ public final class TrainLcdNavigatorGameTests {
             manager.getTrain(train.id).orElseThrow().prepareFullUpdate(0);
             var stops = RailwayBackendApi.getJourney(train.id).orElseThrow().stops().stream().map(stop -> stop.entryIndex()).sorted().toList();
             helper.assertTrue(stops.equals(List.of(1, 2, 3, 5, 6, 7, 10)), "Navigator must number stops by their schedule entry: " + stops);
+            // A signal box hidden from the boards that Navigator keeps in as the current stop stays off the boards' journey.
+            var journey = RailwayBackendApi.getJourney(train.id).orElseThrow();
+            var box = journey.stops().get(2);
+            var atBox = new de.mrjulsen.crn.api.core.snapshot.JourneySnapshot(journey.trainId(), journey.trainName(), journey.line(),
+                    journey.cyclic(), journey.totalDuration(), journey.stops(), journey.sections(), 2, journey.currentSectionIndex());
+            helper.assertTrue(StationBoards.shown(atBox) == atBox, "A current stop the boards show must stay");
+            var settings = de.mrjulsen.crn.data.settings.GlobalSettings.getInstance();
+            // blacklistStation only takes names of stations in the world
+            var blacklist = stationBlacklist(settings);
+            blacklist.add(box.station().name());
+            try {
+                var shown = StationBoards.shown(atBox);
+                helper.assertTrue(shown.stops().size() == journey.stops().size() - 1 && shown.currentStopIndex() == -1
+                        && shown.stops().stream().noneMatch(stop -> stop.stopIndex() == box.stopIndex())
+                        && shown.sections().stream().allMatch(section -> section.stops().stream().noneMatch(stop -> stop.stopIndex() == box.stopIndex())),
+                        "A hidden current stop must leave the boards' journey and its section: " + shown.stops());
+            } finally {
+                blacklist.remove(box.station().name());
+            }
             var station = new StationRef("Sign 4", "Sign 4", UUID.randomUUID(), new de.mrjulsen.crn.data.settings.StationTag.StationInfo("1"));
             var category = new TrainCategoryRef(UUID.randomUUID(), "普通", DLColor.fromInt(0xff123456));
             var entries = new java.util.ArrayList<BoardEntry>();
@@ -247,5 +266,16 @@ public final class TrainLcdNavigatorGameTests {
         train.runtime.currentEntry = entry;
         train.runtime.state = state;
         return ScheduleSigns.of(train.runtime).direction();
+    }
+
+    @SuppressWarnings("unchecked")
+    private static java.util.Set<String> stationBlacklist(de.mrjulsen.crn.data.settings.GlobalSettings settings) {
+        try {
+            var field = de.mrjulsen.crn.data.settings.GlobalSettings.class.getDeclaredField("stationBlacklist");
+            field.setAccessible(true);
+            return (java.util.Set<String>) field.get(settings);
+        } catch (ReflectiveOperationException error) {
+            throw new IllegalStateException(error);
+        }
     }
 }

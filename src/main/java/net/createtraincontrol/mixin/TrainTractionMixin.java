@@ -37,7 +37,8 @@ public class TrainTractionMixin {
 
     @Inject(method = "frontSignalListener", at = @At("RETURN"), cancellable = true)
     private void frontier$leadingEndPassesSigns(CallbackInfoReturnable<com.simibubi.create.content.trains.entity.TravellingPoint.IEdgePointListener> callback) {
-        callback.setReturnValue(net.createtraincontrol.train.TrainProtection.passing((Train)(Object)this, callback.getReturnValue(), true));
+        callback.setReturnValue(net.createtraincontrol.announce.TrainSignals.noting((Train)(Object)this,
+            net.createtraincontrol.train.TrainProtection.passing((Train)(Object)this, callback.getReturnValue(), true)));
     }
 
     @Inject(method = "backSignalListener", at = @At("RETURN"), cancellable = true)
