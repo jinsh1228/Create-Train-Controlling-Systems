@@ -87,9 +87,9 @@ function Strip({ strip, width }) {
   </>;
   return <div class="strip">{slots.map((slot, index) => <>
     {index > 0 && (strip.at === index - 0.5
-      ? <div class="arrow on"><span class="swap-a"><Arrow /></span></div>
-      : <div class="arrow"><Arrow /></div>)}
-    <div class={`slot${strip.at === index ? ' on' : ''}${slot.here ? ' here' : ''}`} style={{ width: `${box}px` }}>
+      ? <div key="arrow-on" class="arrow on"><span class="swap-a"><Arrow /></span></div>
+      : <div key="arrow" class="arrow"><Arrow /></div>)}
+    <div key={strip.at === index ? 'slot-on' : 'slot'} class={`slot${strip.at === index ? ' on' : ''}${slot.here ? ' here' : ''}`} style={{ width: `${box}px` }}>
       {slot.here && <span class="rim" />}
       {body(slot)}
       {strip.at === index && <>

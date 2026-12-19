@@ -376,20 +376,46 @@ public final class TrainBroadcasts {
     }
 
     /**
-     * How {@code raw} is read aloud: the kana spelling set on the station (or on its Navigator station group), else
-     * {@code plain}, its plain name.
+     * How {@code raw} is read aloud: the kana spelling set on the station, else {@code plain}, its plain name. A
+     * destination or a station group names a station otherwise than its Create name, so see {@link #kanaOf}.
      */
     static String reading(MinecraftServer server, String raw, String plain) {
         if (raw == null || raw.isBlank()) {
             return plain;
         }
-        var spellings = net.createtraincontrol.lcd.train.StationNames.get(server);
-        String kana = spellings.of(raw).kana();
-        if (kana.isEmpty()) {
-            var group = names(server).get(raw);
-            kana = group == null || group.station().isEmpty() ? "" : spellings.of(group.station()).kana();
-        }
+        String kana = kanaOf(net.createtraincontrol.lcd.train.StationNames.get(server).all(), names(server), raw, plain);
         return kana.isEmpty() ? plain : kana;
+    }
+
+    /**
+     * The kana set for the station {@code raw} names: on the Create station of that name, else on a station that
+     * {@code raw} (or its plain name) names by its kanji, by its Navigator station group, or by its name without a
+     * platform. The kana of a group may be set on any one of its station blocks. Empty when none is set.
+     */
+    static String kanaOf(Map<String, net.createtraincontrol.lcd.train.StationNames.Spellings> spellings,
+                         Map<String, StationNames.Name> groups, String raw, String plain) {
+        var own = spellings.get(raw);
+        if (own != null && !own.kana().isEmpty()) {
+            return own.kana();
+        }
+        String group = groupOf(groups, raw);
+        for (var entry : new java.util.TreeMap<>(spellings).entrySet()) {
+            var spelled = entry.getValue();
+            if (spelled.kana().isEmpty()) {
+                continue;
+            }
+            String its = groupOf(groups, entry.getKey());
+            if (its.equals(group) || its.equals(raw) || spelled.kanji().equals(raw) || withoutPlatform(entry.getKey()).equals(raw)
+                || !plain.isEmpty() && (spelled.kanji().equals(plain) || its.equals(plain))) {
+                return spelled.kana();
+            }
+        }
+        return "";
+    }
+
+    private static String groupOf(Map<String, StationNames.Name> groups, String name) {
+        var group = groups.get(name);
+        return group == null || group.station().isEmpty() ? name : group.station();
     }
 
     static String withoutPlatform(String name) {

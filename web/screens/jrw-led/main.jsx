@@ -70,11 +70,12 @@ function Row({ row, widths, here }) {
 function Box({ label, x, width, lit }) {
   const h = 28, tip = 10;
   return <div class={`box${lit ? ' lit' : ''}`} style={{ left: `${x}px`, width: `${width}px` }}>
-    <svg width={width} height={h} viewBox={`0 0 ${width} ${h}`}>
-      <polygon points={`1,1 ${width - tip},1 ${width - 1},${h / 2} ${width - tip},${h - 1} 1,${h - 1}`}
+    <div class={`body${lit ? ' lit' : ''}`} style={{ width: `${width - tip}px`, height: `${h}px` }} />
+    <svg style={{ left: `${width - tip - 1}px` }} width={tip + 1} height={h} viewBox={`0 0 ${tip + 1} ${h}`}>
+      <polyline points={`0,1 1,1 ${tip},${h / 2} 1,${h - 1} 0,${h - 1}`}
         fill={lit ? LED.orange : 'none'} stroke={LED.orange} stroke-width="2" />
     </svg>
-    <span style={{ fontSize: `${fit(label, width - tip - 8, 20)}px` }}>{label}</span>
+    <span key={lit ? 'lit' : 'dark'} class={lit ? 'lit' : undefined} style={{ fontSize: `${fit(label, width - tip - 8, 20)}px` }}>{label}</span>
   </div>;
 }
 

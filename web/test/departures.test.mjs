@@ -83,3 +83,11 @@ test('exact station names need no platform but station tags do', () => {
   assert.equal(boardFor({ station: { kind: 'name', value: 'Central' } }).state, 'loading');
   assert.equal(boardFor({ station: { kind: 'tag', value: 'tag-1' } }).state, 'unconfigured');
 });
+
+test('the board names its own station by the kanji entered at the station block, else the tag or Create name', async () => {
+  const { hereName } = await import('../screens/departures/board.js');
+  const data = { station: { kind: 'name', value: 'OH51 箱根湯本' } };
+  assert.equal(hereName(data, { target: { label: 'OH51 箱根湯本' }, stationNames: { 'OH51 箱根湯本': { kanji: '箱根湯本', kana: 'はこねゆもと' } } }), '箱根湯本');
+  assert.equal(hereName(data, { target: { label: '箱根湯本駅' }, stationNames: {} }), '箱根湯本駅');
+  assert.equal(hereName(data, null), 'OH51 箱根湯本');
+});

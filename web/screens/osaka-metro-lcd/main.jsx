@@ -1,5 +1,5 @@
 import { mount, useLcd } from '@trainlcd/sdk';
-import { boardFor } from '../departures/board.js';
+import { boardFor, hereName } from '../departures/board.js';
 import { approachOf, APPROACH_FRAMES, handsOf, kanaOf, lineColor, messageOf, noticeOf, NOTICE_ENGLISH, onStretch, stationOf, stripOf } from './board.js';
 import { stopsOf } from '../nankai-lcd/board.js';
 import { NOTICE_LINES } from './notice-lines.js';
@@ -219,8 +219,12 @@ function Board() {
   const topHeight = Math.round(tall * (notice ? 0.57 : 0.58));
   const rest = tall - topHeight - GAP;
   const approach = approachOf(data, first, names);
-  const here = station?.target?.label ?? data.station?.value ?? '当駅';
-  const strip = !notice ? stripOf(approach ?? { stations: [], at: null }, { ja: here, ...stationOf(data, here, names) }) : null;
+  const label = station?.target?.label ?? data.station?.value;
+  const here = hereName(data, station) ?? '当駅';
+  // The English and the number may be keyed by the kanji or by the Create name.
+  const spelled = stationOf(data, here, names), plain = stationOf(data, label, names);
+  const own = { ja: here, en: spelled.en ?? plain.en, plain: spelled.plain ?? plain.plain, number: spelled.number ?? plain.number };
+  const strip = !notice ? stripOf(approach ?? { stations: [], at: null }, own) : null;
   const message = !notice ? messageOf(first, stopsOf(data, first, names)) : null;
   const stripHeight = message ? Math.round((rest - GAP) * 0.52) : rest;
   const clockWidth = Math.min(topHeight, Math.round(inner * 0.34));

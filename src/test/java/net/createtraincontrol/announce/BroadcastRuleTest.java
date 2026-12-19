@@ -234,4 +234,18 @@ class BroadcastRuleTest {
         assertEquals(melody, both.soundAfter());
         assertEquals(melodyFirst.lines(), both.lines());
     }
+
+    @org.junit.jupiter.api.Test
+    void aStationIsReadByTheKanaSetOnItHoweverTheBroadcastNamesIt() {
+        var spelled = new net.createtraincontrol.lcd.train.StationNames.Spellings("大平台", "おおひらだい", "Ohiradai");
+        var spellings = java.util.Map.of("OH56 大平台 1番線", spelled);
+        var groups = java.util.Map.of("OH56 大平台 1番線", new StationNames.Name("大平台駅", "1"),
+            "OH56 大平台 2番線", new StationNames.Name("大平台駅", "2"));
+        // its own Create name, its kanji, its Navigator group, another platform of the group, the name without a platform
+        for (String raw : new String[] {"OH56 大平台 1番線", "大平台", "大平台駅", "OH56 大平台 2番線", "OH56 大平台"}) {
+            assertEquals("おおひらだい", TrainBroadcasts.kanaOf(spellings, groups, raw, ""), raw);
+        }
+        assertEquals("おおひらだい", TrainBroadcasts.kanaOf(spellings, groups, "X", "大平台"));
+        assertEquals("", TrainBroadcasts.kanaOf(spellings, groups, "箱根湯本", "箱根湯本"));
+    }
 }

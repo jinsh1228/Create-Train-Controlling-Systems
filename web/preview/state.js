@@ -147,13 +147,14 @@ const JRE_SAMPLES = {
   'jrw-led-leaving': () => jrwFirst({ standing: true, leaving: true }, {}),
   'nankai-lcd-leaving': () => nankaiFirst({ standing: true, leaving: true, approach: { stations: ['難波'], position: 0 } }),
   'osaka-metro-lcd': () => ({
-    data: { station: { kind: 'name', value: '堺筋本町', platform: '1' },
+    // The Create station is named with its number; the kanji entered at the station block is what the board shows.
+    data: { station: { kind: 'name', value: 'C17 堺筋本町', platform: '1' },
       line: { name: '中央線', en: 'Chuo Line', letter: 'C', color: '#0a9e6d' },
       stations: [{ name: '森ノ宮', en: 'Morinomiya', number: '19' }, { name: '谷町四丁目', en: 'Tanimachi 4-chome', number: '18' },
         { name: '堺筋本町', en: 'Sakaisuji-Hommachi', number: '17' }, { name: 'コスモスクエア', en: 'Cosmosquare', number: '10' }] },
     train: null, clock: { ...SAMPLE_CLOCK, hour: 9, minute: 17, second: 20, text: '09:17:20' },
-    station: { target: { key: 'n:堺筋本町', label: '堺筋本町' }, now: 12000, status: 'ok',
-      stationNames: { コスモスクエア: { kanji: 'コスモスクエア', kana: 'こすもすくえあ', en: 'Cosmosquare' } },
+    station: { target: { key: 'n:C17 堺筋本町', label: 'C17 堺筋本町' }, now: 12000, status: 'ok',
+      stationNames: { 'C17 堺筋本町': { kanji: '堺筋本町', kana: 'さかいすじほんまち', en: 'Sakaisuji-Hommachi' }, コスモスクエア: { kanji: 'コスモスクエア', kana: 'こすもすくえあ', en: 'Cosmosquare' } },
       entries: [
         entry(0, { destination: 'コスモスクエア', service: '普通', platform: '1', scheduledTime: '09:19', departureTime: '09:19',
           departureTick: 12600, carriages: 6, via: ['本町', '阿波座', '九条', '弁天町', '朝潮橋', '大阪港'],
