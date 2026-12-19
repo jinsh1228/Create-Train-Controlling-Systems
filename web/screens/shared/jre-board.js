@@ -1,4 +1,5 @@
 import { lineFor } from '../keihin-tohoku/route.js';
+import { hereName } from '../departures/board.js';
 
 // Shared by the JR East style departure boards. Departures come from Railways Navigator (see departures/board.js);
 // the platform's own line name, its English name and the direction text are signage an operator may set in the
@@ -60,7 +61,7 @@ export function headerLine(data = {}, rows = [], station = null) {
   const own = data.line ?? {};
   const first = rows.find(row => row.line)?.line;
   return {
-    name: text(own.name) ?? first?.name ?? text(station?.target?.label) ?? '発車案内',
+    name: text(own.name) ?? first?.name ?? hereName(data, station) ?? '発車案内',
     en: text(own.en),
     // A line the operator named keeps its own colour rather than that of the trains' Navigator line.
     color: text(own.color) ?? (text(own.name) ? null : first?.color ?? null),

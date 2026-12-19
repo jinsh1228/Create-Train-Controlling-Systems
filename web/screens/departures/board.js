@@ -8,11 +8,20 @@ function approachOf(approach) {
   return { stations, position };
 }
 
+/**
+ * This board's own station as passengers read it: the kanji entered at the station block, else the Navigator tag's name
+ * (a tag gathers its platforms under one name) or the Create station name.
+ */
+export function hereName(data = {}, station = null) {
+  const label = text(station?.target?.label) ?? text(data?.station?.value);
+  return text(station?.stationNames?.[label]?.kanji) ?? label;
+}
+
 /** Presentation only: order and clock times come from the station data source. `count` is the rows that fit. */
 export function boardFor(data = {}, station = null, count = 4) {
   const target = data.station;
   const configured = text(target?.value) && (target.kind === 'name' || (target.kind === 'tag' && text(target.platform)));
-  const title = configured ? text(station?.target?.label) ?? text(target.value) : '発車案内';
+  const title = configured ? hereName(data, station) : '発車案内';
   let state = !configured ? 'unconfigured' : !station ? 'loading' : station.status;
   if (!['unconfigured', 'loading', 'ok', 'missing', 'inactive', 'error'].includes(state)) state = 'error';
   const entries = state === 'ok' && Array.isArray(station.entries) ? station.entries.slice(0, count) : [];
