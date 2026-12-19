@@ -47,9 +47,9 @@ main { position: relative; flex: 1; min-height: 0; margin: 0 8px 6px; background
 .destination span { transform-origin: left center; }
 /* The small 方面 follows a loop train's next stops. */
 .destination small { position: absolute; bottom: 5px; font-size: 13px; line-height: 1; }
-/* A notice in a lit orange box with dark characters; the two about a moving train swap the two every half second. */
+/* A notice in a lit orange box with dark characters; the two about a moving train swap the two every second. */
 .notice { height: 28px; margin: 2px 0; background: #ff9a1a; color: #2b221c; text-shadow: none; }
-.notice.blink { animation: jrw-blink 1s step-end infinite; }
+.notice.blink { animation: jrw-blink 2s step-end infinite; }
 @keyframes jrw-blink { 50% { background: transparent; color: #ff9a1a; } }
 /* JR West boards draw single-dot strokes: the regular weight, with only a slight glow so the dots stay lit. */
 .led { text-shadow: none; }

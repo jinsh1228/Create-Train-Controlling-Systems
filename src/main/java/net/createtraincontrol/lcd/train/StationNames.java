@@ -71,11 +71,6 @@ public final class StationNames extends SavedData {
         return station == null ? Spellings.NONE : names.getOrDefault(station, Spellings.NONE);
     }
 
-    /** Every Create station name with a spelling. */
-    public Map<String, Spellings> all() {
-        return java.util.Collections.unmodifiableMap(names);
-    }
-
     public void set(String station, Spellings spellings) {
         if (spellings.isEmpty() ? names.remove(station) != null : !spellings.equals(names.put(station, spellings))) {
             setDirty();

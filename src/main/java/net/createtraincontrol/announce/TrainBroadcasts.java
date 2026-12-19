@@ -187,12 +187,10 @@ public final class TrainBroadcasts {
         StationNames.stations().forEach(station -> {
             words.add(Tts.clean(station.name));
             words.add(Tts.clean(plain(server, station.name)));
-            words.add(Tts.clean(reading(server, station.name, "")));
         });
         LABELS.values().forEach(labels -> Arrays.stream(labels).forEach(label -> {
             words.add(Tts.clean(label));
             words.add(Tts.clean(plain(server, label)));
-            words.add(Tts.clean(reading(server, label, "")));
         }));
         for (String speaker : speakerList(server)) {
             Arrays.stream(speaker.split("\t")).forEach(cell -> words.add(Tts.clean(cell)));
@@ -295,9 +293,8 @@ public final class TrainBroadcasts {
         String doors = doors(server, station);
         String destination = or(plain(server, labels[2]), or(plain(server, name), "東京"));
         String here = or(plain(server, name), "東京");
-        String destinationRaw = labels[2].isEmpty() ? name : labels[2];
-        return new Var.Values(or(platform, "1番線"), or(labels[1], "普通"), reading(server, destinationRaw, destination),
-            or(labels[0], "本線"), reading(server, name, here), or(doors, "左側"),
+        return new Var.Values(or(platform, "1番線"), or(labels[1], "普通"), destination,
+            or(labels[0], "本線"), here, or(doors, "左側"),
             Map.of(Var.DESTINATION, destination, Var.STATION, here));
     }
 
@@ -348,8 +345,8 @@ public final class TrainBroadcasts {
     private static Var.Values values(MinecraftServer server, String[] labels, GlobalStation station, String platform) {
         String destination = plain(server, labels[2]);
         String here = station == null ? "" : plain(server, station.name);
-        return new Var.Values(platform, labels[1], reading(server, labels[2], destination), labels[0],
-            station == null ? "" : reading(server, station.name, here), doors(server, station),
+        return new Var.Values(platform, labels[1], destination, labels[0],
+            here, doors(server, station),
             Map.of(Var.DESTINATION, destination, Var.STATION, here));
     }
 
@@ -375,48 +372,6 @@ public final class TrainBroadcasts {
         return !kanji.isEmpty() ? kanji : withoutPlatform(name);
     }
 
-    /**
-     * How {@code raw} is read aloud: the kana spelling set on the station, else {@code plain}, its plain name. A
-     * destination or a station group names a station otherwise than its Create name, so see {@link #kanaOf}.
-     */
-    static String reading(MinecraftServer server, String raw, String plain) {
-        if (raw == null || raw.isBlank()) {
-            return plain;
-        }
-        String kana = kanaOf(net.createtraincontrol.lcd.train.StationNames.get(server).all(), names(server), raw, plain);
-        return kana.isEmpty() ? plain : kana;
-    }
-
-    /**
-     * The kana set for the station {@code raw} names: on the Create station of that name, else on a station that
-     * {@code raw} (or its plain name) names by its kanji, by its Navigator station group, or by its name without a
-     * platform. The kana of a group may be set on any one of its station blocks. Empty when none is set.
-     */
-    static String kanaOf(Map<String, net.createtraincontrol.lcd.train.StationNames.Spellings> spellings,
-                         Map<String, StationNames.Name> groups, String raw, String plain) {
-        var own = spellings.get(raw);
-        if (own != null && !own.kana().isEmpty()) {
-            return own.kana();
-        }
-        String group = groupOf(groups, raw);
-        for (var entry : new java.util.TreeMap<>(spellings).entrySet()) {
-            var spelled = entry.getValue();
-            if (spelled.kana().isEmpty()) {
-                continue;
-            }
-            String its = groupOf(groups, entry.getKey());
-            if (its.equals(group) || its.equals(raw) || spelled.kanji().equals(raw) || withoutPlatform(entry.getKey()).equals(raw)
-                || !plain.isEmpty() && (spelled.kanji().equals(plain) || its.equals(plain))) {
-                return spelled.kana();
-            }
-        }
-        return "";
-    }
-
-    private static String groupOf(Map<String, StationNames.Name> groups, String name) {
-        var group = groups.get(name);
-        return group == null || group.station().isEmpty() ? name : group.station();
-    }
 
     static String withoutPlatform(String name) {
         String plain = PLATFORM_SUFFIX.matcher(name).replaceFirst("").strip();
