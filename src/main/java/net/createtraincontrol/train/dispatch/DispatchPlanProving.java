@@ -65,7 +65,16 @@ public final class DispatchPlanProving {
     /** Train name, service, and the yard it is assembled at. Locals first at the front. */
     private static final String[][] FLEET = java.util.Arrays.stream(System.getProperty("createtraincontrol.dispatchPlanProving.fleet",
         "Local-1,Rapid-1,Special-1,Local-2").split(",")).map(name -> new String[] {name, name.substring(0, name.indexOf('-'))}).toArray(String[][]::new);
-    private static final Map<String, Integer> PRIORITY = Map.of("Local", 0, "Rapid", 10, "Special", 20);
+    private static final Map<String, Integer> PRIORITY = priorities(System.getProperty("createtraincontrol.dispatchPlanProving.priorities", "Local=0,Rapid=10,Special=20"));
+
+    private static Map<String, Integer> priorities(String spec) {
+        var result = new HashMap<String, Integer>();
+        for (String part : spec.split(",")) {
+            var pair = part.strip().split("=");
+            result.put(pair[0], Integer.parseInt(pair[1]));
+        }
+        return Map.copyOf(result);
+    }
 
     private static final Map<String, StationBlockEntity> STATIONS = new LinkedHashMap<>();
     private static final Map<BlockPos, String> NAMES = new HashMap<>();
@@ -140,6 +149,7 @@ public final class DispatchPlanProving {
             entry.getKey().runtime.setSchedule((Schedule) entry.getValue()[1], false);
             return true;
         });
+        stretchMid();
         disturb(level);
         observe(level);
         if (level.getGameTime() - started >= Long.getLong("createtraincontrol.dispatchPlanProving.ticks", 24_000)) {
@@ -148,6 +158,24 @@ public final class DispatchPlanProving {
             LogUtils.getLogger().info("DISPATCH PLAN PROVING DONE");
             level.getServer().halt(false);
         }
+    }
+
+    private static final Map<UUID, String> STATION_NAMES = new HashMap<>();
+    private static boolean stretched;
+
+    /** Gives the calls at Mid a stop time of their own ({@code .midDwell}, seconds) once the line view lists them. */
+    private static void stretchMid() {
+        int seconds = Integer.getInteger("createtraincontrol.dispatchPlanProving.midDwell", -1);
+        if (stretched || seconds < 0 || line == null) {
+            return;
+        }
+        var view = LineDispatch.views.get(line.route);
+        if (view == null || view.trains().isEmpty() || view.trains().stream().anyMatch(member -> member.calls().isEmpty())) {
+            return;
+        }
+        stretched = true;
+        view.trains().forEach(member -> member.calls().stream().filter(call -> call.station().startsWith("Mid")).forEach(call -> line.dwell.put(call.key(), seconds)));
+        LogUtils.getLogger().info("DISPATCH PLAN PROVING stop time at Mid {} s: {}", seconds, line.dwell);
     }
 
     /**
@@ -255,7 +283,7 @@ public final class DispatchPlanProving {
                     PASSING.remove(train.id);
                 }
             }
-            if (station != null && Boolean.getBoolean("createtraincontrol.dispatchPlanProving.decisions") && at % 10 == 0 && service(train).equals("Local")) {
+            if (station != null && Boolean.getBoolean("createtraincontrol.dispatchPlanProving.decisions") && at % 10 == 0 && !service(train).equals("Special")) {
                 var hold = DispatchPlans.priorityHold(train);
                 var others = new StringBuilder();
                 for (var other : TRAINS) {
@@ -266,8 +294,10 @@ public final class DispatchPlanProving {
                             Math.round(Math.abs(other.speed) * 72)));
                     }
                 }
-                LogUtils.getLogger().info("DISPATCH PLAN PROVING STAND t={} {} at {}: hold={}{}", at, train.name.getString(), station.name,
-                    hold.map(value -> "until " + value.release()).orElse("none"), others);
+                String enter = station.name.equals("Alpha") ? " enter-Mid=" + DispatchOvertakes.decision(train, 1, true)
+                    .map(value -> STATION_NAMES.getOrDefault(value.berth(), "?") + " passing " + value.passing()).orElse("none") : "";
+                LogUtils.getLogger().info("DISPATCH PLAN PROVING STAND t={} {} at {}: hold={}{}{}", at, train.name.getString(), station.name,
+                    hold.map(value -> "until " + value.release()).orElse("none"), enter, others);
             }
             if (station != null) {
                 String state = LineDispatch.holdingState(train);
@@ -447,26 +477,31 @@ public final class DispatchPlanProving {
         DispatchTracks.refresh(data, saved, level.getGameTime());
         var alpha = STATIONS.get("Alpha").getStation();
         var mid = List.of(STATIONS.get("Mid 1").getStation(), STATIONS.get("Mid 2").getStation(), STATIONS.get("Mid 3").getStation());
+        mid.forEach(platform -> STATION_NAMES.put(platform.id, platform.name));
         var beta = STATIONS.get("Beta").getStation();
         for (int rank = 1; rank <= 3; rank++) {
             var setting = new JsonObject();
             setting.addProperty("station", mid.get(rank - 1).id.toString());
-            setting.addProperty("rank", rank);
+            setting.addProperty("rank", rank == 3 && scenario().equals("three") ? 2 : rank);
             log("platform rank " + mid.get(rank - 1).name + "=" + rank, saved.edit(line, player, saved.revision(line), "platform_rank", setting));
         }
         track(saved, player, List.of(alpha.id), mid.stream().map(station -> station.id).toList(), DispatchTracks.Mode.DOUBLE, null);
         track(saved, player, mid.stream().map(station -> station.id).toList(), List.of(beta.id), DispatchTracks.Mode.DOUBLE, null);
         track(saved, player, List.of(beta.id), List.of(alpha.id), DispatchTracks.Mode.DOUBLE, null);
-        if (scenario().equals("passing")) {
-            // The rapid and the special run through Mid on whichever track is free: a section of their own from end to end.
+        if (scenario().equals("passing") || scenario().equals("three")) {
+            // The special (and in "passing" the rapid) runs through Mid on whichever track is free: a section of their own from end to end.
             track(saved, player, List.of(alpha.id), List.of(beta.id), DispatchTracks.Mode.THROUGH, new BlockPos(380, Y, 0));
         }
         DispatchTracks.refresh(data, saved, level.getGameTime());
         var plans = new LinkedHashMap<String, List<UUID>>();
         boolean passing = scenario().equals("passing");
+        boolean three = scenario().equals("three");
         plans.put("Local", List.of(alpha.id, mid.getFirst().id, beta.id));
         plans.put("Rapid", passing ? List.of(alpha.id, beta.id) : List.of(alpha.id, mid.getFirst().id, beta.id));
-        plans.put("Special", passing ? List.of(alpha.id, beta.id) : List.of(alpha.id, mid.getFirst().id, beta.id));
+        plans.put("Special", passing || three ? List.of(alpha.id, beta.id) : List.of(alpha.id, mid.getFirst().id, beta.id));
+        // Any further service named in the priorities calls at Mid like the local does.
+        PRIORITY.keySet().stream().filter(service -> !plans.containsKey(service)).sorted()
+            .forEach(service -> plans.put(service, List.of(alpha.id, mid.getFirst().id, beta.id)));
         plans.forEach((service, stops) -> {
             var input = new JsonObject();
             input.addProperty("service", service);

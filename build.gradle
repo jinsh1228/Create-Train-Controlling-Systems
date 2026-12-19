@@ -25,7 +25,7 @@ def clientChecks = [
 def quickPlay = [dispatchTestWorldShot: "ctcs-dispatch-test-shot", lcdUiCheck: "ctcs-lcd-ui-check", wireRenderCheck: "ctcs-wire-render-check",
     koyaShots: "ctcs-koya"]
 def serverChecks = [koyaWorld: [], dispatchProving: []]
-def passThrough = ["lcdCheck.screen", "handlePack", "koyaDesign", "koyaTest.parked", "koyaTest.maxTicks", "dispatchProving.rate", "dispatchProving.targets", "dispatchPlanProving.scenario", "dispatchPlanProving.ticks", "dispatchPlanProving.rate", "dispatchPlanProving.dwell", "dispatchPlanProving.decisions", "dispatchPlanProving.release", "dispatchPlanProving.chaos", "dispatchPlanProving.order", "dispatchPlanProving.fleet",
+def passThrough = ["lcdCheck.screen", "handlePack", "koyaDesign", "koyaTest.parked", "koyaTest.maxTicks", "dispatchProving.rate", "dispatchProving.targets", "dispatchPlanProving.scenario", "dispatchPlanProving.ticks", "dispatchPlanProving.rate", "dispatchPlanProving.dwell", "dispatchPlanProving.decisions", "dispatchPlanProving.release", "dispatchPlanProving.chaos", "dispatchPlanProving.order", "dispatchPlanProving.midDwell", "dispatchPlanProving.priorities", "dispatchPlanProving.fleet",
     "dispatchTestWorld.rate", "dispatchTestWorld.headless", "dispatchTestWorld.air", "dispatchTestWorld.trace", "dispatchTestWorld.ticks", "koyaShots.distance", "lcdUiCheck.presets", "lcdUiCheck.survival", "koyaShots.wait", "koyaTest.laps", "koyaTest.rate", "koyaReport"]
 
 neoForge {
