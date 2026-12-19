@@ -1,7 +1,4 @@
 @import "../shared/fonts.css";
-/* Simplified-Chinese forms (即将发车, 列车进站 请注意) the Japanese subset lacks: ten glyphs of Noto Sans SC Bold (OFL,
-   licenses/fonts/NotoSansSC-OFL.txt), subset with fontTools. Only this board uses it. */
-@font-face { font-family: "LCD Sans SC"; font-weight: 700; src: url("../shared/fonts/noto-sans-sc-bold-subset.ttf") format(truetype); }
 
 * { box-sizing: border-box; }
 body { margin: 0; width: 100vw; height: 100vh; overflow: hidden; background: #000; color: #fff;
@@ -60,7 +57,7 @@ body { margin: 0; width: 100vw; height: 100vh; overflow: hidden; background: #00
 .leaving .lit { background: #3ee34a; color: #111; }
 .leaving .dim { background: #050505; color: #3ee34a; }
 .face b { letter-spacing: .06em; white-space: nowrap; }
-.zh { font-family: "LCD Sans SC", "LCD Sans JP", sans-serif; margin-top: 2px; letter-spacing: .1em; }
+.zh { margin-top: 3px; flex-shrink: 0; }
 .line { display: flex; align-items: flex-end; justify-content: center; }
 .seg { display: flex; flex-direction: column; align-items: center; }
 .seg u { text-decoration: none; line-height: 1.1; }

@@ -2,6 +2,7 @@ import { mount, useLcd } from '@trainlcd/sdk';
 import { boardFor } from '../departures/board.js';
 import { approachOf, APPROACH_FRAMES, handsOf, kanaOf, lineColor, messageOf, noticeOf, onStretch, stationOf, stripOf } from './board.js';
 import { stopsOf } from '../nankai-lcd/board.js';
+import { ZH } from './zh-paths.js';
 import './style.css';
 
 // Departure board after the LCD boards on the Osaka Metro Chuo Line platforms: an analogue clock and the destination
@@ -30,6 +31,13 @@ const spaced = name => ([...name].length <= 3 ? [...name].join(' ') : name);
 /** A word with its reading over it, as the board prints 電車 and 発車. */
 function Ruby({ base, over }) {
   return <span class="seg ruby"><i>{over}</i><u>{base}</u></span>;
+}
+
+/** A Chinese line as the outlines of its glyphs, so it does not depend on any font being found: `size` px high. */
+function Chinese({ line, size }) {
+  const { d, width, ascent, descent } = ZH[line];
+  const height = ascent + descent;
+  return <svg class="zh" viewBox={`0 ${-ascent} ${width} ${height}`} width={(size * width) / height} height={size}><path d={d} fill="currentColor" /></svg>;
 }
 
 /** A line of notice text: the plain parts and the kanji with their readings all stand on the same baseline. */
@@ -159,9 +167,9 @@ function Notice({ kind, width, height }) {
   const big = Math.min(high * 0.42, panel / 9.4);
   const content = arriving
     ? <><b class="line" style={{ fontSize: `${big}px` }}><Ruby base="電車" over="でんしゃ" /><Plain>にごちゅうい</Plain></b>
-      <small class="zh" style={{ fontSize: `${high * 0.17}px` }}>列车进站 请注意</small></>
+      <Chinese line="arriving" size={high * 0.19} /></>
     : <><b class="line" style={{ fontSize: `${big}px` }}><Ruby base="電車" over="でんしゃ" /><Plain>が</Plain><Ruby base="発車" over="はっしゃ" /><Plain>します</Plain></b>
-      <small class="zh" style={{ fontSize: `${high * 0.17}px` }}>即将发车</small></>;
+      <Chinese line="leaving" size={high * 0.19} /></>;
   return <div class={`notice ${kind}`} style={{ width: `${width}px`, height: `${height}px` }}>
     {arriving && <Approaching width={picture} height={high} />}
     <div class="blinker" style={{ width: `${panel}px`, height: `${high}px` }}>
