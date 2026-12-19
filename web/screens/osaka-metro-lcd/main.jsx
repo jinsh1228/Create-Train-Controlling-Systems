@@ -102,11 +102,18 @@ function Destination({ row, data, names, width, height }) {
 }
 
 /** The arrow ⇨ and the car, both in orange, on one spot of the strip: one second each. */
-const ArrowIcon = ({ color = '#ffa217' }) => <svg viewBox="0 0 40 32" width="100%" height="100%"><path d="M3 11 H21 V4 L37 16 L21 28 V21 H3 Z" fill="none" stroke={color} stroke-width="3" stroke-linejoin="round" /></svg>;
-const CarIcon = () => <svg viewBox="0 0 40 32" width="100%" height="100%">
-  <rect x="4" y="3" width="32" height="21" fill="#ffa217" /><rect x="8" y="7" width="7" height="7" fill="#050505" />
-  <rect x="16.5" y="7" width="7" height="7" fill="#050505" /><rect x="25" y="7" width="7" height="7" fill="#050505" />
-  <rect x="4" y="17" width="32" height="2.4" fill="#050505" /><circle cx="12" cy="27.5" r="3" fill="#ffa217" /><circle cx="28" cy="27.5" r="3" fill="#ffa217" />
+/** The board's solid arrow: a short thick shaft and a chevron head, as in the photograph (328 x 246 units). */
+const ArrowIcon = ({ color = '#ffa217' }) => <svg viewBox="0 0 328 246" width="100%" height="100%">
+  <path d="M0 73 H133 L68 0 H198 L328 120 L198 246 H68 L133 168 H0 Z" fill={color} />
+</svg>;
+/** One orange carriage seen from the side: nine tall narrow windows, two bogies under the floor (345 x 215 units). */
+const CarIcon = () => <svg viewBox="0 0 345 215" width="100%" height="100%">
+  <path d="M3 5 H342 V150 L345 185 H0 L3 150 Z" fill="#ffa217" />
+  {[0, 1, 2, 3, 4, 5, 6, 7, 8].map(index => <rect key={index} x={23 + index * 35.5} y="55" width="20" height="55" fill="#050505" />)}
+  <path d="M28 185 H108 V213 H34 Z" fill="#ffa217" /><path d="M237 185 H317 L311 213 H237 Z" fill="#ffa217" />
+  <path d="M108 185 H237 V203 H108 Z" fill="#ffa217" />
+  <circle cx="52" cy="206" r="4" fill="#050505" /><circle cx="90" cy="206" r="4" fill="#050505" />
+  <circle cx="255" cy="206" r="4" fill="#050505" /><circle cx="293" cy="206" r="4" fill="#050505" />
 </svg>;
 
 /** What a station's box holds: the name, its English and its number. */
