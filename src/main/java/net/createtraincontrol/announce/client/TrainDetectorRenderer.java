@@ -18,7 +18,7 @@ import net.minecraft.core.BlockPos;
 import net.neoforged.bus.api.IEventBus;
 import net.neoforged.neoforge.client.event.EntityRenderersEvent;
 
-/** Draws the detector's marker on its track, like Create's Train Observer. */
+/** Draws the detector's marker on its track: Create's signal marker for a one-way detector (it faces the same way), the observer's for a two-way one. */
 public final class TrainDetectorRenderer extends SmartBlockEntityRenderer<TrainDetectorBlock.Entity> {
     public static void register(IEventBus modBus) {
         modBus.addListener((EntityRenderersEvent.RegisterRenderers event) ->
@@ -41,7 +41,7 @@ public final class TrainDetectorRenderer extends SmartBlockEntityRenderer<TrainD
         poseStack.pushPose();
         TransformStack.of(poseStack).translate(track.subtract(detector.getBlockPos()));
         TrackTargetingBehaviour.render(detector.getLevel(), track, target.getTargetDirection(), target.getTargetBezier(),
-                poseStack, buffer, light, overlay, RenderedTrackOverlayType.OBSERVER, 1);
+                poseStack, buffer, light, overlay, detector.oneWay() ? RenderedTrackOverlayType.SIGNAL : RenderedTrackOverlayType.OBSERVER, 1);
         poseStack.popPose();
     }
 }

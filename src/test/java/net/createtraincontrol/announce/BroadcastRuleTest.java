@@ -77,12 +77,11 @@ class BroadcastRuleTest {
     }
 
     @Test
-    void detectorChannelIsActiveWhileAnyTrainIsOverIt() {
-        UUID a = UUID.randomUUID();
-        UUID b = UUID.randomUUID();
-        Map<UUID, String> channels = Map.of(a, "gate", b, "");
-        assertEquals(Set.of("gate"), TrainSignals.activeChannels(channels, java.util.List.of(Set.of(a, b))));
-        assertEquals(Set.of(), TrainSignals.activeChannels(channels, java.util.List.of(Set.of(b))));
+    void oneWayDetectorOnlyCountsTrainsHeadingTheWayItFaces() {
+        assertTrue(TrainSignals.counts(true, true));
+        assertFalse(TrainSignals.counts(true, false));
+        assertTrue(TrainSignals.counts(false, true));
+        assertTrue(TrainSignals.counts(false, false));
     }
 
     @Test

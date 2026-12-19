@@ -1,35 +1,29 @@
 package net.createtraincontrol.announce;
 
 import java.util.HashMap;
-import java.util.HashSet;
 import java.util.Map;
-import java.util.Set;
 import java.util.UUID;
 
 import com.simibubi.create.Create;
+import com.simibubi.create.content.trains.entity.Train;
+import com.simibubi.create.content.trains.entity.TravellingPoint.IEdgePointListener;
+import com.simibubi.create.content.trains.graph.TrackNode;
+import com.simibubi.create.content.trains.observer.TrackObserver;
+import com.simibubi.create.content.trains.signal.TrackEdgePoint;
 
-import io.netty.buffer.ByteBuf;
-import net.createtraincontrol.CreateTrainControl;
-import net.minecraft.core.BlockPos;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.ListTag;
 import net.minecraft.nbt.Tag;
-import net.minecraft.network.codec.ByteBufCodecs;
-import net.minecraft.network.codec.StreamCodec;
-import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
 import net.minecraft.server.MinecraftServer;
-import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.saveddata.SavedData;
 import net.neoforged.neoforge.event.tick.ServerTickEvent;
-import net.neoforged.neoforge.network.event.RegisterPayloadHandlersEvent;
 
 /**
- * Channels of train detectors, and which are on right now. A detector is a Create track observer, and Create keeps
- * each train's occupied observers up to date in its rail-network simulation even where chunks are unloaded, so
- * a channel is on while any train is over any of its detectors, whatever the distance. The channel names live
- * in world data (not in the detector blocks), so this keeps working while a detector's chunk is unloaded;
- * receivers read it when they tick, so an unloaded receiver catches up as soon as it loads.
+ * The train detectors: Create track observers that CTCS's broadcasts treat as a point between stations (an approach
+ * is announced once the last one before the stop is passed). Like a Create signal, a one-way detector only counts for
+ * trains heading the way it was placed facing; a two-way one (every detector from before 0.1.106) for both.
+ * Saved in world data by observer, so the look ahead along a train's way works with the detector's chunk unloaded.
  * Moved from Create: Media Systems. CMS keeps its own train detectors under its old name, so CTCS saves under its own.
  */
 public class TrainSignals extends SavedData {
@@ -39,9 +33,10 @@ public class TrainSignals extends SavedData {
     private static final String LEGACY = "create_media_systems_train_detectors";
     private static final Factory<TrainSignals> FACTORY = new Factory<>(TrainSignals::new, TrainSignals::load);
 
-    private final Map<UUID, String> channels = new HashMap<>();
-    /** Recomputed every server tick; not saved. */
-    private Set<String> active = Set.of();
+    /** Each detector's observer, and whether it only counts for trains heading the way it faces. */
+    private final Map<UUID, Boolean> oneWay = new HashMap<>();
+    /** The server tick each train's front last went over a detector the way it counts; not saved. */
+    private static final Map<UUID, Long> PASSED = new HashMap<>();
 
     public static TrainSignals get(MinecraftServer server) {
         var storage = server.overworld().getDataStorage();
@@ -62,13 +57,13 @@ public class TrainSignals extends SavedData {
                 CompoundTag tag = net.minecraft.nbt.NbtIo.readCompressed(file, net.minecraft.nbt.NbtAccounter.unlimitedHeap());
                 return load(tag.getCompound("data"), server.registryAccess());
             } catch (java.io.IOException | RuntimeException e) {
-                com.mojang.logging.LogUtils.getLogger().warn("Could not read the train detector channels from {}", file, e);
+                com.mojang.logging.LogUtils.getLogger().warn("Could not read the train detectors from {}", file, e);
             }
         }
         return new TrainSignals();
     }
 
-    /** Trims and checks a typed channel name: empty (no channel) if it is too long or has control characters. */
+    /** Trims and checks a typed channel or platform name: empty if it is too long or has control characters. */
     public static String normalize(String channel) {
         String trimmed = channel.strip();
         return trimmed.length() <= MAX_CHANNEL_LENGTH && trimmed.codePoints().noneMatch(Character::isISOControl)
@@ -77,43 +72,63 @@ public class TrainSignals extends SavedData {
 
     /** Whether {@code observer} is a train detector's track observer. */
     public boolean isDetector(UUID observer) {
-        return channels.containsKey(observer);
+        return oneWay.containsKey(observer);
     }
 
-    public boolean isActive(String channel) {
-        return !channel.isEmpty() && active.contains(channel);
+    /**
+     * Whether a train going over {@code observer} towards {@code heading} (the node it travels to) passes a train
+     * detector that counts for it: a two-way detector always, a one-way one when the train heads the way it faces,
+     * as Create's {@code SignalBoundary} reads its sides.
+     */
+    public boolean detects(TrackEdgePoint observer, TrackNode heading) {
+        Boolean single = oneWay.get(observer.getId());
+        return single != null && counts(single, observer.isPrimary(heading));
     }
 
-    void setChannel(UUID observer, String channel) {
-        if (!channel.equals(channels.put(observer, channel))) {
+    /** Whether a detector counts for a train passing it the way it faces ({@code facing}) or the other way. */
+    static boolean counts(boolean oneWay, boolean facing) {
+        return !oneWay || facing;
+    }
+
+    void set(UUID observer, boolean single) {
+        Boolean old = oneWay.put(observer, single);
+        if (old == null || old != single) {
             setDirty();
         }
     }
 
     void remove(UUID observer) {
-        if (channels.remove(observer) != null) {
+        if (oneWay.remove(observer) != null) {
             setDirty();
         }
     }
 
-    public static void onServerTick(ServerTickEvent.Post event) {
-        TrainSignals signals = get(event.getServer());
-        signals.active = activeChannels(signals.channels,
-            Create.RAILWAYS.trains.values().stream().map(train -> train.occupiedObservers).toList());
+    /**
+     * {@code listener} (the leading end of a moving train's, see TrainTractionMixin) that also notes the detectors it
+     * goes over the way they count: Create's own observers do not tell the direction.
+     */
+    public static IEdgePointListener noting(Train train, IEdgePointListener listener) {
+        return (distance, point) -> {
+            frontPassed(train, point.getFirst(), point.getSecond().getSecond());
+            return listener.test(distance, point);
+        };
     }
 
-    /** Channels with a train over at least one of their detectors, given each train's occupied observers. */
-    static Set<String> activeChannels(Map<UUID, String> channels, Iterable<? extends Set<UUID>> occupiedByTrain) {
-        Set<String> on = new HashSet<>();
-        for (Set<UUID> occupied : occupiedByTrain) {
-            for (UUID observer : occupied) {
-                String channel = channels.get(observer);
-                if (channel != null && !channel.isEmpty()) {
-                    on.add(channel);
-                }
-            }
+    private static void frontPassed(Train train, TrackEdgePoint point, TrackNode heading) {
+        MinecraftServer server = net.neoforged.neoforge.server.ServerLifecycleHooks.getCurrentServer();
+        if (server != null && point instanceof TrackObserver && get(server).detects(point, heading)) {
+            PASSED.put(train.id, (long) server.getTickCount());
         }
-        return on;
+    }
+
+    /** The server tick {@code train} last went over a detector that counts for it ({@link Long#MIN_VALUE}: not since loaded). */
+    public static long lastPassed(UUID train) {
+        return PASSED.getOrDefault(train, Long.MIN_VALUE);
+    }
+
+    public static void onServerTick(ServerTickEvent.Post event) {
+        // trains gone (or never looked at by the broadcasts) do not keep their mark
+        PASSED.keySet().retainAll(Create.RAILWAYS.trains.keySet());
     }
 
     private static TrainSignals load(CompoundTag tag, HolderLookup.Provider registries) {
@@ -121,7 +136,8 @@ public class TrainSignals extends SavedData {
         for (Tag entry : tag.getList("Detectors", Tag.TAG_COMPOUND)) {
             CompoundTag detector = (CompoundTag) entry;
             if (detector.hasUUID("Observer")) {
-                signals.channels.put(detector.getUUID("Observer"), normalize(detector.getString("Channel")));
+                // before 0.1.106 a detector had a channel and no direction: it stays two-way
+                signals.oneWay.put(detector.getUUID("Observer"), detector.getBoolean("OneWay"));
             }
         }
         return signals;
@@ -130,40 +146,13 @@ public class TrainSignals extends SavedData {
     @Override
     public CompoundTag save(CompoundTag tag, HolderLookup.Provider registries) {
         ListTag detectors = new ListTag();
-        channels.forEach((observer, channel) -> {
+        oneWay.forEach((observer, single) -> {
             CompoundTag detector = new CompoundTag();
             detector.putUUID("Observer", observer);
-            detector.putString("Channel", channel);
+            detector.putBoolean("OneWay", single);
             detectors.add(detector);
         });
         tag.put("Detectors", detectors);
         return tag;
-    }
-
-    /** Client → server: set the channel of the train detector or receiver at {@code pos}. */
-    public record SetChannel(BlockPos pos, String channel) implements CustomPacketPayload {
-        public static final Type<SetChannel> TYPE = new Type<>(CreateTrainControl.location("set_channel"));
-        public static final StreamCodec<ByteBuf, SetChannel> CODEC = StreamCodec.composite(
-            BlockPos.STREAM_CODEC, SetChannel::pos,
-            ByteBufCodecs.stringUtf8(TrainSignals.MAX_CHANNEL_LENGTH * 4), SetChannel::channel,
-            SetChannel::new);
-
-        @Override
-        public Type<SetChannel> type() {
-            return TYPE;
-        }
-    }
-
-    /** How far a player's hand reaches a detector or receiver to set it. */
-    private static final double HAND = 8;
-
-    public static void register(RegisterPayloadHandlersEvent event) {
-        event.registrar("1").playToServer(SetChannel.TYPE, SetChannel.CODEC, (payload, context) -> {
-            Player player = context.player();
-            if (player.level().isLoaded(payload.pos()) && player.position().distanceToSqr(payload.pos().getCenter()) <= HAND * HAND
-                && player.level().getBlockEntity(payload.pos()) instanceof ChannelHolder holder) {
-                holder.setChannel(payload.channel());
-            }
-        });
     }
 }

@@ -670,8 +670,11 @@ public final class TrainBroadcasts {
         if (stop == null) {
             return;
         }
-        // in the train: on leaving, and before the stop once the last detector or station passed on the way is behind
-        state.between |= state.way.size() > 1;
+        // in the train: on leaving, and before the stop once the last detector or station passed on the way is behind.
+        // A detector the train really went over counts too: the look ahead is only every WAY_TICKS, and on a single
+        // track Create may only route the train through a passing loop once its signals clear
+        // (the trip starts up to SAMPLE_TICKS after the train left, and the detectors passed before it stopped are older)
+        state.between |= state.way.size() > 1 || TrainSignals.lastPassed(train.id) >= state.tripStart - SAMPLE_TICKS;
         boolean arriving = state.between && state.way.size() == 1;
         long since = state.due.computeIfAbsent(INTERIOR_DUE, id -> now);
         for (BroadcastRule rule : BroadcastRules.snapshot()) {
@@ -867,7 +870,8 @@ public final class TrainBroadcasts {
                     var scout = new com.simibubi.create.content.trains.entity.TravellingPoint(from.node1, from.node2, from.edge, from.position, from.upsideDown);
                     TrainSignals signals = TrainSignals.get(server);
                     scout.travel(train.graph, navigation.distanceToDestination * (back ? -1 : 1), navigation.controlSignalScout(), (distance, point) -> {
-                        if (point.getFirst() instanceof com.simibubi.create.content.trains.observer.TrackObserver observer && signals.isDetector(observer.getId())) {
+                        if (point.getFirst() instanceof com.simibubi.create.content.trains.observer.TrackObserver observer
+                            && signals.detects(observer, point.getSecond().getSecond())) {
                             out.add(null);
                         } else if (point.getFirst() instanceof GlobalStation station && !station.id.equals(stop.id) && !out.contains(station)
                             && !(station.id.equals(left) && Math.abs(distance) < LEAVING_BLOCKS)) {

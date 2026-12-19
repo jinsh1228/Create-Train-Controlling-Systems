@@ -10,7 +10,6 @@ import net.createtraincontrol.announce.BroadcastConsoleItem;
 import net.createtraincontrol.announce.PlatformSpeakerBlock;
 import net.createtraincontrol.announce.TrainDetectorBlock;
 import net.createtraincontrol.announce.TrainDiscReaderBlock;
-import net.createtraincontrol.announce.TrainSignalReceiverBlock;
 import net.createtraincontrol.announce.TrainSpeakerBlock;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.world.item.Item;
@@ -24,8 +23,8 @@ import net.neoforged.neoforge.registries.DeferredItem;
 import net.neoforged.neoforge.registries.DeferredRegister;
 
 /**
- * The announcement devices: train and platform speakers, the train disc reader, the train detector and signal receiver,
- * and the broadcast console. The train speaker, disc reader, detector and signal receiver came from a fork of Create:
+ * The announcement devices: train and platform speakers, the train disc reader, the train detector
+ * and the broadcast console. The train speaker, disc reader and detector came from a fork of Create:
  * Media Systems; CMS itself still has its own under its ids, so these keep theirs ({@code create_train_controlling_systems:}).
  */
 public final class CTAnnounce {
@@ -49,10 +48,6 @@ public final class CTAnnounce {
         properties -> new TrackTargetingBlockItem(TRAIN_DETECTOR.get(), properties, EdgePointType.OBSERVER));
     public static final Supplier<BlockEntityType<TrainDetectorBlock.Entity>> TRAIN_DETECTOR_ENTITY = TYPES.register("train_detector",
         () -> BlockEntityType.Builder.of(TrainDetectorBlock.Entity::new, TRAIN_DETECTOR.get()).build(null));
-    public static final DeferredBlock<TrainSignalReceiverBlock> TRAIN_SIGNAL_RECEIVER = block("train_signal_receiver", TrainSignalReceiverBlock::new,
-        BlockBehaviour.Properties.ofFullCopy(Blocks.REDSTONE_LAMP).lightLevel(state -> state.getValue(TrainSignalReceiverBlock.POWERED) ? 7 : 0));
-    public static final Supplier<BlockEntityType<TrainSignalReceiverBlock.Entity>> TRAIN_SIGNAL_RECEIVER_ENTITY = TYPES.register("train_signal_receiver",
-        () -> BlockEntityType.Builder.of(TrainSignalReceiverBlock.Entity::new, TRAIN_SIGNAL_RECEIVER.get()).build(null));
     /** Opens the broadcast console. */
     public static final DeferredItem<BroadcastConsoleItem> BROADCAST_CONSOLE = CTItems.ITEMS.registerItem("broadcast_console",
         properties -> new BroadcastConsoleItem(properties.stacksTo(1)));

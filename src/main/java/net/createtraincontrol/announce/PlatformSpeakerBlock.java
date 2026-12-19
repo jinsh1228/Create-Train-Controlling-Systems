@@ -166,7 +166,7 @@ public class PlatformSpeakerBlock extends Block implements EntityBlock, IWrencha
     }
 
     /** Keeps itself in {@link #loaded}, the station and platform it is set to, and (unset speakers) its platform name. */
-    public static class Entity extends BlockEntity implements ChannelHolder {
+    public static class Entity extends BlockEntity {
         private String station = "";
         private String label = "";
 
@@ -254,13 +254,6 @@ public class PlatformSpeakerBlock extends Block implements EntityBlock, IWrencha
         private static String clip(String text) {
             String clean = text == null ? "" : text.replaceAll("\\p{Cntrl}", "").strip();
             return clean.length() > 128 ? clean.substring(0, 128) : clean;
-        }
-
-        /** Sets the platform's name; the channel of a {@link ChannelHolder} is this speaker's. */
-        @Override
-        public void setChannel(String channel) {
-            label = TrainSignals.normalize(channel);
-            setChanged();
         }
 
         @Override
