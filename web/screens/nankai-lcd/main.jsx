@@ -71,8 +71,9 @@ function Stops({ row, data, names, width }) {
 }
 
 /** A word with its reading over it, as the board prints 電車 and 到着. */
-function Ruby({ base, over }) {
-  return <span class="ruby"><i>{over}</i>{base}</span>;
+/** The reading {@code over} the {@code length} characters from {@code start} of the notice line (all full width). */
+function Reading({ start, length, over }) {
+  return <span class="reading" style={{ left: `${start * 1.08}em`, width: `${length * 1.08 - .08}em` }}><i>{over}</i></span>;
 }
 
 /** A solid block arrow. The lit one is shown and hidden every second. */
@@ -133,7 +134,7 @@ function Board() {
           <Stops row={board.rows[0]} data={data} names={names} width={inner} />
           {notice === 'leaving' && <div class="notice blink"><b>まもなく発車します</b><small>The train is leaving</small></div>}
           {notice === 'arriving' && <div class="notice arriving blink">
-            <b>まもなく<Ruby base="電車" over="でんしゃ" />が<Ruby base="到着" over="とうちゃく" />します</b>
+            <b>まもなく電車が到着します<Reading start={4} length={2} over="でんしゃ" /><Reading start={7} length={2} over="とうちゃく" /></b>
             <small>The train will be soon arriving</small>
           </div>}
           {strip && <Strip strip={strip} width={inner} />}

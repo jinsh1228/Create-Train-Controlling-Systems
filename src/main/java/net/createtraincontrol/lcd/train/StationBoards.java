@@ -249,7 +249,7 @@ public final class StationBoards {
             row.addProperty("standing", standing);
             row.addProperty("leaving", standing && net.createtraincontrol.announce.TrainBroadcasts.leavingSoon(train));
             row.addProperty("arriving", !standing && approach != null && approach.get("position").getAsDouble() == 0.5
-                && !net.createtraincontrol.announce.TrainBroadcasts.detectorAhead(train.id));
+                && arriving(net.createtraincontrol.announce.TrainBroadcasts.lastStretch(train.id), entry.station()));
             row.addProperty("cancelled", entry.isCancelled());
             row.addProperty("delayed", scheduled >= 0 && estimated > scheduled && (entry.isDelayed(CallDirection.DEPARTURE) || estimated - scheduled >= 20));
             rows.add(row);
@@ -365,6 +365,11 @@ public final class StationBoards {
     }
 
     /** The Create station name behind a Navigator station, which a board may show under its tag name. */
+    /** Whether the train is on the last stretch to {@code stop}'s station (see TrainBroadcasts#lastStretch). */
+    private static boolean arriving(com.simibubi.create.content.trains.station.GlobalStation stretch, StationRef stop) {
+        return stretch != null && stretch.name.equals(name(stop));
+    }
+
     private static String name(StationRef station) {
         return station == null || !station.isKnown() ? null : station.name();
     }

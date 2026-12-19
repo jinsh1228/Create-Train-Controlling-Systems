@@ -761,18 +761,13 @@ public final class TrainBroadcasts {
         return departing != null && departing.playing && departing.station.equals(station.id);
     }
 
-    /** Whether a train detector still lies between {@code train} and its next stop, as last looked (false when not known). */
-    public static boolean detectorAhead(UUID train) {
+    /**
+     * The stop {@code train} is on the last stretch to, as its approach broadcast starts: it has left or passed the
+     * station before, and passed the last train detector on the way that counts for it (null: not on it, or not known).
+     */
+    public static GlobalStation lastStretch(UUID train) {
         State state = STATES.get(train);
-        if (state == null) {
-            return false;
-        }
-        for (GlobalStation point : state.way) {
-            if (point == null) {
-                return true;
-            }
-        }
-        return false;
+        return state != null && state.at == null && state.way.size() == 1 ? state.way.getFirst() : null;
     }
 
     /** Stops the approach and passing broadcasts (and their looping melody) that {@code train} started. */
