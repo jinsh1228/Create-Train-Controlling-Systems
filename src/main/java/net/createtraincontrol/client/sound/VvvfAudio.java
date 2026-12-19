@@ -202,6 +202,9 @@ public final class VvvfAudio {
                 return voice.sharedAdvanced.frequency();
             }
         }
+        if (voice.sharedSynth == null) {
+            return 0;
+        }
         synchronized (voice.sharedSynth) {
             return voice.sharedSynth.frequency();
         }
@@ -228,6 +231,7 @@ public final class VvvfAudio {
         final VvvfSynth sharedSynth;
         final ConventionalPwmSynth sharedAdvanced;
         final SicV7Audio sicV7;
+        final net.createtraincontrol.train.sound.ResistanceControlSynth resistance;
         final SiemensGtoV23Audio siemensV23;
         final net.createtraincontrol.train.sound.TractionMotorSynth motor;
         volatile double motorVolume;
@@ -243,14 +247,16 @@ public final class VvvfAudio {
             this.type = type;
             seed = train.getMostSignificantBits() ^ train.getLeastSignificantBits();
             profile = VvvfProfiles.get(type);
+            boolean resistor = type.equals(net.createtraincontrol.train.sound.VvvfVariants.RESISTANCE);
+            resistance = resistor ? new net.createtraincontrol.train.sound.ResistanceControlSynth(seed) : null;
             sicV7 = net.createtraincontrol.train.sound.VvvfVariants.generation(type).equals("sic")
                 ? new SicV7Audio(seed) : null;
-            siemensV23 = type.equals(net.createtraincontrol.train.sound.VvvfVariants.SIEMENS_GTO_1000) && TrainSoundConfig.PWM_MOTOR.get()
+            siemensV23 = !resistor && type.equals(net.createtraincontrol.train.sound.VvvfVariants.SIEMENS_GTO_1000) && TrainSoundConfig.PWM_MOTOR.get()
                 ? new SiemensGtoV23Audio() : null;
-            motor = sicV7 == null && siemensV23 == null ? new net.createtraincontrol.train.sound.TractionMotorSynth() : null;
-            sharedAdvanced = siemensV23 == null && !net.createtraincontrol.train.sound.VvvfVariants.generation(type).equals("sic") && TrainSoundConfig.PWM_MOTOR.get()
+            motor = resistor || sicV7 != null || siemensV23 != null ? null : new net.createtraincontrol.train.sound.TractionMotorSynth();
+            sharedAdvanced = !resistor && siemensV23 == null && !net.createtraincontrol.train.sound.VvvfVariants.generation(type).equals("sic") && TrainSoundConfig.PWM_MOTOR.get()
                 ? new ConventionalPwmSynth(profile, seed, profile.pwmLevels() == 3) : null;
-            sharedSynth = sharedAdvanced == null && siemensV23 == null ? new VvvfSynth(profile, seed) : null;
+            sharedSynth = resistor || sharedAdvanced != null || siemensV23 != null ? null : new VvvfSynth(profile, seed);
             looping = true;
             volume = TrainSoundConfig.VOLUME.get().floatValue();
             pitch = 1;
@@ -331,6 +337,15 @@ public final class VvvfAudio {
             int frames = Math.min(FRAMES, Math.max(0, requestedBytes / 2));
             pcm.clear();
             var control = voice.control;
+            if (voice.resistance != null) {
+                synchronized (voice.resistance) {
+                    voice.resistance.render(pcm, frames, control, voice.motorVolume / .35);
+                }
+                pcm.flip();
+                STREAM_READS.incrementAndGet();
+                STREAM_FRAMES.addAndGet(frames);
+                return pcm;
+            }
             if (voice.siemensV23 != null) {
                 synchronized (voice.siemensV23) {
                     voice.siemensV23.render(pcm, frames, control, voice.motorVolume / .35);

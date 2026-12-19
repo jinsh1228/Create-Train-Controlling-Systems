@@ -216,6 +216,10 @@ public record TrainAssembly(List<Car> cars, TrainPerformance performance, double
         for (var car : cars) {
             selected = net.createtraincontrol.train.sound.VvvfVariants.choose(selected, car.soundProfile());
         }
+        if (selected.isEmpty() && cars.stream().anyMatch(car -> car.resistors() > 0)
+            && cars.stream().noneMatch(car -> car.gto() + car.igbt() + car.sic() > 0)) {
+            return net.createtraincontrol.train.sound.VvvfVariants.RESISTANCE;
+        }
         return selected;
     }
 

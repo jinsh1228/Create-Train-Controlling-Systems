@@ -18,6 +18,7 @@ public final class VvvfVariants {
     public static final String TOYO_GTO_1500 = "toyo_gto";
     public static final String MITSUBISHI_E235_MT79 = "mitsubishi_sic";
     public static final String HITACHI_GTO = "hitachi_gto";
+    public static final String RESISTANCE = "resistance";
     public static final List<String> GTO = List.of("gto", TOYO_GTO_1500, SIEMENS_GTO_1000, SIEMENS_GTO_1000_TABLE, MITSUBISHI_209,
         HITACHI_GTO);
     public static final List<String> IGBT = List.of("igbt", TOYO_2100, MITSUBISHI_E233, MITSUBISHI_E231, TOSHIBA_313,
@@ -25,7 +26,7 @@ public final class VvvfVariants {
     public static final List<String> SIC = List.of("sic", MITSUBISHI_E235_MT79);
     public static final List<String> ALL = List.of("gto", "igbt", "sic", TOYO_2100, MITSUBISHI_E233,
         MITSUBISHI_E235_MT79, TOYO_GTO_1500, MITSUBISHI_E231, TOSHIBA_313, SIEMENS_GTO_1000, SIEMENS_GTO_1000_TABLE, MITSUBISHI_209,
-        SIEMENS_IGBT_1000, HITACHI_E231, HITACHI_GTO);
+        SIEMENS_IGBT_1000, HITACHI_E231, HITACHI_GTO, RESISTANCE);
     /** IDs before 0.3.55 named the train as well; saved blocks, items and trains keep their selection. */
     private static final java.util.Map<String, String> LEGACY = java.util.Map.ofEntries(
         java.util.Map.entry("toyo_igbt_keikyu_2100_updated", TOYO_2100),
@@ -64,7 +65,7 @@ public final class VvvfVariants {
     }
 
     public static String generation(String id) {
-        return SIC.contains(id) ? "sic" : IGBT.contains(id) ? "igbt" : GTO.contains(id) ? "gto" : "";
+        return RESISTANCE.equals(id) ? RESISTANCE : SIC.contains(id) ? "sic" : IGBT.contains(id) ? "igbt" : GTO.contains(id) ? "gto" : "";
     }
 
     public static String defaultFor(int gto, int igbt, int sic) {
@@ -81,6 +82,7 @@ public final class VvvfVariants {
             case "sic" -> id.equals("sic") ? 300 : 301;
             case "igbt" -> id.equals("igbt") ? 200 : 201;
             case "gto" -> id.equals("gto") ? 100 : 101;
+            case "resistance" -> 1;
             default -> 0;
         };
     }
