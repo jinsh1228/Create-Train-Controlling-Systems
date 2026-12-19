@@ -35,6 +35,9 @@ public class PlatformSpeakerBlock extends Block implements EntityBlock, IWrencha
         registerDefaultState(defaultBlockState().setValue(Speakers.FACING, Direction.UP));
     }
 
+    /** Bumped as a platform speaker loads, so the broadcasts look at the speakers again soon after (server thread). */
+    static int loads;
+
     /** The positions of the loaded platform speakers in {@code level}. */
     public static Set<BlockPos> loaded(Level level) {
         return LOADED.getOrDefault(level.dimension(), Set.of());
@@ -298,6 +301,7 @@ public class PlatformSpeakerBlock extends Block implements EntityBlock, IWrencha
             super.onLoad();
             if (level != null && !level.isClientSide) {
                 LOADED.computeIfAbsent(level.dimension(), key -> ConcurrentHashMap.newKeySet()).add(worldPosition.immutable());
+                loads++;
             }
         }
 
