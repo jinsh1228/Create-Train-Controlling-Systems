@@ -124,7 +124,7 @@ function Strip({ strip, width, height, line }) {
 /**
  * One picture of the train coming at the platform, after the board's own. The picture is 120 x 100 units: a pale portal
  * with an arched hole, and in it the train's face (pale body with a shallow arched roof, three grey windows, the lamp,
- * a green band, a ledge each side and an underframe on two legs) in a thin black outline, growing from a speck until it
+ * a green band, a ledge each side and an underframe on two legs) in a thin outline the colour of the picture's background (it shows only where the train overlaps the portal), growing from a speck until it
  * fills the picture. `width` is the face's width and `top` its roof's height, in those units.
  */
 const PALE = '#cdd6f3';
@@ -136,7 +136,7 @@ function Frame({ width, top, tunnel }) {
   return <svg viewBox="0 0 120 100" width="100%" height="100%">
     {tunnel && <path d="M22.8 17 H97.2 V82 H84.4 V49.1 A24.4 24.4 0 0 0 35.6 49.1 V82 H22.8 Z" fill={PALE} />}
     {tunnel && <path d="M35.6 82 V49.1 A24.4 24.4 0 0 1 84.4 49.1 V82 Z" fill="#6f7491" />}
-    <path d={face} fill={PALE} stroke="#0c0c12" stroke-width={Math.max(0.5, width * 0.012).toFixed(2)} stroke-linejoin="round" />
+    <path d={face} fill={PALE} stroke={GREY} stroke-width={Math.max(0.5, width * 0.012).toFixed(2)} stroke-linejoin="round" />
     {window(0.1125, 0.3525)}{window(0.4125, 0.5875)}{window(0.6475, 0.8875)}
     <rect x={x(0.12)} y={y(0.578)} width={(width * 0.76).toFixed(2)} height={(width * 0.16).toFixed(2)} fill="#14c896" />
     <circle cx="60" cy={y(0.11)} r={Math.max(0.7, width * 0.035).toFixed(2)} fill={GREY} />
@@ -152,17 +152,19 @@ function Approaching({ width, height }) {
 /** The big notice: lit (coloured face, dark letters) a second, then dim (dark face, coloured letters) a second. */
 function Notice({ kind, width, height }) {
   const arriving = kind === 'arriving';
-  const picture = arriving ? Math.min(height * 1.2, width * 0.3) : 0;
-  const panel = width - (arriving ? picture + GAP : 0);
-  const big = Math.min(height * 0.42, panel / 9.4);
+  // one frame round the picture and the notice, which touch: the 1.5 px border takes 3 px of each side
+  const inner = width - 3, high = height - 3;
+  const picture = arriving ? Math.min(high * 1.2, inner * 0.3) : 0;
+  const panel = inner - picture;
+  const big = Math.min(high * 0.42, panel / 9.4);
   const content = arriving
     ? <><b class="line" style={{ fontSize: `${big}px` }}><Ruby base="電車" over="でんしゃ" /><Plain>にごちゅうい</Plain></b>
-      <small class="zh" style={{ fontSize: `${height * 0.17}px` }}>列车进站 请注意</small></>
+      <small class="zh" style={{ fontSize: `${high * 0.17}px` }}>列车进站 请注意</small></>
     : <><b class="line" style={{ fontSize: `${big}px` }}><Ruby base="電車" over="でんしゃ" /><Plain>が</Plain><Ruby base="発車" over="はっしゃ" /><Plain>します</Plain></b>
-      <small class="zh" style={{ fontSize: `${height * 0.17}px` }}>即将发车</small></>;
+      <small class="zh" style={{ fontSize: `${high * 0.17}px` }}>即将发车</small></>;
   return <div class={`notice ${kind}`} style={{ width: `${width}px`, height: `${height}px` }}>
-    {arriving && <Approaching width={picture} height={height} />}
-    <div class="blinker" style={{ width: `${panel}px`, height: `${height}px` }}>
+    {arriving && <Approaching width={picture} height={high} />}
+    <div class="blinker" style={{ width: `${panel}px`, height: `${high}px` }}>
       <div class="face lit">{content}</div>
       <div class="face dim">{content}</div>
     </div>

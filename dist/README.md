@@ -1,6 +1,6 @@
-# Create: Train Controlling Systems 0.1.85
+# Create: Train Controlling Systems 0.1.86
 
-**[最新の配布JAR（0.1.85）をダウンロード](create-train-controlling-systems-0.1.85.jar)** · [SHA-256](SHA256SUMS) · [変更履歴](../CHANGELOG.md) · [文書案内](../docs/README.md)
+**[最新の配布JAR（0.1.86）をダウンロード](create-train-controlling-systems-0.1.86.jar)** · [SHA-256](SHA256SUMS) · [変更履歴](../CHANGELOG.md) · [文書案内](../docs/README.md)
 
 クライアントとサーバーの両方に同じ版を入れ、旧CTCS JARをmodsから取り除いてください。CTCSは [Create: Frontier Science](https://github.com/Chemi-Create-Team/Create-Frontier-Science)（CFS）のアドオンなので、CFSも必要です（CFSの導入は[CFSの配布案内](https://github.com/Chemi-Create-Team/Create-Frontier-Science/blob/main/dist/README.md)）。
 
@@ -40,4 +40,4 @@
 | FramedBlocks・Copycats+ | 任意の版 | 貼付素材の重量と、床下機器の天板 |
 | Create Train Physics | 任意の版 | 入れると列車の動きはそちらが受け持ち、CTCSの牽引は止まる（床下機器は使える） |
 
-CTCSを前提とするアドオンに [Create Real Train](https://github.com/hayabusa255/CreateRealTrain)（0.4.5以降。CTCS 0.1.85以降、CMS 1.7.0以降、CFS 1.0.19以降が必要）があります。
+CTCSを前提とするアドオンに [Create Real Train](https://github.com/hayabusa255/CreateRealTrain)（0.4.5以降。CTCS 0.1.86以降、CMS 1.7.0以降、CFS 1.0.19以降が必要）があります。
