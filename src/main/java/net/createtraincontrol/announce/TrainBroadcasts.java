@@ -63,6 +63,8 @@ public final class TrainBroadcasts {
     private static final int SPEECH_WAIT_TICKS = 200;
     /** Ticks between looks along a train's way for the stations and train detectors ahead. */
     private static final int WAY_TICKS = 8;
+    /** How long a passing broadcast (its melody) plays on after the train has gone by the station: 10 s. */
+    static final int PASSED_TICKS = 200;
     /** How far ahead of the front a station can be and still be the one the train is just leaving. */
     private static final double LEAVING_BLOCKS = 4;
     /** A speaker belongs to the station nearest it, if that is within this many blocks. */
@@ -121,6 +123,8 @@ public final class TrainBroadcasts {
         final Map<UUID, Long> due = new HashMap<>();
         /** The stations whose approach or passing broadcast this train started, until it stops or passes (the melody loops till then). */
         final Map<UUID, GlobalStation> sounding = new HashMap<>();
+        /** When the train went by each sounding station it passed: its broadcast plays on for {@link #PASSED_TICKS}. */
+        final Map<UUID, Long> passed = new HashMap<>();
         /** Whether a train detector or a station passed lay ahead on this trip: then it gets its before-arrival announcement. */
         boolean between;
         /** The station the train last stopped at: right behind its front as it leaves, so it is not a station passed. */
@@ -187,12 +191,10 @@ public final class TrainBroadcasts {
         StationNames.stations().forEach(station -> {
             words.add(Tts.clean(station.name));
             words.add(Tts.clean(plain(server, station.name)));
-            words.add(Tts.clean(reading(server, station.name, "")));
         });
         LABELS.values().forEach(labels -> Arrays.stream(labels).forEach(label -> {
             words.add(Tts.clean(label));
             words.add(Tts.clean(plain(server, label)));
-            words.add(Tts.clean(reading(server, label, "")));
         }));
         for (String speaker : speakerList(server)) {
             Arrays.stream(speaker.split("\t")).forEach(cell -> words.add(Tts.clean(cell)));
@@ -295,9 +297,8 @@ public final class TrainBroadcasts {
         String doors = doors(server, station);
         String destination = or(plain(server, labels[2]), or(plain(server, name), "東京"));
         String here = or(plain(server, name), "東京");
-        String destinationRaw = labels[2].isEmpty() ? name : labels[2];
-        return new Var.Values(or(platform, "1番線"), or(labels[1], "普通"), reading(server, destinationRaw, destination),
-            or(labels[0], "本線"), reading(server, name, here), or(doors, "左側"),
+        return new Var.Values(or(platform, "1番線"), or(labels[1], "普通"), destination,
+            or(labels[0], "本線"), here, or(doors, "左側"),
             Map.of(Var.DESTINATION, destination, Var.STATION, here));
     }
 
@@ -348,8 +349,8 @@ public final class TrainBroadcasts {
     private static Var.Values values(MinecraftServer server, String[] labels, GlobalStation station, String platform) {
         String destination = plain(server, labels[2]);
         String here = station == null ? "" : plain(server, station.name);
-        return new Var.Values(platform, labels[1], reading(server, labels[2], destination), labels[0],
-            station == null ? "" : reading(server, station.name, here), doors(server, station),
+        return new Var.Values(platform, labels[1], destination, labels[0],
+            here, doors(server, station),
             Map.of(Var.DESTINATION, destination, Var.STATION, here));
     }
 
@@ -375,48 +376,6 @@ public final class TrainBroadcasts {
         return !kanji.isEmpty() ? kanji : withoutPlatform(name);
     }
 
-    /**
-     * How {@code raw} is read aloud: the kana spelling set on the station, else {@code plain}, its plain name. A
-     * destination or a station group names a station otherwise than its Create name, so see {@link #kanaOf}.
-     */
-    static String reading(MinecraftServer server, String raw, String plain) {
-        if (raw == null || raw.isBlank()) {
-            return plain;
-        }
-        String kana = kanaOf(net.createtraincontrol.lcd.train.StationNames.get(server).all(), names(server), raw, plain);
-        return kana.isEmpty() ? plain : kana;
-    }
-
-    /**
-     * The kana set for the station {@code raw} names: on the Create station of that name, else on a station that
-     * {@code raw} (or its plain name) names by its kanji, by its Navigator station group, or by its name without a
-     * platform. The kana of a group may be set on any one of its station blocks. Empty when none is set.
-     */
-    static String kanaOf(Map<String, net.createtraincontrol.lcd.train.StationNames.Spellings> spellings,
-                         Map<String, StationNames.Name> groups, String raw, String plain) {
-        var own = spellings.get(raw);
-        if (own != null && !own.kana().isEmpty()) {
-            return own.kana();
-        }
-        String group = groupOf(groups, raw);
-        for (var entry : new java.util.TreeMap<>(spellings).entrySet()) {
-            var spelled = entry.getValue();
-            if (spelled.kana().isEmpty()) {
-                continue;
-            }
-            String its = groupOf(groups, entry.getKey());
-            if (its.equals(group) || its.equals(raw) || spelled.kanji().equals(raw) || withoutPlatform(entry.getKey()).equals(raw)
-                || !plain.isEmpty() && (spelled.kanji().equals(plain) || its.equals(plain))) {
-                return spelled.kana();
-            }
-        }
-        return "";
-    }
-
-    private static String groupOf(Map<String, StationNames.Name> groups, String name) {
-        var group = groups.get(name);
-        return group == null || group.station().isEmpty() ? name : group.station();
-    }
 
     static String withoutPlatform(String name) {
         String plain = PLATFORM_SUFFIX.matcher(name).replaceFirst("").strip();
@@ -647,8 +606,9 @@ public final class TrainBroadcasts {
         boolean departed = state.seen && atId == null && (state.at != null || headId != null && state.heading != null && !headId.equals(state.heading));
         boolean started = headId != null && state.heading == null && state.at == null;
         if (!state.seen || departed || started || arrived) {
-            // a new trip, or the stop reached: the last approach's melody ends
-            stopApproach(server, train.id, state);
+            // a new trip, or the stop reached: the last approach's melody ends (a station just passed plays on for its 10 s)
+            List.copyOf(state.sounding.values()).stream().filter(station -> !state.passed.containsKey(station.id))
+                .forEach(station -> stopAt(server, train.id, state, station));
         }
         if (!state.seen || departed || started) {
             state.tripStart = now;
@@ -750,6 +710,20 @@ public final class TrainBroadcasts {
         return !missing[0];
     }
 
+    /** Stops the broadcasts the platform speaker at {@code pos} is playing that, set as {@code assigned}, it no longer says. */
+    static void hush(MinecraftServer server, BlockPos pos, Map<BroadcastRule.Kind, UUID> assigned) {
+        var players = server.getPlayerList().getPlayers();
+        for (BroadcastRule rule : BroadcastRules.snapshot()) {
+            if (!rule.kind().platform || PlatformSpeakerBlock.Entity.says(assigned, rule)) {
+                continue;
+            }
+            ServerAudio.stop(players, "ctcs/" + rule.id() + "/" + pos.asLong());
+            if (rule.kind().onTheWay()) {
+                STATES.keySet().forEach(train -> ServerAudio.stop(players, approachKey(train, rule) + "/" + pos.asLong()));
+            }
+        }
+    }
+
     private static String approachKey(UUID train, BroadcastRule rule) {
         return "ctcs/approach/" + train + "/" + rule.id();
     }
@@ -791,6 +765,7 @@ public final class TrainBroadcasts {
 
     private static void stopAt(MinecraftServer server, UUID train, State state, GlobalStation station) {
         state.sounding.remove(station.id);
+        state.passed.remove(station.id);
         var players = server.getPlayerList().getPlayers();
         for (Mouth mouth : mouths(server, station)) {
             for (BroadcastRule rule : BroadcastRules.snapshot()) {
@@ -804,21 +779,25 @@ public final class TrainBroadcasts {
     /**
      * The approach and passing broadcasts: each station ahead is announced once it is the next station on the way (the
      * train has left or passed the one before) and no train detector is still ahead of it; the stop gets the approach
-     * broadcasts, a station passed on the way the passing ones. A passed station's broadcast ends as the train passes it.
+     * broadcasts, a station passed on the way the passing ones. A passed station's broadcast plays on for 10 s
+     * after the train has gone by it.
      */
     private static void onTheWay(MinecraftServer server, long now, Train train, State state, String[] labels, GlobalStation stop) {
-        if (stop == null) {
-            state.way = List.of();
-            return;
-        }
-        if (now - state.wayLooked >= WAY_TICKS) {
+        if (stop != null && now - state.wayLooked >= WAY_TICKS) {
             state.wayLooked = now;
             state.way = way(server, train, stop, state.lastStop);
         }
         for (GlobalStation passed : List.copyOf(state.sounding.values())) {
-            if (!passed.id.equals(stop.id) && !state.way.contains(passed)) {
+            if (stop != null && !passed.id.equals(stop.id) && !state.way.contains(passed)) {
+                state.passed.putIfAbsent(passed.id, now);
+            }
+            if (passedLongEnough(state.passed.get(passed.id), now)) {
                 stopAt(server, train.id, state, passed);
             }
+        }
+        if (stop == null) {
+            state.way = List.of();
+            return;
         }
         GlobalStation next = null;
         for (GlobalStation point : state.way) {
@@ -852,6 +831,11 @@ public final class TrainBroadcasts {
                 playOrMeasure(server, mouths(server, station), station, said, rule, true, approachKey(train.id, rule));
             }
         }
+    }
+
+    /** Whether a station the train went by at {@code passedAt} (null: not yet) has had its 10 s of passing melody. */
+    static boolean passedLongEnough(Long passedAt, long now) {
+        return passedAt != null && now - passedAt >= PASSED_TICKS;
     }
 
     /**

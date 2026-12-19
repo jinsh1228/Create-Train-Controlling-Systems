@@ -69,7 +69,7 @@ public record BroadcastRule(UUID id, Kind kind, String station, String line, Str
         /**
          * Whether it plays for a train on its way to (approach) or through (passing) the station: from when the train
          * leaves or passes the station before, or passes a train detector after it, with its closing melody repeating
-         * until the train stops or has passed.
+         * until the train stops, or for 10 s after it has passed.
          */
         public boolean onTheWay() {
             return this == APPROACH || this == PASSING || this == TERMINAL_APPROACH;

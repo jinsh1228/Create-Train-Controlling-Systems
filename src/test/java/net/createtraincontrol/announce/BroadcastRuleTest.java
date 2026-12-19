@@ -235,17 +235,20 @@ class BroadcastRuleTest {
         assertEquals(melodyFirst.lines(), both.lines());
     }
 
-    @org.junit.jupiter.api.Test
-    void aStationIsReadByTheKanaSetOnItHoweverTheBroadcastNamesIt() {
-        var spelled = new net.createtraincontrol.lcd.train.StationNames.Spellings("大平台", "おおひらだい", "Ohiradai");
-        var spellings = java.util.Map.of("OH56 大平台 1番線", spelled);
-        var groups = java.util.Map.of("OH56 大平台 1番線", new StationNames.Name("大平台駅", "1"),
-            "OH56 大平台 2番線", new StationNames.Name("大平台駅", "2"));
-        // its own Create name, its kanji, its Navigator group, another platform of the group, the name without a platform
-        for (String raw : new String[] {"OH56 大平台 1番線", "大平台", "大平台駅", "OH56 大平台 2番線", "OH56 大平台"}) {
-            assertEquals("おおひらだい", TrainBroadcasts.kanaOf(spellings, groups, raw, ""), raw);
-        }
-        assertEquals("おおひらだい", TrainBroadcasts.kanaOf(spellings, groups, "X", "大平台"));
-        assertEquals("", TrainBroadcasts.kanaOf(spellings, groups, "箱根湯本", "箱根湯本"));
+    @Test
+    void aSpeakerWithTheApproachRemovedSaysNoTerminalApproachEither() {
+        BroadcastRule approach = BroadcastRule.create(BroadcastRule.Kind.APPROACH, true);
+        BroadcastRule terminal = BroadcastRule.create(BroadcastRule.Kind.TERMINAL_APPROACH, true);
+        BroadcastRule arrival = BroadcastRule.create(BroadcastRule.Kind.ARRIVAL, true);
+        var none = PlatformSpeakerBlock.Entity.NONE;
+        var removed = java.util.Map.of(BroadcastRule.Kind.APPROACH, none);
+        assertEquals(false, PlatformSpeakerBlock.Entity.says(removed, approach));
+        assertEquals(false, PlatformSpeakerBlock.Entity.says(removed, terminal));
+        assertEquals(true, PlatformSpeakerBlock.Entity.says(removed, arrival));
+        // a terminal approach set of its own still plays; a speaker with nothing set says everything
+        assertEquals(true, PlatformSpeakerBlock.Entity.says(java.util.Map.of(BroadcastRule.Kind.APPROACH, none,
+            BroadcastRule.Kind.TERMINAL_APPROACH, terminal.id()), terminal));
+        assertEquals(true, PlatformSpeakerBlock.Entity.says(java.util.Map.of(), terminal));
+        assertEquals(true, PlatformSpeakerBlock.Entity.says(java.util.Map.of(BroadcastRule.Kind.APPROACH, approach.id()), terminal));
     }
 }

@@ -157,6 +157,8 @@ public class PlatformSpeakerBlock extends Block implements EntityBlock, IWrencha
                 for (BroadcastRule.Kind kind : BroadcastRule.Kind.values()) {
                     if (kind.name().equalsIgnoreCase(payload.kind())) {
                         speaker.unassign(kind);
+                        // what it is saying now stops too, not only what it would say next (a looping approach melody)
+                        TrainBroadcasts.hush(player.server, payload.pos(), speaker.assigned());
                     }
                 }
             }
@@ -229,10 +231,24 @@ public class PlatformSpeakerBlock extends Block implements EntityBlock, IWrencha
             setChanged();
         }
 
-        /** Whether this speaker says the rule: a speaker with a broadcast set for the kind says only that one (none for {@link #NONE}). */
+        /**
+         * Whether this speaker says the rule: a speaker with a broadcast set for the kind says only that one (none for
+         * {@link #NONE}). The terminal approach and arrival share the approach and arrival tabs, so with nothing set of
+         * their own they fall silent along with the approach or arrival removed from the speaker.
+         */
         public static boolean says(java.util.Map<BroadcastRule.Kind, java.util.UUID> assigned, BroadcastRule rule) {
             java.util.UUID only = assigned.get(rule.kind());
-            return only == null || only.equals(rule.id());
+            if (only == null) {
+                BroadcastRule.Kind tab = tabOf(rule.kind());
+                return tab == rule.kind() || !NONE.equals(assigned.get(tab));
+            }
+            return only.equals(rule.id());
+        }
+
+        /** The kind whose console tab {@code kind} is shown on. */
+        static BroadcastRule.Kind tabOf(BroadcastRule.Kind kind) {
+            return kind == BroadcastRule.Kind.TERMINAL_APPROACH ? BroadcastRule.Kind.APPROACH
+                : kind == BroadcastRule.Kind.TERMINAL_ARRIVAL ? BroadcastRule.Kind.ARRIVAL : kind;
         }
 
         private static String clip(String text) {
