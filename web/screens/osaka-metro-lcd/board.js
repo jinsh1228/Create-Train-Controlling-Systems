@@ -19,10 +19,10 @@ export function handsOf(clock) {
   return { hour: ((hour % 12) + minute / 60) * 30, minute: (minute + second / 60) * 6 };
 }
 
-/** The train rushing at the platform: how large its picture is in each of the six frames, a second apart. */
+/** The train rushing at the platform: the width of its face and where its feet stand in each of the six frames (a second apart), in 1/100 of the picture. */
 export const APPROACH_FRAMES = [
-  { scale: 0.26, tunnel: true }, { scale: 0.4, tunnel: true }, { scale: 0.56, tunnel: true },
-  { scale: 0.74, tunnel: true }, { scale: 1.0, tunnel: false }, { scale: 1.3, tunnel: false },
+  { width: 14, bottom: 73, tunnel: true }, { width: 22, bottom: 78, tunnel: true }, { width: 32, bottom: 80, tunnel: true },
+  { width: 42, bottom: 80, tunnel: true }, { width: 62, bottom: 84, tunnel: false }, { width: 90, bottom: 99, tunnel: false },
 ];
 
 /**
@@ -31,7 +31,7 @@ export const APPROACH_FRAMES = [
  */
 export function messageOf(row, stops) {
   if (!row) return null;
-  if (row.state === 'cancelled') return `ご案内：${row.time}発 ${row.destination}ゆきの電車は、運転を見合わせております。`;
+  if (row.state === 'cancelled') return `ご案内：${row.destination}ゆきの電車は、運転を見合わせております。`;
   if (row.state === 'delayed') return `ご案内：${row.destination}ゆきの電車は、遅れております。お急ぎのところ、ご迷惑をおかけします。`;
   if (!stops?.ja) return null;
   return `この電車は、${stops.ja.split('・').join('、')}に停まります。`;

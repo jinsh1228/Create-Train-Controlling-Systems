@@ -12,6 +12,7 @@ import './style.css';
 // Sizes are CSS px of the panel; the layout is worked out from its width and height.
 const PAD = 6;
 const GAP = 5;
+const GREY = '#8b8eb6';
 const SPEED = 90; // px per second the notice scrolls
 
 const MESSAGES = {
@@ -24,13 +25,15 @@ const MESSAGES = {
 };
 
 const fit = (text, width, max, ratio = 1) => Math.min(max, width / Math.max(1, [...text].length * ratio));
-const clock = time => time.replace(/^0(\d:)/, '$1');
 const spaced = name => ([...name].length <= 3 ? [...name].join(' ') : name);
 
 /** A word with its reading over it, as the board prints 電車 and 発車. */
 function Ruby({ base, over }) {
-  return <span class="ruby"><i>{over}</i>{base}</span>;
+  return <span class="seg ruby"><i>{over}</i><u>{base}</u></span>;
 }
+
+/** A line of notice text: the plain parts and the kanji with their readings all stand on the same baseline. */
+const Plain = ({ children }) => <span class="seg"><u>{children}</u></span>;
 
 /** The analogue clock: sixty ticks (the fives longer), 12 / 3 / 6 / 9, and the hour and minute hands. */
 function Clock({ width, height, now }) {
@@ -67,9 +70,6 @@ function Destination({ row, data, names, width, height }) {
   return <div class="destination" style={{ width: `${width}px`, height: `${height}px` }}>
     <div class="head">
       <span class="label"><b style={{ fontSize: `${small}px` }}>行先</b><small style={{ fontSize: `${small * 0.62}px` }}>Destination</small></span>
-      <span class={`when ${row.state}`} style={{ fontSize: `${small * 0.95}px` }}>
-        {row.state === 'cancelled' ? '運休' : <>{clock(row.time)}発{row.state === 'delayed' && <i>遅れ</i>}</>}
-      </span>
     </div>
     {kana && <div class="kana" style={{ fontSize: `${fit(kana, name_width, unit * 0.11, 1.05)}px` }}>{kana}</div>}
     <div class="name">
@@ -83,10 +83,19 @@ function Destination({ row, data, names, width, height }) {
 /** The arrow ⇨ and the car, both in orange, on one spot of the strip: one second each. */
 const ArrowIcon = ({ color = '#ffa217' }) => <svg viewBox="0 0 40 32" width="100%" height="100%"><path d="M3 11 H21 V4 L37 16 L21 28 V21 H3 Z" fill="none" stroke={color} stroke-width="3" stroke-linejoin="round" /></svg>;
 const CarIcon = () => <svg viewBox="0 0 40 32" width="100%" height="100%">
-  <rect x="4" y="3" width="32" height="21" rx="4" fill="#ffa217" /><rect x="8" y="7" width="7" height="7" fill="#050505" />
+  <rect x="4" y="3" width="32" height="21" fill="#ffa217" /><rect x="8" y="7" width="7" height="7" fill="#050505" />
   <rect x="16.5" y="7" width="7" height="7" fill="#050505" /><rect x="25" y="7" width="7" height="7" fill="#050505" />
   <rect x="4" y="17" width="32" height="2.4" fill="#050505" /><circle cx="12" cy="27.5" r="3" fill="#ffa217" /><circle cx="28" cy="27.5" r="3" fill="#ffa217" />
 </svg>;
+
+/** What a station's box holds: the name, its English and its number. */
+const body = (slot, box, height, line) => <>
+  <b style={{ fontSize: `${fit(slot.ja, box - 8, height * 0.4)}px` }}>{slot.ja}</b>
+  {(slot.plain || slot.number) && <small>
+    <span style={{ fontSize: `${fit(slot.plain ?? '', box - 8 - (slot.number ? height * 0.6 : 0), height * 0.2, 0.56)}px` }}>{slot.plain}</span>
+    {slot.number && <em style={{ background: line, fontSize: `${height * 0.17}px` }}>{slot.number}</em>}
+  </small>}
+</>;
 
 function Strip({ strip, width, height, line }) {
   const label = Math.min(width * 0.3, height * 3.1);
@@ -102,34 +111,39 @@ function Strip({ strip, width, height, line }) {
           : <span class="icon rest"><ArrowIcon color="#6c7090" /></span>}
       </div>
       <div class="station" style={{ width: `${box}px` }}>
-        <b style={{ fontSize: `${fit(slot.ja, box - 8, height * 0.4)}px` }}>{slot.ja}</b>
-        {(slot.plain || slot.number) && <small>
-          <span style={{ fontSize: `${fit(slot.plain ?? '', box - 8 - (slot.number ? height * 0.6 : 0), height * 0.2, 0.56)}px` }}>{slot.plain}</span>
-          {slot.number && <em style={{ background: line, fontSize: `${height * 0.17}px` }}>{slot.number}</em>}
-        </small>}
-        {strip.at === index && <span class="mark swap-a" />}
+        {body(slot, box, height, line)}
+        {strip.at === index && <>
+          <span class="mark swap-a" />
+          <span class="fill swap-b">{body(slot, box, height, line)}</span>
+        </>}
       </div>
     </>)}
   </div>;
 }
 
-/** Eight pictures of the train rushing at the platform would not be better than six: it grows out of the tunnel. */
-function Frame({ scale, tunnel }) {
-  const width = 64 * scale, height = 78 * scale, left = 50 - width / 2, top = 100 - height - 4 * scale;
-  const windows = [0, 1, 2].map(index => <rect x={left + width * (0.1 + index * 0.31)} y={top + height * 0.17} width={width * 0.25} height={height * 0.2} rx={width * 0.02} fill="#8b8eb6" />);
+/**
+ * One picture of the train coming at the platform, after the board's own: a white portal with an arched hole, the
+ * train's face in it (white, three windows, a green band, the lamp) growing from a speck until it fills the picture.
+ * `width` is the train's width and `bottom` where its feet stand, in 1/100 of the picture.
+ */
+function Frame({ width, bottom, tunnel }) {
+  const height = width * 1.12, left = 50 - width / 2, top = bottom - height;
+  // the face: shoulders cut off, the body straight down, a narrower skirt under it
+  const x = fraction => (left + width * fraction).toFixed(2), y = fraction => (top + height * fraction).toFixed(2);
+  const face = `M${x(0.2)} ${y(0)} H${x(0.8)} Q${x(1)} ${y(0)} ${x(1)} ${y(0.2)} V${y(0.8)} H${x(0.93)} V${y(1)} H${x(0.07)} V${y(0.8)} H${x(0)} V${y(0.2)} Q${x(0)} ${y(0)} ${x(0.2)} ${y(0)} Z`;
+  const window = index => <rect x={left + width * (0.1 + index * 0.285)} y={top + height * 0.2} width={width * 0.25} height={height * 0.22} fill={GREY} />;
   return <svg viewBox="0 0 100 100" width="100%" height="100%">
-    {tunnel && <path d="M10 100 V46 A40 40 0 0 1 90 46 V100 Z" fill="#f2f3fa" />}
-    {tunnel && <path d="M17 100 V46 A33 33 0 0 1 83 46 V100 Z" fill="#8b8eb6" />}
-    <rect x={left} y={top} width={width} height={height} rx={width * 0.14} fill="#f2f3fa" />
-    {windows}
-    <rect x={left} y={top + height * 0.5} width={width} height={height * 0.13} fill="#12b89a" />
-    <circle cx="50" cy={top + height * 0.07} r={Math.max(1, width * 0.035)} fill="#8b8eb6" />
+    {tunnel && <path d="M19 15 H81 V80 H70 V50 A20 20 0 0 0 30 50 V80 H19 Z" fill="#f2f3fa" />}
+    <path d={face} fill="#f2f3fa" />
+    {window(0)}{window(1)}{window(2)}
+    <rect x={left + width * 0.08} y={top + height * 0.52} width={width * 0.84} height={height * 0.13} fill="#12b89a" />
+    <circle cx="50" cy={top + height * 0.09} r={Math.max(0.8, width * 0.04)} fill={GREY} />
   </svg>;
 }
 
 function Approaching({ size }) {
   return <div class="picture" style={{ width: `${size}px`, height: `${size}px` }}>
-    {APPROACH_FRAMES.map((frame, index) => <div class={`frame f${index + 1}`}><Frame scale={frame.scale} tunnel={frame.tunnel} /></div>)}
+    {APPROACH_FRAMES.map((frame, index) => <div class={`frame f${index + 1}`}><Frame width={frame.width} bottom={frame.bottom} tunnel={frame.tunnel} /></div>)}
   </div>;
 }
 
@@ -140,9 +154,9 @@ function Notice({ kind, width, height }) {
   const panel = width - (arriving ? picture + GAP : 0);
   const big = Math.min(height * 0.42, panel / 9.4);
   const content = arriving
-    ? <><b style={{ fontSize: `${big}px` }}><Ruby base="電車" over="でんしゃ" />にごちゅうい</b>
+    ? <><b class="line" style={{ fontSize: `${big}px` }}><Ruby base="電車" over="でんしゃ" /><Plain>にごちゅうい</Plain></b>
       <small class="zh" style={{ fontSize: `${height * 0.17}px` }}>列车进站 请注意</small></>
-    : <><b style={{ fontSize: `${big}px` }}><Ruby base="電車" over="でんしゃ" />が<Ruby base="発車" over="はっしゃ" />します</b>
+    : <><b class="line" style={{ fontSize: `${big}px` }}><Ruby base="電車" over="でんしゃ" /><Plain>が</Plain><Ruby base="発車" over="はっしゃ" /><Plain>します</Plain></b>
       <small class="zh" style={{ fontSize: `${height * 0.17}px` }}>即将发车</small></>;
   return <div class={`notice ${kind}`} style={{ width: `${width}px`, height: `${height}px` }}>
     {arriving && <Approaching size={picture} />}
@@ -181,7 +195,7 @@ function Board() {
   const rest = tall - topHeight - GAP;
   const approach = approachOf(data, first, names);
   const here = station?.target?.label ?? data.station?.value ?? '当駅';
-  const strip = !notice && approach ? stripOf(approach, { ja: here, ...stationOf(data, here, names) }) : null;
+  const strip = !notice ? stripOf(approach ?? { stations: [], at: null }, { ja: here, ...stationOf(data, here, names) }) : null;
   const message = !notice ? messageOf(first, stopsOf(data, first, names)) : null;
   const stripHeight = message ? Math.round((rest - GAP) * 0.52) : rest;
   const clockWidth = Math.min(topHeight, Math.round(inner * 0.34));
@@ -196,10 +210,7 @@ function Board() {
       : <>
         {strip
           ? <Strip strip={strip} width={inner} height={stripHeight} line={lineColor(data)} />
-          : <div class="strip waiting" style={{ width: `${inner}px`, height: `${stripHeight}px` }}>
-            <div class="next" style={{ width: `${inner * 0.3}px`, fontSize: `${stripHeight * 0.3}px` }}><b>次の電車</b><small style={{ fontSize: `${stripHeight * 0.17}px` }}>Next Train</small></div>
-            <div class="station wide"><b>{clock(first.time)}発</b></div>
-          </div>}
+          : null}
         {message && <Marquee message={message} width={inner} height={rest - stripHeight - GAP} />}
       </>}
   </div>;
