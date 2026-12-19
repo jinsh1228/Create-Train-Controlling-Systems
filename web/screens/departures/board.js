@@ -38,6 +38,9 @@ export function boardFor(data = {}, station = null, count = 4) {
       direction: text(entry.direction),
       service: text(entry.service) ?? '—',
       serviceColor: text(entry.serviceColor),
+      // Set on a type in the dispatch plans: shown as set (LCD colour, and the LED one when chosen), not picked by the board.
+      serviceColorSet: entry.serviceColorSet === true,
+      serviceLedColor: text(entry.serviceLedColor),
       platform: text(entry.platform) ?? '—',
       state: entry.cancelled ? 'cancelled' : entry.delayed ? 'delayed' : 'scheduled',
       // Navigator's line, carriage count, later stops and the train's place among earlier stops, when known.

@@ -313,6 +313,8 @@ public record DispatchDiagram(int columns, List<String> stations, List<Segment> 
         links.add(new Link(2.18f, IN_LOOP, 2.28f, IN_MAIN, FREE));
         signals.add(new Signal(2.18f, OUT_LOOP, true, STOP));
         signals.add(new Signal(1.82f, IN_LOOP, false, STOP));
+        // A crossover between the two main tracks after the third station.
+        links.add(new Link(2.62f, IN_MAIN, 2.78f, OUT_MAIN, FREE));
         // Single track to the terminus.
         float[] single = {3.42f, 4, 4.6f, 5.2f};
         for (int i = 0; i + 1 < single.length; i++) {

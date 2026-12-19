@@ -113,7 +113,18 @@ final class RailDiagram {
 
     private record Geometry(Object config, Object paths, Object stations, Object names, String route, List<String> columns,
                             List<Placement> placements, List<DispatchDiagram.Link> links, List<PlatformSite> platforms,
-                            Topology topology, StationTrackDiagram.Layout physical) { }
+                            Topology topology, StationTrackDiagram.Layout physical, List<Crossover> crossovers) {
+        Geometry(Object config, Object paths, Object stations, Object names, String route, List<String> columns, List<Placement> placements,
+                 List<DispatchDiagram.Link> links, List<PlatformSite> platforms, Topology topology, StationTrackDiagram.Layout physical) {
+            this(config, paths, stations, names, route, columns, placements, links, platforms, topology, physical, RailDiagram.crossovers(placements));
+        }
+    }
+
+    /** Track joining two drawn lanes that no registered section runs over, such as a crossover between double-track mains. */
+    record Crossover(Position from, Position to, TrackEdge edge) { }
+    private record OnTrack(Placement placement, double progress) { }
+    /** Longest unregistered track followed between two drawn lanes; longer detours are other lines, not crossovers. */
+    static final double CROSSOVER_REACH = 96;
 
     private static final float TURNOUT = .1f, PLATFORM = .14f;
     private static final int CACHED_ROUTES = 16;
@@ -142,6 +153,12 @@ final class RailDiagram {
         var links = new ArrayList<>(geometry.links());
         for (var placement : geometry.placements()) {
             blocks(placement, geometry.physical() != null, segments, links, signals);
+        }
+        for (var crossover : geometry.crossovers()) {
+            var edge = crossover.edge();
+            UUID group = edge.getEdgeData().getGroupAtPosition(geometry.placements().getFirst().path().graph(), edge.getLength() / 2);
+            var data = group == null ? null : Create.RAILWAYS.signalEdgeGroups.get(group);
+            piece(crossover.from(), crossover.to(), state(group), data == null || data.fallbackGroup ? null : group, segments, links);
         }
         var marks = new ArrayList<DispatchDiagram.Mark>();
         for (int i = 0; i < trains.size() && marks.size() < DispatchDiagram.MAX_MARKS; i++) {
@@ -1041,6 +1058,82 @@ final class RailDiagram {
             }
         }
         piece(placement, pieceStart, 1, current, segments, links);
+    }
+
+    /**
+     * Finds track that leaves one drawn lane and reaches another without being part of any drawn section, and draws it as a
+     * diagonal between the two lanes. Plain track in between (no further switches) is followed up to {@link #CROSSOVER_REACH}.
+     */
+    static List<Crossover> crossovers(List<Placement> placements) {
+        var nodes = new HashMap<com.simibubi.create.content.trains.graph.TrackNode, List<OnTrack>>();
+        var used = new HashSet<Set<com.simibubi.create.content.trains.graph.TrackNode>>();
+        com.simibubi.create.content.trains.graph.TrackGraph graph = null;
+        for (var placement : placements) {
+            var path = placement.path();
+            if (path == null || path.length() <= 0) {
+                continue;
+            }
+            graph = graph == null ? path.graph() : graph;
+            for (var range : path.ranges().values()) {
+                var edge = range.edge();
+                used.add(Set.of(edge.node1, edge.node2));
+                if (!placement.drawn() || path.graph() != graph) {
+                    continue;
+                }
+                if (range.from() < 1e-3) {
+                    nodes.computeIfAbsent(edge.node1, unused -> new ArrayList<>()).add(new OnTrack(placement, progress(path, range, 0)));
+                }
+                if (range.to() > edge.getLength() - 1e-3) {
+                    nodes.computeIfAbsent(edge.node2, unused -> new ArrayList<>())
+                        .add(new OnTrack(placement, progress(path, range, edge.getLength())));
+                }
+            }
+        }
+        var result = new ArrayList<Crossover>();
+        var seen = new HashSet<Set<com.simibubi.create.content.trains.graph.TrackNode>>();
+        for (var start : nodes.entrySet()) {
+            for (var first : graph.getConnectionsFrom(start.getKey()).entrySet()) {
+                if (used.contains(Set.of(start.getKey(), first.getKey()))) {
+                    continue;
+                }
+                var previous = start.getKey();
+                var current = first.getKey();
+                var edge = first.getValue();
+                double length = edge.getLength();
+                while (!nodes.containsKey(current) && length <= CROSSOVER_REACH) {
+                    var onward = graph.getConnectionsFrom(current);
+                    if (onward.size() != 2) {
+                        break;
+                    }
+                    var from = previous;
+                    var next = onward.entrySet().stream().filter(entry -> entry.getKey() != from).findFirst().orElse(null);
+                    if (next == null || used.contains(Set.of(current, next.getKey()))) {
+                        break;
+                    }
+                    previous = current;
+                    current = next.getKey();
+                    length += next.getValue().getLength();
+                }
+                var ends = nodes.get(current);
+                if (ends == null || length > CROSSOVER_REACH || !seen.add(Set.of(start.getKey(), current))) {
+                    continue;
+                }
+                Crossover found = null;
+                for (var a : start.getValue()) {
+                    for (var b : ends) {
+                        var from = a.placement().position(a.progress());
+                        var to = b.placement().position(b.progress());
+                        if (from != null && to != null && from.lane() != to.lane()) {
+                            found = new Crossover(from, to, edge);
+                        }
+                    }
+                }
+                if (found != null) {
+                    result.add(found);
+                }
+            }
+        }
+        return List.copyOf(result);
     }
 
     private static double progress(RailSectionGraph.Path path, RailSectionGraph.Range range, double position) {

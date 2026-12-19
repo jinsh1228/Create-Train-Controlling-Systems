@@ -41,7 +41,7 @@ function Row({ row, index }) {
   const time = row.state === 'cancelled' ? '運休' : row.time;
   const timeColor = row.state === 'cancelled' ? LED.red : row.state === 'delayed' ? LED.orange : LED.green;
   return <div class="row led" style={{ top: `${index * ROW}px` }}>
-    <Cell column="kind" color={ledColor(row.serviceColor)}>{kindOf(row)}</Cell>
+    <Cell column="kind" color={ledColor(row.serviceLedColor ?? row.serviceColor)}>{kindOf(row)}</Cell>
     <Cell column="time" color={timeColor} align="right">{time}</Cell>
     <Cell column="destination" color={LED.orange} align="center">{row.destination === '—' ? '' : row.destination}</Cell>
     <Cell column="cars" color={LED.green} align="right">{row.carriages ? `${row.carriages}両` : ''}</Cell>

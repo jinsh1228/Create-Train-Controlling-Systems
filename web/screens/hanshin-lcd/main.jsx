@@ -37,7 +37,7 @@ function Badge({ badge }) {
 
 function Departure({ row, index, data, names, width }) {
   const service = row.service === '—' ? '' : row.service;
-  const type = serviceOf(data, service, row.serviceColor);
+  const type = serviceOf(data, service, row.serviceColor, row.serviceColorSet);
   const place = destinationOf(data, row.destination, names);
   const status = statusOf(row);
   const order = orderOf(index);
@@ -49,7 +49,7 @@ function Departure({ row, index, data, names, width }) {
   return <div class="departure">
     <div class="order">{order && <small>{order}</small>}{platform && platform !== '—' && <b>{platform}</b>}</div>
     <div class="time">{row.state === 'cancelled' ? <s>{clock(row.time)}</s> : clock(row.time)}</div>
-    <div class={`type${type.light ? ' light' : ''}`} style={{ width: `${box}px`, background: type.color }}>
+    <div class={`type${type.light ? ' light' : ''}`} style={{ width: `${box}px`, background: type.color, color: type.ink ?? undefined }}>
       <b style={{ fontSize: `${fit(spread(service || '　'), box - 6, 15)}px` }}>{spread(service || '　')}</b>
       {type.en && <small style={{ fontSize: `${fit(type.en, box - 6, 7, 0.62)}px` }}>{type.en}</small>}
     </div>

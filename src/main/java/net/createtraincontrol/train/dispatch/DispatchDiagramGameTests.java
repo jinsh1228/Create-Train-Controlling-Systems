@@ -150,6 +150,19 @@ public final class DispatchDiagramGameTests {
                 return;
             }
 
+            // An unregistered track between the main and the passing track (a crossover) is drawn between the two lanes.
+            graph.connectNodes(level, nodes.get(2), nodes.get(3), null);
+            RailDiagram.clear();
+            var crossed = RailDiagram.build(config, paths, stations, "main", positions);
+            var added = new java.util.ArrayList<>(crossed.links());
+            added.removeAll(diagram.links());
+            helper.assertTrue(added.size() == 1 && java.util.Set.of(added.getFirst().lane0(), added.getFirst().lane1())
+                    .equals(java.util.Set.of((float) DispatchDiagram.OUT_MAIN, (float) DispatchDiagram.OUT_LOOP))
+                    && added.getFirst().x0() > .2f && added.getFirst().x0() < .8f,
+                "A crossover between the main and the passing track is drawn once, midway between the stations: " + added);
+            graph.disconnectNodes(graph.locateNode(nodes.get(2)), graph.locateNode(nodes.get(3)));
+            RailDiagram.clear();
+
             var stops = List.of(new DispatchPanel.Stop("A", "A", -1, -1, false), new DispatchPanel.Stop("C", "C", -1, -1, false));
             var trains = List.of(new DispatchPanel.Train("C", DispatchPanel.OFF_MAP, "waiting", "", 0, "", false, -1, 0, false, true, false),
                 new DispatchPanel.Train("C", DispatchPanel.OFF_MAP, "station", "", 0, "", true, -1, 0, false, true, false));

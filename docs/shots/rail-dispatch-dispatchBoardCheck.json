@@ -60,6 +60,10 @@
   {
    "name": "dispatch-operation-minimum",
    "output": "docs/images/rail-dispatch-operation-train.png"
+  },
+  {
+   "name": "dispatch-plan-colors",
+   "output": "docs/images/rail-dispatch-plan-colors.png"
   }
  ]
 }
