@@ -66,12 +66,12 @@
    "output": "docs/train-lcd/images/board-sign-through.png"
   },
   {
-   "name": "train-lcd-frame-world",
-   "output": "docs/train-lcd/images/frame-world.png"
-  },
-  {
    "name": "train-lcd-printed-jre",
    "output": "docs/train-lcd/images/printed-jre.png"
+  },
+  {
+   "name": "train-lcd-mount-follows-display",
+   "output": "docs/train-lcd/images/mount-follows-display.png"
   }
  ]
 }

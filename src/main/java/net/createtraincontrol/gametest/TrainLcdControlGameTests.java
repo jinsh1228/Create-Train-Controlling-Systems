@@ -136,6 +136,22 @@ public final class TrainLcdControlGameTests {
         } catch (IllegalArgumentException expected) {
         }
 
+        // A display larger than the mount stretches the mount behind all of it, and the mount is solid all over.
+        lcd.setFrame(null);
+        var before = lcd.panels();
+        lcd.setPanels(List.of(new DisplayPanel(DisplayPanel.DEFAULT_CONTENT, 8, 8, 30, 20, 0, 0, 0)));
+        var stretched = lcd.mountBounds();
+        helper.assertTrue(stretched.minX() <= -7 && stretched.maxX() >= 23 && stretched.minY() <= -2 && stretched.maxY() >= 18,
+            "The mount must reach behind a large display: " + stretched);
+        var level = helper.getLevel();
+        var pos = helper.absolutePos(LOCAL);
+        var solid = helper.getBlockState(LOCAL).getCollisionShape(level, pos).bounds();
+        var outline = helper.getBlockState(LOCAL).getShape(level, pos).bounds();
+        helper.assertTrue(solid.equals(outline) && solid.getXsize() >= 30 / 16.0 && solid.getYsize() >= 20 / 16.0
+            && solid.maxZ == 1 && solid.minZ < 1, "The mount must be solid where it is drawn: " + solid);
+        lcd.setPanels(before);
+        lcd.setFrame(frame);
+
         lcd.setMount(0, 9);
         lcd = (LcdBlockEntity) helper.getBlockEntity(LOCAL);
         helper.assertTrue(lcd.topThickness() == 0 && lcd.baseThickness() == 9 && lcd.panels().size() == 2 && lcd.brightness() == 55
