@@ -149,6 +149,12 @@ public final class TrainLcdControlGameTests {
         var outline = helper.getBlockState(LOCAL).getShape(level, pos).bounds();
         helper.assertTrue(solid.equals(outline) && solid.getXsize() >= 30 / 16.0 && solid.getYsize() >= 20 / 16.0
             && solid.maxZ == 1 && solid.minZ < 1, "The mount must be solid where it is drawn: " + solid);
+        // Far outside the block, where Minecraft looks for no block collision, the mount still stops a moving box.
+        lcd.setFrame(new LcdMountBounds(-48, 16, 3, 13));
+        var far = new net.minecraft.world.phys.AABB(pos.getX() + 3.4, pos.getY() + 0.4, pos.getZ() - 0.6,
+            pos.getX() + 3.6, pos.getY() + 0.6, pos.getZ() - 0.4);
+        var moved = net.minecraft.world.entity.Entity.collideBoundingBox(null, new net.minecraft.world.phys.Vec3(0, 0, 2), far, level, List.of());
+        helper.assertTrue(moved.z < 1.9, "The mount must be solid three blocks beside its block: moved " + moved.z);
         lcd.setPanels(before);
         lcd.setFrame(frame);
 
