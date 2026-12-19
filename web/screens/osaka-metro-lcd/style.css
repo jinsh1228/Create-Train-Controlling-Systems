@@ -57,7 +57,7 @@ body { margin: 0; width: 100vw; height: 100vh; overflow: hidden; background: #00
 .leaving .lit { background: #3ee34a; color: #111; }
 .leaving .dim { background: #050505; color: #3ee34a; }
 .face b { letter-spacing: .06em; white-space: nowrap; }
-.zh { margin-top: 3px; flex-shrink: 0; }
+.zh { margin-top: 2px; letter-spacing: .1em; }
 .line { display: flex; align-items: flex-end; justify-content: center; }
 .seg { display: flex; flex-direction: column; align-items: center; }
 .seg u { text-decoration: none; line-height: 1.1; }
