@@ -1,12 +1,14 @@
-@import "../shared/fonts.css";
+/* JR West boards draw single-dot strokes, so this board embeds a regular-weight Noto Sans JP (tools/build_jrw_font.py) in place
+   of the shared bold one; embedding both would pass the renderer's 4 MiB limit. */
+@font-face { font-family: "LCD Sans JP Regular"; font-weight: 400; src: url("./fonts/noto-sans-jp-regular.ttf") format(truetype); }
 
 * { box-sizing: border-box; }
 body { margin: 0; width: 100vw; height: 100vh; overflow: hidden; background: #0d0d0d; color: #fff;
-       font-family: "LCD Sans JP", "Meiryo UI", "Yu Gothic UI", "Hiragino Sans", sans-serif; font-weight: 700; }
+       font-family: "LCD Sans JP Regular", "Meiryo UI", "Yu Gothic UI", "Hiragino Sans", sans-serif; font-weight: 700; }
 /* Fonts from resource packs chosen in the signage settings; without one the board's own font is used. */
-header, .labels { font-family: "trainlcd-heading", "LCD Sans JP", "Meiryo UI", "Yu Gothic UI", "Hiragino Sans", sans-serif; }
-header small, .labels small { font-family: "trainlcd-headingEn", "LCD Sans JP", "Meiryo UI", "Yu Gothic UI", "Hiragino Sans", sans-serif; }
-main { font-family: "trainlcd-rows", "LCD Sans JP", "Meiryo UI", "Yu Gothic UI", "Hiragino Sans", sans-serif; }
+header, .labels { font-family: "trainlcd-heading", "LCD Sans JP Regular", "Meiryo UI", "Yu Gothic UI", "Hiragino Sans", sans-serif; }
+header small, .labels small { font-family: "trainlcd-headingEn", "LCD Sans JP Regular", "Meiryo UI", "Yu Gothic UI", "Hiragino Sans", sans-serif; }
+main { font-weight: 400; font-family: "trainlcd-rows", "LCD Sans JP Regular", "Meiryo UI", "Yu Gothic UI", "Hiragino Sans", sans-serif; }
 /* The header alone, printed on the mount: laid out at the board's size and scaled up to the display. */
 .sign { display: flex; flex-direction: column; transform-origin: 0 0; flex-shrink: 0; }
 #app { position: relative; width: 100%; height: 100%; display: flex; flex-direction: column; }
@@ -45,14 +47,19 @@ main { position: relative; flex: 1; min-height: 0; margin: 0 8px 6px; background
 .destination span { transform-origin: left center; }
 /* The small 方面 follows a loop train's next stops. */
 .destination small { position: absolute; bottom: 5px; font-size: 13px; line-height: 1; }
-.led { text-shadow: .5px 0 currentColor, -.5px 0 currentColor, 0 .5px currentColor, 0 -.5px currentColor; }
+/* A notice in a lit orange box with dark characters; the two about a moving train swap the two every quarter second. */
+.notice { height: 28px; margin: 2px 0; background: #ff9a1a; color: #2b221c; text-shadow: none; }
+.notice.blink { animation: jrw-blink .5s step-end infinite; }
+@keyframes jrw-blink { 50% { background: transparent; color: #ff9a1a; } }
+/* JR West boards draw single-dot strokes: the regular weight, with only a slight glow so the dots stay lit. */
+.led { text-shadow: none; }
 .message { height: 128px; display: flex; align-items: center; justify-content: center; font-size: 24px; }
 .approach { position: absolute; left: 0; bottom: 4px; height: 30px; }
 .approach > * { position: absolute; }
 .box { top: 1px; height: 28px; color: #ff9a1a; }
 .box svg { position: absolute; left: 0; top: 0; }
 .box span { position: absolute; left: 4px; right: 12px; top: 0; bottom: 0; display: flex; align-items: center; justify-content: center;
-            white-space: nowrap; line-height: 1; text-shadow: .5px 0 currentColor, -.5px 0 currentColor; }
+            white-space: nowrap; line-height: 1; }
 .box.lit span { color: #2b221c; text-shadow: none; }
 .arrow { top: 5px; }
 .dots { position: absolute; left: 0; top: 0; }

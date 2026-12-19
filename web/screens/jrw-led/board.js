@@ -88,3 +88,13 @@ export function approachGeometry(width, count) {
     arrowX: inset + (index + 1) * cell - arrow / 2,
   }));
 }
+
+/**
+ * The notice a row shows in place of its delay, as JR West boards show it in the train name column: 'arriving'
+ * ("電車がまいります") on the train's last stretch in, then 'standing' ("停車中") while it stands at the platform, and
+ * 'leaving' ("まもなく発車") while its departure melody and broadcast play; the same moments as the Nankai board's notices.
+ */
+export function noticeOf(row) {
+  if (!row || row.state === 'cancelled') return null;
+  return row.leaving ? 'leaving' : row.standing ? 'standing' : row.arriving ? 'arriving' : null;
+}

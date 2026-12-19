@@ -1,6 +1,7 @@
 package net.createtraincontrol.train;
 
 import com.simibubi.create.content.trains.graph.DimensionPalette;
+import com.simibubi.create.content.trains.graph.TrackGraph;
 import com.simibubi.create.content.trains.graph.TrackNode;
 import com.simibubi.create.content.trains.signal.SingleBlockEntityEdgePoint;
 import net.createtraincontrol.block.entity.SpeedLimitSignBlockEntity;
@@ -49,5 +50,24 @@ public class SpeedLimitPoint extends SingleBlockEntityEdgePoint {
     public void write(CompoundTag nbt, HolderLookup.Provider registries, DimensionPalette dimensions) {
         super.write(nbt, registries, dimensions);
         nbt.putInt("Limit", limit);
+    }
+
+    /**
+     * Puts every sign of the graph back on the edges it stands on. A track edge lists its points by their type's id, and
+     * edges saved under the CFS id lost their signs when loaded; trains and ATS see only what the edges list.
+     */
+    public static void attachAll(TrackGraph graph) {
+        for (var point : graph.getPoints(net.createtraincontrol.registry.CTTrains.SPEED_LIMIT)) {
+            var nodes = point.edgeLocation.map(graph::locateNode);
+            if (nodes.getFirst() == null || nodes.getSecond() == null) {
+                continue;
+            }
+            for (boolean forward : new boolean[] {true, false}) {
+                var edge = graph.getConnectionsFrom(nodes.get(forward)).get(nodes.get(!forward));
+                if (edge != null && !edge.getEdgeData().getPoints().contains(point)) {
+                    edge.getEdgeData().addPoint(graph, point);
+                }
+            }
+        }
     }
 }

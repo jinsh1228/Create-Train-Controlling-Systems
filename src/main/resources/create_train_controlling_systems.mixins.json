@@ -14,7 +14,8 @@
     "TrainDoorMixin",
     "CarriageControlMixin",
     "LegacyScheduleInstructionMixin",
-    "LegacyEdgePointMixin"
+    "LegacyEdgePointMixin",
+    "LegacyEdgeAttachMixin"
   ],
   "client": [
     "MasconControlsHandlerMixin",

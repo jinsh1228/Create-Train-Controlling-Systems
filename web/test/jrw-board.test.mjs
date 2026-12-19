@@ -62,3 +62,15 @@ test('approach arrows are centred in the actual gaps for different widths and nu
     }
   }
 });
+
+test('rows carry the notice JR West boards show in the train name column, on the Nankai board\'s moments', async () => {
+  const { noticeOf } = await import('../screens/jrw-led/board.js');
+  const station = { target: { key: 'n:大阪' }, status: 'ok', entries: [
+    { trainId: 'a', departureTick: 1, destination: '天王寺', standing: true, leaving: true },
+    { trainId: 'b', departureTick: 2, destination: '天王寺', standing: true },
+    { trainId: 'c', departureTick: 3, destination: '天王寺', arriving: true },
+    { trainId: 'd', departureTick: 4, destination: '天王寺', arriving: true, cancelled: true },
+    { trainId: 'e', departureTick: 5, destination: '天王寺' }] };
+  const board = boardFor({ station: { kind: 'name', value: '大阪' } }, station, 5);
+  assert.deepEqual(board.rows.map(noticeOf), ['leaving', 'standing', 'arriving', null, null]);
+});

@@ -2,7 +2,7 @@ import { mount, useLcd } from '@trainlcd/sdk';
 import { boardFor } from '../departures/board.js';
 import { LED, directionOf, headerLine, numberingOf } from '../shared/jre-board.js';
 import { Dots, condense } from '../shared/led.jsx';
-import { approachGeometry, approachLine, delayOf, destinationOf, layoutOf, typeColor } from './board.js';
+import { approachGeometry, approachLine, delayOf, destinationOf, layoutOf, noticeOf, typeColor } from './board.js';
 import './style.css';
 
 // Departure board after JR West's three-colour LED boards: black header with the platform number, line symbol and
@@ -24,8 +24,12 @@ const MESSAGES = {
   inactive: '運行情報を利用できません',
   error: '運行情報を取得できません',
 };
-const COLUMNS = [['type', '種　別', 'Type', 0.26], ['time', '時　刻', 'Departure Time', 0.17],
-  ['destination', '行　先', 'Destination', 0.43], ['delay', '遅　れ', 'Delay', 0.14]];
+// Delay sits beside the type, where JR West boards show the train name, boarding position and delay; the row's notice
+// takes its place.
+const COLUMNS = [['type', '種　別', 'Type', 0.24], ['delay', '遅　れ', 'Delay', 0.2], ['time', '時　刻', 'Departure Time', 0.17],
+  ['destination', '行　先', 'Destination', 0.39]];
+// "停車中" fills the delay column; the other two notices run on over the time.
+const NOTICES = { arriving: '電車がまいります', standing: '停　車　中', leaving: 'まもなく発車' };
 
 const fit = (text, width, max, ratio = 1) => Math.min(max, width / Math.max(1, [...text].length * ratio));
 const spaced = name => ([...name].length === 2 ? [...name].join('　') : name);
@@ -44,14 +48,21 @@ function Row({ row, widths, here }) {
   const time = row.time.replace(/^0(\d)/, '$1').replace(':', '：');
   const shown = destination.direction ? destination.name : spaced(destination.name);
   const scale = condense(shown, widths.destination - (destination.direction ? 34 : 6), FONT);
+  const notice = noticeOf(row);
+  const wide = notice === 'arriving' || notice === 'leaving';
+  const box = wide ? widths.delay + widths.time : widths.delay;
   return <div class="row led">
     <Led text={service} width={widths.type} color={typeColor(row)} cls="type" />
-    <Led text={time} width={widths.time} color={LED.orange} />
+    {notice
+      ? <div class={`cell notice ${wide ? 'blink' : ''}`} style={{ width: `${box}px` }}>
+        <span style={{ fontSize: `${FONT}px`, transform: `scaleX(${condense(NOTICES[notice], box - 6, FONT)})` }}>{NOTICES[notice]}</span>
+      </div>
+      : <Led text={delay} width={widths.delay} color={LED.red} size={20} />}
+    {!wide && <Led text={time} width={widths.time} color={LED.orange} />}
     <div class="cell destination" style={{ width: `${widths.destination}px`, color: LED.green }}>
       <span style={{ fontSize: `${FONT}px`, transform: `scaleX(${scale})` }}>{shown}</span>
       {destination.direction && <small style={{ left: `${6 + [...shown].length * FONT * scale}px` }}>方面</small>}
     </div>
-    <Led text={delay} width={widths.delay} color={LED.red} size={20} />
   </div>;
 }
 
