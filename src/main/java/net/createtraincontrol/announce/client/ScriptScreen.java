@@ -35,7 +35,7 @@ final class ScriptScreen extends net.createtraincontrol.client.ScrollFitScreen {
 
     @Override
     protected int minHeight() {
-        return 284;
+        return 308;
     }
 
     @Override
@@ -44,7 +44,7 @@ final class ScriptScreen extends net.createtraincontrol.client.ScrollFitScreen {
         // a row each, so a long file name fits
         addRenderableWidget(soundButton(left, 24, true, before, id -> before = id));
         addRenderableWidget(soundButton(left, 48, false, after, id -> after = id));
-        int boxHeight = Math.max(48, height - 196);
+        int boxHeight = Math.max(48, height - 220);
         box = new MultiLineEditBox(font, left, 72, 320, boxHeight, Component.translatable(KEY + "script_placeholder." + placeholder()),
             Component.translatable(KEY + "script_title"));
         box.setCharacterLimit(BroadcastRule.MAX_PARTS * (Part.MAX_TEXT + 1));
@@ -55,9 +55,15 @@ final class ScriptScreen extends net.createtraincontrol.client.ScrollFitScreen {
         int x = left;
         for (Var var : Var.values()) {
             String token = "{" + var.japanese + "}";
-            addRenderableWidget(Button.builder(Component.literal(token), b -> insert(token)).bounds(x, y, 50, 20)
+            int w = Math.max(50, font.width(token) + 8);
+            if (x + w > left + 320) {
+                // two rows: the stop variables do not fit beside the others
+                x = left;
+                y += 24;
+            }
+            addRenderableWidget(Button.builder(Component.literal(token), b -> insert(token)).bounds(x, y, w, 20)
                 .tooltip(net.minecraft.client.gui.components.Tooltip.create(Component.translatable(KEY + "var_hint." + var.key))).build());
-            x += 54;
+            x += w + 4;
         }
         addRenderableWidget(Button.builder(CommonComponents.GUI_DONE, b -> {
             draft.update(rule -> rule.withScript(text, before, after));

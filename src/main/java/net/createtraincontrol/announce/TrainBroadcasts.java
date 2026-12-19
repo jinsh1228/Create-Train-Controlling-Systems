@@ -63,6 +63,8 @@ public final class TrainBroadcasts {
     private static final int SPEECH_WAIT_TICKS = 200;
     /** Ticks between looks along a train's way for the stations and train detectors ahead. */
     private static final int WAY_TICKS = 8;
+    /** The most stops {@code {stops}} lists. */
+    static final int MAX_STOPS = 20;
     /** How long a passing broadcast (its melody) plays on after the train has gone by the station: 10 s. */
     static final int PASSED_TICKS = 200;
     /** How far ahead of the front a station can be and still be the one the train is just leaving. */
@@ -71,7 +73,7 @@ public final class TrainBroadcasts {
     private static final double STATION_REACH = 64;
     /** The longest a departure broadcast holds a train (ticks). */
     private static final int MAX_HOLD_TICKS = (int) (Script.MAX_SECONDS * 20);
-    private static final String[] NO_LABELS = {"", "", ""};
+    private static final String[] NO_LABELS = {"", "", "", ""};
 
     private static final Map<UUID, State> STATES = new HashMap<>();
     /** The line, category and destination of each train, as last looked up (read by the train tick). */
@@ -297,8 +299,11 @@ public final class TrainBroadcasts {
         String doors = doors(server, station);
         String destination = or(plain(server, labels[2]), or(plain(server, name), "東京"));
         String here = or(plain(server, name), "東京");
+        // the stops of the sample train where it calls here, else made-up ones
+        Var.Values real = values(server, labels, station, platform);
+        boolean stops = !real.nextStop().isEmpty();
         return new Var.Values(or(platform, "1番線"), or(labels[1], "普通"), destination,
-            or(labels[0], "本線"), here, or(doors, "左側"),
+            or(labels[0], "本線"), here, or(doors, "左側"), stops ? real.nextStop() : "新橋", stops ? real.stops() : "新橋、品川",
             Map.of(Var.DESTINATION, destination, Var.STATION, here));
     }
 
@@ -349,9 +354,18 @@ public final class TrainBroadcasts {
     private static Var.Values values(MinecraftServer server, String[] labels, GlobalStation station, String platform) {
         String destination = plain(server, labels[2]);
         String here = station == null ? "" : plain(server, station.name);
+        List<String> stops = labels.length < 4 ? List.of() : Arrays.stream(labels[3].split("\n")).filter(s -> !s.isBlank())
+            .map(s -> plain(server, s)).toList();
+        List<String> after = stopsAfter(stops, here, destination);
         return new Var.Values(platform, labels[1], destination, labels[0],
-            here, doors(server, station),
+            here, doors(server, station), after.isEmpty() ? "" : after.getFirst(), between(after, destination),
             Map.of(Var.DESTINATION, destination, Var.STATION, here));
+    }
+
+    /** {@code {stops}}: the stops before the destination, "A、B、C"; empty when the next stop is the destination. */
+    static String between(List<String> after, String destination) {
+        List<String> on = !after.isEmpty() && after.getLast().equals(destination) ? after.subList(0, after.size() - 1) : after;
+        return String.join("、", on);
     }
 
     private static final java.util.regex.Pattern PLATFORM_SUFFIX =
@@ -942,13 +956,64 @@ public final class TrainBroadcasts {
             || plain(server, call.departingDestination()).equals(plain(server, here.name))) {
             return labels;
         }
-        return new String[] {labels[0], labels[1], call.departingDestination()};
+        return new String[] {labels[0], labels[1], call.departingDestination(), labels[3]};
     }
 
     /** The line, category and destination of {@code train}, as Create Railways Navigator names them; empty where it doesn't. */
     private static String[] labels(Train train) {
         JsonObject json = RailwaysNavigator.train(train.id);
-        return new String[] {name(json, "line"), name(json, "service"), name(json, "destination")};
+        return new String[] {name(json, "line"), name(json, "service"), name(json, "destination"), scheduleStops(train)};
+    }
+
+    /**
+     * The stations of {@code train}'s schedule from its current entry on, one schedule round at most, newline-separated:
+     * where {@code {next_stop}} and {@code {stops}} are read from. Technical stops and wildcard filters are left out.
+     */
+    private static String scheduleStops(Train train) {
+        var runtime = train.runtime;
+        var schedule = runtime.getSchedule();
+        if (schedule == null || runtime.completed) {
+            return "";
+        }
+        List<String> out = new ArrayList<>();
+        int size = schedule.entries.size();
+        for (int offset = 0; offset < size; offset++) {
+            int index = runtime.currentEntry + offset;
+            if (index >= size && !schedule.cyclic) {
+                break;
+            }
+            index %= size;
+            if (schedule.entries.get(index).instruction instanceof com.simibubi.create.content.trains.schedule.destination.DestinationInstruction destination
+                && !destination.getFilter().contains("*")
+                && !net.createtraincontrol.train.dispatch.DispatchPlans.technicalStop(train, index)) {
+                out.add(destination.getFilter());
+            }
+        }
+        return String.join("\n", out);
+    }
+
+    /**
+     * The stops after {@code here} in {@code stops} (plain names, from the train's current entry), up to and with
+     * {@code destination} (to the end when unknown, at most {@link #MAX_STOPS}). Empty when {@code here} is not among them.
+     */
+    static List<String> stopsAfter(List<String> stops, String here, String destination) {
+        int at = stops.indexOf(here);
+        List<String> out = new ArrayList<>();
+        if (at < 0 || here.equals(destination)) {
+            return out;
+        }
+        for (String stop : stops.subList(at + 1, stops.size())) {
+            if (stop.equals(here) || out.size() >= MAX_STOPS) {
+                break; // round the loop back here
+            }
+            if (out.isEmpty() || !out.getLast().equals(stop)) {
+                out.add(stop);
+            }
+            if (stop.equals(destination)) {
+                break;
+            }
+        }
+        return out;
     }
 
     private static String name(JsonObject json, String member) {
