@@ -253,6 +253,18 @@
    "openWait": 40,
    "wait": 20,
    "output": "docs/images/platform-speaker-removed.png"
+  },
+  {
+   "name": "platform-speaker-picker",
+   "keepScreen": true,
+   "clicks": [
+    [
+     320,
+     150
+    ]
+   ],
+   "wait": 20,
+   "output": "docs/images/platform-speaker-picker.png"
   }
  ]
 }

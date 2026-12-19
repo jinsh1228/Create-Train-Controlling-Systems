@@ -60,13 +60,15 @@ public final class SpeakerScreen extends Screen {
     protected void init() {
         int left = width / 2 - 150;
         int y = height / 2 - 40;
-        addRenderableWidget(CycleButton.<String>builder(name -> name.isEmpty() ? Component.translatable(KEY + "nearest") : Component.literal(name))
-            .withValues(stations()).withInitialValue(station)
-            .create(left, y, 300, 20, Component.translatable(KEY + "station"), (button, value) -> {
-                station = value;
-                platform = "";
-                rebuildWidgets();
-            }));
+        // a list with a search box: a button cycling through every station gets long as the stations grow
+        Component shown = station.isEmpty() ? Component.translatable(KEY + "nearest") : Component.literal(station);
+        addRenderableWidget(Button.builder(Component.translatable(KEY + "station").append(": ").append(shown),
+            button -> minecraft.setScreen(new StationPickerScreen(this, stations(), station, picked -> {
+                if (!picked.equals(station)) {
+                    station = picked;
+                    platform = "";
+                }
+            }))).bounds(left, y, 300, 20).build());
         y += 24;
         if (station.isEmpty()) {
             // an unset speaker keeps the old way: the nearest station, and a platform name typed in for {platform}
