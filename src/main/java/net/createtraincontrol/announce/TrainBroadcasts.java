@@ -710,6 +710,20 @@ public final class TrainBroadcasts {
         return !missing[0];
     }
 
+    /** Stops the broadcasts the platform speaker at {@code pos} is playing that, set as {@code assigned}, it no longer says. */
+    static void hush(MinecraftServer server, BlockPos pos, Map<BroadcastRule.Kind, UUID> assigned) {
+        var players = server.getPlayerList().getPlayers();
+        for (BroadcastRule rule : BroadcastRules.snapshot()) {
+            if (!rule.kind().platform || PlatformSpeakerBlock.Entity.says(assigned, rule)) {
+                continue;
+            }
+            ServerAudio.stop(players, "ctcs/" + rule.id() + "/" + pos.asLong());
+            if (rule.kind().onTheWay()) {
+                STATES.keySet().forEach(train -> ServerAudio.stop(players, approachKey(train, rule) + "/" + pos.asLong()));
+            }
+        }
+    }
+
     private static String approachKey(UUID train, BroadcastRule rule) {
         return "ctcs/approach/" + train + "/" + rule.id();
     }
