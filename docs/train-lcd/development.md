@@ -45,6 +45,7 @@ web/
 │   ├── nankai-lcd/          南海風フルカラー発車標（main.jsx、board.js、style.css）
 │   ├── hanshin-lcd/         阪神風フルカラー発車標（main.jsx、board.js、style.css）
 │   ├── nankai-concourse/    南海風大型発車標（main.jsx、style.css）
+│   ├── osaka-metro-lcd/     大阪メトロ中央線風発車標（main.jsx、board.js、style.css。接近・発車の判定は南海風のboard.jsを共用）
 │   └── shared/              共用の日本語フォント（fonts.css、fonts/）とJR東日本風発車標の共通処理（jre-board.js）
 ├── sdk/                    @trainlcd/sdk と型定義
 ├── preview/                ブラウザーの開発画面・モック情報

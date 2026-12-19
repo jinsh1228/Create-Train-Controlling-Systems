@@ -50,7 +50,7 @@ export function stationOf(data, name, names = null) {
   const en = text(own?.en) ?? text(names?.[name]?.en);
   // A number with its own letters ("SB06", another line's station) is shown as it is.
   const code = number && /[a-z]/i.test(number) ? number.toUpperCase() : letter && number ? `${letter}${number}` : null;
-  return { en: en ? en.toUpperCase() : null, number: code };
+  return { en: en ? en.toUpperCase() : null, plain: en, number: code };
 }
 
 /** "Ltd. Exp. for WAKAYAMASHI (NK45)": the English line in a departure's band. */

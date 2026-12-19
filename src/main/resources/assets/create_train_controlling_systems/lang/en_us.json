@@ -369,6 +369,8 @@
   "create_train_controlling_systems.lcd.catalog.nankai_lcd_departures": "Nankai full-colour board style",
   "create_train_controlling_systems.lcd.catalog.nankai_lcd_departures.description": "Platform number and directions beside each departure's time, type and destination over a band in the type's colour with the English line, and the first train's stops.",
   "create_train_controlling_systems.lcd.catalog.open": "Browse",
+  "create_train_controlling_systems.lcd.catalog.osaka_metro_lcd_departures": "Osaka Metro Chuo Line board style",
+  "create_train_controlling_systems.lcd.catalog.osaka_metro_lcd_departures.description": "Analogue clock and the destination with its reading and station number; the stations the coming train still has to pass (the train blinking as an arrow and a car), a scrolling notice, and the blinking \"Watch out for the train\" and \"The train is leaving\" notices.",
   "create_train_controlling_systems.lcd.catalog.telemetry": "Vehicle information",
   "create_train_controlling_systems.lcd.catalog.telemetry.description": "Speed, train status and carriage information.",
   "create_train_controlling_systems.lcd.catalog.title": "Built-in screen catalog",

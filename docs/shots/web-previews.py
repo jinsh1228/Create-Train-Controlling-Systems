@@ -8,6 +8,7 @@ SHOTS = [  # file, preset, screen
  ('jre-lcd', 'jre-lcd', 'jre_lcd_departures'), ('jrw-led', 'jrw-led', 'jrw_led_departures'),
  ('nankai-lcd', 'nankai-lcd', 'nankai_lcd_departures'), ('nankai-lcd-arriving', 'nankai-lcd-arriving', 'nankai_lcd_departures'), ('nankai-lcd-leaving', 'nankai-lcd-leaving', 'nankai_lcd_departures'),
  ('nankai-concourse', 'nankai-concourse', 'nankai_lcd_concourse', '640x256'),
+ ('osaka-metro-lcd', 'osaka-metro-lcd', 'osaka_metro_lcd_departures'), ('osaka-metro-lcd-arriving', 'osaka-metro-lcd-arriving', 'osaka_metro_lcd_departures'), ('osaka-metro-lcd-leaving', 'osaka-metro-lcd-leaving', 'osaka_metro_lcd_departures'),
  ('jre-led-platform', 'jre-led-platform', 'jre_led_platform_departures', '1024x256'), ('west-vision', 'west-vision', 'west_vision'),
  ('west-vision-moving', 'moving', 'west_vision'), ('image-demo', 'moving', 'images')]
 with sync_playwright() as p:
