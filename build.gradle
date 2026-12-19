@@ -64,7 +64,7 @@ neoForge {
             if (providers.gradleProperty("docShots").isPresent()) {
                 systemProperty "createfrontier.docShots", file(providers.gradleProperty("docShots").get()).absolutePath
                 jvmArguments.add("-Xmx4G")
-                programArguments.addAll("--width", "1280", "--height", "720")
+                if (asked.isEmpty()) programArguments.addAll("--width", "1280", "--height", "720")
                 if (providers.gradleProperty("docShotsDir").isPresent()) gameDirectory = file(providers.gradleProperty("docShotsDir").get())
             }
             if (asked.contains("koyaShots")) {

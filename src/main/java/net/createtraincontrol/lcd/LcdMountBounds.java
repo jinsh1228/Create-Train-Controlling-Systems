@@ -32,12 +32,11 @@ public record LcdMountBounds(float minX, float maxX, float minY, float maxY) {
             float rear = rotation.transform(new Vector3f(0, 0, panel.thickness())).x;
             minX = Math.min(minX, panel.x() - extent - Math.max(0, rear) - MARGIN);
             maxX = Math.max(maxX, panel.x() + extent - Math.min(0, rear) + MARGIN);
-            if (panel.printed()) {
-                // A printed display is drawn on the mount, so the mount reaches under all of it.
-                float vertical = Math.abs(right.y) + Math.abs(up.y);
-                minY = Math.max(MIN, Math.min(minY, panel.y() - vertical - MARGIN));
-                maxY = Math.min(MAX, Math.max(maxY, panel.y() + vertical + MARGIN));
-            }
+            // The mount reaches behind all of every display, so none sticks out of it as a thin sheet. A printed display
+            // is drawn on the mount and gets a margin; an LCD display's bezel is its edge.
+            float vertical = Math.abs(right.y) + Math.abs(up.y) + (panel.printed() ? MARGIN : 0);
+            minY = Math.max(MIN, Math.min(minY, panel.y() - vertical));
+            maxY = Math.min(MAX, Math.max(maxY, panel.y() + vertical));
         }
         return new LcdMountBounds(minX, maxX, minY, maxY);
     }

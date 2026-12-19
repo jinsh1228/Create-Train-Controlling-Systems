@@ -37,6 +37,7 @@ import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.shapes.CollisionContext;
 import net.minecraft.world.phys.shapes.Shapes;
 import net.minecraft.world.phys.shapes.VoxelShape;
+import net.createtraincontrol.lcd.LcdMountBounds;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -65,6 +66,32 @@ public final class LcdBlock extends CopycatBlock {
             }
         }
         return shapes;
+    }
+
+    // ponytail: unbounded only in theory; extents snap to the designer's steps, and it is dropped once it grows large.
+    private static final java.util.Map<List<Object>, VoxelShaper> WIDE_SHAPES = new java.util.concurrent.ConcurrentHashMap<>();
+
+    /** The shape of a mount stretched to {@code bounds}, which ends where a sloped front reaches the wall, as LcdModel draws it. */
+    static VoxelShaper wideShape(LcdMountBounds bounds, int top, int bottom) {
+        if (WIDE_SHAPES.size() > 256) WIDE_SHAPES.clear();
+        return WIDE_SHAPES.computeIfAbsent(List.of(bounds, top, bottom), key -> {
+            var extent = bounds.clip(top, bottom);
+            float back = backZ(top, bottom);
+            double minX = 16 - extent.maxX();
+            double maxX = 16 - extent.minX();
+            VoxelShape shape = Shapes.empty();
+            if (top == bottom) {
+                if (bottom > 0) shape = Block.box(minX, extent.minY(), back - bottom, maxX, extent.maxY(), back);
+            } else {
+                for (float y = extent.minY(); y < extent.maxY(); y++) {
+                    float next = Math.min(y + 1, extent.maxY());
+                    float front = Math.min(frontZ(y, top, bottom), frontZ(next, top, bottom));
+                    if (front < back) shape = Shapes.or(shape, Block.box(minX, y, front, maxX, next, back));
+                }
+            }
+            if (shape.isEmpty()) shape = Block.box(minX, extent.minY(), back - 0.125, maxX, extent.maxY(), back);
+            return VoxelShaper.forDirectional(shape.optimize(), Direction.NORTH);
+        });
     }
 
     public static int topThickness(BlockState state) {
@@ -99,6 +126,11 @@ public final class LcdBlock extends CopycatBlock {
 
     @Override
     public VoxelShape getShape(BlockState state, BlockGetter level, BlockPos pos, CollisionContext context) {
+        // The mount stretches to fit its displays, so it is solid wherever it is drawn. Collision reaches one block
+        // around this one at most, as Minecraft looks no further for blocks with a large collision shape.
+        if (level.getBlockEntity(pos) instanceof LcdBlockEntity lcd && !lcd.mountBounds().equals(LcdMountBounds.DEFAULT)) {
+            return wideShape(lcd.mountBounds(), topThickness(state), state.getValue(THICKNESS)).get(state.getValue(FACING));
+        }
         return SHAPES[topThickness(state)][state.getValue(THICKNESS)].get(state.getValue(FACING));
     }
 

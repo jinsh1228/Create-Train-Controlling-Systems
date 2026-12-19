@@ -21,10 +21,10 @@ class LcdMountTest {
     }
 
     @Test
-    void mountReachesUnderAPrintedScreenButNotAnLcdScreen() {
+    void mountReachesUnderAPrintedScreenAndBehindAnLcdScreen() {
         var sign = new DisplayPanel(DisplayPanel.DEFAULT_CONTENT, 8, 13.25f, 46, 4.5f, 0, 0, 0, 0, 0, true);
         assertEquals(new LcdMountBounds(-16, 32, 3, 16.5f), LcdMountBounds.of(List.of(sign)));
-        assertEquals(new LcdMountBounds(-16, 32, 3, 13), LcdMountBounds.of(List.of(sign.withPrinted(false))));
+        assertEquals(new LcdMountBounds(-16, 32, 3, 16), LcdMountBounds.of(List.of(sign.withPrinted(false))));
     }
 
     @Test

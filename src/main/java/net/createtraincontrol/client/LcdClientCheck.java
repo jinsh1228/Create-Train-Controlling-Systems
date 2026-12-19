@@ -385,6 +385,21 @@ public final class LcdClientCheck {
         } else if (phase == 62) {
             if (next(20)) {
                 shoot(mc, "frame-world-lower");
+                // Back to the automatic extent with one display far larger than the block: the mount follows it.
+                var server = mc.getSingleplayerServer();
+                server.execute(() -> {
+                    var lcd = (LcdBlockEntity) server.overworld().getBlockEntity(WIDE);
+                    lcd.setFrame(null);
+                    lcd.setPanels(java.util.List.of(new net.createtraincontrol.lcd.DisplayPanel(
+                            net.createtraincontrol.lcd.DisplayPanel.DEFAULT_CONTENT, 8, 10, 40, 24, 0, 0, 0)));
+                });
+                // From the front right, so the mount's depth shows behind the whole display.
+                command(mc, "tp @a -1.5 -55.5 -54.5 40 10");
+                phase = 63;
+            }
+        } else if (phase == 63) {
+            if (next(20)) {
+                shoot(mc, "mount-follows-display");
                 phase = 53;
                 // A mount that does not face north: the wall and the mount are turned into the mount's own frame.
                 if (!(mc.level.getBlockEntity(EAST) instanceof LcdBlockEntity lcd)) {
