@@ -27,7 +27,8 @@ import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerLevel;
 
 public final class RailServices {
-    public record Sign(UUID id, String name, String shortName, int color, String destination, String section,
+    /** {@code ledColor}: the type's colour on three-colour LED boards, -1 to take it from {@code color}. */
+    public record Sign(UUID id, String name, String shortName, int color, int ledColor, String destination, String section,
                        int departures, int target, int period, boolean unresolved, String pending, String singleTrack) { }
     private record Trip(RailServiceConfig.Pattern pattern, Schedule schedule, List<Integer> indices) {
         int at(int entry) { return indices.indexOf(entry); }
@@ -450,7 +451,7 @@ public final class RailServices {
         }
         var route = config.routes().values().stream().filter(line -> line.groups().contains(group)).findFirst().orElse(null);
         var service = route == null ? null : config.services().get(route.categories().getOrDefault(category, ""));
-        return service == null ? null : new Sign(service.id(), service.name(), service.shortName(), service.color(), "", "", 0, 0, 0, false, "", "");
+        return service == null ? null : new Sign(service.id(), service.name(), service.shortName(), service.color(), -1, "", "", 0, 0, 0, false, "", "");
     }
 
     private static Sign description(State s, UUID train, Trip trip, int callIndex, String sectionId, Pending pending, UUID category, UUID group,
@@ -468,7 +469,7 @@ public final class RailServices {
         return new Sign(service == null ? legacy == null ? null : legacy.id() : service.id(),
             service == null ? legacy == null ? "" : legacy.name() : service.name(),
             service == null ? legacy == null ? "" : legacy.shortName() : service.shortName(),
-            service == null ? legacy == null ? 0 : legacy.color() : service.color(), station == null ? "" : station.name,
+            service == null ? legacy == null ? 0 : legacy.color() : service.color(), -1, station == null ? "" : station.name,
             section == null ? "" : section.name(), measured, section == null ? 0 : section.departures(), section == null ? 0 : section.period(),
             unresolved || section != null && !s.paths().containsKey(section.key()), pending == null ? "" : pending.pattern().name(), single);
     }

@@ -37,6 +37,13 @@ public final class DispatchBoardCheck {
     private static final int[][] PONDER = {{540, 60}, {820, 60}, {1110, 60}, {1420, 60}};
     private static final String[] PONDER_NAMES = {"ponder", "ponder-protection", "ponder-services", "ponder-single-track"};
     private static int ponder = -1, ponderTicks, worldTicks;
+    private static int planTicks;
+    /** A type with its LCD colour and an orange LED colour set, calling at three stations. */
+    private static final String PLAN_SAMPLE = """
+        {"routeId":"r","route":"本線","revision":1,"stations":[],"trains":[],"tracks":[],
+         "known":{"a":{"name":"梅田","label":"梅田 1番線"},"b":{"name":"十三","label":"十三 2番線"},"c":{"name":"三宮","label":"三宮 3番線"}},
+         "plans":[{"id":"p","name":"特急","destination":"","color":"ffd400","ledColor":16751130,"priority":"1",
+                   "stops":["a","b","c"],"turnbacks":[0,2],"assigned":[]}]}""";
     private static boolean worldRequested;
 
     public static void tick(ClientTickEvent.Post event) {
@@ -117,6 +124,17 @@ public final class DispatchBoardCheck {
 
     /** Opens the dispatch Ponder scene at each shot's time and saves the window once the board has been drawn. */
     private static void ponder(Minecraft mc) {
+        if (ponder >= PONDER.length && ++planTicks < 60) {
+            if (planTicks == 1) {
+                // the stopping-order tab of the dispatch plans, with a type's LCD and LED colours set
+                DispatchPlanScreen.accept(new net.createtraincontrol.train.dispatch.DispatchPlanPayload.View(net.minecraft.core.BlockPos.ZERO,
+                    PLAN_SAMPLE, net.createtraincontrol.train.dispatch.DispatchPlanPayload.Status.OPEN));
+            }
+            if (planTicks == 59) {
+                net.minecraft.client.Screenshot.grab(mc.gameDirectory, "dispatch-plan-colors.png", mc.getMainRenderTarget(), message -> { });
+            }
+            return;
+        }
         if (ponder >= PONDER.length) {
             LogUtils.getLogger().info("CFS DISPATCH BOARD CHECK PASSED: {} boards and {} Ponder shots saved", samples.size(), PONDER.length);
             mc.stop();

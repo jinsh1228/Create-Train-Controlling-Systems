@@ -46,16 +46,19 @@ public final class DispatchPlans extends SavedData {
     private static final String ACTUAL = "CfsDispatchActualPlatform";
     private static final Factory<DispatchPlans> FACTORY = new Factory<>(DispatchPlans::new, DispatchPlans::load);
 
+    /** The colours a type may set for three-colour LED boards: red, orange, green (the boards' own LED shades). */
+    public static final List<Integer> LED_COLORS = List.of(0xff3030, 0xff9a1a, 0x3dff4a);
+
     record Plan(UUID id, UUID computer, UUID route, String service, String destination, int color, List<UUID> stops,
                 Set<Integer> turnbacks, Set<Integer> technicalStops, Map<Integer, DispatchTracks.Key> outgoing, long revision,
-                UUID parent, String variant, Set<Integer> reverses, int priority) {
+                UUID parent, String variant, Set<Integer> reverses, int priority, int ledColor) {
         UUID serviceId() {
             return parent == null ? id : parent;
         }
 
         Plan withService(Plan root) {
             return new Plan(id, computer, route, root.service(), destination, root.color(), stops, turnbacks, technicalStops, outgoing,
-                revision, parent, variant, reverses, root.priority());
+                revision, parent, variant, reverses, root.priority(), root.ledColor());
         }
 
         DispatchTracks.Key home() {
@@ -286,7 +289,7 @@ public final class DispatchPlans extends SavedData {
         int next = current.compiled() && entry >= 1 && entry <= plan.stops().size() ? entry % plan.stops().size() : current.next();
         String destination = plan.destination(next, current.names());
         var single = current.singleTrack().isEmpty() && prior != null ? prior.singleTrack() : current.singleTrack();
-        return new RailServices.Sign(plan.serviceId(), plan.service(), plan.service(), plan.color(), destination,
+        return new RailServices.Sign(plan.serviceId(), plan.service(), plan.service(), plan.color(), plan.ledColor(), destination,
             prior == null ? "" : prior.section(), prior == null ? 0 : prior.departures(), prior == null ? 0 : prior.target(),
             prior == null ? 0 : prior.period(), prior != null && prior.unresolved(), prior == null ? "" : prior.pending(),
             single);
@@ -765,12 +768,17 @@ public final class DispatchPlans extends SavedData {
                             return Status.PASS_ONLY_STOP;
                         }
                     }
+                    // the type's colour on three-colour LED boards: one of LED_COLORS, or -1 to take it from the colour
+                    int ledColor = root != null ? root.ledColor() : input.has("ledColor") ? input.get("ledColor").getAsInt() : old == null ? -1 : old.ledColor();
+                    if (ledColor != -1 && !LED_COLORS.contains(ledColor)) {
+                        return Status.INVALID;
+                    }
                     int priority = root == null ? input.has("priority") ? input.get("priority").getAsInt() : old == null ? 0 : old.priority() : root.priority();
                     if (priority < 0 || priority > 99) {
                         return Status.INVALID;
                     }
                     var updated = new Plan(planId, DispatchTracks.Key.SHARED, line.route, service, destination, color, List.copyOf(stops),
-                        Set.copyOf(turnbacks), Set.copyOf(technicalStops), Map.copyOf(outgoing), revision + 1, parent, variant, Set.copyOf(reverses), priority);
+                        Set.copyOf(turnbacks), Set.copyOf(technicalStops), Map.copyOf(outgoing), revision + 1, parent, variant, Set.copyOf(reverses), priority, ledColor);
                     plans.put(planId, updated);
                     if (root == null) {
                         plans.replaceAll((otherId, other) -> planId.equals(other.parent()) ? other.withService(updated) : other);
@@ -838,6 +846,7 @@ public final class DispatchPlans extends SavedData {
         result.addProperty("destination", plan.destination());
         result.addProperty("priority", plan.priority());
         result.addProperty("color", String.format(java.util.Locale.ROOT, "%06x", plan.color()));
+        result.addProperty("ledColor", plan.ledColor());
         var stops = new JsonArray();
         plan.stops().forEach(id -> stops.add(id.toString()));
         result.add("stops", stops);
@@ -1202,7 +1211,8 @@ public final class DispatchPlans extends SavedData {
                         .collect(java.util.stream.Collectors.toUnmodifiableSet()), Map.copyOf(outgoing), tag.getLong("Revision"),
                     tag.hasUUID("Parent") ? tag.getUUID("Parent") : null, tag.hasUUID("Parent") ? required(tag.getString("Variant")) : "",
                     java.util.Arrays.stream(tag.getIntArray("Reverses")).filter(index -> index >= 0 && index < stops.size()).boxed()
-                        .collect(java.util.stream.Collectors.toUnmodifiableSet()), Math.clamp(tag.getInt("Priority"), 0, 99));
+                        .collect(java.util.stream.Collectors.toUnmodifiableSet()), Math.clamp(tag.getInt("Priority"), 0, 99),
+                    tag.contains("LedColor") && LED_COLORS.contains(tag.getInt("LedColor")) ? tag.getInt("LedColor") : -1);
                 if (plan.stops().size() >= 2 && plan.stops().size() <= LineDispatch.MAX_STOPS) {
                     saved.plans.put(plan.id(), plan);
                 }
@@ -1286,6 +1296,7 @@ public final class DispatchPlans extends SavedData {
             tag.putString("Service", plan.service());
             tag.putString("Destination", plan.destination());
             tag.putInt("Color", plan.color());
+            tag.putInt("LedColor", plan.ledColor());
             tag.putInt("Priority", plan.priority());
             tag.putLong("Revision", plan.revision());
             if (plan.parent() != null) {

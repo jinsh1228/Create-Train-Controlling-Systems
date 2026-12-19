@@ -26,7 +26,7 @@ function Kind({ row, header, width }) {
   const service = row.service === '—' ? '' : row.service;
   parts.push(`${service}${row.carriages ? `${row.carriages}両` : ''}`);
   const label = parts.filter(Boolean).join(' ');
-  return <div class="kind" style={{ color: ledColor(row.line?.color ?? row.serviceColor), fontSize: '30px',
+  return <div class="kind" style={{ color: ledColor(row.serviceLedColor ?? (row.serviceColorSet ? row.serviceColor : row.line?.color ?? row.serviceColor)), fontSize: '30px',
     transform: `scaleX(${condense(label, width, 30)})` }}>{label}</div>;
 }
 

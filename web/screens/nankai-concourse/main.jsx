@@ -1,5 +1,6 @@
 import { mount, useLcd } from '@trainlcd/sdk';
 import { boardFor } from '../departures/board.js';
+import { ink } from '../shared/color.js';
 import { bandColor, bandText, outOfService, remarksOf, rowsOf, trainName } from '../nankai-lcd/board.js';
 import './style.css';
 
@@ -46,7 +47,8 @@ function Row({ row, data, names, columns, u }) {
           : <span class="service" style={{ fontSize: `${fit(service, title * 0.3, 20 * u)}px` }}>{service}</span>)}
         <span class="destination" style={{ fontSize: `${fit(destination, title * (deadhead ? 1 : 0.66), 21 * u)}px` }}>{destination}</span>
       </div>
-      <div class="band" style={{ background: deadhead ? '#7b78b8' : bandColor(service, row.serviceColor) }}>
+      <div class="band" style={{ background: deadhead ? '#7b78b8' : bandColor(service, row.serviceColor, row.serviceColorSet),
+        color: !deadhead && row.serviceColorSet ? ink(bandColor(service, row.serviceColor, true)) : undefined }}>
         <span style={{ fontSize: `${fit(band, title - 8 * u, 11 * u, 0.56)}px` }}>{band}</span>
       </div>
     </div>

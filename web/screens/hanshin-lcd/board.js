@@ -1,4 +1,5 @@
 // Shared logic of the Hanshin style full-colour departure board, kept apart from the JSX so it can be tested.
+import { ink } from '../shared/color.js';
 import { stationOf } from '../nankai-lcd/board.js';
 
 const text = value => (typeof value === 'string' && value.trim() ? value.trim() : null);
@@ -25,16 +26,20 @@ function rgb(css) {
  * built-in colour, then local blue. `light` boxes (山陽普通) are white with the text in blue. `en` is the board's own
  * English name (`services: [{name, en}]`), then the built-in one, else null.
  */
-export function serviceOf(data, name, css) {
+export function serviceOf(data, name, css, set = false) {
   const own = Array.isArray(data?.services) ? data.services.find(service => key(service?.name) === key(name)) : null;
   const builtIn = SERVICES[name];
   const color = rgb(css);
-  const vivid = color && Math.max(...color) - Math.min(...color) > 40 && Math.max(...color) > 70;
+  // a colour set on the type in the dispatch plans is used as set, with black or white characters to suit it
+  const fixed = Boolean(set && color);
+  const vivid = fixed || color && Math.max(...color) - Math.min(...color) > 40 && Math.max(...color) > 70;
   const light = !vivid && builtIn?.[2] === true;
+  const shown = vivid ? `#${color.map(value => value.toString(16).padStart(2, '0')).join('')}` : builtIn?.[1] ?? '#1d3fd1';
   return {
     en: text(own?.en)?.toUpperCase() ?? builtIn?.[0] ?? null,
-    color: vivid ? `#${color.map(value => value.toString(16).padStart(2, '0')).join('')}` : builtIn?.[1] ?? '#1d3fd1',
+    color: shown,
     light,
+    ink: fixed ? ink(shown) : null,
   };
 }
 

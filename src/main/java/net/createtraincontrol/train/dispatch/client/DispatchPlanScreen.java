@@ -30,7 +30,7 @@ public final class DispatchPlanScreen extends Screen {
         boolean turnback() { return turn != Turn.NONE; }
     }
     private record Plan(String id, String name, String destination, String color, List<Stop> stops, List<Option> assigned, int assignedCount,
-                        String parent, String variant, String priority) { }
+                        String parent, String variant, String priority, int ledColor) { }
     private record Section(String id, List<String> starts, List<String> ends, String mode, String via, java.util.Map<String, String> passing) { }
     private record Intermediate(String id, String name, boolean reversal, List<Option> alternatives) { }
     private enum Tab { STOPS, TRAINS, TRACKS, PLATFORMS }
@@ -59,6 +59,8 @@ public final class DispatchPlanScreen extends Screen {
     private String planId = "", service = "", destination = "", color = "4a9a73", parent = "", variant = "";
     private String stationFilter = "", trainFilter = "", trainId = "";
     private String platformFilter = "", priority = "0";
+    /** The type's colour on three-colour LED boards: one of {@code DispatchPlans.LED_COLORS}, -1 to take it from {@link #color}. */
+    private int ledColor = -1;
     private java.util.Map<String, Integer> platformRanks = java.util.Map.of();
     private int platformCandidate, platformRank;
     private String trackId = "", mode = "SINGLE", via = "", trackFilter = "";
@@ -186,7 +188,8 @@ public final class DispatchPlanScreen extends Screen {
             }
             var assigned = options(json.getAsJsonArray("assigned"));
             definitions.add(new Plan(text(json, "id"), text(json, "name"), text(json, "destination"), text(json, "color"),
-                List.copyOf(planStops), assigned, json.has("assignedCount") ? json.get("assignedCount").getAsInt() : assigned.size(), text(json, "parent"), text(json, "variant"), text(json, "priority")));
+                List.copyOf(planStops), assigned, json.has("assignedCount") ? json.get("assignedCount").getAsInt() : assigned.size(), text(json, "parent"), text(json, "variant"), text(json, "priority"),
+                json.has("ledColor") ? json.get("ledColor").getAsInt() : -1));
         }
         plans = List.copyOf(definitions);
         var ranks = new java.util.HashMap<String, Integer>();
@@ -277,6 +280,7 @@ public final class DispatchPlanScreen extends Screen {
         service = plan == null ? "" : plan.name();
         destination = plan == null ? "" : plan.destination();
         color = plan == null ? "4a9a73" : plan.color();
+        ledColor = plan == null ? -1 : plan.ledColor();
         parent = plan == null ? "" : plan.parent();
         variant = plan == null ? "" : plan.variant();
         priority = plan == null || plan.priority().isBlank() ? "0" : plan.priority();
@@ -301,6 +305,7 @@ public final class DispatchPlanScreen extends Screen {
         parent = source.parent().isEmpty() ? source.id() : source.parent();
         service = source.name();
         color = source.color();
+        ledColor = source.ledColor();
         variant = "";
         destination = "";
         stops.clear();
@@ -497,6 +502,7 @@ public final class DispatchPlanScreen extends Screen {
             input.addProperty("priority", priority.isBlank() ? "0" : priority);
             input.addProperty("destination", destination);
             input.addProperty("color", color);
+            input.addProperty("ledColor", ledColor);
             input.addProperty("train", train);
             var selected = new JsonArray();
             var turnbacks = new JsonArray();
@@ -615,12 +621,21 @@ public final class DispatchPlanScreen extends Screen {
     }
 
     private void initStops() {
-        int half = (w - 128) / 2;
+        int half = (w - 188) / 2;
         if (parent.isEmpty()) {
+            // the colour on three-colour LED boards: automatic (from the colour beside it), red, orange or green
+            var led = button("", w - 170, 64, 56, () -> {
+                var colors = net.createtraincontrol.train.dispatch.DispatchPlans.LED_COLORS;
+                ledColor = ledColor == -1 ? colors.getFirst() : colors.indexOf(ledColor) + 1 < colors.size() ? colors.get(colors.indexOf(ledColor) + 1) : -1;
+                rebuildWidgets();
+            });
+            led.setMessage(ledColor == -1 ? label("led_color.auto")
+                : label("led_color").copy().append(Component.literal(" ■").withColor(ledColor)));
+            led.setTooltip(Tooltip.create(label("led_color_tip")));
             field(9, 64, half, 48, "service", service, value -> service = value);
             // Used only by a service without turnbacks (a loop); otherwise the next turnback is the destination.
             field(13 + half, 64, half, 48, "destination", destination, value -> destination = value);
-            field(w - 110, 64, 54, 6, "color", color, value -> color = value);
+            field(w - 110, 64, 54, 6, "color", color, value -> color = value).setTooltip(Tooltip.create(label("color_tip")));
             var order = field(w - 52, 64, 43, 2, "service_rank", priority, value -> priority = value);
             order.setFilter(value -> value.matches("[0-9]{0,2}"));
             order.setTooltip(Tooltip.create(label("service_rank_tip")));
@@ -958,6 +973,10 @@ public final class DispatchPlanScreen extends Screen {
                 }
                 if (parent.isEmpty()) {
                     line(graphics, label("service_rank"), w - 52, 81, 43);
+                    // the LCD colour as typed, under its field
+                    if (color.matches("[0-9a-fA-F]{6}")) {
+                        graphics.fill(left + w - 110, top + 80, left + w - 56, top + 82, 0xff000000 | Integer.parseInt(color, 16));
+                    }
                 }
                 int start = firstVisibleStop();
                 var selected = stops.isEmpty() ? null : stops.get(position).outgoing();

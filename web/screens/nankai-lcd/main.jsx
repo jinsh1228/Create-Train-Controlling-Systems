@@ -1,5 +1,6 @@
 import { mount, useLcd } from '@trainlcd/sdk';
 import { boardFor } from '../departures/board.js';
+import { ink } from '../shared/color.js';
 import { approachOf, bandColor, bandText, countOf, directionsOf, noticeOf, orderOf, outOfService, stopsOf, trainName } from './board.js';
 import './style.css';
 
@@ -51,7 +52,8 @@ function Departure({ row, index, data, names, width }) {
         {row.state === 'cancelled' ? <b class="cancelled">運休</b> : <b>{clock(row.time)}</b>}
         {row.state === 'delayed' && <small>遅れ</small>}
       </div>
-      <div class={`band${deadhead ? " center" : ""}`} style={{ width: `${main}px`, background: deadhead ? '#7b78b8' : bandColor(service, row.serviceColor) }}>
+      <div class={`band${deadhead ? " center" : ""}`} style={{ width: `${main}px`, background: deadhead ? '#7b78b8' : bandColor(service, row.serviceColor, row.serviceColorSet),
+        color: !deadhead && row.serviceColorSet ? ink(bandColor(service, row.serviceColor, true)) : undefined }}>
         <span style={{ fontSize: `${fit(band, main - 12, 12, 0.56)}px` }}>{band}</span>
       </div>
       <div class="cars">{row.carriages && <><b>{`${row.carriages}両`}</b><small>CARS</small></>}</div>

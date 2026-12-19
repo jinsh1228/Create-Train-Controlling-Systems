@@ -18,7 +18,9 @@ function saturated(css) {
  * for local trains and orange for the others, as JR West boards show them.
  */
 export function typeColor(row) {
-  if (saturated(row.serviceColor)) return ledColor(row.serviceColor);
+  // the LED colour set on the type in the dispatch plans, else the one nearest its colour
+  if (row.serviceLedColor) return ledColor(row.serviceLedColor);
+  if (row.serviceColorSet || saturated(row.serviceColor)) return ledColor(row.serviceColor);
   return row.service === '普通' || row.service === '各駅停車' ? LED.green : LED.orange;
 }
 

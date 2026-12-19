@@ -23,11 +23,12 @@ function rgb(css) {
  * The band colour under a departure: Navigator's type colour unless it is white, grey or missing (it could not carry
  * white text), then the built-in colour of the type, then the local blue.
  */
-export function bandColor(service, css) {
+export function bandColor(service, css, set = false) {
   const color = rgb(css);
   if (color) {
     const max = Math.max(...color), min = Math.min(...color);
-    if (max - min > 40 && max > 70) return `#${color.map(value => value.toString(16).padStart(2, '0')).join('')}`;
+    // a colour set on the type in the dispatch plans is used as set; its text turns black or white to suit (bandInk)
+    if (set || (max - min > 40 && max > 70)) return `#${color.map(value => value.toString(16).padStart(2, '0')).join('')}`;
   }
   return SERVICES[service]?.[1] ?? '#4f86c6';
 }

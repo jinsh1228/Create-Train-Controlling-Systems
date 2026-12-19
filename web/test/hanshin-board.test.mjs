@@ -7,8 +7,8 @@ const data = { line: { letter: 'HS' }, stations: [{ name: '大阪梅田', en: 'O
 const row = (platform, fields = {}) => ({ platform, destination: '大阪梅田', service: '普通', via: [], state: 'scheduled', time: '17:40', scheduled: null, ...fields });
 
 test('types take vivid colours, else the built-in box', () => {
-  assert.deepEqual(serviceOf(data, '急行', '#e39a12ff'), { en: 'EXPRESS', color: '#e39a12', light: false });
-  assert.deepEqual(serviceOf(data, '普通', '#ffffffff'), { en: 'LOCAL', color: '#1d3fd1', light: false });
+  assert.deepEqual(serviceOf(data, '急行', '#e39a12ff'), { en: 'EXPRESS', color: '#e39a12', light: false, ink: null });
+  assert.deepEqual(serviceOf(data, '普通', '#ffffffff'), { en: 'LOCAL', color: '#1d3fd1', light: false, ink: null });
   assert.equal(serviceOf(data, '山陽普通', null).light, true);
   assert.equal(serviceOf(data, '直通特急', null).en, 'LTD.EXP.');
   assert.equal(serviceOf(data, '謎', null).en, null);

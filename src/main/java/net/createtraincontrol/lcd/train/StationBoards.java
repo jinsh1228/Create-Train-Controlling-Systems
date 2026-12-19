@@ -214,6 +214,10 @@ public final class StationBoards {
             int color = customService ? 0xff000000 | configured.color() : service.toNbt().getInt("Color");
             row.addProperty("service", customService ? text(configured.name()) : service.isKnown() ? text(service.name()) : null);
             row.addProperty("serviceColor", color >>> 24 == 0 ? null : String.format(Locale.ROOT, "#%08x", (color << 8) | (color >>> 24)));
+            // a type set in the dispatch plans: boards show its colours as set instead of picking their own
+            row.addProperty("serviceColorSet", customService);
+            row.addProperty("serviceLedColor", customService && configured.ledColor() >= 0
+                ? String.format(Locale.ROOT, "#%06x", configured.ledColor()) : null);
             row.addProperty("platform", text(entry.platform()));
             row.add("line", line(entry.line()));
             if (entry.carriageCount() > 0) row.addProperty("carriages", entry.carriageCount());
