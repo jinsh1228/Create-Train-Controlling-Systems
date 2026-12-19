@@ -1217,7 +1217,7 @@ public final class DispatchPlanGameTests {
             helper.assertTrue(path != null && path.destination == refuge,
                 "The ordinary train enters the refuge when the distant rapid can catch it before the long section ends");
             if (mainRank == 3) {
-                var refuges = DispatchPlatforms.refuges(local, DispatchTracks.Key.of(line), b.id);
+                var refuges = DispatchPlatforms.shelters(local, DispatchTracks.Key.of(line), b.id);
                 helper.assertTrue(refuges.size() == 2 && refuges.getFirst().id.equals(refuge.id) && refuges.getLast().id.equals(b.id),
                     "A spare platform follows the refuge platforms as a place to wait for an express");
             }

@@ -19,7 +19,7 @@ final class LineDispatchTest {
         assertEquals(1, DispatchPlatforms.order(1, false));
         assertEquals(1, DispatchPlatforms.order(2, true));
         assertEquals(3, DispatchPlatforms.order(3, false));
-        assertEquals(3, DispatchPlatforms.order(3, true));
+        assertEquals(0, DispatchPlatforms.order(3, true), "A spare platform chosen as the refuge comes first");
     }
 
     @Test
