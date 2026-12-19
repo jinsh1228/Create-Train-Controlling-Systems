@@ -1096,8 +1096,12 @@ public final class DispatchPlans extends SavedData {
         if (plan != null && !fixed && DispatchPlatforms.controlled(key, expected)) {
             UUID onward = plan.stops().get((origin + 2) % plan.stops().size());
             UUID refuge = DispatchOvertakes.refuge(train, destinationIndex, true).orElse(null);
+            // Create navigates again after a long wait at a signal. A train that is already on its way keeps the platform it chose,
+            // unless an overtake now needs another one, so a changing forecast cannot send it back and forth.
+            var data = callData(train, runtime.currentEntry);
+            UUID previous = train.getCurrentStation() == null && data != null && data.hasUUID(ACTUAL) ? data.getUUID(ACTUAL) : null;
             var path = DispatchPlatforms.select(train, key, from, expected, plan.controller(destinationIndex), onward, binding.dimension(), direction,
-                plan.reverses().contains(destinationIndex), refuge);
+                plan.reverses().contains(destinationIndex), refuge, previous);
             if (path == null) {
                 train.status.failedNavigation();
                 runtime.startCooldown();

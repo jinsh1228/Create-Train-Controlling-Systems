@@ -26,6 +26,8 @@ replay_pid*
 run/
 run-manufacturing/
 run-dispatch/
+run-dispatch-world/
+run-dispatch-plan/
 run-cosmonautics/
 run-jump-client/
 run-omni-client*/

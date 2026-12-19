@@ -66,6 +66,9 @@ public class CreateTrainControl {
         if (net.createtraincontrol.train.dispatch.DispatchProvingLine.enabled()) {
             NeoForge.EVENT_BUS.addListener(net.createtraincontrol.train.dispatch.DispatchProvingLine::tick);
         }
+        if (net.createtraincontrol.train.dispatch.DispatchPlanProving.enabled()) {
+            NeoForge.EVENT_BUS.addListener(net.createtraincontrol.train.dispatch.DispatchPlanProving::tick);
+        }
     }
 
     public static ResourceLocation location(String path) {

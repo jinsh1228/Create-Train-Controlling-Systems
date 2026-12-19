@@ -67,7 +67,9 @@ public final class TrainAir {
     public synchronized void tick(double seconds, int cars, int compressors, boolean powered, long now) {
         cars = Math.max(1, cars);
         this.compressors = Math.max(0, compressors);
-        if (now - blendTick > 1) {
+        // A driver easing the brake near a stop renews the demand every other tick; that is still one application, not a new one
+        // each time (each renewal after a lapse spends the cylinder volume from the reservoir again).
+        if (now - blendTick > 2) {
             targetKpa = 0;
         }
         double bc = Math.min(targetKpa, attainable());

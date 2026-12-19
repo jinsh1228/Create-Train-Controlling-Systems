@@ -1216,6 +1216,24 @@ public final class DispatchPlanGameTests {
             var path = DispatchPlans.navigate(local.runtime, localStop.id);
             helper.assertTrue(path != null && path.destination == refuge,
                 "The ordinary train enters the refuge when the distant rapid can catch it before the long section ends");
+            if (mainRank == 1) {
+                // Create navigates again after a long wait at a signal, and the reservation the train left in the refuge block still
+                // stands. The train keeps the refuge it chose instead of falling back to the main platform it would have blocked.
+                var point = DispatchTracks.points(track.graph, refuge).getFirst();
+                var group = Create.RAILWAYS.signalEdgeGroups.get(point.edge().getEdgeData().getGroupAtPosition(track.graph, point.distance()));
+                helper.assertTrue(group != null && !group.fallbackGroup, "The refuge has a signal block of its own");
+                group.reserved = new com.simibubi.create.content.trains.signal.SignalBoundary();
+                local.currentStation = null;
+                saved.publish(lines);
+                helper.assertFalse(DispatchPlatforms.available(local, refuge), "A reserved block is busy for a train that did not choose it");
+                helper.assertTrue(DispatchPlatforms.available(local, refuge, true), "The train that chose the platform may enter it");
+                helper.assertTrue(DispatchOvertakes.decision(local, 1, true).isEmpty(), "A busy refuge gives no overtake decision");
+                var again = DispatchPlans.navigate(local.runtime, localStop.id);
+                helper.assertTrue(again != null && again.destination == refuge, "A train on its way keeps the platform it chose");
+                group.reserved = null;
+                local.currentStation = a.id;
+                saved.publish(lines);
+            }
             local.currentStation = refuge.id;
             local.runtime.currentEntry = 3;
             saved.publish(lines);

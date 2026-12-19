@@ -13,6 +13,7 @@ import com.simibubi.create.content.trains.entity.Train;
 import com.simibubi.create.content.trains.graph.DiscoveredPath;
 import com.simibubi.create.content.trains.graph.EdgePointType;
 import com.simibubi.create.content.trains.graph.TrackGraph;
+import com.simibubi.create.content.trains.signal.SignalEdgeGroup;
 import com.simibubi.create.content.trains.station.GlobalStation;
 
 /** Platform permissions are per physical Create station and per dispatch line. */
@@ -134,13 +135,26 @@ final class DispatchPlatforms {
     }
 
     static boolean available(Train train, GlobalStation station) {
+        return available(train, station, false);
+    }
+
+    /**
+     * Create counts a block as occupied while any signal reserves it, also for the train that made the reservation. A train
+     * that chose this platform earlier (<code>chosen</code>) and is routed again keeps it: the reservation it left is its own.
+     */
+    static boolean available(Train train, GlobalStation station, boolean chosen) {
         var other = station.getNearestTrain();
         if (other != null && other != train && (station.id.equals(other.currentStation) || other.navigation.destination == station)) {
             return false;
         }
         var block = block(train, station);
         var group = block == null ? null : Create.RAILWAYS.signalEdgeGroups.get(block);
-        return group == null || group.fallbackGroup || !group.isOccupiedUnless(train);
+        return group == null || group.fallbackGroup || !group.isOccupiedUnless(train) || reservedByOwn(train, group, chosen);
+    }
+
+    private static boolean reservedByOwn(Train train, SignalEdgeGroup group, boolean chosen) {
+        return group.reserved != null && (chosen || train.reservedSignalBlocks.contains(group.id)) && group.intersecting.isEmpty()
+            && group.trains.stream().allMatch(inside -> inside == train);
     }
 
     /** Only forecast a busy berth free when every observed occupant is already leaving it. */
@@ -220,9 +234,11 @@ final class DispatchPlatforms {
     }
 
     static DiscoveredPath select(Train train, DispatchTracks.Key key, UUID origin, UUID expected, DispatchTracks.Key onwardKey,
-                                 UUID onward, String dimension, DispatchTracks.Departure direction, boolean reverseThere, UUID refuge) {
+                                 UUID onward, String dimension, DispatchTracks.Departure direction, boolean reverseThere, UUID refuge,
+                                 UUID previous) {
         var ranked = choices(key, expected).stream()
-            .sorted(Comparator.comparingInt((Choice choice) -> order(choice.rank(), choice.station().equals(refuge)))
+            .sorted(Comparator.comparing((Choice choice) -> refuge != null || !choice.station().equals(previous))
+                .thenComparingInt((Choice choice) -> order(choice.rank(), choice.station().equals(refuge)))
                 .thenComparing(choice -> !choice.station().equals(refuge))
                 .thenComparing(choice -> !choice.station().equals(expected)).thenComparing(Choice::station)).toList();
         if (ranked.isEmpty()) {
@@ -230,7 +246,7 @@ final class DispatchPlatforms {
         }
         for (var choice : ranked) {
             var target = train.graph.getPoint(EdgePointType.STATION, choice.station());
-            if (target == null || !available(train, target)) {
+            if (target == null || !available(train, target, target.id.equals(previous))) {
                 continue;
             }
             if ((!target.id.equals(expected) || controlled(onwardKey, onward))

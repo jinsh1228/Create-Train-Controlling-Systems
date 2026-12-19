@@ -61,16 +61,33 @@ public final class DispatchProvingLine {
     private static final Map<BlockPos, String> NAMES = new HashMap<>();
     private static final List<Train> TRAINS = new ArrayList<>();
     /** Phases: name, control on, target arrival interval in seconds, length in ticks, action (0 none, 1 hold train 2, 2 stop line). */
-    private static final List<Object[]> PHASES = List.of(
-        new Object[] {"warm-up", false, 0, 6000, 0},
-        new Object[] {"control off", false, 0, 16000, 0},
-        new Object[] {"control on, 90 s, stop 20 s (B 35 s)", true, 90, 30000, 0},
-        new Object[] {"control on, 110 s", true, 110, 30000, 0},
-        new Object[] {"control on, 70 s (shorter than 3 trains allow with these stops)", true, 70, 20000, 0},
-        new Object[] {"hold train 2 only", true, 90, 6000, 1},
-        new Object[] {"stop the whole line", true, 90, 6000, 2},
-        new Object[] {"resume", true, 90, 8000, 0},
-        new Object[] {"after recovery, 90 s", true, 90, 20000, 0});
+    private static final List<Object[]> PHASES = phases();
+
+    /**
+     * {@code -PdispatchProving.targets=110,90} runs only the warm-up and one control-on phase of 30,000 ticks per target
+     * (seconds), to look at a single target without the phases before it.
+     */
+    private static List<Object[]> phases() {
+        String targets = System.getProperty("createtraincontrol.dispatchProving.targets");
+        if (targets == null || targets.isBlank()) {
+            return List.of(
+                new Object[] {"warm-up", false, 0, 6000, 0},
+                new Object[] {"control off", false, 0, 16000, 0},
+                new Object[] {"control on, 90 s, stop 20 s (B 35 s)", true, 90, 30000, 0},
+                new Object[] {"control on, 110 s", true, 110, 30000, 0},
+                new Object[] {"control on, 70 s (shorter than 3 trains allow with these stops)", true, 70, 20000, 0},
+                new Object[] {"hold train 2 only", true, 90, 6000, 1},
+                new Object[] {"stop the whole line", true, 90, 6000, 2},
+                new Object[] {"resume", true, 90, 8000, 0},
+                new Object[] {"after recovery, 90 s", true, 90, 20000, 0});
+        }
+        var list = new ArrayList<Object[]>();
+        list.add(new Object[] {"warm-up", false, 0, 6000, 0});
+        for (String target : targets.split(",")) {
+            list.add(new Object[] {"control on, " + target.trim() + " s", true, Integer.parseInt(target.trim()), 40000, 0});
+        }
+        return list;
+    }
     private static final Map<String, List<Double>> DWELLS = new HashMap<>();
     private static final Map<UUID, Long> ARRIVED_AT = new HashMap<>();
     private static final double[] PACE = new double[3];
@@ -134,12 +151,14 @@ public final class DispatchProvingLine {
             }
         }
         if (level.getGameTime() % 2000 == 0) {
+            LogUtils.getLogger().info("DISPATCH PROVING   blocks: {}", blocks());
             // Fuel is not under test: report it, then keep every tank full so a long run never stalls for diesel.
             var diesel = BuiltInRegistries.FLUID.get(ResourceLocation.fromNamespaceAndPath("createdieselgenerators", "diesel"));
             for (Train train : TRAINS) {
                 LogUtils.getLogger().info("DISPATCH PROVING status {}: speed={} km/h, fuel={} mB, station={}", train.name.getString(),
                     Math.round(Math.abs(train.speed) * 72), Math.round(net.createtraincontrol.train.TrainDieselFuel.available(level, train)),
                     train.getCurrentStation() == null ? "-" : train.getCurrentStation().name);
+                LogUtils.getLogger().info("DISPATCH PROVING   state {}: {}", train.name.getString(), diagnose(train));
                 for (var carriage : train.carriages) {
                     if (carriage.storage != null) {
                         carriage.storage.getFluids().storages.values()
@@ -159,6 +178,52 @@ public final class DispatchProvingLine {
             }
             nextPhase(level);
         }
+    }
+
+    /** What a train is doing, for finding out why it is not moving. */
+    static String diagnose(Train train) {
+        var navigation = train.navigation;
+        var state = net.createtraincontrol.train.TrainTraction.state(train);
+        String drive = state == null ? "no state" : String.format("maxSpeed=%.2f potential=%.0fW mech=%.0fW pattern=%.2f braking=%s holding=%s controlPower=%s air=%.0f cut=%s compressors=%d ratedDiesel=%.0f",
+            state.maximumSpeed, state.potentialWatts, state.mechanicalWatts, state.protection.pattern(), state.protection.braking(),
+            state.release.holding(), state.controlPower, state.air.mainReservoir(), state.air.powerCut(), state.compressors, state.ratedDiesel);
+        return String.format("derailed=%s speed=%.3f targetSpeed=%.3f throttle=%.2f, destination=%s %.0f blocks, signal=%s (%d ticks), "
+                + "schedule state=%s paused=%s entry=%d, pace=%.2f, %s",
+            train.derailed, train.speed, train.targetSpeed, train.throttle,
+            navigation.destination == null ? "-" : navigation.destination.name, navigation.distanceToDestination,
+            navigation.waitingForSignal == null ? "-" : navigation.waitingForSignal.getFirst().toString().substring(0, 4),
+            navigation.ticksWaitingForSignal, train.runtime.state, train.runtime.paused, train.runtime.currentEntry,
+            LineDispatch.state(train.id)[0], drive);
+    }
+
+    /** Every signal block that holds a train or a reservation, and the boundary each train waits at. */
+    static String blocks() {
+        return blocks(TRAINS);
+    }
+
+    static String blocks(java.util.Collection<Train> trains) {
+        var text = new StringBuilder();
+        for (var group : Create.RAILWAYS.signalEdgeGroups.values()) {
+            if (group.trains.isEmpty() && group.reserved == null) {
+                continue;
+            }
+            text.append(String.format("[%s trains=%s reservedBy=%s] ", group.id.toString().substring(0, 4),
+                group.trains.stream().map(train -> train.name.getString()).toList(),
+                group.reserved == null ? "-" : group.reserved.id.toString().substring(0, 4)));
+        }
+        for (Train train : trains) {
+            if (train.navigation.waitingForSignal != null) {
+                var id = train.navigation.waitingForSignal.getFirst();
+                for (var graph : Create.RAILWAYS.trackNetworks.values()) {
+                    var boundary = graph.getPoint(com.simibubi.create.content.trains.graph.EdgePointType.SIGNAL, id);
+                    if (boundary != null) {
+                        text.append(String.format("%s waits at %s (groups %s/%s) ", train.name.getString(), id.toString().substring(0, 4),
+                            boundary.groups.getFirst().toString().substring(0, 4), boundary.groups.getSecond().toString().substring(0, 4)));
+                    }
+                }
+            }
+        }
+        return text.toString();
     }
 
     private static void nextPhase(ServerLevel level) {
@@ -323,6 +388,8 @@ public final class DispatchProvingLine {
                 .setValue(BlockStateProperties.HORIZONTAL_AXIS, Direction.Axis.X), 3);
         }
         underfloor(level, new BlockPos(x0 + 3, Y + 1, 0), CTBlocks.UNDERFLOOR_DIESEL.get().defaultBlockState());
+        // Without a compressor the main reservoir only empties and, below 640 kPa, the drive cuts out for good (docs/train-air-brake.md).
+        underfloor(level, new BlockPos(x0 + 2, Y + 1, 0), CTBlocks.UNDERFLOOR_COMPRESSOR.get().defaultBlockState());
         var tank = underfloor(level, new BlockPos(x0 + 4, Y + 1, 0), CTBlocks.UNDERFLOOR_TANK.get().defaultBlockState());
         var diesel = BuiltInRegistries.FLUID.get(ResourceLocation.fromNamespaceAndPath("createdieselgenerators", "diesel"));
         tank.tank().fill(new FluidStack(diesel, 16_000), IFluidHandler.FluidAction.EXECUTE);

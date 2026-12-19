@@ -55,6 +55,26 @@ public class TrainAirGameTests {
         h.succeed();
     }
 
+    /** A train easing into a stop renews its brake demand every other tick: that is one application, not a refill per renewal. */
+    @GameTest(template = "test_empty")
+    public static void brakeDemandRenewedEveryOtherTickSpendsTheReservoirOnce(GameTestHelper h) {
+        var air = new TrainAir();
+        for (int tick = 1; tick <= 200; tick++) {
+            if (tick % 2 == 1) {
+                air.blend(5, false, 0, tick);
+            }
+            air.tick(.05, 1, 0, true, tick);
+        }
+        h.assertTrue(near(air.brakeCylinder(), 400), "The cylinders stay applied between renewals");
+        // 400 kPa of BC from the reservoir once (24 kPa), then only the leak over 10 s.
+        double spent = TrainAir.FULL - air.mainReservoir();
+        double expected = 400 * TrainAir.BC_VOLUME / TrainAir.MR_VOLUME + TrainAir.LEAK * 10 / TrainAir.MR_VOLUME;
+        h.assertTrue(Math.abs(spent - expected) < 1, "The reservoir pays for one application, not one per renewal: " + spent + " vs " + expected);
+        air.tick(.05, 1, 0, true, 204);
+        h.assertTrue(near(air.brakeCylinder(), 0), "A demand nobody renews still lapses");
+        h.succeed();
+    }
+
     @GameTest(template = "test_empty")
     public static void governorKeepsTheReservoirBetween780And880(GameTestHelper h) {
         var air = new TrainAir();

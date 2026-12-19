@@ -76,7 +76,7 @@ public final class DispatchTestWorld {
     private static final int UP = 0, DOWN = 6, UP_LOOP = -6, DOWN_LOOP = 12, SINGLE = 3;
     /** Branch: eastbound on z=40, westbound passing track on z=46. */
     private static final int BRANCH = 40, BRANCH_LOOP = 46;
-    private static final long VERIFY_TICKS = 36_000;
+    private static final long VERIFY_TICKS = Long.getLong("createtraincontrol.dispatchTestWorld.ticks", 36_000);
 
     private record Stop(String key, String name, int x, int z, boolean westbound) { }
     private record Room(BlockPos rack, BlockPos monitor, int monitorWidth, int monitorHeight, BlockPos control, int controlWidth,
@@ -108,6 +108,9 @@ public final class DispatchTestWorld {
         new Room(new BlockPos(190, Y, -40), new BlockPos(198, Y, -52), 14, 4, new BlockPos(214, Y, -52), 10, 4, "main"),
         new Room(new BlockPos(236, Y, -40), new BlockPos(244, Y, -52), 10, 3, new BlockPos(256, Y, -52), 8, 3, "izumi"));
     private static final Map<UUID, List<String>> VISITS = new HashMap<>();
+    private static final Map<UUID, String> AT = new HashMap<>();
+    private static final Map<UUID, Long> STILL = new HashMap<>();
+    private static final Map<UUID, Double> MR = new HashMap<>();
     private static int ticks;
     private static long started;
     private static boolean built, assembled, scheduled, configured, reported;
@@ -119,6 +122,14 @@ public final class DispatchTestWorld {
         return Boolean.getBoolean("createtraincontrol.dispatchTestWorld");
     }
 
+    /**
+     * {@code -PdispatchTestWorld.headless}: runs on a dedicated server with no player (the racks are placed by a fake player), and
+     * stops the server when the verification ends.
+     */
+    static boolean headless() {
+        return Boolean.getBoolean("createtraincontrol.dispatchTestWorld.headless");
+    }
+
     /** True once the world is built, verified and saved; the client then closes the game. */
     public static boolean done() {
         return done;
@@ -126,7 +137,7 @@ public final class DispatchTestWorld {
 
     public static void tick(ServerTickEvent.Post event) {
         ServerLevel level = event.getServer().overworld();
-        if (done || event.getServer().getPlayerList().getPlayers().isEmpty()) {
+        if (done || !headless() && event.getServer().getPlayerList().getPlayers().isEmpty()) {
             return;
         }
         ticks++;
@@ -168,6 +179,12 @@ public final class DispatchTestWorld {
         if (level.getGameTime() - started >= VERIFY_TICKS && !reported) {
             reported = true;
             verify(level);
+            if (headless()) {
+                done = true;
+                LogUtils.getLogger().info("DISPATCH TEST WORLD DONE");
+                level.getServer().halt(false);
+                return;
+            }
             command(level, "tick rate 20");
             level.getServer().saveEverything(true, true, true);
             done = true;
@@ -230,6 +247,17 @@ public final class DispatchTestWorld {
             signal(level, x, DOWN, true);
         }
         for (int x : new int[] {675, 475}) {
+            signal(level, x, DOWN_LOOP, true);
+        }
+        // The passing track and the through track of a passing station must be separate blocks (docs/railway-line-control.md),
+        // so each has its own signal right after the switch where it leaves the other: a train waiting on the passing track
+        // does not close the through track to a train that passes.
+        for (int x : new int[] {475, 675}) {
+            signal(level, x, UP, false);
+            signal(level, x, UP_LOOP, false);
+        }
+        for (int x : new int[] {565, 765}) {
+            signal(level, x, DOWN, true);
             signal(level, x, DOWN_LOOP, true);
         }
         // Single track: one block from 中山 to the passing tracks at 水の森公園, one from there to the terminus.
@@ -365,6 +393,8 @@ public final class DispatchTestWorld {
                 .setValue(BlockStateProperties.HORIZONTAL_AXIS, Direction.Axis.X), 3);
         }
         underfloor(level, new BlockPos(x0 + step * 3, Y + 1, z), CTBlocks.UNDERFLOOR_DIESEL.get().defaultBlockState());
+        // Without a compressor the main reservoir only empties and, below 640 kPa, the drive cuts out for good (docs/train-air-brake.md).
+        underfloor(level, new BlockPos(x0 + step * 2, Y + 1, z), CTBlocks.UNDERFLOOR_COMPRESSOR.get().defaultBlockState());
         var diesel = BuiltInRegistries.FLUID.get(ResourceLocation.fromNamespaceAndPath("createdieselgenerators", "diesel"));
         for (int x : new int[] {4, 5}) {
             var tank = underfloor(level, new BlockPos(x0 + step * x, Y + 1, z), CTBlocks.UNDERFLOOR_TANK.get().defaultBlockState());
@@ -831,6 +861,72 @@ public final class DispatchTestWorld {
             var visits = VISITS.computeIfAbsent(train.id, id -> new ArrayList<>());
             if (station != null && (visits.isEmpty() || !visits.getLast().equals(station.name))) {
                 visits.add(station.name);
+            }
+            String here = station == null ? null : station.name + "/" + station.id.toString().substring(0, 4);
+            String before = AT.get(train.id);
+            if (!java.util.Objects.equals(here, before)) {
+                LogUtils.getLogger().info("DISPATCH TEST WORLD EVENT t={} {} {} {} speed={}", level.getGameTime() - started, train.name.getString(),
+                    here == null ? "depart" : "arrive", here == null ? before : here, Math.round(Math.abs(train.speed) * 72));
+                if (here == null) {
+                    AT.remove(train.id);
+                } else {
+                    AT.put(train.id, here);
+                }
+            }
+        }
+        var trace = System.getProperty("createtraincontrol.dispatchTestWorld.trace");
+        if (trace != null) {
+            var part = trace.split(":");
+            long at = level.getGameTime() - started;
+            for (var train : TRAINS) {
+                var state = net.createtraincontrol.train.TrainTraction.state(train);
+                if (state != null && train.name.getString().equals(part[0]) && at >= Long.parseLong(part[1]) && at <= Long.parseLong(part[2])) {
+                    long now = net.createtraincontrol.train.TrainTraction.currentTick();
+                    LogUtils.getLogger().info("DISPATCH TEST WORLD TRACE t={} {} speed={} target={} bc={} mr={} ease={} demand={} mech={} pattern={} pace={} braking={}", at,
+                        train.name.getString(), String.format("%.4f", train.speed), String.format("%.3f", train.targetSpeed),
+                        Math.round(state.air.brakeCylinder()), Math.round(state.air.mainReservoir()), state.easeUntil - now, state.demandUntil - now,
+                        Math.round(state.mechanicalWatts), state.protection.pattern(), String.format("%.2f", LineDispatch.state(train.id)[0]),
+                        state.protection.braking());
+                }
+            }
+        }
+        if (Boolean.getBoolean("createtraincontrol.dispatchTestWorld.air")) {
+            for (var train : TRAINS) {
+                var state = net.createtraincontrol.train.TrainTraction.state(train);
+                if (state == null) {
+                    continue;
+                }
+                double now = state.air.mainReservoir(), before = MR.getOrDefault(train.id, now);
+                MR.put(train.id, now);
+                if (before - now > 3) {
+                    LogUtils.getLogger().info("DISPATCH TEST WORLD AIRDROP t={} {} mr {}->{} bc={} speed={} target={} throttle={} dest={} {} blocks signal={} {}",
+                        level.getGameTime() - started, train.name.getString(), Math.round(before), Math.round(now), Math.round(state.air.brakeCylinder()),
+                        String.format("%.3f", train.speed), String.format("%.3f", train.targetSpeed), String.format("%.2f", train.throttle),
+                        train.navigation.destination == null ? "-" : train.navigation.destination.name, Math.round(train.navigation.distanceToDestination),
+                        train.navigation.waitingForSignal != null, DispatchProvingLine.diagnose(train));
+                }
+            }
+        }
+        if (Boolean.getBoolean("createtraincontrol.dispatchTestWorld.air") && level.getGameTime() % 40 == 0) {
+            for (var train : TRAINS) {
+                var state = net.createtraincontrol.train.TrainTraction.state(train);
+                if (state != null) {
+                    LogUtils.getLogger().info("DISPATCH TEST WORLD AIR t={} {} mr={} bc={} v={} comp={}", level.getGameTime() - started,
+                        train.name.getString(), Math.round(state.air.mainReservoir()), Math.round(state.air.brakeCylinder()),
+                        Math.round(Math.abs(train.speed) * 72), state.air.compressorRunning());
+                }
+            }
+        }
+        for (var train : TRAINS) {
+            // A train standing between stations for a long time: say what it waits for.
+            if (train.getCurrentStation() == null && Math.abs(train.speed) < 0.01 && !train.derailed) {
+                long since = STILL.merge(train.id, 1L, Long::sum);
+                if (since % 300 == 0) {
+                    LogUtils.getLogger().info("DISPATCH TEST WORLD STALL t={} {} {} ticks: {} || {}", level.getGameTime() - started,
+                        train.name.getString(), since, DispatchProvingLine.diagnose(train), DispatchProvingLine.blocks(TRAINS));
+                }
+            } else {
+                STILL.remove(train.id);
             }
         }
         if (level.getGameTime() % 4000 == 0) {
