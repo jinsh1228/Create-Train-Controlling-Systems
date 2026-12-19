@@ -15,7 +15,8 @@
     "CarriageControlMixin",
     "LegacyScheduleInstructionMixin",
     "LegacyEdgePointMixin",
-    "LegacyEdgeAttachMixin"
+    "LegacyEdgeAttachMixin",
+    "EntityWideCollisionMixin"
   ],
   "client": [
     "MasconControlsHandlerMixin",

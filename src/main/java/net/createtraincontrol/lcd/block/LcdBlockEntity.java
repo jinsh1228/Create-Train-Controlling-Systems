@@ -35,7 +35,7 @@ import java.util.List;
 import java.util.Objects;
 import java.util.stream.Stream;
 
-public final class LcdBlockEntity extends CopycatBlockEntity implements ClipboardCloneable {
+public final class LcdBlockEntity extends CopycatBlockEntity implements ClipboardCloneable, net.createtraincontrol.collision.WideCollision.Collider {
     public static final ModelProperty<LcdMountBounds> MOUNT_BOUNDS = new ModelProperty<>();
     private List<DisplayPanel> panels;
     private LcdMountBounds mountBounds = LcdMountBounds.DEFAULT;
@@ -47,6 +47,57 @@ public final class LcdBlockEntity extends CopycatBlockEntity implements Clipboar
     public LcdBlockEntity(BlockPos pos, BlockState state) {
         super(CTBlocks.TRAIN_LCD_ENTITY.get(), pos, state);
         panels = defaultPanels();
+    }
+
+    // The mount's solid boxes in world coordinates, for the extent and block state they were made for.
+    private List<net.minecraft.world.phys.AABB> wideBoxes = List.of();
+    private net.minecraft.world.phys.AABB wideBounds;
+    private Object wideKey;
+
+    @Override
+    public void onLoad() {
+        super.onLoad();
+        trackWide();
+    }
+
+    // Also when the extent changes, since a block entity placed during a tick is loaded only at the next one.
+    private void trackWide() {
+        if (!isRemoved()) net.createtraincontrol.collision.WideCollision.add(level, this);
+    }
+
+    @Override
+    public void invalidate() {
+        super.invalidate();
+        net.createtraincontrol.collision.WideCollision.remove(level, this);
+    }
+
+    /** The whole stretched mount is solid, also where it reaches further than one block from this one. */
+    @Override
+    public net.minecraft.world.phys.AABB wideBounds() {
+        refreshWide();
+        return wideBounds;
+    }
+
+    @Override
+    public List<net.minecraft.world.phys.AABB> boxes() {
+        refreshWide();
+        return wideBoxes;
+    }
+
+    private void refreshWide() {
+        var state = getBlockState();
+        var key = List.of(mountBounds, state);
+        if (key.equals(wideKey)) return;
+        if (!(state.getBlock() instanceof LcdBlock) || mountBounds.equals(LcdMountBounds.DEFAULT)) {
+            wideBoxes = List.of();
+            wideBounds = null;
+        } else {
+            var shape = LcdBlock.wideShape(mountBounds, LcdBlock.topThickness(state), state.getValue(LcdBlock.THICKNESS))
+                    .get(state.getValue(LcdBlock.FACING));
+            wideBoxes = shape.toAabbs().stream().map(box -> box.move(worldPosition)).toList();
+            wideBounds = shape.bounds().move(worldPosition);
+        }
+        wideKey = key;
     }
 
     /** Brightness of every display on this mount in percent. */
@@ -143,6 +194,7 @@ public final class LcdBlockEntity extends CopycatBlockEntity implements Clipboar
         if (!Objects.equals(this.frame, frame)) {
             this.frame = frame;
             mountBounds = bounds();
+            trackWide();
             notifyUpdate();
         }
     }
@@ -182,6 +234,7 @@ public final class LcdBlockEntity extends CopycatBlockEntity implements Clipboar
         if (this.panels.equals(panels)) return;
         this.panels = List.copyOf(panels);
         mountBounds = bounds();
+        trackWide();
         notifyUpdate();
     }
 
