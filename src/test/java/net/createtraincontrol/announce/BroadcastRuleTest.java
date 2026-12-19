@@ -251,4 +251,24 @@ class BroadcastRuleTest {
         assertEquals(true, PlatformSpeakerBlock.Entity.says(java.util.Map.of(), terminal));
         assertEquals(true, PlatformSpeakerBlock.Entity.says(java.util.Map.of(BroadcastRule.Kind.APPROACH, approach.id()), terminal));
     }
+
+    @Test
+    void theStopsVariablesListTheStopsAfterTheStationBeforeTheTerminus() {
+        var stops = java.util.List.of("新宿", "代々木", "原宿", "渋谷", "恵比寿");
+        var after = TrainBroadcasts.stopsAfter(stops, "代々木", "恵比寿");
+        assertEquals(java.util.List.of("原宿", "渋谷", "恵比寿"), after);
+        assertEquals("原宿、渋谷", TrainBroadcasts.between(after, "恵比寿"));
+        // the next stop is the terminus: no stops on the way, so a line with {途中の停車駅} is not read
+        var last = TrainBroadcasts.stopsAfter(stops, "渋谷", "恵比寿");
+        assertEquals(java.util.List.of("恵比寿"), last);
+        assertEquals("", TrainBroadcasts.between(last, "恵比寿"));
+        Var.Values values = new Var.Values("", "", "恵比寿", "", "渋谷", "", "恵比寿", "", java.util.Map.of());
+        assertTrue(values.lacks("途中、{途中の停車駅}に止まります"));
+        assertEquals("次は恵比寿に止まります", values.fill("次は{次の停車駅}に止まります"));
+        // not on the schedule, or the terminus itself: nothing
+        assertEquals(java.util.List.of(), TrainBroadcasts.stopsAfter(stops, "品川", "恵比寿"));
+        assertEquals(java.util.List.of(), TrainBroadcasts.stopsAfter(stops, "恵比寿", "恵比寿"));
+        // a loop stops listing once it comes round to the station again
+        assertEquals(java.util.List.of("B", "C"), TrainBroadcasts.stopsAfter(java.util.List.of("A", "B", "C", "A", "B"), "A", ""));
+    }
 }

@@ -10,7 +10,11 @@ public enum Var {
     LINE("line", "路線"),
     STATION("station", "駅"),
     /** Which side the doors open at the station: 右側, 左側 or 両側 (from the station's door setting and the way trains stop there). */
-    DOORS("doors", "ドア");
+    DOORS("doors", "ドア"),
+    /** The train's stop after the station {@link #STATION} names (its schedule's next station there). */
+    NEXT_STOP("next_stop", "次の停車駅"),
+    /** The stops between the station and the destination, "A、B、C" (empty when the next stop is the destination). */
+    STOPS("stops", "途中の停車駅");
 
     public final String key;
     public final String japanese;
@@ -39,11 +43,16 @@ public enum Var {
      * spoken otherwise, which recorded words are still found by.
      */
     public record Values(String platform, String category, String destination, String line, String station, String doors,
-                         java.util.Map<Var, String> written) {
+                         String nextStop, String stops, java.util.Map<Var, String> written) {
         public static final Values NONE = new Values("", "", "", "", "", "");
 
         public Values(String platform, String category, String destination, String line, String station, String doors) {
             this(platform, category, destination, line, station, doors, java.util.Map.of());
+        }
+
+        public Values(String platform, String category, String destination, String line, String station, String doors,
+                      java.util.Map<Var, String> written) {
+            this(platform, category, destination, line, station, doors, "", "", written);
         }
 
         /** The written form of the value: what a recorded word for it is saved under. */
@@ -59,11 +68,13 @@ public enum Var {
                 case LINE -> line;
                 case STATION -> station;
                 case DOORS -> doors;
+                case NEXT_STOP -> nextStop;
+                case STOPS -> stops;
             };
         }
 
         public Values withPlatform(String label) {
-            return new Values(label == null ? "" : label, category, destination, line, station, doors, written);
+            return new Values(label == null ? "" : label, category, destination, line, station, doors, nextStop, stops, written);
         }
 
         /** Whether {@code template} uses a variable that has no value. */
