@@ -51,7 +51,7 @@ body { margin: 0; width: 100vw; height: 100vh; overflow: hidden; background: #00
 
 /* 電車にごちゅうい / 電車が発車します: the train rushing at you on the left (arriving only), the notice on the right */
 .notice { display: flex; gap: 5px; background: transparent; }
-.notice .picture { flex-shrink: 0; background: #8b8eb6; border-color: #c9d2ff; }
+.notice .picture { flex-shrink: 0; background: #8085aa; border-color: #c9d2ff; }
 .frame { position: absolute; left: 0; top: 0; width: 100%; height: 100%; opacity: 0; }
 .blinker { flex-shrink: 0; }
 .face { position: absolute; left: 0; top: 0; right: 0; bottom: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; line-height: 1.1; }

@@ -12,7 +12,7 @@ import './style.css';
 // Sizes are CSS px of the panel; the layout is worked out from its width and height.
 const PAD = 6;
 const GAP = 5;
-const GREY = '#8b8eb6';
+const GREY = '#8085aa';
 const SPEED = 90; // px per second the notice scrolls
 
 const MESSAGES = {
@@ -122,35 +122,37 @@ function Strip({ strip, width, height, line }) {
 }
 
 /**
- * One picture of the train coming at the platform, after the board's own: a white portal with an arched hole, the
- * train's face in it (white, three windows, a green band, the lamp) growing from a speck until it fills the picture.
- * `width` is the train's width and `bottom` where its feet stand, in 1/100 of the picture.
+ * One picture of the train coming at the platform, after the board's own. The picture is 120 x 100 units: a pale portal
+ * with an arched hole, and in it the train's face (pale body with a shallow arched roof, three grey windows, the lamp,
+ * a green band, a ledge each side and an underframe on two legs) in a thin black outline, growing from a speck until it
+ * fills the picture. `width` is the face's width and `top` its roof's height, in those units.
  */
-function Frame({ width, bottom, tunnel }) {
-  const height = width * 1.12, left = 50 - width / 2, top = bottom - height;
-  // the face: shoulders cut off, the body straight down, a narrower skirt under it
-  const x = fraction => (left + width * fraction).toFixed(2), y = fraction => (top + height * fraction).toFixed(2);
-  const face = `M${x(0.2)} ${y(0)} H${x(0.8)} Q${x(1)} ${y(0)} ${x(1)} ${y(0.2)} V${y(0.8)} H${x(0.93)} V${y(1)} H${x(0.07)} V${y(0.8)} H${x(0)} V${y(0.2)} Q${x(0)} ${y(0)} ${x(0.2)} ${y(0)} Z`;
-  const window = index => <rect x={left + width * (0.1 + index * 0.285)} y={top + height * 0.2} width={width * 0.25} height={height * 0.22} fill={GREY} />;
-  return <svg viewBox="0 0 100 100" width="100%" height="100%">
-    {tunnel && <path d="M19 15 H81 V80 H70 V50 A20 20 0 0 0 30 50 V80 H19 Z" fill="#f2f3fa" />}
-    <path d={face} fill="#f2f3fa" />
-    {window(0)}{window(1)}{window(2)}
-    <rect x={left + width * 0.08} y={top + height * 0.52} width={width * 0.84} height={height * 0.13} fill="#12b89a" />
-    <circle cx="50" cy={top + height * 0.09} r={Math.max(0.8, width * 0.04)} fill={GREY} />
+const PALE = '#cdd6f3';
+function Frame({ width, top, tunnel }) {
+  const x = fraction => (60 + width * (fraction - 0.5)).toFixed(2), y = fraction => (top + width * fraction).toFixed(2);
+  const face = `M${x(0.04)} ${y(0.2)} Q${x(0.04)} ${y(0.045)} ${x(0.24)} ${y(0.03)} Q${x(0.5)} ${y(-0.012)} ${x(0.76)} ${y(0.03)} Q${x(0.96)} ${y(0.045)} ${x(0.96)} ${y(0.2)}`
+    + ` V${y(0.88)} H${x(1)} V${y(0.935)} H${x(0.85)} V${y(1.05)} H${x(0.75)} V${y(0.975)} H${x(0.25)} V${y(1.05)} H${x(0.15)} V${y(0.935)} H${x(0)} V${y(0.88)} H${x(0.04)} Z`;
+  const window = (from, to) => <rect x={x(from)} y={y(0.23)} width={(width * (to - from)).toFixed(2)} height={(width * 0.205).toFixed(2)} fill={GREY} />;
+  return <svg viewBox="0 0 120 100" width="100%" height="100%">
+    {tunnel && <path d="M22.8 17 H97.2 V82 H84.4 V49.1 A24.4 24.4 0 0 0 35.6 49.1 V82 H22.8 Z" fill={PALE} />}
+    {tunnel && <path d="M35.6 82 V49.1 A24.4 24.4 0 0 1 84.4 49.1 V82 Z" fill="#6f7491" />}
+    <path d={face} fill={PALE} stroke="#0c0c12" stroke-width={Math.max(0.5, width * 0.012).toFixed(2)} stroke-linejoin="round" />
+    {window(0.1125, 0.3525)}{window(0.4125, 0.5875)}{window(0.6475, 0.8875)}
+    <rect x={x(0.12)} y={y(0.578)} width={(width * 0.76).toFixed(2)} height={(width * 0.16).toFixed(2)} fill="#14c896" />
+    <circle cx="60" cy={y(0.11)} r={Math.max(0.7, width * 0.035).toFixed(2)} fill={GREY} />
   </svg>;
 }
 
-function Approaching({ size }) {
-  return <div class="picture" style={{ width: `${size}px`, height: `${size}px` }}>
-    {APPROACH_FRAMES.map((frame, index) => <div class={`frame f${index + 1}`}><Frame width={frame.width} bottom={frame.bottom} tunnel={frame.tunnel} /></div>)}
+function Approaching({ width, height }) {
+  return <div class="picture" style={{ width: `${width}px`, height: `${height}px` }}>
+    {APPROACH_FRAMES.map((frame, index) => <div class={`frame f${index + 1}`}><Frame width={frame.width} top={frame.top} tunnel={frame.tunnel} /></div>)}
   </div>;
 }
 
 /** The big notice: lit (coloured face, dark letters) a second, then dim (dark face, coloured letters) a second. */
 function Notice({ kind, width, height }) {
   const arriving = kind === 'arriving';
-  const picture = arriving ? Math.min(height, width * 0.24) : 0;
+  const picture = arriving ? Math.min(height * 1.2, width * 0.3) : 0;
   const panel = width - (arriving ? picture + GAP : 0);
   const big = Math.min(height * 0.42, panel / 9.4);
   const content = arriving
@@ -159,7 +161,7 @@ function Notice({ kind, width, height }) {
     : <><b class="line" style={{ fontSize: `${big}px` }}><Ruby base="電車" over="でんしゃ" /><Plain>が</Plain><Ruby base="発車" over="はっしゃ" /><Plain>します</Plain></b>
       <small class="zh" style={{ fontSize: `${height * 0.17}px` }}>即将发车</small></>;
   return <div class={`notice ${kind}`} style={{ width: `${width}px`, height: `${height}px` }}>
-    {arriving && <Approaching size={picture} />}
+    {arriving && <Approaching width={picture} height={height} />}
     <div class="blinker" style={{ width: `${panel}px`, height: `${height}px` }}>
       <div class="face lit">{content}</div>
       <div class="face dim">{content}</div>

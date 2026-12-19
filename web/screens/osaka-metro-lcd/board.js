@@ -19,10 +19,10 @@ export function handsOf(clock) {
   return { hour: ((hour % 12) + minute / 60) * 30, minute: (minute + second / 60) * 6 };
 }
 
-/** The train rushing at the platform: the width of its face and where its feet stand in each of the six frames (a second apart), in 1/100 of the picture. */
+/** The train rushing at the platform: the width of its face and the height of its roof in each of the six frames (a second apart), in units of a 120 x 100 picture. */
 export const APPROACH_FRAMES = [
-  { width: 14, bottom: 73, tunnel: true }, { width: 22, bottom: 78, tunnel: true }, { width: 32, bottom: 80, tunnel: true },
-  { width: 42, bottom: 80, tunnel: true }, { width: 62, bottom: 84, tunnel: false }, { width: 90, bottom: 99, tunnel: false },
+  { width: 17, top: 54, tunnel: true }, { width: 24, top: 49, tunnel: true }, { width: 31.7, top: 43, tunnel: true },
+  { width: 50.7, top: 31, tunnel: true }, { width: 69, top: 17.6, tunnel: false }, { width: 97, top: 2, tunnel: false },
 ];
 
 /**

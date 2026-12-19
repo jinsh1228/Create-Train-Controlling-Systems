@@ -51,7 +51,7 @@ test('the bottom notice says a train is cancelled or late, else where it stops',
 
 test('the train rushing at the platform has six one-second frames, each nearer than the last', () => {
   assert.equal(APPROACH_FRAMES.length, 6);
-  assert.deepEqual(APPROACH_FRAMES.map(frame => frame.scale), [...APPROACH_FRAMES.map(frame => frame.scale)].sort((a, b) => a - b));
+  assert.deepEqual(APPROACH_FRAMES.map(frame => frame.width), [...APPROACH_FRAMES.map(frame => frame.width)].sort((a, b) => a - b));
   const css = readFile(new URL('../screens/osaka-metro-lcd/style.css', import.meta.url), 'utf8');
   return css.then(text => {
     // every second of the 6 s cycle shows exactly one frame; the blinking parts swap every second of a 2 s cycle
