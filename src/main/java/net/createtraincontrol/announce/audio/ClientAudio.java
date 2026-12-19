@@ -215,12 +215,12 @@ public final class ClientAudio {
             }
             if (ready) {
                 it.remove();
-                startSequence(pending.play());
+                startSequence(pending.play(), pending.since());
             }
         }
     }
 
-    private static void startSequence(AudioPackets.PlaySequence play) {
+    private static void startSequence(AudioPackets.PlaySequence play, long since) {
         Util.backgroundExecutor().execute(() -> {
             try {
                 List<ClipDecoder.Pcm> pcm = new ArrayList<>();
@@ -240,8 +240,14 @@ public final class ClientAudio {
                 }
                 ClipDecoder.Pcm joined = ClipDecoder.join(pcm);
                 int loopFrom = loop < 0 || loop >= pcm.size() ? -1 : ClipDecoder.offset(pcm, loop);
+                // joined late: also skip the time spent fetching and decoding here
+                ClipDecoder.Cut cut = play.startMillis() <= 0 ? new ClipDecoder.Cut(joined, loopFrom)
+                    : ClipDecoder.from(joined, loopFrom, play.startMillis() + System.currentTimeMillis() - since);
+                if (cut == null) {
+                    return;
+                }
                 Minecraft.getInstance().execute(() -> begin(
-                        new AudioPackets.PlayClip(play.key(), "", play.volume(), play.range(), play.anchor()), joined, loopFrom));
+                        new AudioPackets.PlayClip(play.key(), "", play.volume(), play.range(), play.anchor()), cut.pcm(), cut.loopFrom()));
             } catch (IOException | RuntimeException e) {
                 LogUtils.getLogger().warn("Could not play audio sequence {}", play.key(), e);
                 Minecraft.getInstance().execute(() -> previewFailed(play.key(), "undecodable"));

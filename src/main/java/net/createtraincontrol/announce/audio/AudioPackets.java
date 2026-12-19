@@ -154,8 +154,13 @@ public final class AudioPackets {
      * Server → client: play the files {@code parts} one after the other, without a gap, as the clip {@code key}. A part
      * is a file id, or {@code pause:<milliseconds>} (see {@link ServerAudio#pause}). The client waits until it holds every file.
      */
-    public record PlaySequence(String key, java.util.List<String> parts, float volume, float range, Anchor anchor)
+    /** {@code startMillis}: how far into the sequence it starts (a broadcast joined late), the loop wrapping round. */
+    public record PlaySequence(String key, java.util.List<String> parts, float volume, float range, Anchor anchor, int startMillis)
             implements CustomPacketPayload {
+        public PlaySequence(String key, java.util.List<String> parts, float volume, float range, Anchor anchor) {
+            this(key, parts, volume, range, anchor, 0);
+        }
+
         public static final int MAX_PARTS = 64;
         public static final Type<PlaySequence> TYPE = new Type<>(CreateTrainControl.location("audio_play_sequence"));
         public static final StreamCodec<ByteBuf, PlaySequence> CODEC = StreamCodec.composite(
@@ -164,6 +169,7 @@ public final class AudioPackets {
                 ByteBufCodecs.FLOAT, PlaySequence::volume,
                 ByteBufCodecs.FLOAT, PlaySequence::range,
                 Anchor.CODEC, PlaySequence::anchor,
+                ByteBufCodecs.VAR_INT, PlaySequence::startMillis,
                 PlaySequence::new);
 
         @Override

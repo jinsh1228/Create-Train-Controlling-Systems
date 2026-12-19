@@ -116,4 +116,23 @@ class SequenceAndTtsTest {
             server.stop(0);
         }
     }
+
+    @Test
+    void startingPartWayCutsTheIntroAndRotatesTheLoop() {
+        byte[] bytes = new byte[20]; // 1000 Hz mono 16-bit: 10 frames = 10 ms, looping from frame 4
+        for (int i = 0; i < bytes.length; i++) {
+            bytes[i] = (byte) i;
+        }
+        var pcm = new ClipDecoder.Pcm(new AudioFormat(1000, 16, 1, true, false), bytes);
+        assertEquals(8, ClipDecoder.from(pcm, 8, 0).loopFrom());
+        ClipDecoder.Cut intro = ClipDecoder.from(pcm, 8, 2);
+        assertArrayEquals(java.util.Arrays.copyOfRange(bytes, 4, 20), intro.pcm().bytes());
+        assertEquals(4, intro.loopFrom());
+        // 12 ms in: 2 ms past the end wraps to frame 4 + 2 = 6 of the 6-frame loop
+        ClipDecoder.Cut looped = ClipDecoder.from(pcm, 8, 12);
+        assertArrayEquals(new byte[] {12, 13, 14, 15, 16, 17, 18, 19, 8, 9, 10, 11}, looped.pcm().bytes());
+        assertEquals(0, looped.loopFrom());
+        assertEquals(null, ClipDecoder.from(pcm, -1, 10));
+        assertArrayEquals(new byte[] {18, 19}, ClipDecoder.from(pcm, -1, 9).pcm().bytes());
+    }
 }

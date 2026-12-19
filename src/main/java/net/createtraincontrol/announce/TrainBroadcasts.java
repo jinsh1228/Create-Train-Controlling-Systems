@@ -148,7 +148,10 @@ public final class TrainBroadcasts {
      * An approach or passing broadcast started for a station, so that a platform speaker whose chunk loads later (the
      * station was out of range when it started: a player riding in brings it in) still joins in before the train is in.
      */
-    private record Late(GlobalStation station, String[] said, List<BroadcastRule> rules, Set<Long> heard) { }
+    private record Late(GlobalStation station, String[] said, List<Played> rules, Set<Long> heard) { }
+
+    /** A broadcast and the server tick it began, so a speaker joining late starts it that far in. */
+    private record Played(BroadcastRule rule, long tick) { }
 
     /** A departure broadcast to play for {@code train}; {@code cut} ticks after it was asked for it stops (-1: plays out). */
     private record Departure(UUID train, UUID station, int cut) { }
@@ -813,8 +816,10 @@ public final class TrainBroadcasts {
     private static void joinLate(MinecraftServer server, UUID train, Late late) {
         for (Mouth mouth : mouths(server, late.station())) {
             if (late.heard().add(mouth.pos().asLong())) {
-                for (BroadcastRule rule : late.rules()) {
-                    playOrMeasure(server, List.of(mouth), late.station(), late.said(), rule, true, approachKey(train, rule));
+                for (Played played : late.rules()) {
+                    int millis = (int) Math.min(Integer.MAX_VALUE, (server.getTickCount() - played.tick()) * 50L);
+                    playOrMeasure(server, List.of(mouth), late.station(), late.said(), played.rule(), true,
+                        approachKey(train, played.rule()), millis);
                 }
             }
         }
@@ -904,7 +909,7 @@ public final class TrainBroadcasts {
                     // a second rule for the same station: the speakers loaded since get every rule below
                     joinLate(server, train.id, late);
                 }
-                late.rules().add(rule);
+                late.rules().add(new Played(rule, server.getTickCount()));
             }
         }
     }
@@ -1162,6 +1167,12 @@ public final class TrainBroadcasts {
     /** Plays {@code rule} as the clips {@code key}/speaker; an approach's closing melody loops until it is stopped. */
     private static double playOrMeasure(MinecraftServer server, List<Mouth> mouths, GlobalStation station, String[] labels, BroadcastRule rule,
                                         boolean play, String key) {
+        return playOrMeasure(server, mouths, station, labels, rule, play, key, 0);
+    }
+
+    /** {@link #playOrMeasure} starting {@code startMillis} in (a speaker joining a broadcast already under way). */
+    private static double playOrMeasure(MinecraftServer server, List<Mouth> mouths, GlobalStation station, String[] labels, BroadcastRule rule,
+                                        boolean play, String key, int startMillis) {
         double longest = 0;
         Map<String, Script.Resolved> byLabel = new HashMap<>();
         for (Mouth mouth : mouths) {
@@ -1175,7 +1186,7 @@ public final class TrainBroadcasts {
             longest = Math.max(longest, script.seconds());
             if (play) {
                 ServerAudio.playSequenceAt(mouth.level(), Speakers.mouth(mouth.pos(), mouth.level().getBlockState(mouth.pos()).getValue(Speakers.FACING)),
-                    key + "/" + mouth.pos().asLong(), rule.loopingMelody(script.parts()), rule.gain(), rule.range());
+                    key + "/" + mouth.pos().asLong(), rule.loopingMelody(script.parts()), rule.gain(), rule.range(), startMillis);
             }
         }
         return longest;

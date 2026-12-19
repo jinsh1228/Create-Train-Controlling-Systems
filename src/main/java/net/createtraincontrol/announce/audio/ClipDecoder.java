@@ -121,6 +121,34 @@ public final class ClipDecoder {
         return new Pcm(new AudioFormat(rate, 16, 1, true, false), new byte[(int) (rate * millis / 1000) * 2]);
     }
 
+    /** A clip cut to start part way, and where its loop now starts (-1: none). */
+    public record Cut(Pcm pcm, int loopFrom) { }
+
+    /**
+     * {@code pcm} (looping from byte {@code loopFrom}, -1: not) started {@code millis} in: what is left of it, a loop
+     * rotated so it still repeats seamlessly; null once a clip without a loop would already have ended.
+     */
+    public static Cut from(Pcm pcm, int loopFrom, long millis) {
+        int frame = Math.max(1, pcm.format().getFrameSize());
+        long start = (long) (pcm.format().getFrameRate() * Math.max(0, millis) / 1000) * frame;
+        int length = pcm.bytes().length;
+        if (start <= 0) {
+            return new Cut(pcm, loopFrom);
+        }
+        if (start < length && (loopFrom < 0 || start < loopFrom)) {
+            return new Cut(new Pcm(pcm.format(), java.util.Arrays.copyOfRange(pcm.bytes(), (int) start, length)),
+                loopFrom < 0 ? -1 : loopFrom - (int) start);
+        }
+        if (loopFrom < 0 || loopFrom >= length) {
+            return null;
+        }
+        int at = loopFrom + (int) ((start - loopFrom) % (length - loopFrom) / frame * frame);
+        byte[] out = new byte[length - loopFrom];
+        System.arraycopy(pcm.bytes(), at, out, 0, length - at);
+        System.arraycopy(pcm.bytes(), loopFrom, out, length - at, at - loopFrom);
+        return new Cut(new Pcm(pcm.format(), out), 0);
+    }
+
     /** Where part {@code index} starts in {@link #join}{@code (parts)}, in bytes. */
     public static int offset(java.util.List<Pcm> parts, int index) {
         float rate = 8000;
