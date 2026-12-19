@@ -62,3 +62,16 @@ test('the train rushing at the platform has six one-second frames, each nearer t
     assert.match(text, /@keyframes blink-b \{ 0% \{ opacity: 0; \} 50% \{ opacity: 1; \} \}/);
   });
 });
+
+test('the line under each notice rotates English, Chinese and Korean every two blinks, drawn as outlines', async () => {
+  const { NOTICE_LANGUAGES, NOTICE_ENGLISH } = await import('../screens/osaka-metro-lcd/board.js');
+  const { NOTICE_LINES } = await import('../screens/osaka-metro-lcd/notice-lines.js');
+  assert.deepEqual(NOTICE_LANGUAGES, ['en', 'zh', 'ko']);
+  for (const kind of ['arriving', 'leaving']) {
+    assert.ok(NOTICE_ENGLISH[kind]);
+    for (const lang of ['zh', 'ko']) assert.match(NOTICE_LINES[kind][lang].d, /^M/);
+  }
+  const text = await readFile(new URL('../screens/osaka-metro-lcd/style.css', import.meta.url), 'utf8');
+  for (const index of [1, 2, 3]) assert.match(text, new RegExp(`\\.l${index} \\{ animation: lang-${index} 12s step-end infinite`));
+  assert.match(text, /@keyframes lang-2 \{ 0% \{ opacity: 0; \} 33\.3333% \{ opacity: 1; \} 66\.6667% \{ opacity: 0; \} \}/);
+});

@@ -1,7 +1,8 @@
 import { mount, useLcd } from '@trainlcd/sdk';
 import { boardFor } from '../departures/board.js';
-import { approachOf, APPROACH_FRAMES, handsOf, kanaOf, lineColor, messageOf, noticeOf, onStretch, stationOf, stripOf } from './board.js';
+import { approachOf, APPROACH_FRAMES, handsOf, kanaOf, lineColor, messageOf, noticeOf, NOTICE_ENGLISH, onStretch, stationOf, stripOf } from './board.js';
 import { stopsOf } from '../nankai-lcd/board.js';
+import { NOTICE_LINES } from './notice-lines.js';
 import './style.css';
 
 // Departure board after the LCD boards on the Osaka Metro Chuo Line platforms: an analogue clock and the destination
@@ -30,6 +31,26 @@ const spaced = name => ([...name].length <= 3 ? [...name].join(' ') : name);
 /** A word with its reading over it, as the board prints 電車 and 発車. */
 function Ruby({ base, over }) {
   return <span class="seg ruby"><i>{over}</i><u>{base}</u></span>;
+}
+
+/** A Chinese or Korean line as the outlines of its glyphs (see tools/build_osaka_notice_lines.py), `size` px high. */
+function Outline({ line, size }) {
+  const { d, width, ascent, descent } = line;
+  const height = ascent + descent;
+  return <svg viewBox={`0 ${-ascent} ${width} ${height}`} width={(size * width) / height} height={size}><path d={d} fill="currentColor" /></svg>;
+}
+
+/**
+ * The line under the Japanese notice, in three languages that take turns: English, Chinese, Korean, each for two
+ * blinks (4 s), twelve seconds round.
+ */
+function Sub({ kind, width, size }) {
+  const lines = NOTICE_LINES[kind];
+  return <div class="sub" style={{ width: `${width}px`, height: `${size}px` }}>
+    <div class="lang l1"><span style={{ fontSize: `${size * 0.88}px` }}>{NOTICE_ENGLISH[kind]}</span></div>
+    <div class="lang l2"><Outline line={lines.zh} size={size} /></div>
+    <div class="lang l3"><Outline line={lines.ko} size={size} /></div>
+  </div>;
 }
 
 /** A line of notice text: the plain parts and the kanji with their readings all stand on the same baseline. */
@@ -159,9 +180,9 @@ function Notice({ kind, width, height }) {
   const big = Math.min(high * 0.42, panel / 9.4);
   const content = arriving
     ? <><b class="line" style={{ fontSize: `${big}px` }}><Ruby base="電車" over="でんしゃ" /><Plain>にごちゅうい</Plain></b>
-      <small class="zh" style={{ fontSize: `${high * 0.17}px` }}>列车进站 请注意</small></>
+      <Sub kind="arriving" width={panel} size={high * 0.17} /></>
     : <><b class="line" style={{ fontSize: `${big}px` }}><Ruby base="電車" over="でんしゃ" /><Plain>が</Plain><Ruby base="発車" over="はっしゃ" /><Plain>します</Plain></b>
-      <small class="zh" style={{ fontSize: `${high * 0.17}px` }}>即将发车</small></>;
+      <Sub kind="leaving" width={panel} size={high * 0.17} /></>;
   return <div class={`notice ${kind}`} style={{ width: `${width}px`, height: `${height}px` }}>
     {arriving && <Approaching width={picture} height={high} />}
     <div class="blinker" style={{ width: `${panel}px`, height: `${high}px` }}>

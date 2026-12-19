@@ -49,3 +49,9 @@ export function stripOf(approach, here) {
 
 /** What the strip shows between two stations: the arrow, or the train when it is on that stretch. */
 export const onStretch = (strip, index) => strip.at != null && strip.at === index - 0.5;
+
+/** The English line under each notice; the Chinese and Korean ones are drawn from notice-lines.js. */
+export const NOTICE_ENGLISH = { arriving: 'The train is arriving. Please be careful.', leaving: 'The train is about to depart.' };
+
+/** The three languages under a notice, in the order they take their turns (two blinks, 4 s, each). */
+export const NOTICE_LANGUAGES = ['en', 'zh', 'ko'];

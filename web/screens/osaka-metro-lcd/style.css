@@ -57,7 +57,15 @@ body { margin: 0; width: 100vw; height: 100vh; overflow: hidden; background: #00
 .leaving .lit { background: #3ee34a; color: #111; }
 .leaving .dim { background: #050505; color: #3ee34a; }
 .face b { letter-spacing: .06em; white-space: nowrap; }
-.zh { margin-top: 2px; letter-spacing: .1em; }
+.sub { position: relative; flex-shrink: 0; margin-top: 3px; }
+.lang { position: absolute; left: 0; top: 0; right: 0; bottom: 0; display: flex; align-items: center; justify-content: center; opacity: 0; white-space: nowrap; line-height: 1; }
+/* English, Chinese, Korean: each two blinks (4 s) of a 12 s round */
+.l1 { animation: lang-1 12s step-end infinite; }
+.l2 { animation: lang-2 12s step-end infinite; }
+.l3 { animation: lang-3 12s step-end infinite; }
+@keyframes lang-1 { 0% { opacity: 1; } 33.3333% { opacity: 0; } }
+@keyframes lang-2 { 0% { opacity: 0; } 33.3333% { opacity: 1; } 66.6667% { opacity: 0; } }
+@keyframes lang-3 { 0% { opacity: 0; } 66.6667% { opacity: 1; } 100% { opacity: 0; } }
 .line { display: flex; align-items: flex-end; justify-content: center; }
 .seg { display: flex; flex-direction: column; align-items: center; }
 .seg u { text-decoration: none; line-height: 1.1; }
