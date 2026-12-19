@@ -146,7 +146,7 @@ final class DispatchOvertakes {
         UUID station = plan.stops().get(index);
         boolean terminal = plan.turnbacks().contains(index);
         var own = entering ? null : train.getCurrentStation();
-        var refuges = DispatchPlatforms.refuges(train, line, station);
+        var refuges = DispatchPlatforms.shelters(train, line, station);
         if (!DispatchPlatforms.controlled(line, station) || (entering ? terminal : own == null || !terminal && !refuges.contains(own))) {
             return Optional.empty();
         }

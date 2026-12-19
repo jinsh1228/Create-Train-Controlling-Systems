@@ -134,6 +134,16 @@ final class DispatchPlatforms {
         return result;
     }
 
+    /**
+     * The platforms a train may stand on to let a higher train pass: the refuge platforms first, then the spare ones. A spare
+     * platform is only used once every refuge is taken, so the train does not stop on the main track in the express's way.
+     */
+    static List<GlobalStation> shelters(Train train, DispatchTracks.Key key, UUID station) {
+        var result = new ArrayList<>(refuges(train, key, station));
+        platforms(train, key, station, 3).stream().filter(spare -> !result.contains(spare)).forEach(result::add);
+        return result;
+    }
+
     static boolean available(Train train, GlobalStation station) {
         return available(train, station, false);
     }
@@ -208,6 +218,9 @@ final class DispatchPlatforms {
     static int order(int rank, boolean yield) {
         if (yield && rank <= 2) {
             return 3 - rank;
+        }
+        if (yield) {
+            return 0; // a spare platform chosen as the refuge
         }
         return rank;
     }

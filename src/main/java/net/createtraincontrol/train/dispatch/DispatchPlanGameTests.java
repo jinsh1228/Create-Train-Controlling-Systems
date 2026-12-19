@@ -1216,6 +1216,11 @@ public final class DispatchPlanGameTests {
             var path = DispatchPlans.navigate(local.runtime, localStop.id);
             helper.assertTrue(path != null && path.destination == refuge,
                 "The ordinary train enters the refuge when the distant rapid can catch it before the long section ends");
+            if (mainRank == 3) {
+                var refuges = DispatchPlatforms.refuges(local, DispatchTracks.Key.of(line), b.id);
+                helper.assertTrue(refuges.size() == 2 && refuges.getFirst().id.equals(refuge.id) && refuges.getLast().id.equals(b.id),
+                    "A spare platform follows the refuge platforms as a place to wait for an express");
+            }
             if (mainRank == 1) {
                 // Create navigates again after a long wait at a signal, and the reservation the train left in the refuge block still
                 // stands. The train keeps the refuge it chose instead of falling back to the main platform it would have blocked.
@@ -1231,6 +1236,32 @@ public final class DispatchPlanGameTests {
                 var again = DispatchPlans.navigate(local.runtime, localStop.id);
                 helper.assertTrue(again != null && again.destination == refuge, "A train on its way keeps the platform it chose");
                 group.reserved = null;
+                // The ordinary train standing in this block, with the rapid held at the signal in front of it, blocks the rapid.
+                var edge = point.edge();
+                var signal = com.simibubi.create.content.trains.graph.EdgePointType.SIGNAL.create();
+                signal.setId(UUID.randomUUID());
+                signal.setLocation(net.createmod.catnip.data.Couple.create(edge.node1.getLocation(), edge.node2.getLocation()), 1);
+                signal.setGroup(true, group.id);
+                signal.setGroup(false, group.id);
+                track.graph.addPoint(com.simibubi.create.content.trains.graph.EdgePointType.SIGNAL, signal);
+                local.currentStation = refuge.id;
+                group.trains.add(local);
+                var savedWait = rapid.navigation.waitingForSignal;
+                int savedTicks = rapid.navigation.ticksWaitingForSignal;
+                double savedSpeed = rapid.speed;
+                rapid.speed = 0;
+                rapid.navigation.waitingForSignal = net.createmod.catnip.data.Pair.of(signal.id, true);
+                rapid.navigation.ticksWaitingForSignal = 100;
+                saved.publish(lines);
+                helper.assertTrue(DispatchPlans.blocksHigher(local), "A higher train waiting for the block the local stands in is blocked by it");
+                rapid.navigation.ticksWaitingForSignal = 5;
+                helper.assertFalse(DispatchPlans.blocksHigher(local), "A short wait at the signal is no block");
+                rapid.navigation.ticksWaitingForSignal = 100;
+                group.trains.remove(local);
+                helper.assertFalse(DispatchPlans.blocksHigher(local), "A local outside the block does not hold the rapid");
+                rapid.navigation.waitingForSignal = savedWait;
+                rapid.navigation.ticksWaitingForSignal = savedTicks;
+                rapid.speed = savedSpeed;
                 local.currentStation = a.id;
                 saved.publish(lines);
             }

@@ -1157,6 +1157,42 @@ public final class DispatchPlans extends SavedData {
         return path;
     }
 
+    /**
+     * True while a train of higher priority, which does not call here, stands stopped at a signal whose block this train occupies, e.g. a local on the
+     * main platform with the express held outside because no refuge platform was free.
+     */
+    static boolean blocksHigher(Train train) {
+        var binding = live.get(train.id);
+        if (binding == null || !binding.active() || !binding.compiled() || train.getCurrentStation() == null) {
+            return false;
+        }
+        String here = DispatchTracks.stationGroup(train.getCurrentStation().id);
+        for (var entry : live.entrySet()) {
+            var other = entry.getValue();
+            if (other.plan().priority() <= binding.plan().priority() || !other.active() || !other.compiled()
+                    || other.plan().stops().stream().anyMatch(stop -> DispatchTracks.stationGroup(stop).equals(here))) {
+                continue; // A higher train that calls here waits for the platform like anyone else.
+            }
+            var express = Create.RAILWAYS.trains.get(entry.getKey());
+            var waiting = express == null ? null : express.navigation.waitingForSignal;
+            if (waiting == null || express.graph != train.graph || express.derailed || express.runtime.paused || express.manualTick
+                    || Math.abs(express.speed) >= .01 || express.navigation.ticksWaitingForSignal < 20) {
+                continue;
+            }
+            var signal = express.graph.getPoint(com.simibubi.create.content.trains.graph.EdgePointType.SIGNAL, waiting.getFirst());
+            if (signal == null) {
+                continue;
+            }
+            for (var id : List.of(signal.groups.getFirst(), signal.groups.getSecond())) {
+                var group = Create.RAILWAYS.signalEdgeGroups.get(id);
+                if (group != null && group.trains.contains(train)) {
+                    return true;
+                }
+            }
+        }
+        return false;
+    }
+
     static boolean waitForHigher(Train train) {
         return priorityHold(train).isPresent();
     }
@@ -1180,7 +1216,7 @@ public final class DispatchPlans extends SavedData {
         }
         var key = plan.controller(Math.floorMod(index - 1, plan.stops().size()));
         boolean terminal = plan.turnbacks().contains(index);
-        return (terminal || DispatchPlatforms.refuges(train, key, plan.stops().get(index)).contains(berth))
+        return (terminal || DispatchPlatforms.shelters(train, key, plan.stops().get(index)).contains(berth))
             && DispatchPlatforms.overtakingTracks(train, key, plan.stops().get(index), terminal).stream()
                 .anyMatch(other -> DispatchPlatforms.independent(train, berth, other));
     }

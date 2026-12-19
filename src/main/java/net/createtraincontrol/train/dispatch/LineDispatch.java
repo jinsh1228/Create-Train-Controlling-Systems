@@ -623,6 +623,9 @@ public final class LineDispatch {
         return delay == UNKNOWN ? 0 : Math.max(0, delay);
     }
 
+    /** Seconds a train keeps standing when a higher train waits behind it for the block it stands in. */
+    static final int BLOCKING_DWELL = 10;
+
     static int recoveredDwell(int normal, long delay, double spacingDelay) {
         if (normal <= 10 || delay == UNKNOWN || delay <= spacingDelay) {
             return normal;
@@ -1186,6 +1189,11 @@ public final class LineDispatch {
             }
         }
         int dwell = Math.min(normalDwell, visit.effectiveDwell);
+        // A higher train waiting at a signal for the block this train stands in cannot pass it: shorten the stop to the minimum.
+        boolean blocking = DispatchPlans.blocksHigher(train);
+        if (blocking) {
+            dwell = Math.min(dwell, BLOCKING_DWELL);
+        }
         String headway = control.headway(visit.call, false);
         int sequence = TrainBrakeRelease.dispatchDelay(train, dwell * TICKS);
         long dwellStart = visit.arrival + dwell * TICKS - sequence;
@@ -1193,7 +1201,7 @@ public final class LineDispatch {
         if (visit.hold == null || !visit.hold.matches(control.interval(), dwell)) {
             var prior = departures.get(control.key(headway));
             long extra = 0;
-            if (prior != null && !train.id.equals(prior.train())) {
+            if (!blocking && prior != null && !train.id.equals(prior.train())) {
                 long predicted = control.now() + earliest - control.gameTick();
                 long rear = predictionGap(control.departures().getOrDefault(headway, List.of()), train.id, predicted, false);
                 extra = adjustment(control.interval(), earliest - prior.tick(), rear);
