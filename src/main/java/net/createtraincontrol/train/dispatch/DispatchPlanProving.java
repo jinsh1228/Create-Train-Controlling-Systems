@@ -72,6 +72,13 @@ public final class DispatchPlanProving {
     private static final List<String> RELEASE_ORDER = List.of("Local-2", "Special-1", "Rapid-1", "Local-1");
     private static final Map<Train, Object[]> PENDING = new LinkedHashMap<>();
     private static final Map<UUID, Long> AT_SINCE = new HashMap<>();
+    /** The schedule each train was given, to put back after an "unschedule" disturbance. */
+    private static final Map<UUID, Schedule> SCHEDULES = new HashMap<>();
+    private static final Map<UUID, Long> LAST_EVENT = new HashMap<>();
+    private static final Map<UUID, Integer> ARRIVALS = new HashMap<>();
+    /** Disturbances: kind:train:start:length, comma separated. */
+    private record Chaos(String kind, String train, long start, long length) { }
+    private static final List<Chaos> CHAOS = new ArrayList<>();
     private static final java.util.Set<UUID> PASSING = new java.util.HashSet<>();
     private static final Map<UUID, String> AT = new HashMap<>();
     private static final Map<UUID, Long> STILL = new HashMap<>();
@@ -131,12 +138,88 @@ public final class DispatchPlanProving {
             entry.getKey().runtime.setSchedule((Schedule) entry.getValue()[1], false);
             return true;
         });
+        disturb(level);
         observe(level);
         if (level.getGameTime() - started >= Long.getLong("createtraincontrol.dispatchPlanProving.ticks", 24_000)) {
             reported = true;
+            summarize(level);
             LogUtils.getLogger().info("DISPATCH PLAN PROVING DONE");
             level.getServer().halt(false);
         }
+    }
+
+    /**
+     * Disturbances for the irregular-operation checks. hold: a driver takes the train manually and stops it where it is
+     * (Create's manual tick, which the dispatch forecasts leave out); unschedule: the timetable is taken off the train and
+     * put back later; pause: the schedule is paused (a late departure).
+     */
+    private static void disturb(ServerLevel level) {
+        if (CHAOS.isEmpty()) {
+            for (String spec : System.getProperty("createtraincontrol.dispatchPlanProving.chaos", "").split(",")) {
+                var part = spec.strip().split(":");
+                if (part.length == 4) {
+                    CHAOS.add(new Chaos(part[0], part[1], Long.parseLong(part[2]), Long.parseLong(part[3])));
+                }
+            }
+            if (CHAOS.isEmpty()) {
+                CHAOS.add(new Chaos("none", "", Long.MAX_VALUE, 0));
+            }
+        }
+        long at = level.getGameTime() - started;
+        for (var chaos : CHAOS) {
+            var train = TRAINS.stream().filter(candidate -> candidate.name.getString().equals(chaos.train())).findFirst().orElse(null);
+            if (train == null || at < chaos.start() || at > chaos.start() + chaos.length()) {
+                continue;
+            }
+            switch (chaos.kind()) {
+                case "hold" -> {
+                    train.targetSpeed = 0;
+                    train.approachTargetSpeed(1);
+                    train.manualTick = true;
+                }
+                case "unschedule" -> {
+                    if (at == chaos.start()) {
+                        train.runtime.discardSchedule();
+                        train.navigation.cancelNavigation();
+                    }
+                }
+                case "pause" -> train.runtime.paused = true;
+                default -> { }
+            }
+            if (at % 100 == 0) {
+                var where = train.carriages.getFirst().getLeadingPoint().getPosition(train.graph);
+                LogUtils.getLogger().info("DISPATCH PLAN PROVING CHAOS t={} {} {} speed={} x={} z={}", at, chaos.kind(), train.name.getString(),
+                    Math.round(train.speed * 720) / 10d, Math.round(where.x), Math.round(where.z));
+            }
+            if (at == chaos.start()) {
+                LogUtils.getLogger().info("DISPATCH PLAN PROVING CHAOS t={} {} {} begins at {} ({} ticks)", at, chaos.kind(), train.name.getString(),
+                    train.getCurrentStation() == null ? "line" : train.getCurrentStation().name, chaos.length());
+            }
+        }
+        for (var chaos : CHAOS) {
+            var train = TRAINS.stream().filter(candidate -> candidate.name.getString().equals(chaos.train())).findFirst().orElse(null);
+            if (train != null && at == chaos.start() + chaos.length() + 1) {
+                switch (chaos.kind()) {
+                    case "unschedule" -> train.runtime.setSchedule(SCHEDULES.get(train.id), false);
+                    case "pause" -> train.runtime.paused = false;
+                    default -> { }
+                }
+                LogUtils.getLogger().info("DISPATCH PLAN PROVING CHAOS t={} {} {} ends", at, chaos.kind(), train.name.getString());
+            }
+        }
+    }
+
+    private static void summarize(ServerLevel level) {
+        long at = level.getGameTime() - started;
+        boolean ok = true;
+        for (var train : TRAINS) {
+            long last = LAST_EVENT.getOrDefault(train.id, 0L);
+            boolean moved = at - last < 3_000;
+            ok &= !train.derailed && moved;
+            LogUtils.getLogger().info("DISPATCH PLAN PROVING SUMMARY {}: arrivals={} lastEventAgo={} derailed={} at={}", train.name.getString(),
+                ARRIVALS.getOrDefault(train.id, 0), at - last, train.derailed, train.getCurrentStation() == null ? "line" : train.getCurrentStation().name);
+        }
+        LogUtils.getLogger().info("DISPATCH PLAN PROVING VERDICT {}", ok ? "PASS" : "FAIL");
     }
 
     private static void observe(ServerLevel level) {
@@ -149,6 +232,10 @@ public final class DispatchPlanProving {
             if (!java.util.Objects.equals(here, before)) {
                 LogUtils.getLogger().info("DISPATCH PLAN PROVING EVENT t={} {} {} {}", at, train.name.getString(), here == null ? "depart" : "arrive",
                     here == null ? before : here);
+                LAST_EVENT.put(train.id, at);
+                if (here != null) {
+                    ARRIVALS.merge(train.id, 1, Integer::sum);
+                }
                 if (here == null) {
                     AT.remove(train.id);
                 } else {
@@ -383,6 +470,7 @@ public final class DispatchPlanProving {
             var schedule = new Schedule();
             schedule.cyclic = true;
             schedule.entries.add(new ScheduleEntry(new DispatchFollowInstruction(), List.of()));
+            SCHEDULES.put(train.id, schedule);
             long release = Long.getLong("createtraincontrol.dispatchPlanProving.release", 0);
             if (release <= 0) {
                 train.runtime.setSchedule(schedule, false);
