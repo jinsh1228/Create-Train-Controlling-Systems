@@ -18,24 +18,24 @@ const MESSAGES = {
   error: '運行情報を取得できません',
 };
 
-function Kind({ row, header, width }) {
+function Kind({ row, header, width, box }) {
   const parts = [];
   if (row.line && row.line.name !== header.name) parts.push(row.line.name);
   const service = row.service === '—' ? '' : row.service;
   parts.push(`${service}${row.carriages ? `${row.carriages}両` : ''}`);
   const label = parts.filter(Boolean).join(' ');
   const color = ledColor(row.serviceLedColor ?? (row.serviceColorSet ? row.serviceColor : row.line?.color ?? row.serviceColor));
-  return <PixelText text={label} width={width} size={30} color={color}>
+  return <PixelText text={label} width={width} size={32} color={color} box={box}>
     <div class="kind" style={{ color, fontSize: '30px', transform: `scaleX(${condense(label, width, 30)})` }}>{label}</div>
   </PixelText>;
 }
 
-function Destination({ name, width }) {
+function Destination({ name, width, box }) {
   const chars = [...name];
   const wide = chars.length === 2;
   // Two-character names are spaced like 「熱　海」: the gap is 0.6 em on each side of the space.
   const scale = wide ? Math.min(1, width / (34 * 3.2)) : condense(name, width, 34);
-  return <PixelText text={wide ? chars.join('　') : name} width={width} size={34} color={LED.green}>
+  return <PixelText text={wide ? chars.join('　') : name} width={width} size={32} color={LED.green} box={box}>
     <div class={`destination${wide ? ' wide' : ''}`} style={{ fontSize: '34px', transform: `scaleX(${scale})` }}>{name}</div>
   </PixelText>;
 }
@@ -50,6 +50,10 @@ function Board() {
   // Column widths follow the panel; the type column takes what the others leave.
   const time = Math.round(width * 0.18), destination = Math.round(width * 0.24), platform = Math.round(width * 0.1);
   const kind = width - 20 - time - destination - platform;
+
+  const panelHeight = Math.max(0, height - HEADER - LABELS - 8);
+  const cell = (x, columnWidth, index, align = 'center', inset = 0) =>
+    ({ x, y: index * ROW, width: columnWidth, height: ROW, align, inset });
 
   return <>
     <header>
@@ -73,17 +77,17 @@ function Board() {
       </div>
       <div class="panel">
         {board.state !== 'ok'
-          ? <div class="message led" style={{ color: LED.orange }}><PixelText text={MESSAGES[board.state]} width={width - 24} size={26} color={LED.orange} /></div>
-          : board.rows.map(row => <div key={row.key} class="row led">
-            <div class="kind-column" style={{ width: `${kind}px` }}><Kind row={row} header={header} width={kind - 6} /></div>
+          ? <div class="message led" style={{ color: LED.orange }}><PixelText text={MESSAGES[board.state]} width={width - 24} size={26} color={LED.orange} box={{ x: 0, y: 0, width: width - 20, height: panelHeight }} /></div>
+          : board.rows.map((row, index) => <div key={row.key} class="row led">
+            <div class="kind-column" style={{ width: `${kind}px` }}><Kind row={row} header={header} width={kind - 6} box={cell(0, kind, index, 'left', 4)} /></div>
             <div class="time" style={{ width: `${time}px`, color: row.state === 'cancelled' ? LED.red : row.state === 'delayed' ? LED.orange : LED.green }}>
-              <PixelText text={row.state === 'cancelled' ? '運休' : row.time} width={time - 4} size={34}
+              <PixelText text={row.state === 'cancelled' ? '運休' : row.time} width={time - 4} size={32} box={cell(kind, time, index)}
                 color={row.state === 'cancelled' ? LED.red : row.state === 'delayed' ? LED.orange : LED.green} />
             </div>
-            <div class="destination-column" style={{ width: `${destination}px`, color: LED.green }}><Destination name={row.destination} width={destination - 8} /></div>
-            <div class="platform" style={{ width: `${platform}px`, color: LED.green }}><PixelText text={row.platform === '—' ? '' : row.platform} width={platform - 4} size={34} color={LED.green} /></div>
+            <div class="destination-column" style={{ width: `${destination}px`, color: LED.green }}><Destination name={row.destination} width={destination - 8} box={cell(kind + time, destination, index)} /></div>
+            <div class="platform" style={{ width: `${platform}px`, color: LED.green }}><PixelText text={row.platform === '—' ? '' : row.platform} width={platform - 4} size={32} box={cell(kind + time + destination, platform, index)} color={LED.green} /></div>
           </div>)}
-        <Dots width={width - 20} height={height - HEADER - LABELS - 10} />
+        <Dots width={width - 20} height={panelHeight} />
       </div>
     </main>
   </>;

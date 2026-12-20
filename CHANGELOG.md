@@ -2,6 +2,11 @@
 
 CFS時代（CFS 0.23.5まで）の鉄道機能の履歴は、[CFSの変更履歴](https://github.com/Chemi-Create-Team/Create-Frontier-Science/blob/main/CHANGELOG.md)を参照してください。
 
+## 0.1.116
+
+- JR東日本風・番線入り・JR西日本風の[LED発車標](docs/train-lcd/departure-boards.md)で、標準のピクセル文字を発光点の位置に合わせました。時刻や長い行先を表示したときに、文字の線がドットの隙間に落ちて欠ける現象を抑えました。
+- 任意MODのCMSがない環境で、CMSのスピーカーを材料にする2つのレシピの読み込みエラーを解消しました。
+
 ## 0.1.115
 
 - [LED発車標](docs/train-lcd/departure-boards.md)の発光部分にMinecraft標準のピクセルフォントを使うようにしました。JR東日本風・番線入り・JR西日本風の3種類が対象です。見出しと液晶式の発車標は従来の書体を使います。
