@@ -3,7 +3,7 @@ import './style.css';
 
 const units = text => [...text].reduce((n, c) => n + (c.codePointAt(0) < 256 ? 0.61 : 1), 0);
 const size = (text, width, max) => Math.min(max, width / Math.max(1, units(text)));
-const ink = '#36dcae';
+const defaultInk = '#36dcae';
 
 // Five rows of growing dots merge into the line. Two curved ends form the directional cut.
 const dots = Array.from({ length: 72 }, (_, i) => {
@@ -12,7 +12,7 @@ const dots = Array.from({ length: 72 }, (_, i) => {
     `M${2 + i * 4.2} ${2 + j * 4.4}m-${r} 0a${r} ${r} 0 1 1 ${2*r} 0a${r} ${r} 0 1 1 -${2*r} 0`).join('');
 }).join('');
 
-function Stripe({ reverse, width, height }) {
+function Stripe({ ink, reverse, width, height }) {
   return <div style={{ position: 'absolute', top: '53%', width, height: height * 0.061 }}>
     <svg width={width} height={height * 0.061} viewBox="0 0 800 22" preserveAspectRatio="none">
       <path fill={ink} transform={reverse ? 'translate(800 0) scale(-1 1)' : undefined}
@@ -36,6 +36,7 @@ function Code({ value, x, y, diameter }) {
 function Sign() {
   const { data, width: w, height: h } = useLcd();
   const get = key => typeof data[key] === 'string' ? data[key] : '';
+  const ink = /^#[0-9a-f]{6}$/i.test(get('color')) ? data.color : defaultInk;
   const name = get('here');
   const kana = get('kana');
   const en = get('hereEn');
@@ -50,9 +51,9 @@ function Sign() {
     const x = right ? 0.58 : 0.101;
     const align = right ? 'right' : 'left';
     return <section style={{ color: next ? '#f4f6fa' : '#bec3ca' }}>
-      <Code value={get(key+'Number')} x={w*(right ? 0.947 : 0.053)} y={h*0.744} diameter={d}/>
-      {line(get(key), x, 0.691, 0.319, 0.081, align)}
-      {line(get(key+'En'), x, 0.795, 0.319, 0.063, align)}
+      <Code value={get(key+'Number')} x={w*(right ? 0.947 : 0.053)} y={h*0.79} diameter={d}/>
+      {line(get(key), x, 0.73, 0.319, 0.081, align)}
+      {line(get(key+'En'), x, 0.85, 0.319, 0.063, align)}
     </section>;
   };
   return <>
@@ -62,20 +63,12 @@ function Sign() {
       {kana && en && <div style={{ background: ink, width: w * 0.003, height: h * 0.134 }}/>}
       <span style={{ fontSize: sub * 1.25 }}>{en}</span>
     </div>
-    <Stripe reverse={reverse} width={w} height={h}/>
+    <Stripe ink={ink} reverse={reverse} width={w} height={h}/>
     {adjacent(false)}
     <section style={{ color: '#f4f6fa' }}>
-      <Code value={get('hereNumber')} x={w*0.5} y={h*0.744} diameter={d*1.28}/>
+      <Code value={get('hereNumber')} x={w*0.5} y={h*0.79} diameter={d*1.28}/>
     </section>
     {adjacent(true)}
-    <footer>
-      <svg viewBox="0 0 134 26" width={w*0.13} height={h*0.067}>
-        <path fill="#ff784b" d="M0 13L13 0Q14 15 8 21Z"/>
-        <path fill="#ffad16" d="M14 0L27 13L19 21Q13 17 14 0Z"/>
-        <path transform="translate(40 5) skewX(-13)" stroke="#2c3440" stroke-width="2.7" fill="none"
-          d="M0 16V1L12 15V0M15 16L22 1H24L30 16M18 10H27M33 16V1L45 15V0M50 0V16M63 0L50 9M55 6L63 16M65 16L72 1H74L80 16M68 10H77M85 0V16"/>
-      </svg>
-    </footer>
   </>;
 }
 

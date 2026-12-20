@@ -79,6 +79,10 @@ public final class StationBoards {
         return true;
     }
 
+    public static boolean allowCatalog(ServerPlayer player) {
+        return allow(player, true);
+    }
+
     public static void catalog(ServerPlayer player, StationPayloads.CatalogRequest request) {
         if (!allow(player, true)) return;
         var options = new ArrayList<StationPayloads.Option>();

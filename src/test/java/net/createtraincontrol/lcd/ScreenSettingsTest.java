@@ -15,6 +15,9 @@ class ScreenSettingsTest {
         assertEquals(StationSign.PANEL.content(), StationSign.select(DisplayPanel.DEFAULT_CONTENT, id));
         var terminus = new DisplayContent(id, "{\"here\":\"港\",\"reverse\":true}");
         assertTrue(ScreenSettings.valid(terminus));
+        assertTrue(valid(id, "{\"here\":\"港\",\"color\":\"#00fF48\"}"));
+        assertFalse(valid(id, "{\"here\":\"港\",\"color\":\"#12345600\"}"));
+        assertFalse(valid(id, "{\"here\":\"港\",\"color\":\"red\"}"));
         assertEquals(terminus, StationSign.select(terminus, id));
         assertEquals(DisplayPanel.DEFAULT_CONTENT, StationSign.select(terminus, DisplayPanel.DEFAULT_CONTENT.screen()));
         assertFalse(valid(id, "{}"));

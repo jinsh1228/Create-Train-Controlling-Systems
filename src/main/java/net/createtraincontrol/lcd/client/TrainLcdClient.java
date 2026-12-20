@@ -13,6 +13,7 @@ import net.createfrontier.screen.client.ScreenClient;
 import net.createtraincontrol.lcd.client.web.ServerScreens;
 import net.createtraincontrol.lcd.network.DesignPayloads;
 import net.createtraincontrol.lcd.network.StationPayloads;
+import net.createtraincontrol.lcd.network.SignCatalog;
 import net.createtraincontrol.lcd.network.TrainDataPayload;
 import net.createfrontier.registry.FSBlocks;
 import net.minecraft.client.Minecraft;
@@ -52,6 +53,7 @@ public final class TrainLcdClient {
         };
         ScreenClient.clock = RailwaysNavigator::clock;
         net.createtraincontrol.lcd.network.SetLayoutResultPayload.receiver = LcdScreen::receive;
+        SignCatalog.receiver = StationSignPickerScreen::receive;
         StationPayloads.catalogReceiver = StationDataClient::receiveCatalog;
         if (Boolean.getBoolean("createtraincontrol.lcdUiCheck")) {
             NeoForge.EVENT_BUS.addListener(LcdDesignerClientCheck::server);

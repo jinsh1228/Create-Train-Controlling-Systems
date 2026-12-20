@@ -47,6 +47,11 @@ public final class StationSign {
                 if (!value.isJsonPrimitive() || !value.getAsJsonPrimitive().isBoolean()) {
                     return false;
                 }
+            } else if (key.equals("color")) {
+                if (!value.isJsonPrimitive() || !value.getAsJsonPrimitive().isString()
+                        || !value.getAsString().matches("#[0-9a-fA-F]{6}")) {
+                    return false;
+                }
             } else if (!FIELDS.contains(key) || !ScreenSettings.sign(value, limit(key))) {
                 return false;
             }

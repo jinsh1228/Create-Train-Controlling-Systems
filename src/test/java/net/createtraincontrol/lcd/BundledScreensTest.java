@@ -33,6 +33,11 @@ class BundledScreensTest {
             html = LcdFonts.withBundledFont(new ScreenDocument(resource.readAllBytes()));
         }
         try (var renderer = new NativeRenderer(cache)) {
+            String custom = "{\"here\":\"中央\",\"color\":\"#e13165\"}";
+            byte[] sign = renderer.render(NativeRenderer.hash(html + custom), html, custom, "null", "null", 640, 256, 1);
+            int stripe = (143 * 640 + 320) * 4;
+            assertArrayEquals(new byte[]{(byte) 0xe1, 0x31, 0x65, -1}, java.util.Arrays.copyOfRange(sign, stripe, stripe + 4));
+            assertTrue(Byte.toUnsignedInt(sign[(248 * 640 + 320) * 4]) < 128, "No white logo strip");
             for (boolean reverse : new boolean[]{false, true}) {
                 String data = "{\"here\":\"御幸辻\",\"reverse\":" + reverse + "}";
                 byte[] pixels = renderer.render(NativeRenderer.hash(html + data), html, data, "null", "null", 640, 256, 1);

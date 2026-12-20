@@ -105,6 +105,7 @@ public final class StationPayloads {
     }
 
     public static void register(RegisterPayloadHandlersEvent event) {
+        SignCatalog.register(event);
         var registrar = event.registrar("1");
         event.registrar("2").playToServer(CatalogRequest.TYPE, CatalogRequest.CODEC,
                 (payload, context) -> StationBoards.catalog((ServerPlayer) context.player(), payload));

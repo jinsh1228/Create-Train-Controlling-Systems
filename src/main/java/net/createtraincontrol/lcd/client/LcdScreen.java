@@ -465,6 +465,10 @@ public final class LcdScreen extends Screen {
         return selectedContent().screen();
     }
 
+    BlockPos pos() {
+        return pos;
+    }
+
     DisplayContent selectedContent() {
         return panels.get(selected).content();
     }

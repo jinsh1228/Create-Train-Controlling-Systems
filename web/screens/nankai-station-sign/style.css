@@ -14,7 +14,7 @@ body {
   overflow: hidden;
   background: linear-gradient(#292a2e, #3d414a 60%, #545b64);
 }
-.line, .reading, .code, footer {
+.line, .reading, .code {
   display: flex;
   position: absolute;
   align-items: center;
@@ -25,4 +25,3 @@ body {
 .code { border-radius: 50%; background: currentColor; flex-direction: column; overflow: hidden; }
 .code > div { color: #393e48; text-align: center; }
 .rule { background: #393e48; width: 100%; }
-footer { background: #f2f5fa; width: 100%; bottom: 0; height: 9.5%; }

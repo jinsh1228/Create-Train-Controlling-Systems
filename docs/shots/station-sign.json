@@ -110,6 +110,83 @@
       "wait": 25
     },
     {
+      "name": "station-sign-lines",
+      "keepScreen": true,
+      "hud": true,
+      "wait": 30,
+      "output": "docs/images/station-sign-lines.png",
+      "clicks": [
+        [
+          272,
+          86
+        ]
+      ]
+    },
+    {
+      "name": "station-sign-stations",
+      "keepScreen": true,
+      "hud": true,
+      "wait": 30,
+      "output": "docs/images/station-sign-stations.png",
+      "clicks": [
+        [
+          203,
+          65
+        ]
+      ]
+    },
+    {
+      "name": "station-sign-filled",
+      "keepScreen": true,
+      "hud": true,
+      "wait": 30,
+      "output": "docs/images/station-sign-filled.png",
+      "clicks": [
+        [
+          437,
+          65
+        ]
+      ]
+    },
+    {
+      "name": "station-sign-preview",
+      "keepScreen": true,
+      "hud": true,
+      "wait": 30,
+      "clicks": [
+        [
+          375,
+          289
+        ]
+      ]
+    },
+    {
+      "name": "station-sign-save",
+      "keepScreen": true,
+      "hud": true,
+      "wait": 30,
+      "clicks": [
+        [
+          609,
+          346
+        ]
+      ]
+    },
+    {
+      "name": "station-sign-color",
+      "keepScreen": true,
+      "hud": false,
+      "wait": 55,
+      "output": "docs/images/station-sign-color.png",
+      "camera": [
+        0.5,
+        -58.12,
+        2.54,
+        0,
+        0
+      ]
+    },
+    {
       "name": "station-sign-ponder",
       "output": "docs/images/station-sign-ponder.png",
       "ponder": {

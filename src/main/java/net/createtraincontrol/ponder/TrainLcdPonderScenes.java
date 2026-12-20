@@ -20,7 +20,7 @@ public final class TrainLcdPonderScenes {
                 .pointAt(util.vector().of(2.5, 2.5, 2.75)).placeNearTarget().attachKeyFrame();
         scene.idle(110);
         scene.overlay().showText(100)
-                .text("Right-click with an empty hand. Open Station sign to edit the three names, numbers and travel direction.")
+                .text("Right-click with an empty hand. In Station sign, choose a line and station to fill the fields, or enter them manually.")
                 .pointAt(util.vector().of(2.5, 2.5, 2.75)).placeNearTarget().attachKeyFrame();
         scene.idle(110);
         scene.overlay().showText(100)
