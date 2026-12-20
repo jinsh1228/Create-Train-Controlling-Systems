@@ -3,6 +3,7 @@ package net.createtraincontrol.lcd.client;
 import com.google.gson.Gson;
 import net.createfrontier.screen.DisplayContent;
 import net.createtraincontrol.lcd.DisplayPanel;
+import net.createtraincontrol.lcd.StationSign;
 import net.createtraincontrol.lcd.LcdMountBounds;
 import net.createtraincontrol.lcd.MaterialDesign;
 
@@ -73,6 +74,19 @@ public final class LcdPresets {
 
     public static List<Preset> builtIns() {
         return BUILT_INS;
+    }
+
+    /** The first page adapts to the sign being edited, including its design, direction and station names. */
+    public static List<Preset> signPresets(DisplayContent content) {
+        var sign = StationSign.PANEL.withContent(content);
+        var choices = new ArrayList<Preset>();
+        choices.add(new Preset("sign_standard", 4, 4, List.of(sign)));
+        choices.add(new Preset("sign_small", 4, 4, List.of(sign.withGeometry(8, 8, 25, 10))));
+        choices.add(new Preset("sign_large", 4, 4, List.of(sign.withGeometry(8, 8, 60, 24))));
+        choices.add(new Preset("sign_down", 7, 4, List.of(sign)));
+        choices.add(new Preset("sign_up", 4, 7, List.of(sign)));
+        choices.addAll(BUILT_INS);
+        return List.copyOf(choices);
     }
 
     public List<Preset> list() throws IOException {

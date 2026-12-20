@@ -23,6 +23,7 @@ final class LcdPresetScreen extends net.createtraincontrol.client.ScrollFitScree
     private static final int ROWS = 5;
     private final LcdScreen editor;
     private final LcdPresets storage;
+    private final List<LcdPresets.Preset> builtIns;
     private final List<Button> rows = new ArrayList<>();
     private List<LcdPresets.Preset> presets = List.of();
     private String selected;
@@ -49,6 +50,7 @@ final class LcdPresetScreen extends net.createtraincontrol.client.ScrollFitScree
         super(label("title"));
         this.editor = editor;
         this.storage = storage;
+        builtIns = editor.builtInPresets();
         read();
     }
 
@@ -125,7 +127,7 @@ final class LcdPresetScreen extends net.createtraincontrol.client.ScrollFitScree
     }
 
     private List<LcdPresets.Preset> entries() {
-        return builtIn ? LcdPresets.builtIns() : presets;
+        return builtIn ? builtIns : presets;
     }
 
     private Component presetName(LcdPresets.Preset preset) {

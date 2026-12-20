@@ -23,6 +23,68 @@
       "wait": 145
     },
     {
+      "name": "station-sign-designer",
+      "output": "docs/images/station-sign-designer.png",
+      "camera": [
+        0.5,
+        -58.12,
+        1.28,
+        0,
+        0
+      ],
+      "use": [
+        0,
+        -57,
+        3,
+        "north"
+      ],
+      "clicks": [
+        [
+          138,
+          33
+        ],
+        [
+          189,
+          33
+        ],
+        [
+          189,
+          33
+        ],
+        [
+          189,
+          33
+        ]
+      ],
+      "hud": true,
+      "wait": 45
+    },
+    {
+      "name": "station-sign-presets",
+      "output": "docs/images/station-sign-presets.png",
+      "camera": [
+        0.5,
+        -58.12,
+        1.28,
+        0,
+        0
+      ],
+      "use": [
+        0,
+        -57,
+        3,
+        "north"
+      ],
+      "clicks": [
+        [
+          585,
+          13
+        ]
+      ],
+      "hud": true,
+      "wait": 45
+    },
+    {
       "name": "station-sign-editor",
       "output": "docs/images/station-sign-editor.png",
       "camera": [

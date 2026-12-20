@@ -8,11 +8,11 @@ import net.createtraincontrol.lcd.StationSign;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.components.EditBox;
-import net.minecraft.client.gui.screens.Screen;
+import net.createtraincontrol.client.ScrollFitScreen;
 import net.minecraft.network.chat.Component;
 
 /** Edits the selected printed panel. The designer sends the whole draft through SetLayoutPayload. */
-final class StationSignScreen extends Screen {
+final class StationSignScreen extends ScrollFitScreen {
     private final LcdScreen editor;
     private final JsonObject draft;
     private final Map<String, EditBox> fields = new LinkedHashMap<>();
@@ -32,7 +32,12 @@ final class StationSignScreen extends Screen {
     }
 
     @Override
-    protected void init() {
+    protected int minHeight() {
+        return 224;
+    }
+
+    @Override
+    protected void layout() {
         column = Math.min(144, (width - 74) / 3);
         left = (width - 3 * column - 54) / 2;
         top = (height - 210) / 2;
@@ -110,11 +115,17 @@ final class StationSignScreen extends Screen {
     }
 
     @Override
-    public void render(GuiGraphics g, int mouseX, int mouseY, float partialTick) {
-        super.render(g, mouseX, mouseY, partialTick);
-        g.drawCenteredString(font, title, width / 2, top + 6, 0xffffff);
+    protected void renderPanel(GuiGraphics g, int mouseX, int mouseY, float partialTick) {
+        int right = width - left;
+        g.fill(left - 8, top - 4, right + 8, top + 212, 0xff565c62);
+        g.renderOutline(left - 8, top - 4, right - left + 16, 216, 0xffaab1b6);
+        g.fill(left - 3, top + 1, right + 3, top + 18, 0xff292e33);
+        g.fill(left, top + 4, left + 2, top + 14, 0xffe3b765);
+        g.drawString(font, title, left + 7, top + 5, 0xffedf0ed);
+        g.fill(left - 3, top + 22, right + 3, top + 139, 0xff292e33);
+        g.fill(left + 52 + column, top + 22, left + 52 + 2 * column, top + 139, 0xff35474d);
         for (int i = 0; i < 3; i++) {
-            g.drawCenteredString(font, heading(i), left + 51 + i * column + column / 2, top + 28, i == 1 ? 0x70ffcd : 0xffffff);
+            g.drawCenteredString(font, heading(i), left + 51 + i * column + column / 2, top + 28, i == 1 ? 0xff73e6ef : 0xffffff);
         }
         for (int i = 0; i < 4; i++) {
             g.drawString(font, rowTitle(i), left, top + 48 + i * 24, 0xffffff);
