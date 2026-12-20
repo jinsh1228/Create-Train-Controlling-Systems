@@ -482,7 +482,7 @@ public final class DispatchPlanProving {
         for (int rank = 1; rank <= 3; rank++) {
             var setting = new JsonObject();
             setting.addProperty("station", mid.get(rank - 1).id.toString());
-            setting.addProperty("rank", rank == 3 && scenario().equals("three") ? 2 : rank);
+            setting.addProperty("rank", rank == 3 && scenario().equals("three") && !Boolean.getBoolean("createtraincontrol.dispatchPlanProving.spare") ? 2 : rank);
             log("platform rank " + mid.get(rank - 1).name + "=" + rank, saved.edit(line, player, saved.revision(line), "platform_rank", setting));
         }
         track(saved, player, List.of(alpha.id), mid.stream().map(station -> station.id).toList(), DispatchTracks.Mode.DOUBLE, null);
