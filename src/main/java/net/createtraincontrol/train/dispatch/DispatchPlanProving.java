@@ -216,6 +216,9 @@ public final class DispatchPlanProving {
                     }
                 }
                 case "pause" -> train.runtime.paused = true;
+                // The branch computer loses power / is switched off while its window lasts.
+                case "poweroff" -> { if (branch != null) { branch.powered = false; } }
+                case "stopbranch" -> { if (branch != null) { branch.enabled = false; } }
                 default -> { }
             }
             if (at % 100 == 0) {
@@ -234,6 +237,8 @@ public final class DispatchPlanProving {
                 switch (chaos.kind()) {
                     case "unschedule" -> train.runtime.setSchedule(SCHEDULES.get(train.id), false);
                     case "pause" -> train.runtime.paused = false;
+                    case "poweroff" -> { if (branch != null) { branch.powered = true; } }
+                    case "stopbranch" -> { if (branch != null) { branch.enabled = true; } }
                     default -> { }
                 }
                 LogUtils.getLogger().info("DISPATCH PLAN PROVING CHAOS t={} {} {} ends", at, chaos.kind(), train.name.getString());
