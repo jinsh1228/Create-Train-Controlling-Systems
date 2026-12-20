@@ -26,10 +26,13 @@ import com.simibubi.create.Create;
 import com.simibubi.create.content.trains.entity.CarriageContraptionEntity;
 import com.simibubi.create.content.trains.entity.Train;
 import com.simibubi.create.content.trains.graph.EdgePointType;
+import com.simibubi.create.content.trains.schedule.destination.DestinationInstruction;
 import com.simibubi.create.content.trains.station.GlobalStation;
 import com.simibubi.create.content.trains.station.StationBlockEntity;
 import com.simibubi.create.content.decoration.slidingDoor.DoorControl;
 
+import de.mrjulsen.crn.data.settings.GlobalSettings;
+import net.createtraincontrol.train.dispatch.DispatchPlans;
 import net.createtraincontrol.lcd.compat.RailwaysNavigator;
 import net.createtraincontrol.train.TrainTraction;
 import net.createtraincontrol.registry.CTAnnounce;
@@ -121,6 +124,7 @@ public final class TrainBroadcasts {
         long tripStart;
         long labelled = Long.MIN_VALUE / 2;
         long prepared = Long.MIN_VALUE / 2;
+        GlobalStation passengerStop;
         final Set<UUID> fired = new HashSet<>();
         /** The stations ahead on the way to the stop, in order, with null for each train detector; looked over every so often. */
         List<GlobalStation> way = List.of();
@@ -643,11 +647,6 @@ public final class TrainBroadcasts {
 
     private static void sample(MinecraftServer server, long now, Train train) {
         State state = STATES.computeIfAbsent(train.id, id -> new State());
-        if (now - state.labelled >= LABEL_TICKS) {
-            state.labelled = now;
-            LABELS.put(train.id, labels(train));
-        }
-        String[] labels = LABELS.getOrDefault(train.id, NO_LABELS);
         GlobalStation here = train.getCurrentStation();
         GlobalStation destination = train.navigation.destination;
         double distance = train.navigation.distanceToDestination;
@@ -656,6 +655,23 @@ public final class TrainBroadcasts {
         boolean arrived = state.seen && atId != null && !atId.equals(state.at);
         boolean departed = state.seen && atId == null && (state.at != null || headId != null && state.heading != null && !headId.equals(state.heading));
         boolean started = headId != null && state.heading == null && state.at == null;
+        // Operational stops start a new physical leg, but keep the same in-train announcement.
+        if (arrived && state.passengerStop != null && atId.equals(state.passengerStop.id)) {
+            state.passengerStop = null;
+            state.fired.clear();
+        }
+        if (now - state.labelled >= LABEL_TICKS || !java.util.Objects.equals(headId, state.heading) || arrived) {
+            state.labelled = now;
+            LABELS.put(train.id, labels(train));
+            if (headId != null) {
+                GlobalStation passenger = passengerStop(train, destination);
+                if (passenger == null || state.passengerStop == null || !passenger.id.equals(state.passengerStop.id)) {
+                    state.fired.clear();
+                }
+                state.passengerStop = passenger;
+            }
+        }
+        String[] labels = LABELS.getOrDefault(train.id, NO_LABELS);
         if (!state.seen || departed || started || arrived) {
             // a new trip, or the stop reached: the last approach's melody ends (a station just passed plays on for its 10 s)
             List.copyOf(state.sounding.values()).stream().filter(station -> !state.passed.containsKey(station.id))
@@ -664,7 +680,6 @@ public final class TrainBroadcasts {
         if (!state.seen || departed || started) {
             state.tripStart = now;
             state.tripDistance = distance;
-            state.fired.clear();
             state.announced.clear();
             state.due.clear();
             state.wayLooked = Long.MIN_VALUE / 2;
@@ -682,7 +697,7 @@ public final class TrainBroadcasts {
         }
         if (arrived || now - state.prepared >= PREPARE_TICKS) {
             state.prepared = now;
-            prepare(server, train, labels, here, headId == null ? null : destination);
+            prepare(server, train, labels, here, headId == null ? null : destination, state.passengerStop);
         }
         if (arrived) {
             // at the end of its run a train gets the terminal arrival broadcast, where the station has one
@@ -704,7 +719,8 @@ public final class TrainBroadcasts {
         }
         GlobalStation stop = headId == null ? null : destination;
         onTheWay(server, now, train, state, labels, stop);
-        if (stop == null) {
+        GlobalStation passenger = state.passengerStop;
+        if (stop == null || passenger == null) {
             return;
         }
         // in the train: on leaving, and before the stop once the last detector or station passed on the way is behind.
@@ -712,16 +728,16 @@ public final class TrainBroadcasts {
         // track Create may only route the train through a passing loop once its signals clear
         // (the trip starts up to SAMPLE_TICKS after the train left, and the detectors passed before it stopped are older)
         state.between |= state.way.size() > 1 || TrainSignals.lastPassed(train.id) >= state.tripStart - SAMPLE_TICKS;
-        boolean arriving = state.between && state.way.size() == 1;
+        boolean arriving = stop.id.equals(passenger.id) && state.between && state.way.size() == 1;
         long since = state.due.computeIfAbsent(INTERIOR_DUE, id -> now);
         for (BroadcastRule rule : BroadcastRules.snapshot()) {
             boolean due = rule.kind() == BroadcastRule.Kind.INTERIOR
                 || rule.kind() == BroadcastRule.Kind.INTERIOR_ARRIVING && arriving;
             if (due && !rule.parts().isEmpty() && !state.fired.contains(rule.id())
                 && (now - since >= SPEECH_WAIT_TICKS || rule.kind() == BroadcastRule.Kind.INTERIOR_ARRIVING
-                    || interiorSpeechReady(server, rule, labels, stop))) {
+                    || interiorSpeechReady(server, rule, labels, passenger))) {
                 state.fired.add(rule.id());
-                playInterior(server, train, labels, stop, rule);
+                playInterior(server, train, labels, passenger, rule);
             }
         }
     }
@@ -956,7 +972,7 @@ public final class TrainBroadcasts {
      * Gets the scripts of the train's next broadcasts ready: asks for the text to speech they need (so it is made by the
      * time they play), and works out how long the departure broadcast at the station it is at lasts.
      */
-    private static void prepare(MinecraftServer server, Train train, String[] labels, GlobalStation here, GlobalStation heading) {
+    private static void prepare(MinecraftServer server, Train train, String[] labels, GlobalStation here, GlobalStation heading, GlobalStation passenger) {
         if (BroadcastRules.snapshot().isEmpty()) {
             return;
         }
@@ -979,11 +995,12 @@ public final class TrainBroadcasts {
         GlobalStation next = heading != null ? heading : here;
         if (next != null) {
             for (BroadcastRule rule : BroadcastRules.snapshot()) {
-                if (!rule.kind().departure() && rule.kind() != BroadcastRule.Kind.IDLE && matches(rule, labels, next)) {
+                GlobalStation target = rule.kind().platform ? next : passenger;
+                if (target != null && !rule.kind().departure() && rule.kind() != BroadcastRule.Kind.IDLE && matches(rule, labels, target)) {
                     if (rule.kind().platform) {
                         playOrMeasure(server, next, labels, rule, false);
                     } else {
-                        resolve(server, rule, interiorValues(server, labels, next));
+                        resolve(server, rule, interiorValues(server, labels, target));
                     }
                 }
             }
@@ -1051,13 +1068,57 @@ public final class TrainBroadcasts {
                 break;
             }
             index %= size;
-            if (schedule.entries.get(index).instruction instanceof com.simibubi.create.content.trains.schedule.destination.DestinationInstruction destination
+            if (schedule.entries.get(index).instruction instanceof DestinationInstruction destination
                 && !destination.getFilter().contains("*")
-                && !net.createtraincontrol.train.dispatch.DispatchPlans.technicalStop(train, index)) {
+                && passengerCall(train, index, destination.getFilter())) {
                 out.add(destination.getFilter());
             }
         }
         return String.join("\n", out);
+    }
+
+    private static boolean passengerCall(Train train, int index, String name) {
+        return !DispatchPlans.technicalStop(train, index) && !GlobalSettings.getInstance().isStationBlacklisted(name);
+    }
+
+    private static GlobalStation passengerStop(Train train, GlobalStation heading) {
+        int current = train.runtime.currentEntry;
+        if (passengerCall(train, current, heading.name)) {
+            return heading;
+        }
+        var schedule = train.runtime.getSchedule();
+        if (schedule == null || train.runtime.completed || train.graph == null) {
+            return null;
+        }
+        int next = nextPassengerIndex(current, schedule.entries.size(), schedule.cyclic,
+            i -> schedule.entries.get(i).instruction instanceof DestinationInstruction stop && passengerCall(train, i, stop.getFilter()));
+        if (next < 0) {
+            return null;
+        }
+        UUID id = DispatchPlans.stopAt(train, next);
+        if (id != null) {
+            return train.graph.getPoint(EdgePointType.STATION, id);
+        }
+        String name = ((DestinationInstruction) schedule.entries.get(next).instruction).getFilter();
+        // Wait for Create to resolve a wildcard before announcing the platform.
+        if (name.contains("*")) {
+            return null;
+        }
+        return train.graph.getPoints(EdgePointType.STATION).stream().filter(station -> name.equals(station.name))
+            .findFirst().orElse(null);
+    }
+
+    static int nextPassengerIndex(int current, int size, boolean cyclic, java.util.function.IntPredicate passenger) {
+        for (int offset = 1; offset < size; offset++) {
+            int index = current + offset;
+            if (index >= size && !cyclic) {
+                break;
+            }
+            if (passenger.test(index % size)) {
+                return index % size;
+            }
+        }
+        return -1;
     }
 
     /**
