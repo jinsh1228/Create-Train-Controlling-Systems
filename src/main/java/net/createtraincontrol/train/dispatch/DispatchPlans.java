@@ -994,6 +994,17 @@ public final class DispatchPlans extends SavedData {
         return compiled;
     }
 
+    static Integer outgoingColor(Train train, int entry) {
+        var binding = live.get(train.id);
+        if (binding == null || entry < 1 || entry > binding.plan().stops().size()
+                || !compiled(binding.plan(), train)) {
+            return null;
+        }
+        UUID route = binding.plan().controller(entry - 1).route();
+        return LineDispatch.routes.stream().filter(line -> line.id().equals(route))
+            .map(LineDispatch.Route::color).findFirst().orElse(null);
+    }
+
     public static UUID stopAt(Train train, int index) {
         var data = callData(train, index);
         return data == null ? null : data.getUUID(STATION);

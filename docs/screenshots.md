@@ -37,3 +37,13 @@ node docs/shots/nankai-concourse.mjs > /tmp/nankai.json
 ## 文書への反映（`tools/doc_shots.py`）
 
 撮影設定の各場面に `"output": "docs/images/x.png"` を書くと、`python3 tools/doc_shots.py docs/shots/<file>.json` が `run/screenshots/<name>.png` をその場所へ写します。`"crop": [x, y, 幅, 高さ]` で切り抜き、`"width"` で縮小し、拡張子が `.jpg` なら品質90で保存します。撮影と反映の設定を同じファイルに残すので、同じ手順で撮り直せます。
+
+### WESTビジョン風の直通運転
+
+米原で路線色が切り替わる見本の列車データを使い、左右の壁面の表示を実ゲームで撮影します。
+
+```sh
+node docs/shots/west-through.mjs > /tmp/west-through.json
+./gradlew runClient -PdocShots=/tmp/west-through.json
+python3 tools/doc_shots.py /tmp/west-through.json
+```

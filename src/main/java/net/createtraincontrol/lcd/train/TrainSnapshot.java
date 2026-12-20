@@ -240,6 +240,7 @@ public final class TrainSnapshot {
         result.addProperty("entryIndex", runtime.currentEntry);
         result.addProperty("title", runtime.currentTitle);
         JsonArray stops = new JsonArray();
+        java.util.Map<Integer, Integer> sectionColors = null;
         int count = 0;
         if (schedule != null) {
             for (int index = 0; index < schedule.entries.size(); index++) {
@@ -250,6 +251,14 @@ public final class TrainSnapshot {
                 JsonObject stop = new JsonObject();
                 stop.addProperty("entryIndex", index);
                 stop.addProperty("filter", destination.getFilter());
+                Integer outgoingColor = net.createtraincontrol.train.dispatch.RailServices.outgoingColor(train, index);
+                if (outgoingColor == null) {
+                    if (sectionColors == null) {
+                        sectionColors = RailwaysNavigator.sectionColors(train.id);
+                    }
+                    outgoingColor = sectionColors.get(index);
+                }
+                stop.addProperty("outgoingColor", outgoingColor == null ? null : String.format(Locale.ROOT, "#%06x", outgoingColor & 0xffffff));
                 stop.add("doors", doors.at(doors.uniqueStation(train.graph, destination), train.graph));
                 int learned = index < runtime.predictionTicks.size() ? runtime.predictionTicks.get(index) : -1;
                 stop.addProperty("learnedTravelSeconds", learned < 0 ? null : learned / 20.0);

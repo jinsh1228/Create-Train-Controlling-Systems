@@ -9,13 +9,16 @@ import de.mrjulsen.mcdragonlib.util.time.DLTimeOfDay;
 import de.mrjulsen.mcdragonlib.util.time.VanillaTimeSystem;
 import net.createfrontier.screen.ClockSnapshot;
 
+import java.util.HashMap;
 import java.util.Locale;
+import java.util.Map;
 import java.util.UUID;
 
 /** What the train LCD reads from Create Railways Navigator. An incompatible Navigator API is reported once. */
 public final class RailwaysNavigator {
     private static boolean incompatible;
     private static boolean incompatibleClock;
+    private static boolean incompatibleSections;
 
     private RailwaysNavigator() {}
 
@@ -48,6 +51,19 @@ public final class RailwaysNavigator {
         return Access.unknown();
     }
 
+    /** For through schedules authored in Navigator, keyed by Create schedule entry, not station name. */
+    public static Map<Integer, Integer> sectionColors(UUID trainId) {
+        if (!incompatibleSections) {
+            try {
+                return Access.sectionColors(trainId);
+            } catch (LinkageError error) {
+                LogUtils.getLogger().warn("Navigator journey sections unavailable", error);
+                incompatibleSections = true;
+            }
+        }
+        return Map.of();
+    }
+
     public static JsonObject service(UUID trainId) {
         return train(trainId).get("service") instanceof JsonObject service ? service : null;
     }
@@ -72,6 +88,29 @@ public final class RailwaysNavigator {
             result.add("line", JsonNull.INSTANCE);
             result.add("destination", JsonNull.INSTANCE);
             return result;
+        }
+
+        private static Map<Integer, Integer> sectionColors(UUID trainId) {
+            if (!RailwayBackendApi.isActive()) {
+                return Map.of();
+            }
+            var journey = RailwayBackendApi.getJourney(trainId).orElse(null);
+            if (journey == null || journey.sections().size() < 2) {
+                return Map.of();
+            }
+            var colors = new HashMap<Integer, Integer>();
+            for (var section : journey.sections()) {
+                var line = section.line();
+                if (!line.isKnown() || line.color() == null) {
+                    continue;
+                }
+                // The shared stop belongs to the next section for departures, even on a loop.
+                int count = section.stops().size() - (section.includesNextSectionStart() ? 1 : 0);
+                for (int i = 0; i < count; i++) {
+                    colors.put(section.stops().get(i).entryIndex(), line.color().getAsARGB());
+                }
+            }
+            return colors;
         }
 
         private static JsonObject train(UUID trainId) {

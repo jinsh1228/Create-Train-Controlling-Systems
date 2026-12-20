@@ -89,7 +89,25 @@ export const JR_KYOTO_KOBE = {
 const text = value => (typeof value === 'string' && value.trim() ? value.trim() : null);
 
 export const lineFor = (data = {}, train = null) => lineForPreset(data, train, JR_KYOTO_KOBE);
-export const buildRoute = (train, data = {}) => buildLineRoute(train, data, JR_KYOTO_KOBE);
+export function buildRoute(train, data = {}) {
+  const route = buildLineRoute(train, data, JR_KYOTO_KOBE);
+  const schedule = train?.schedule;
+  // Keep the boundary visible when it moves into the first slot. Use schedule order
+  // rather than a station-name lookup: a return trip can visit the junction twice.
+  if (route.here && schedule?.present && !schedule.completed && schedule.stops?.length) {
+    const start = schedule.entryIndex + (schedule.state === 'post_transit' ? 1 : 0);
+    const stops = schedule.stops;
+    const next = stops.findIndex(stop => stop.entryIndex >= start);
+    const last = (next < 0 ? stops.length : next) - 1;
+    const index = last < 0 && schedule.cyclic && !schedule.truncated ? stops.length - 1 : last;
+    if (index >= 0 && route.line.find(stops[index].filter)?.ja === route.here.ja) {
+      route.hereColor = stops[index].outgoingColor;
+      const previous = index > 0 ? stops[index - 1] : schedule.cyclic && !schedule.truncated ? stops[stops.length - 1] : null;
+      route.incomingColor = previous?.outgoingColor;
+    }
+  }
+  return route;
+}
 
 // English names follow JR West's announcements; colours are this screen's defaults for trains without a Navigator colour.
 const SERVICES = {
@@ -138,16 +156,31 @@ export function mapDirection(lcdSide) {
  * passes before each. Passed stations are shown as dashes on the line rather than as slots.
  */
 export function mapStops(route, count) {
-  const stops = route.here ? [{ station: route.here, here: true, skipped: 0 }] : [];
+  const stops = route.here ? [{ station: route.here, here: true, skipped: 0, outgoingColor: route.hereColor }] : [];
   let skipped = 0;
   for (const entry of route.ahead) {
     if (entry.pass) {
       skipped++;
       continue;
     }
-    stops.push({ station: entry.station, here: false, skipped, seconds: entry.seconds });
+    stops.push({ station: entry.station, here: false, skipped, seconds: entry.seconds, outgoingColor: entry.outgoingColor });
     skipped = 0;
     if (stops.length >= count) break;
   }
   return stops;
+}
+
+// Work in travel order. The display mirrors these coordinates for the opposite wall.
+export function bandSegments(stops, initial, center, end) {
+  const segments = [];
+  let start = 0, color = initial;
+  stops.forEach(({ outgoingColor }, slot) => {
+    if (!/^#[0-9a-f]{6}([0-9a-f]{2})?$/i.test(outgoingColor) || outgoingColor === color) return;
+    const x = center(slot);
+    segments.push({ start, width: x - start, color });
+    start = x;
+    color = outgoingColor;
+  });
+  segments.push({ start, width: end - start, color });
+  return segments;
 }

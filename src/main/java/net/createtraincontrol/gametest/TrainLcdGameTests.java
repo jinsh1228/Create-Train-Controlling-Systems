@@ -181,6 +181,8 @@ public final class TrainLcdGameTests {
                     "A station without spellings must not be listed");
             helper.assertTrue(planned.getAsJsonObject("nextStation").get("doors").equals(data), "Planned next station must include door settings");
             helper.assertTrue(planned.getAsJsonObject("schedule").getAsJsonArray("stops").get(0).getAsJsonObject().get("doors").equals(data), "Schedule stops must include door settings");
+            helper.assertTrue(planned.getAsJsonObject("schedule").getAsJsonArray("stops").get(0).getAsJsonObject().get("outgoingColor").isJsonNull(),
+                    "A schedule without configured section colours leaves the colour unknown");
             train.navigation.destination = station;
             train.currentStation = station.id;
             train.currentlyBackwards = true;

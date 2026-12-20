@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { buildRoute, languageAt, lineFor, mapDirection, mapStops, serviceOf, typeLogo } from '../screens/west-vision/route.js';
+import { bandSegments, buildRoute, languageAt, lineFor, mapDirection, mapStops, serviceOf, typeLogo } from '../screens/west-vision/route.js';
 
 const stop = (entryIndex, filter, learnedTravelSeconds = 60) => ({ entryIndex, filter, learnedTravelSeconds, doors: null });
 const station = name => ({ id: null, name, filter: name, resolved: true, doors: null });
@@ -65,4 +65,30 @@ test('the map runs the way the train moves as seen by a passenger facing the LCD
   assert.equal(mapDirection('left'), 'right');
   assert.equal(mapDirection('right'), 'left');
   assert.equal(mapDirection(null), 'left');
+});
+
+test('through services switch colour at the centre of each boundary, ignoring skipped stations', () => {
+  const names = ['南彦根', '彦根', '米原', '醒ケ井', '近江長岡', '柏原'];
+  const train = { status: 'moving', line: { color: '#0072bc' }, lastDeparture: { station: station(names[0]) },
+    schedule: { present: true, entryIndex: 1, state: 'in_transit',
+      stops: [stop(1, '彦根'), { ...stop(2, '米原'), outgoingColor: '#ff7700' },
+        { ...stop(4, '近江長岡'), outgoingColor: '#119955' }, stop(5, '柏原')] } };
+  const route = buildRoute(train, { stations: names.map(name => ({ name })) });
+  const segments = n => bandSegments(mapStops(route, n), route.line.color, i => i * 60 + 40, 400);
+  assert.deepEqual(segments(8), [
+    { start: 0, width: 160, color: '#0072bc' },
+    { start: 160, width: 60, color: '#ff7700' },
+    { start: 220, width: 180, color: '#119955' },
+  ]);
+  assert.deepEqual(segments(2), [{ start: 0, width: 400, color: '#0072bc' }]);
+  assert.equal(segments(3).at(-1).color, '#ff7700');
+});
+
+test('at the junction the first circle still separates the incoming and outgoing colours', () => {
+  const route = buildRoute({ status: 'at_station', currentStation: station('米原'),
+    schedule: { present: true, entryIndex: 1, state: 'post_transit', stops: [
+      { ...stop(0, '彦根'), outgoingColor: '#0072bc' },
+      { ...stop(1, '米原'), outgoingColor: '#ff7700' }, stop(2, '醒ケ井')] } });
+  const bands = bandSegments(mapStops(route, 8), route.incomingColor, i => i * 60 + 40, 300);
+  assert.deepEqual(bands, [{ start: 0, width: 40, color: '#0072bc' }, { start: 40, width: 260, color: '#ff7700' }]);
 });

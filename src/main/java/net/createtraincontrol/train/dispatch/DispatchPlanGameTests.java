@@ -136,6 +136,20 @@ public final class DispatchPlanGameTests {
             train.runtime.state = ScheduleRuntime.State.IN_TRANSIT;
             restored.publish(lines);
             helper.assertTrue(DispatchPlans.belongs(train.id, branch) && !DispatchPlans.belongs(train.id, main), "The approach belongs to the branch");
+            try {
+                LineDispatch.routes = List.of(new LineDispatch.Route(main.route, "Main line", 0x305080),
+                    new LineDispatch.Route(branch.route, "Branch line", 0x408060));
+                var snapshot = TrainSnapshot.create(train, new TrainJourney(), 0, new StationDoors(), new StationNames());
+                var calls = snapshot.getAsJsonObject("schedule").getAsJsonArray("stops");
+                helper.assertTrue(calls.size() == 4
+                        && calls.get(0).getAsJsonObject().get("outgoingColor").getAsString().equals("#408060")
+                        && calls.get(1).getAsJsonObject().get("outgoingColor").getAsString().equals("#305080")
+                        && calls.get(2).getAsJsonObject().get("outgoingColor").getAsString().equals("#305080")
+                        && calls.get(3).getAsJsonObject().get("outgoingColor").getAsString().equals("#408060"),
+                    "The passenger route changes colour at the departing junction call in each direction");
+            } finally {
+                LineDispatch.routes = priorRoutes;
+            }
             train.currentStation = track.b.id;
             train.runtime.state = ScheduleRuntime.State.POST_TRANSIT;
             helper.assertTrue(DispatchPlans.beforeDeparture(train), "A stale branch directive cannot release the train onto the main line");

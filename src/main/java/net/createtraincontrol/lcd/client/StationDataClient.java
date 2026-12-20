@@ -58,7 +58,11 @@ public final class StationDataClient {
 
     public static ScreenContext context(DisplayContent content) {
         if (DOC_SHOTS) {
-            var sample = com.google.gson.JsonParser.parseString(content.data()).getAsJsonObject().get("docStation");
+            var data = com.google.gson.JsonParser.parseString(content.data()).getAsJsonObject();
+            if (data.has("docTrain") && data.get("docTrain").isJsonObject()) {
+                return new ScreenContext("docTrain", data.get("docTrain").toString());
+            }
+            var sample = data.get("docStation");
             if (sample != null && sample.isJsonObject()) {
                 return new ScreenContext("docStation", "null", sample.toString());
             }

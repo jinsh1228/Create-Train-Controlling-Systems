@@ -2,6 +2,10 @@
 
 CFS時代（CFS 0.23.5まで）の鉄道機能の履歴は、[CFSの変更履歴](https://github.com/Chemi-Create-Team/Create-Frontier-Science/blob/main/CHANGELOG.md)を参照してください。
 
+## 0.1.119
+
+- WESTビジョン風車内LCDで、直通列車の路線図の帯が境界駅の中心から直通先の路線色に切り替わります。
+
 ## 0.1.118
 
 - 南海風大型発車標で、発車間近の列車の行を1秒ごとに点灯・消灯するようにしました。

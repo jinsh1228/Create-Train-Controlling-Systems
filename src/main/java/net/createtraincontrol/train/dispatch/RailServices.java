@@ -95,6 +95,25 @@ public final class RailServices {
         singleTrackPlan = null;
     }
 
+    /** The colour of the route used when departing this schedule entry. */
+    public static Integer outgoingColor(Train train, int entry) {
+        Integer managed = DispatchPlans.outgoingColor(train, entry);
+        if (managed != null) {
+            return managed;
+        }
+        State snapshot = state;
+        Trip trip = snapshot.trips().get(train.id);
+        if (trip == null || trip.schedule() != train.runtime.schedule) {
+            return null;
+        }
+        int call = trip.at(entry);
+        if (call < 0 || (!trip.pattern().cyclic() && call == trip.pattern().calls().size() - 1)) {
+            return null;
+        }
+        var route = snapshot.config().routes().get(trip.pattern().calls().get(call).route());
+        return route == null ? null : route.color();
+    }
+
     public static Sign sign(UUID train) { return DispatchPlans.sign(train, -1, display.get(train)); }
 
     public static Sign upcoming(UUID train, int entry, UUID category, UUID group) {

@@ -79,7 +79,7 @@ export interface Train {
     state: 'pre_transit' | 'in_transit' | 'post_transit';
     entryIndex: number;
     title: string;
-    stops: { entryIndex: number; filter: string; learnedTravelSeconds: number | null; doors: StationDoors | null }[];
+    stops: { entryIndex: number; filter: string; learnedTravelSeconds: number | null; outgoingColor?: string | null; doors: StationDoors | null }[];
     totalStops: number;
     truncated: boolean;
   };

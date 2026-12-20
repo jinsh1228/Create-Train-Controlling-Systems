@@ -136,7 +136,7 @@ function scheduledStops(train, here, line) {
       direction = step;
     }
     seen.add(station.ja);
-    result.push({ station, learned: stop.learnedTravelSeconds });
+    result.push({ station, learned: stop.learnedTravelSeconds, outgoingColor: stop.outgoingColor });
     previous = station.index;
     if (previous == null) direction = 0;
   }
@@ -160,7 +160,7 @@ export function buildRoute(train, data = {}, preset = KEIHIN_TOHOKU) {
   const ahead = [];
   let previous = here?.index ?? null;
   let seconds = atStation ? train.departureSeconds : train?.arrivalSeconds;
-  stops.forEach(({ station, learned }, position) => {
+  stops.forEach(({ station, learned, outgoingColor }, position) => {
     if (line.passes && previous != null && station.index != null) {
       const step = Math.sign(station.index - previous);
       for (let index = previous + step; index !== station.index; index += step) {
@@ -168,7 +168,7 @@ export function buildRoute(train, data = {}, preset = KEIHIN_TOHOKU) {
       }
     }
     if (atStation || position > 0) seconds = seconds == null || learned == null ? null : seconds + learned;
-    ahead.push({ station, pass: false, seconds });
+    ahead.push({ station, pass: false, seconds, outgoingColor });
     previous = station.index;
   });
 

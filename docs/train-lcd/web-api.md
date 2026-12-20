@@ -259,7 +259,8 @@ SDKの型は `StationSpellings` です。`useTrain()?.stationNames` と `useStat
 - `state`：Createの `pre_transit` / `in_transit` / `post_transit`。
 - `entryIndex`：タイトル変更・速度変更などを含むCreateのスケジュール全体での現在位置。
 - `title`：Createの「時刻表名の変更」指示による現在の表示名。Createは次の駅へ向かう前にこの値を変えます。区間ごとの行先は `destination.label` を使ってください。
-- `stops`：停車指示だけを元の順で列挙。各要素は `{entryIndex, filter, learnedTravelSeconds, doors}`。学習済み所要時間、ドアの設定が取得できない場合はそれぞれ `null`。
+- `stops`：停車指示だけを元の順で列挙。各要素は `{entryIndex, filter, learnedTravelSeconds, outgoingColor, doors}`。学習済み所要時間、ドアの設定が取得できない場合はそれぞれ `null`。
+- `stops[].outgoingColor` はその駅を発車する区間の路線色（`#rrggbb`）です。境界駅では直通先の色になり、区間の情報がないときは `null` です。
 - `totalStops`：全停車指示数。リストは最大64件で、超過時は `truncated: true`。
 
 ## SDK

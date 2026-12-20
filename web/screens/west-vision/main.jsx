@@ -1,6 +1,6 @@
 import { mount, useLcd } from '@trainlcd/sdk';
 import { useEffect, useRef, useState } from 'preact/hooks';
-import { buildRoute, languageAt, mapDirection, mapStops, serviceOf, typeLogo } from './route.js';
+import { bandSegments, buildRoute, languageAt, mapDirection, mapStops, serviceOf, typeLogo } from './route.js';
 import './style.css';
 
 // Door-top display after JR West's "WEST Vision": black header, light route map with stopping stations only.
@@ -100,7 +100,7 @@ function RouteMap({ route, language, direction, width }) {
   // The line always ends in an arrow: just past the last slot when the route ends there, otherwise at the edge.
   const ends = ahead.length > 0 && stops.filter(entry => !entry.here).length === ahead.filter(entry => !entry.pass).length;
   const barEnd = ends ? center(stops.length - 1) + 18 : width - HEAD;
-  // Between stations the red triangle runs from the last station towards the next stop.
+  const bands = bandSegments(stops, route.incomingColor ?? line.color, center, barEnd);
   // Between stations the red triangle stands midway between the last station and the next stop.
   const marker = atStation || !here || stops.length < 2 ? null : (center(0) + center(1)) / 2;
   const head = flip ? `${HEAD},0 0,14 ${HEAD},28` : `0,0 ${HEAD},14 0,28`;
@@ -116,10 +116,11 @@ function RouteMap({ route, language, direction, width }) {
       </div>;
     })}
     <div class="shade" style={at(0, barEnd)} />
-    <div class="bar" style={{ ...at(0, barEnd), background: line.color }} />
+    {bands.map(({ start, width, color }) =>
+      <div class="bar" key={start} style={{ ...at(start, width), background: color }} />)}
     <svg class="head" style={at(barEnd, HEAD)} width={HEAD} height="34" viewBox={`0 0 ${HEAD} 34`}>
       <g transform="translate(0 6)"><polygon points={head} fill="#2b2f45" /></g>
-      <polygon points={head} fill={line.color} />
+      <polygon points={head} fill={bands[bands.length - 1].color} />
     </svg>
     {stops.map((entry, slot) => {
       if (slot === 0 || !entry.skipped) return null;

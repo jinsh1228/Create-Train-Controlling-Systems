@@ -1,8 +1,8 @@
-# Create: Train Controlling Systems 0.1.118
+# Create: Train Controlling Systems 0.1.119
 
-**[最新の配布JAR（0.1.118）をダウンロード](create-train-controlling-systems-0.1.118.jar)** · [SHA-256](SHA256SUMS) · [変更履歴](../CHANGELOG.md) · [文書案内](../docs/README.md)
+**[最新の配布JAR（0.1.119）をダウンロード](create-train-controlling-systems-0.1.119.jar)** · [SHA-256](SHA256SUMS) · [変更履歴](../CHANGELOG.md) · [文書案内](../docs/README.md)
 
-SHA-256 `a4721d698312c4033b7f925600ebd493721ef2223bed230dd6c744a767298956`
+SHA-256 `57dbea37d3ccd4a2d920c0c3083d10df14e8fee2504f5134a4700e26d0af66d9`
 
 クライアントとサーバーの両方に同じ版を入れ、旧CTCS JARをmodsから取り除いてください。CTCSは [Create: Frontier Science](https://github.com/Chemi-Create-Team/Create-Frontier-Science)（CFS）のアドオンなので、CFSも必要です（CFSの導入は[CFSの配布案内](https://github.com/Chemi-Create-Team/Create-Frontier-Science/blob/main/dist/README.md)）。
 
