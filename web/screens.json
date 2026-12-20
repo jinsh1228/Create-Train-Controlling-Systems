@@ -58,5 +58,9 @@
   "create_train_controlling_systems:osaka_metro_lcd_departures": {
     "entry": "screens/osaka-metro-lcd/main.jsx",
     "template": "screens/flexible.html"
+  },
+  "create_train_controlling_systems:nankai_station_sign": {
+    "entry": "screens/nankai-station-sign/main.jsx",
+    "template": "screens/flexible.html"
   }
 }

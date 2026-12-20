@@ -47,6 +47,7 @@ public final class LcdBlockEntity extends CopycatBlockEntity implements Clipboar
     public LcdBlockEntity(BlockPos pos, BlockState state) {
         super(CTBlocks.TRAIN_LCD_ENTITY.get(), pos, state);
         panels = defaultPanels();
+        mountBounds = bounds();
     }
 
     // The mount's solid boxes in world coordinates, for the extent and block state they were made for.
@@ -217,7 +218,7 @@ public final class LcdBlockEntity extends CopycatBlockEntity implements Clipboar
     }
 
     public int includedDisplays() {
-        return getBlockState().is(CTBlocks.TRAIN_LCD_BASE.get()) ? 0 : 1;
+        return getBlockState().is(CTBlocks.TRAIN_LCD.get()) ? 1 : 0;
     }
 
     /** LCD display items held beyond the one a train LCD includes; printed displays hold none. */
@@ -385,6 +386,9 @@ public final class LcdBlockEntity extends CopycatBlockEntity implements Clipboar
     }
 
     private List<DisplayPanel> defaultPanels() {
+        if (getBlockState().is(CTBlocks.STATION_SIGN.get())) {
+            return List.of(net.createtraincontrol.lcd.StationSign.PANEL);
+        }
         return includedDisplays() == 0 ? List.of() : List.of(DisplayPanel.DEFAULT);
     }
 

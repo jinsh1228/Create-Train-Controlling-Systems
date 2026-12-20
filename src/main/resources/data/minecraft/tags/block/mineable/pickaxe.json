@@ -16,6 +16,7 @@
     "create_train_controlling_systems:rail_dispatch_computer",
     "create_train_controlling_systems:train_lcd",
     "create_train_controlling_systems:train_lcd_base",
+    "create_train_controlling_systems:station_sign",
     {
       "id": "create_train_controlling_systems:monorail_feed",
       "required": false

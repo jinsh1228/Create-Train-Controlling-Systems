@@ -70,7 +70,8 @@ public final class TrainLcdClient {
                         event.getModels()
                                 .replaceAll(
                                         (id, model) ->
-                                                id.id().equals(CreateTrainControl.location("train_lcd"))
+                                                id.id().equals(CreateTrainControl.location("station_sign"))
+                                                        || id.id().equals(CreateTrainControl.location("train_lcd"))
                                                                 || id.id()
                                                                         .equals(
                                                                                 CreateTrainControl.location("train_lcd_base"))
@@ -81,7 +82,7 @@ public final class TrainLcdClient {
                 return Minecraft.getInstance().getBlockColors().getColor(lcd.getMaterial(), level, pos, tint);
             }
             return -1;
-        }, CTBlocks.TRAIN_LCD.get(), CTBlocks.TRAIN_LCD_BASE.get()));
+        }, CTBlocks.TRAIN_LCD.get(), CTBlocks.TRAIN_LCD_BASE.get(), CTBlocks.STATION_SIGN.get()));
         bus.addListener((RegisterClientReloadListenersEvent event) -> event.registerReloadListener(
                 (ResourceManagerReloadListener) manager -> {
                     StationDataClient.clear();

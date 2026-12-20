@@ -3,6 +3,7 @@ package net.createtraincontrol.lcd.client;
 import net.createfrontier.screen.client.ScreenClient;
 
 import net.createtraincontrol.lcd.ScreenCatalog;
+import net.createtraincontrol.lcd.StationSign;
 
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.components.Button;
@@ -117,7 +118,7 @@ final class ScreenCatalogScreen extends Screen {
 
     private void select(ScreenCatalog.Entry entry) {
         selected = entry;
-        preview = new DisplayContent(entry.id(), original.data());
+        preview = StationSign.select(original, entry.id());
         updateButtons();
     }
 

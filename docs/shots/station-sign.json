@@ -1,0 +1,62 @@
+{
+  "guiScale": 2,
+  "setup": [
+    "clear @p",
+    "fill -12 -60 4 12 -53 4 minecraft:smooth_quartz",
+    "fill -12 -56 4 12 -56 4 minecraft:polished_andesite",
+    "fill -12 -55 -1 12 -55 4 minecraft:smooth_stone_slab[type=top]",
+    "fill -12 -55 2 12 -55 2 minecraft:sea_lantern",
+    "setblock 0 -57 3 create_train_controlling_systems:station_sign[facing=north]"
+  ],
+  "setupWait": 60,
+  "shots": [
+    {
+      "name": "station-sign",
+      "output": "docs/images/station-sign.png",
+      "camera": [
+        0.5,
+        -58.12,
+        2.54,
+        0,
+        0
+      ],
+      "wait": 145
+    },
+    {
+      "name": "station-sign-editor",
+      "output": "docs/images/station-sign-editor.png",
+      "camera": [
+        0.5,
+        -58.12,
+        1.28,
+        0,
+        0
+      ],
+      "use": [
+        0,
+        -57,
+        3,
+        "north"
+      ],
+      "clicks": [
+        [
+          441,
+          13
+        ]
+      ],
+      "hud": true,
+      "wait": 25
+    },
+    {
+      "name": "station-sign-ponder",
+      "output": "docs/images/station-sign-ponder.png",
+      "ponder": {
+        "id": "create_train_controlling_systems:station_sign",
+        "scene": 0,
+        "time": 100
+      },
+      "hud": true,
+      "wait": 55
+    }
+  ]
+}

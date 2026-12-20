@@ -25,6 +25,31 @@ class BundledScreensTest {
 
 
     @Test
+    void stationSignReversesItsDottedStripe() throws IOException {
+        String html;
+        try (var resource = getClass().getResourceAsStream(
+                "/assets/create_train_controlling_systems/screens/nankai_station_sign.html")) {
+            assertNotNull(resource);
+            html = LcdFonts.withBundledFont(new ScreenDocument(resource.readAllBytes()));
+        }
+        try (var renderer = new NativeRenderer(cache)) {
+            for (boolean reverse : new boolean[]{false, true}) {
+                String data = "{\"here\":\"御幸辻\",\"reverse\":" + reverse + "}";
+                byte[] pixels = renderer.render(NativeRenderer.hash(html + data), html, data, "null", "null", 640, 256, 1);
+                int difference = 0;
+                for (int y = 137; y < 150; y++) {
+                    for (int x = 0; x < 60; x++) {
+                        int left = (y * 640 + x) * 4;
+                        int right = (y * 640 + 639 - x) * 4;
+                        difference += Byte.toUnsignedInt(pixels[right + 1]) - Byte.toUnsignedInt(pixels[left + 1]);
+                    }
+                }
+                assertTrue(reverse ? difference < -30000 : difference > 30000, "Green difference: " + difference);
+            }
+        }
+    }
+
+    @Test
     void rendersBundledDeparturesAtStandardAndWideSizesAndUpdatesStatus() throws IOException, InterruptedException {
         String html;
         try (var resource =

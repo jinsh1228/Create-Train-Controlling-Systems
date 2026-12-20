@@ -8,6 +8,24 @@ import org.junit.jupiter.api.Test;
 
 class ScreenSettingsTest {
     @Test
+    void stationSignUsesPrintedPanelAndValidatesManualData() {
+        String id = StationSign.NANKAI;
+        assertTrue(StationSign.PANEL.printed());
+        assertTrue(ScreenSettings.valid(StationSign.PANEL.content()));
+        assertEquals(StationSign.PANEL.content(), StationSign.select(DisplayPanel.DEFAULT_CONTENT, id));
+        var terminus = new DisplayContent(id, "{\"here\":\"港\",\"reverse\":true}");
+        assertTrue(ScreenSettings.valid(terminus));
+        assertEquals(terminus, StationSign.select(terminus, id));
+        assertEquals(DisplayPanel.DEFAULT_CONTENT, StationSign.select(terminus, DisplayPanel.DEFAULT_CONTENT.screen()));
+        assertFalse(valid(id, "{}"));
+        assertFalse(valid(id, "{\"here\":\" \"}"));
+        assertFalse(valid(id, "{\"here\":\"港\\n駅\"}"));
+        assertFalse(valid(id, "{\"here\":\"港\",\"hereNumber\":\"1234567890123\"}"));
+        assertFalse(valid(id, "{\"here\":\"港\",\"reverse\":1}"));
+        assertFalse(valid(id, "{\"here\":\"港\",\"unknown\":\"test\"}"));
+    }
+
+    @Test
     void allowsOnlyBoundedBundledDisplaySettingsForOrdinaryPlayers() {
         assertNull(ScreenCatalog.find("create_frontier_science:accelerator_control"));
         assertFalse(valid("create_frontier_science:accelerator_control", "{}"));

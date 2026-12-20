@@ -1,0 +1,28 @@
+@import "../shared/fonts.css";
+
+body {
+  margin: 0;
+  color: #f4f6fa;
+  font: 700 16px/1 "LCD Sans JP", sans-serif;
+  white-space: nowrap;
+  background: #35383f;
+}
+#app {
+  position: relative;
+  width: 100vw;
+  height: 100vh;
+  overflow: hidden;
+  background: linear-gradient(#292a2e, #3d414a 60%, #545b64);
+}
+.line, .reading, .code, footer {
+  display: flex;
+  position: absolute;
+  align-items: center;
+  justify-content: center;
+}
+.line { display: block; line-height: 1; transform: translateY(-50%); overflow: hidden; }
+.reading { width: 100%; top: 32.5%; height: 14%; }
+.code { border-radius: 50%; background: currentColor; flex-direction: column; overflow: hidden; }
+.code > div { color: #393e48; text-align: center; }
+.rule { background: #393e48; width: 100%; }
+footer { background: #f2f5fa; width: 100%; bottom: 0; height: 9.5%; }

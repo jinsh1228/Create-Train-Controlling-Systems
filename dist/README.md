@@ -1,6 +1,8 @@
-# Create: Train Controlling Systems 0.1.112
+# Create: Train Controlling Systems 0.1.113
 
-**[最新の配布JAR（0.1.112）をダウンロード](create-train-controlling-systems-0.1.112.jar)** · [SHA-256](SHA256SUMS) · [変更履歴](../CHANGELOG.md) · [文書案内](../docs/README.md)
+**[最新の配布JAR（0.1.113）をダウンロード](create-train-controlling-systems-0.1.113.jar)** · [SHA-256](SHA256SUMS) · [変更履歴](../CHANGELOG.md) · [文書案内](../docs/README.md)
+
+SHA-256 `8b67018806ac2db80afe3160c15798a9c6575b0c18e6ba68cd832119e992f6d8`
 
 クライアントとサーバーの両方に同じ版を入れ、旧CTCS JARをmodsから取り除いてください。CTCSは [Create: Frontier Science](https://github.com/Chemi-Create-Team/Create-Frontier-Science)（CFS）のアドオンなので、CFSも必要です（CFSの導入は[CFSの配布案内](https://github.com/Chemi-Create-Team/Create-Frontier-Science/blob/main/dist/README.md)）。
 
@@ -21,8 +23,8 @@
 | MOD | 版 | 用途 |
 | --- | --- | --- |
 | Create | 6.0.10以降 | 列車・線路・駅 |
-| Create: Frontier Science（CFS） | 1.0.20以降 | 共通制御コンピュータ、液晶ディスプレイボード、画面基盤、パワー半導体・液晶モジュールなどの材料 |
-| Create: Refinery 'n' Reactors（RnR） | 0.52.99以降（CFS 1.0.29の前提） | 材料と流体 |
+| Create: Frontier Science（CFS） | 1.0.42以降 | 共通制御コンピュータ、液晶ディスプレイボード、画面基盤、パワー半導体・液晶モジュールなどの材料 |
+| Create: Refinery 'n' Reactors（RnR） | 0.52.99以降（CFS 1.0.42の前提） | 材料と流体 |
 | Create: Electro Energetics（CEE） | 1.21.1-1.1.4以降 | 架線・パンタグラフ・電動機・蓄電池・変圧器 |
 | Create Diesel Generators | 1.21.1-1.3.15以降 | 床下ディーゼルエンジンの燃料と音 |
 | Create Railways Navigator | 1.21.1-beta-0.10.0-C6以降 | 列車用LCDと運行管理が使う路線・種別・行先・発車案内 |
