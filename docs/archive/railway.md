@@ -3409,3 +3409,14 @@ Createの線路グラフを走るゲームテストでは、発進後60 tickの�
 - 番線は前の駅を出るときの予測で選ぶ。特別快速が前の駅で詰まって遅れると予測が外れ、普通が本線に入って特別快速が普通の発車まで待つ。待たせる時間は普通の停車時間の範囲で、予測が合うまで続く。走行中の再選択はCreateが引き直したときだけ起こる。
 - 運行管理テストワールドの生成器（`DispatchTestWorld`）の配置を変えたが、`worlds/`の配布ZIPは作り直していない（版`0.22.36`のまま）。
 - 未試験：運行設定方式での単線の対向・通過専用番線（`PASS_ONLY`）の本物の列車での走行、CFS時代の保存データを読み込んだときの移行。ゲームテスト（合成の列車）では対象になっている。
+
+## 支線への直通運転と在線モニタ・発車標・車内LCDの確認（実列車）
+
+`DispatchPlanProving` に `scenario=through`（本線 Alpha–Mid–Beta の東に支線 Spur を追加、別コンピュータ「Plan Proving Branch」）と `displays=true`（表示のサーバー側データのダンプ）を追加。製品コードの変更なし。
+
+- 直通列車 Spur-1（停車 Alpha, Mid 1, Beta, Spur、Beta→Spur と Spur→Alpha が支線担当）＋ Special-1 ＋ Local-2、7000〜7200 tick：VERDICT PASS。Spur-1 は Alpha 到着 1178 → Mid 3 → Beta 3994 → Spur 到着 4786/発車 5187 → Alpha 6890 と 1 周完走。
+- 在線モニタ：本線 [Alpha, yard4..1, Mid, Beta]、支線 [Spur, Beta, yard1..4, Alpha]。連絡先は相手路線名で表示。担当は計画どおり切り替わり、Spur-1 は yard→Alpha 区間では支線側、Alpha→Mid では本線側の在線に出る。
+- 発車標：Beta の Spur-1 は行先 Spur・経由 [Spur, Alpha, Mid]、Spur の Spur-1 は行先 Alpha・番線1・種別色 #3070e0。Local/Special も同時に正しく表示。
+- 車内LCD：種別「Spur」、次駅が正しく更新。`line` は null（ハーネス列車に Navigator 路線がないため）。
+- 異常系：支線上（x=674）で Spur-1 を 500 tick 保持（`hold:Spur-1:4700:500`）→ 解除後に Spur 到着 5308、Alpha まで復帰、他列車へ波及なし、PASS。
+- 未検証：クライアント描画（画面上の見た目）。サーバー側データのみ。コンピュータ給電断・直通先停止は GameTest 範囲のみ。

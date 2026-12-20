@@ -59,7 +59,7 @@ import net.neoforged.neoforge.fluids.capability.IFluidHandler;
  * Never runs in ordinary saves.
  */
 public final class DispatchPlanProving {
-    private static final int Y = -60, LENGTH = 640, RADIUS = 64, WIDTH = 2 * RADIUS + 32;
+    private static final int Y = -60, LENGTH = "through".equals(System.getProperty("createtraincontrol.dispatchPlanProving.scenario")) ? 760 : 640, RADIUS = 64, WIDTH = 2 * RADIUS + 32;
     /** Eastbound yard platforms; each train stands west of its platform, so it is built facing east. */
     private static final int[] YARDS = {28, 58, 88, 118};
     /** Train name, service, and the yard it is assembled at. Locals first at the front. */
@@ -96,7 +96,7 @@ public final class DispatchPlanProving {
     private static long started;
     private static final Map<UUID, String> STATES = new HashMap<>();
     private static boolean built, assembled, configured, reported;
-    private static DispatchData.Line line;
+    private static DispatchData.Line line, branch;
 
     private DispatchPlanProving() { }
 
@@ -254,8 +254,76 @@ public final class DispatchPlanProving {
         LogUtils.getLogger().info("DISPATCH PLAN PROVING VERDICT {}", ok ? "PASS" : "FAIL");
     }
 
+    private static final Map<String, UUID> TAGS = new HashMap<>();
+    private static final Map<UUID, String> SHOWN = new HashMap<>();
+    private static final net.createtraincontrol.lcd.train.StationNames NAMES_LCD = new net.createtraincontrol.lcd.train.StationNames();
+    private static final Map<UUID, net.createtraincontrol.lcd.train.TrainJourney> JOURNEYS = new HashMap<>();
+
+    /**
+     * What the players see for the trains of the through service, whenever one changes where it stands or runs: both lines'
+     * monitors (stations, trains, the labelled continuations), the departure boards of the junction and branch stations, and the
+     * train's own LCD data. {@code displays=true}.
+     */
+    private static void inspect(ServerLevel level, long at) {
+        if (!Boolean.getBoolean("createtraincontrol.dispatchPlanProving.displays") || at % 20 != 0) {
+            return;
+        }
+        for (var train : TRAINS) {
+            if (!service(train).equals("Spur")) {
+                continue;
+            }
+            var station = train.getCurrentStation();
+            String key = station != null ? "at " + station.name : train.navigation.destination != null ? "to " + train.navigation.destination.name : "?";
+            if (key.equals(SHOWN.put(train.id, key))) {
+                continue;
+            }
+            var ids = TRAINS.stream().map(other -> other.id).toList();
+            var log = LogUtils.getLogger();
+            log.info("DISPLAYS t={} {} {}", at, train.name.getString(), key);
+            for (var each : java.util.Arrays.asList(line, branch)) {
+                if (each == null) {
+                    continue;
+                }
+                var diagram = DispatchTracks.diagram(each, ids);
+                log.info("DISPLAYS monitor {}: stations={} platforms={} marks={} continuations={}", each == line ? "main" : "branch", diagram.stations(),
+                    diagram.platforms().stream().map(platform -> platform.name()).toList(), diagram.marks(), diagram.continuations());
+                var view = LineDispatch.views.get(each.route);
+                if (view != null) {
+                    log.info("DISPLAYS monitor {} trains: {}", each == line ? "main" : "branch", view.trains().stream().map(member -> net.createtraincontrol.train.dispatch.DispatchPlanProving.nameOf(member.train().trainId())
+                        + "[" + member.pattern() + " cur=" + (member.current() == null ? "-" : member.current().station())
+                        + " next=" + (member.next() == null ? "-" : member.next().station()) + "]").toList());
+                }
+            }
+            for (String name : List.of("Alpha", "Beta", "Spur")) {
+                var board = net.createtraincontrol.lcd.train.StationBoards.load(new net.createtraincontrol.lcd.train.StationTarget("tag", TAGS.get(name).toString(), "1"), NAMES_LCD);
+                var rows = new java.util.ArrayList<String>();
+                for (var row : board.getAsJsonArray("entries")) {
+                    var entry = row.getAsJsonObject();
+                    rows.add(brief(entry, 260));
+                }
+                log.info("DISPLAYS board {} status={} now={} entries={}", name, board.get("status"), board.get("now"), rows);
+            }
+            var snapshot = net.createtraincontrol.lcd.train.TrainSnapshot.create(train, JOURNEYS.computeIfAbsent(train.id,
+                ignored -> new net.createtraincontrol.lcd.train.TrainJourney()), level.getGameTime(), new net.createtraincontrol.lcd.train.StationDoors(), NAMES_LCD);
+            log.info("DISPLAYS car LCD {}: service={} line={} destination={} current={} next={} status={} stops={}", train.name.getString(),
+                snapshot.get("service"), snapshot.get("line"), snapshot.get("destination"), snapshot.get("currentStation"),
+                snapshot.get("nextStation") == null || snapshot.get("nextStation").isJsonNull() ? null : snapshot.getAsJsonObject("nextStation").get("name"),
+                snapshot.get("status"), snapshot.get("stops") == null ? null : brief(snapshot.getAsJsonArray("stops"), 500));
+        }
+    }
+
+    static String nameOf(UUID id) {
+        return TRAINS.stream().filter(train -> train.id.equals(id)).map(train -> train.name.getString()).findFirst().orElse(String.valueOf(id));
+    }
+
+    private static String brief(com.google.gson.JsonElement json, int limit) {
+        String text = json.toString();
+        return text.length() <= limit ? text : text.substring(0, limit) + "...(" + text.length() + ")";
+    }
+
     private static void observe(ServerLevel level) {
         long at = level.getGameTime() - started;
+        inspect(level, at);
         for (int i = 0; i < TRAINS.size(); i++) {
             var train = TRAINS.get(i);
             var station = train.getCurrentStation();
@@ -403,6 +471,18 @@ public final class DispatchPlanProving {
         for (int x = 60; x < LENGTH; x += 80) {
             signal(level, x, WIDTH, true);
         }
+        if (scenario().equals("through")) {
+            // A branch beside the main track east of Beta: the station Spur on its own track, left and rejoined by S-curves.
+            straight(level, 662, 6, 700, 6);
+            turnout(level, 630, 0, 662, 6);
+            turnout(level, 700, 6, 732, 0);
+            station(level, 680, 6, false, "Spur");
+            signal(level, 666, 0, false);
+            signal(level, 666, 6, false);
+            signal(level, 696, 6, false);
+            signal(level, 704, 0, false);
+            signal(level, 745, 0, false);
+        }
         LogUtils.getLogger().info("DISPATCH PLAN PROVING built the loop and Mid with {} stations", STATIONS.size());
     }
 
@@ -467,18 +547,31 @@ public final class DispatchPlanProving {
         line.enabled = true;
         line.defaultDwell = Integer.getInteger("createtraincontrol.dispatchPlanProving.dwell", 20);
         data.lines.put(line.computer, line);
+        if (scenario().equals("through")) {
+            branch = new DispatchData.Line(UUID.randomUUID(), owner, level.dimension().location().toString(), BlockPos.ZERO);
+            branch.route = navigator.createOrGetTrainLine("Plan Proving Branch").getId();
+            branch.admin = true;
+            branch.powered = true;
+            branch.enabled = true;
+            branch.defaultDwell = line.defaultDwell;
+            data.lines.put(branch.computer, branch);
+        }
         data.setDirty();
         var saved = DispatchPlans.get(server);
         // Station tags group the platforms of one station; the infos are the platform numbers.
-        navigator.registerStationTag(new StationTag(UUID.randomUUID(), new TagName("Alpha"), player, Map.of("Alpha", new StationTag.StationInfo("1"))));
+        TAGS.put("Alpha", navigator.registerStationTag(new StationTag(UUID.randomUUID(), new TagName("Alpha"), player, Map.of("Alpha", new StationTag.StationInfo("1")))).getId());
         navigator.registerStationTag(new StationTag(UUID.randomUUID(), new TagName("Mid"), player, Map.of("Mid 1", new StationTag.StationInfo("1"),
             "Mid 2", new StationTag.StationInfo("2"), "Mid 3", new StationTag.StationInfo("3"))));
-        navigator.registerStationTag(new StationTag(UUID.randomUUID(), new TagName("Beta"), player, Map.of("Beta", new StationTag.StationInfo("1"))));
+        TAGS.put("Beta", navigator.registerStationTag(new StationTag(UUID.randomUUID(), new TagName("Beta"), player, Map.of("Beta", new StationTag.StationInfo("1")))).getId());
         DispatchTracks.refresh(data, saved, level.getGameTime());
         var alpha = STATIONS.get("Alpha").getStation();
         var mid = List.of(STATIONS.get("Mid 1").getStation(), STATIONS.get("Mid 2").getStation(), STATIONS.get("Mid 3").getStation());
         mid.forEach(platform -> STATION_NAMES.put(platform.id, platform.name));
         var beta = STATIONS.get("Beta").getStation();
+        if (branch != null) {
+            TAGS.put("Spur", navigator.registerStationTag(new StationTag(UUID.randomUUID(), new TagName("Spur"), player, Map.of("Spur", new StationTag.StationInfo("1")))).getId());
+            DispatchTracks.refresh(data, saved, level.getGameTime());
+        }
         for (int rank = 1; rank <= 3; rank++) {
             var setting = new JsonObject();
             setting.addProperty("station", mid.get(rank - 1).id.toString());
@@ -488,20 +581,26 @@ public final class DispatchPlanProving {
         track(saved, player, List.of(alpha.id), mid.stream().map(station -> station.id).toList(), DispatchTracks.Mode.DOUBLE, null);
         track(saved, player, mid.stream().map(station -> station.id).toList(), List.of(beta.id), DispatchTracks.Mode.DOUBLE, null);
         track(saved, player, List.of(beta.id), List.of(alpha.id), DispatchTracks.Mode.DOUBLE, null);
-        if (scenario().equals("passing") || scenario().equals("three")) {
+        if (scenario().equals("passing") || scenario().equals("three") || scenario().equals("through")) {
             // The special (and in "passing" the rapid) runs through Mid on whichever track is free: a section of their own from end to end.
             track(saved, player, List.of(alpha.id), List.of(beta.id), DispatchTracks.Mode.THROUGH, new BlockPos(380, Y, 0));
         }
+        if (branch != null) {
+            var spur = STATIONS.get("Spur").getStation();
+            track(branch, saved, player, List.of(beta.id), List.of(spur.id), DispatchTracks.Mode.DOUBLE, null);
+            track(branch, saved, player, List.of(spur.id), List.of(alpha.id), DispatchTracks.Mode.DOUBLE, null);
+        }
         DispatchTracks.refresh(data, saved, level.getGameTime());
         var plans = new LinkedHashMap<String, List<UUID>>();
-        boolean passing = scenario().equals("passing");
+        boolean passing = scenario().equals("passing") || scenario().equals("through");
         boolean three = scenario().equals("three");
         plans.put("Local", List.of(alpha.id, mid.getFirst().id, beta.id));
         plans.put("Rapid", passing ? List.of(alpha.id, beta.id) : List.of(alpha.id, mid.getFirst().id, beta.id));
         plans.put("Special", passing || three ? List.of(alpha.id, beta.id) : List.of(alpha.id, mid.getFirst().id, beta.id));
         // Any further service named in the priorities calls at Mid like the local does.
-        PRIORITY.keySet().stream().filter(service -> !plans.containsKey(service)).sorted()
-            .forEach(service -> plans.put(service, List.of(alpha.id, mid.getFirst().id, beta.id)));
+        PRIORITY.keySet().stream().filter(service -> !plans.containsKey(service)).sorted().forEach(service -> plans.put(service,
+            service.equals("Spur") && branch != null ? List.of(alpha.id, mid.getFirst().id, beta.id, STATIONS.get("Spur").getStation().id)
+                : List.of(alpha.id, mid.getFirst().id, beta.id)));
         plans.forEach((service, stops) -> {
             var input = new JsonObject();
             input.addProperty("service", service);
@@ -510,6 +609,16 @@ public final class DispatchPlanProving {
             var array = new JsonArray();
             stops.forEach(id -> array.add(id.toString()));
             input.add("stops", array);
+            if (service.equals("Spur") && branch != null) {
+                // From Beta on, the branch's computer governs the train: Beta to Spur and Spur back to Alpha.
+                var outgoing = new JsonObject();
+                var link = new JsonObject();
+                link.addProperty("id", branch.computer.toString());
+                link.addProperty("route", branch.route.toString());
+                outgoing.add("2", link);
+                outgoing.add("3", link);
+                input.add("outgoing", outgoing);
+            }
             log("save " + service, saved.edit(line, player, saved.revision(line), "save", input));
         });
         for (var train : TRAINS) {
@@ -552,6 +661,11 @@ public final class DispatchPlanProving {
 
     private static void track(DispatchPlans saved, net.minecraft.world.entity.player.Player player, List<UUID> from, List<UUID> to,
                               DispatchTracks.Mode mode, BlockPos via) {
+        track(line, saved, player, from, to, mode, via);
+    }
+
+    private static void track(DispatchData.Line line, DispatchPlans saved, net.minecraft.world.entity.player.Player player, List<UUID> from,
+                              List<UUID> to, DispatchTracks.Mode mode, BlockPos via) {
         var setting = new JsonObject();
         setting.add("track", new DispatchTracks.Section(UUID.randomUUID(), from, to, mode, via, true, Map.of(), List.of(), Map.of()).json());
         log("track " + mode + " " + from.size() + "->" + to.size(), saved.edit(line, player, saved.revision(line), "track_save", setting));
