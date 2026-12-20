@@ -70,3 +70,9 @@ main { position: relative; flex: 1; min-height: 0; margin: 0 8px 6px; background
 .box span.lit { color: #2b221c; text-shadow: none; }
 .arrow { top: 5px; }
 .dots { position: absolute; left: 0; top: 0; }
+
+/* Pixel glyphs carry explicit SVG fill colours. The alternate notice colour follows the background blink. */
+.alternate-glyphs { position: absolute; inset: 0; opacity: 0; animation: notice-glyphs 2s step-end infinite; }
+@keyframes notice-glyphs { 50% { opacity: 1; } }
+.destination .pixel-text + small { position: static; align-self: flex-end; margin: 0 0 5px 2px; }
+.box span svg { position: static; }

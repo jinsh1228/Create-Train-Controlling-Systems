@@ -86,6 +86,7 @@ public final class TrainLcdClient {
         bus.addListener((RegisterClientReloadListenersEvent event) -> event.registerReloadListener(
                 (ResourceManagerReloadListener) manager -> {
                     StationDataClient.clear();
+                    LedGlyphs.clear();
                     DESIGNS.reload();
                 }));
         NeoForge.EVENT_BUS.addListener(
@@ -98,6 +99,7 @@ public final class TrainLcdClient {
                 (ClientPlayerNetworkEvent.LoggingOut event) -> {
                     TrainDataClient.clear();
                     StationDataClient.clear();
+                    LedGlyphs.clear();
                     DESIGNS.clear();
                 });
         NeoForge.EVENT_BUS.addListener(LcdClientCommands::register);

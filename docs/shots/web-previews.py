@@ -1,16 +1,16 @@
+# LED boards require game fonts. Capture them with led-boards.mjs and -PdocShots.
 # Re-renders the departure-board previews with the web renderer: node web/tools/dev.mjs, then
 # python3 docs/shots/web-previews.py  (Playwright + Chromium; writes docs/train-lcd/images/*.png at 2x; name shots as arguments to render only those)
 import sys
 from playwright.sync_api import sync_playwright
 P = 'create_train_controlling_systems:'
 SHOTS = [  # file, preset, screen
- ('hanshin-lcd', 'hanshin-lcd', 'hanshin_lcd_departures'), ('jre-led', 'jre-led', 'jre_led_departures'),
- ('jre-lcd', 'jre-lcd', 'jre_lcd_departures'), ('jrw-led', 'jrw-led', 'jrw_led_departures'),
- ('jrw-led-notices', 'jrw-led-notices', 'jrw_led_departures'), ('jrw-led-leaving', 'jrw-led-leaving', 'jrw_led_departures'), ('jrw-approach', 'jrw-led-approach', 'jrw_led_departures'),
+ ('hanshin-lcd', 'hanshin-lcd', 'hanshin_lcd_departures'),
+ ('jre-lcd', 'jre-lcd', 'jre_lcd_departures'),
  ('nankai-lcd', 'nankai-lcd', 'nankai_lcd_departures'), ('nankai-lcd-arriving', 'nankai-lcd-arriving', 'nankai_lcd_departures'), ('nankai-lcd-leaving', 'nankai-lcd-leaving', 'nankai_lcd_departures'),
  ('nankai-concourse', 'nankai-concourse', 'nankai_lcd_concourse', '640x256'),
  ('osaka-metro-lcd', 'osaka-metro-lcd', 'osaka_metro_lcd_departures'), ('osaka-metro-lcd-arriving', 'osaka-metro-lcd-arriving', 'osaka_metro_lcd_departures'), ('osaka-metro-lcd-leaving', 'osaka-metro-lcd-leaving', 'osaka_metro_lcd_departures'),
- ('jre-led-platform', 'jre-led-platform', 'jre_led_platform_departures', '1024x256'), ('west-vision', 'west-vision', 'west_vision'),
+ ('west-vision', 'west-vision', 'west_vision'),
  ('west-vision-moving', 'moving', 'west_vision'), ('image-demo', 'moving', 'images')]
 with sync_playwright() as p:
     b = p.chromium.launch(); pg = b.new_page(viewport={'width': 1600, 'height': 1200}, device_scale_factor=2)

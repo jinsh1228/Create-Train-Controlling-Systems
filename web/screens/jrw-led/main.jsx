@@ -1,7 +1,7 @@
 import { mount, useLcd } from '@trainlcd/sdk';
 import { boardFor } from '../departures/board.js';
 import { LED, directionOf, headerLine, numberingOf } from '../shared/jre-board.js';
-import { Dots, condense } from '../shared/led.jsx';
+import { Dots, condense, PixelText, boardStation } from '../shared/led.jsx';
 import { approachGeometry, approachLine, delayOf, destinationOf, layoutOf, noticeOf, typeColor } from './board.js';
 import './style.css';
 
@@ -37,7 +37,7 @@ const spaced = name => ([...name].length === 2 ? [...name].join('　') : name);
 /** Text at the LED height, narrowed to its column when it is too long. */
 function Led({ text, width, color, size = FONT, cls = '' }) {
   return <div class={`cell ${cls}`} style={{ color, width: `${width}px` }}>
-    <span style={{ fontSize: `${size}px`, transform: `scaleX(${condense(text, width - 6, size)})` }}>{text}</span>
+    <PixelText text={text} width={width - 6} size={size} color={color}><span style={{ fontSize: `${size}px`, transform: `scaleX(${condense(text, width - 6, size)})` }}>{text}</span></PixelText>
   </div>;
 }
 
@@ -55,13 +55,17 @@ function Row({ row, widths, here }) {
     <Led text={service} width={widths.type} color={typeColor(row)} cls="type" />
     {notice
       ? <div class={`cell notice ${wide ? 'blink' : ''}`} style={{ width: `${box}px` }}>
-        <span style={{ fontSize: `${FONT}px`, transform: `scaleX(${condense(NOTICES[notice], box - 6, FONT)})` }}>{NOTICES[notice]}</span>
+        <PixelText text={NOTICES[notice]} width={box - 6} size={FONT} color="#2b221c" alternateColor={wide ? LED.orange : undefined}>
+          <span style={{ fontSize: `${FONT}px`, transform: `scaleX(${condense(NOTICES[notice], box - 6, FONT)})` }}>{NOTICES[notice]}</span>
+        </PixelText>
       </div>
       : <Led text={delay} width={widths.delay} color={LED.red} size={20} />}
     {!wide && <Led text={time} width={widths.time} color={LED.orange} />}
     <div class="cell destination" style={{ width: `${widths.destination}px`, color: LED.green }}>
-      <span style={{ fontSize: `${FONT}px`, transform: `scaleX(${scale})` }}>{shown}</span>
-      {destination.direction && <small style={{ left: `${6 + [...shown].length * FONT * scale}px` }}>方面</small>}
+      <PixelText text={shown} width={widths.destination - (destination.direction ? 34 : 6)} size={FONT} color={LED.green}>
+        <span style={{ fontSize: `${FONT}px`, transform: `scaleX(${scale})` }}>{shown}</span>
+      </PixelText>
+      {destination.direction && <small style={{ left: `${6 + [...shown].length * FONT * scale}px` }}><PixelText text="方面" width={26} size={13} color={LED.green} /></small>}
     </div>
   </div>;
 }
@@ -78,7 +82,7 @@ function Box({ label, x, width, lit }) {
       <polyline points={`0,1 1,1 ${tip},${h / 2} 1,${h - 1} 0,${h - 1}`}
         fill={filled ? LED.orange : 'none'} stroke={LED.orange} stroke-width="2" />
     </svg>
-    <span class={filled ? 'lit' : undefined} style={{ fontSize: size }}>{label}</span>
+    <span class={filled ? 'lit' : undefined} style={{ fontSize: size }}><PixelText text={label} width={width - tip - 8} size={20} color={filled ? "#2b221c" : LED.orange} /></span>
   </>;
   return <div class="box" style={{ left: `${x}px`, width: `${width}px` }}>
     {pentagon(false)}
@@ -112,7 +116,8 @@ function Approach({ rows, width }) {
 }
 
 function Board() {
-  const { data, station, width: screenWidth, height } = useLcd();
+  const { data, station: source, width: screenWidth, height } = useLcd();
+  const station = boardStation(source);
   const layout = layoutOf(data.part, screenWidth, height, HEADER + LABELS);
   const width = layout.layoutWidth;
   // A printed header shows the mount through everything it does not draw.
@@ -159,7 +164,7 @@ function Board() {
     <main style={layout.part === 'led' ? { marginTop: '6px' } : {}}>
       <div class="rows">
         {board.state !== 'ok'
-          ? <div class="message led" style={{ color: LED.orange }}>{MESSAGES[board.state]}</div>
+          ? <div class="message led" style={{ color: LED.orange }}><PixelText text={MESSAGES[board.state]} width={inner - 8} size={24} color={LED.orange} /></div>
           : board.rows.map(row => <Row key={row.key} row={row} widths={widths} here={here} />)}
       </div>
       <Approach rows={board.rows} width={inner} />

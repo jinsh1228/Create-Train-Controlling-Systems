@@ -13,6 +13,7 @@ import java.util.LinkedHashMap;
 import java.util.Map;
 
 public final class StationDataClient {
+    private static final boolean DOC_SHOTS = System.getProperty("createfrontier.docShots") != null;
     private static final Map<String, BoardState> BOARDS = new LinkedHashMap<>();
     private static Object level;
     private static long tick;
@@ -56,6 +57,12 @@ public final class StationDataClient {
     }
 
     public static ScreenContext context(DisplayContent content) {
+        if (DOC_SHOTS) {
+            var sample = com.google.gson.JsonParser.parseString(content.data()).getAsJsonObject().get("docStation");
+            if (sample != null && sample.isJsonObject()) {
+                return new ScreenContext("docStation", "null", sample.toString());
+            }
+        }
         syncLevel();
         if (level == null) return ScreenContext.NONE;
         var target = StationTarget.read(content.data());

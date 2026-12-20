@@ -2,6 +2,10 @@
 
 CFS時代（CFS 0.23.5まで）の鉄道機能の履歴は、[CFSの変更履歴](https://github.com/Chemi-Create-Team/Create-Frontier-Science/blob/main/CHANGELOG.md)を参照してください。
 
+## 0.1.115
+
+- [LED発車標](docs/train-lcd/departure-boards.md)の発光部分にMinecraft標準のピクセルフォントを使うようにしました。JR東日本風・番線入り・JR西日本風の3種類が対象です。見出しと液晶式の発車標は従来の書体を使います。
+
 ## 0.1.114
 
 - [駅名標](docs/train-lcd.md#駅名標)のLCDデザイナーに縦横比を保つ拡大・縮小と土台の傾き調整を追加しました。駅名や進行方向を引き継ぐ5つの標準配置をプリセットの先頭に並べ、駅名標設定の配色と枠もデザイナーに合わせました。

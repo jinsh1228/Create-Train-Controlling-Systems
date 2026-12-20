@@ -1,7 +1,7 @@
 import { mount, useLcd } from '@trainlcd/sdk';
 import { boardFor } from '../departures/board.js';
 import { LED, directionOf, headerLine, ledColor, numberingOf } from '../shared/jre-board.js';
-import { Dots } from '../shared/led.jsx';
+import { Dots, PixelText, boardStation } from '../shared/led.jsx';
 import { FRAME, HEADER, LED_WIDTH, ROW, ems, englishLines, kindOf, layoutOf, platformOf } from './board.js';
 import './style.css';
 
@@ -31,9 +31,9 @@ function Cell({ column, color, align = 'left', children }) {
   const label = column === 'destination' && [...text].length === 2 ? [...text].join('　') : text;
   const scale = Math.min(1, (width - 4) / Math.max(1, ems(label) * FONT));
   return <div class="cell" style={{ left: `${left}px`, width: `${width}px`, color, justifyContent: align }}>
-    <span style={{ transform: `scaleX(${scale})`, transformOrigin: align === 'right' ? 'right center' : align === 'center' ? 'center' : 'left center' }}>
+    <PixelText text={label} width={width - 4} size={FONT} color={color}><span style={{ transform: `scaleX(${scale})`, transformOrigin: align === 'right' ? 'right center' : align === 'center' ? 'center' : 'left center' }}>
       {label}
-    </span>
+    </span></PixelText>
   </div>;
 }
 
@@ -54,7 +54,7 @@ function Panel({ board, rows, height }) {
   return <main style={{ width: `${LED_WIDTH}px`, height: `${height}px` }}>
     <div class="rows" style={{ top: `${top}px` }}>
       {board.state !== 'ok'
-        ? <div class="message led" style={{ color: LED.orange, height: `${Math.min(height, rows * ROW)}px` }}>{MESSAGES[board.state]}</div>
+        ? <div class="message led" style={{ color: LED.orange, height: `${Math.min(height, rows * ROW)}px` }}><PixelText text={MESSAGES[board.state]} width={LED_WIDTH - 8} size={28} color={LED.orange} /></div>
         : board.rows.map((row, index) => <Row key={row.key} row={row} index={index} />)}
     </div>
     <Dots width={LED_WIDTH} height={height} color="#060606" id="jre-platform" />
@@ -89,7 +89,8 @@ function Header({ data, board, station, width }) {
 }
 
 function Board() {
-  const { data, station, width, height } = useLcd();
+  const { data, station: source, width, height } = useLcd();
+  const station = boardStation(source);
   const layout = layoutOf(data.part, width, height);
   // A printed header shows the mount through everything it does not draw.
   document.body.style.background = layout.part === 'sign' ? 'transparent' : '';

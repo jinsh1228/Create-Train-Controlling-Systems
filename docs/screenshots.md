@@ -17,7 +17,15 @@ GitHubの文書に載せるスクリーンショットは、実際のゲーム�
 - `-PdispatchTestWorldShot`：運行管理の試験ワールド（`-PdispatchTestWorld` で作ったワールド）。
 - `-PkoyaShots=<shots.json>`：高野線の試験ワールド（`-PkoyaWorld`）。
 
-発車標の画面の見本（`docs/train-lcd/images/`）は、`web/` の描画（`node web/tools/build.mjs`）でも作れます。
+LED発車標の字形はクライアントでMinecraftのリソースを読み込むため、実ゲームで撮影します。見本のダイヤには開発プレビューと共通のデータを使います。通常のゲームでは撮影用のデータを読みません。
+
+```sh
+node docs/shots/led-boards.mjs > /tmp/led.json
+./gradlew runClient -PdocShots=/tmp/led.json
+python3 tools/doc_shots.py /tmp/led.json
+```
+
+液晶式の発車標の見本はWebプレビューでも作れます。
 
 ## 文書への反映（`tools/doc_shots.py`）
 

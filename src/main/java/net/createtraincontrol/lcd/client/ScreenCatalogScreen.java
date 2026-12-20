@@ -166,7 +166,7 @@ final class ScreenCatalogScreen extends Screen {
             graphics.drawWordWrap(font, ScreenCatalog.label("choose"), x + 6, previewTop + 8, previewWidth - 12, 0xffc4ccd1);
             return;
         }
-        var context = StationDataClient.context(preview);
+        var context = LedGlyphs.context(preview, StationDataClient.context(preview));
         var texture = ScreenClient.SCREENS.texture(preview, context, 2, 1, NativeRenderer.MAX_SCALE);
         String error = ScreenClient.SCREENS.error(preview, context, 2, 1);
         if (texture != null) {

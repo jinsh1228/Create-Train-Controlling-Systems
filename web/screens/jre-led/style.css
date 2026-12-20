@@ -39,3 +39,5 @@ main { flex: 1; min-height: 0; display: flex; flex-direction: column; padding: 0
 /* Round LED dots on a 2 px pitch drawn over the text (an SVG pattern in main.jsx): black with a round hole 1.76 px across
    in every cell, so the light shows only through each dot and unlit dots stay faintly grey. */
 .dots { position: absolute; left: 0; top: 0; }
+.kind-column > .pixel-text { margin-left: 4px; }
+.destination-column { text-align: center; }

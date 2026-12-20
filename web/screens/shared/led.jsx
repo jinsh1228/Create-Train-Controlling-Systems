@@ -1,3 +1,5 @@
+import { useLcd } from '@trainlcd/sdk';
+
 // LED panel helpers shared by the bundled LED departure boards.
 
 // LED dot pitch in CSS px; each dot is 0.88 of it across, so a board keeps its brightness when drawn at 1x. Larger dots
@@ -23,3 +25,38 @@ export function Dots({ width, height, color = '#050505', id = 'led' }) {
     <rect width={width} height={height} fill={`url(#${id})`} />
   </svg>;
 }
+
+// A glyph path is in a 16 px em, with an independent horizontal advance.
+// Use the actual character keys, including supplementary Unicode characters.
+export function glyphRun(text, { data, station }, width, size) {
+  const glyphs = station?.ledGlyphs;
+  if (data.fonts?.rows || !glyphs || !text || width <= 0 || size <= 0) return null;
+  let advance = 0;
+  const paths = [];
+  for (const char of text) {
+    const glyph = glyphs[char] ?? (char === ' ' ? [8, ''] : char === '　' ? [16, ''] : null);
+    if (!Array.isArray(glyph) || !Number.isFinite(glyph[0]) || glyph[0] <= 0 || typeof glyph[1] !== 'string') return null;
+    if (glyph[1]) paths.push({ x: advance, d: glyph[1] });
+    advance += glyph[0];
+  }
+  return { advance, paths, width: Math.min(width, advance * size / 16) };
+}
+
+/** A glyph run at a fixed height, condensed horizontally to fit its column. */
+export function PixelText({ text, width, size, color, alternateColor, children }) {
+  const run = glyphRun(text, useLcd(), width, size);
+  if (!run) return children ?? text;
+  const svg = (fill, cls) => <svg class={cls} width={run.width} height={size} viewBox={`0 0 ${run.advance} 16`}
+    preserveAspectRatio="none" style={{ flexShrink: 0, verticalAlign: 'middle' }}>
+    {run.paths.map(({ x, d }) => <path key={x} fill={fill} d={d} transform={`translate(${x} 0)`} />)}
+  </svg>;
+  // Blitz rasterises each SVG as one image. Animate the overlay outside the SVG.
+  if (!alternateColor) return svg(color, 'pixel-text');
+  return <div style={{ position: 'relative', width: run.width, height: size }}>
+    {svg(color, 'pixel-text')}
+    <div class="alternate-glyphs">{svg(alternateColor, 'pixel-text')}</div>
+  </div>;
+}
+
+/** When Java has only glyphs to send, the original station data was null. */
+export const boardStation = station => station?.ledOnly === true ? null : station;
