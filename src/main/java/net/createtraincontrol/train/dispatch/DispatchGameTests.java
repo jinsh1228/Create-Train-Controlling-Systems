@@ -262,8 +262,50 @@ public final class DispatchGameTests {
         var started = new ServerStartedEvent(server);
         var data = DispatchData.get(server);
         try {
+            var a = new BlockPos(1, 2, 3);
+            var b = new BlockPos(2, 2, 3);
+            var monitor = DispatchLayout.View.MONITOR;
+            var control = DispatchLayout.View.OPERATION;
+            var second = UUID.randomUUID();
+            var priorRoutes = LineDispatch.routes;
+            try {
+                LineDispatch.routes = List.of(new LineDispatch.Route(line.route, "Main", 0x2288bb),
+                    new LineDispatch.Route(second, "Branch", 0xff5522));
+                var layout = new DispatchLayout(console.panel(), 6, 2, monitor);
+                var state = net.createfrontier.registry.FSBlocks.DISPLAY_BOARD.get().defaultBlockState();
+                var boardA = new net.createfrontier.displayboard.DisplayBoardBlockEntity(a, state);
+                var boardB = new net.createfrontier.displayboard.DisplayBoardBlockEntity(b, state);
+                var monitorApp = net.createfrontier.api.computer.DesktopApps.get(RailDesktopApps.MONITOR);
+                var controlApp = net.createfrontier.api.computer.DesktopApps.get(RailDesktopApps.CONTROL);
+                monitorApp.click(new net.createfrontier.api.computer.DesktopApps.Click(computer, boardA, player, a,
+                    layout.lineNext.centerX(), layout.lineNext.centerY(), 6, 2, monitorApp.snapshot(computer, boardA)));
+                helper.assertTrue(RailDesktopApps.panel(monitorApp.snapshot(computer, boardA)).line().equals("Branch")
+                        && RailDesktopApps.panel(controlApp.snapshot(computer, boardA)).line().equals("Main")
+                        && RailDesktopApps.panel(monitorApp.snapshot(computer, boardB)).line().equals("Main"),
+                    "The desktop sends the correct route to each board and app");
+                helper.assertTrue(console.display(a, monitor).line().route.equals(second)
+                        && console.display(a, control).line() == line && console.display(b, monitor).line() == line,
+                    "Changing an enabled monitor only changes that board and app");
+                var panel = new DispatchLayout(console.panel(), 5, 2, control);
+                controlApp.click(new net.createfrontier.api.computer.DesktopApps.Click(computer, boardB, player, b,
+                    panel.lineNext.centerX(), panel.lineNext.centerY(), 5, 2, controlApp.snapshot(computer, boardB)));
+                var branch = console.display(b, control);
+                helper.assertTrue(branch == console.display(a, monitor), "Both views resolve the same route controller");
+                var controls = new DispatchLayout(branch.panel(), 5, 2, control);
+                branch.click(player, controls.control.centerX(), controls.control.centerY(), 5, 2, control, b);
+                helper.assertTrue(branch.line().enabled && line.enabled, "Two routes can run simultaneously");
+                branch.click(player, controls.intervalUp.centerX(), controls.intervalUp.centerY(), 5, 2, control, b);
+                helper.assertTrue(branch.line().interval == 125 && line.interval == 120, "Independent headways");
+                branch.click(player, controls.linePrevious.centerX(), controls.linePrevious.centerY(), 5, 2, control, b);
+                helper.assertTrue(console.display(b, control) == console && branch.line().enabled,
+                    "Leaving a control panel does not disable its route");
+            } finally {
+                LineDispatch.routes = priorRoutes;
+            }
+            var branchLine = console.display(a, monitor).line();
             computer.stop(net.createfrontier.api.computer.ComputerPower.Stop.SHUTDOWN);
-            helper.assertTrue(line.stopped && !line.powered, "A shutdown holds the whole line (D19)");
+            helper.assertTrue(line.stopped && !line.powered && branchLine.stopped && !branchLine.powered,
+                "A shutdown holds all controlled lines");
             // The dispatcher adds every train of the route to the held line on its next pass; the test has no navigator.
             for (var train : trains) line.suspended.add(train.id);
             LineDispatch.started(started);
@@ -290,20 +332,28 @@ public final class DispatchGameTests {
                 "The released train departs and the other stays held");
             var restored = DispatchData.load(data.save(new CompoundTag(), level.registryAccess()), level.registryAccess());
             var reloaded = restored.lines.get(line.computer);
+            var branchCopy = restored.lines.get(branchLine.computer);
+            helper.assertTrue(branchCopy != null && branchCopy.rack.equals(line.computer) && branchCopy.stopped
+                    && branchCopy.interval == 125 && second.equals(reloaded.selections.get(new DispatchData.Display(a, monitor))),
+                "The other line and its display assignment survive a reload");
             helper.assertTrue(reloaded != null && reloaded.stopped && !reloaded.holds(trains[0].id) && reloaded.holds(trains[1].id),
                 "A reload keeps the line held and the train released");
             computer.stop(net.createfrontier.api.computer.ComputerPower.Stop.OUTAGE);
             helper.assertTrue(line.holds(trains[0].id), "Another stop holds the released train again");
             computer.bootNow();
             console.releaseLine();
-            helper.assertTrue(!line.holds(trains[0].id) && !line.holds(trains[1].id), "Resume line releases every train");
+            helper.assertTrue(!line.holds(trains[0].id) && !line.holds(trains[1].id) && branchLine.stopped,
+                "Resume line releases only the selected line");
             // CFS 1.0.10: a rack that overheats stops like an outage and holds every train.
             computer.stop(net.createfrontier.api.computer.ComputerPower.Stop.OVERHEAT);
             helper.assertTrue(line.holds(trains[0].id) && line.holds(trains[1].id), "An overheat stop holds every train");
             computer.bootNow();
             console.releaseLine();
+            DispatchConsole.EXTENSION.removed(computer, false);
+            helper.assertTrue(!data.lines.containsKey(line.computer) && !data.lines.containsKey(branchLine.computer),
+                "Removing the rack unregisters every route");
         } finally {
-            data.lines.remove(line.computer);
+            data.lines.values().removeIf(value -> value.rack.equals(line.computer));
             LineDispatch.started(started);
         }
         helper.succeed();

@@ -117,7 +117,10 @@ final class DispatchLayoutTest {
         var monitor = new DispatchLayout(data, 6, 2, MONITOR);
         assertNotNull(monitor.map);
         assertNull(monitor.footer);
-        assertNull(monitor.linePrevious, "The line is chosen on the control panel");
+        assertEquals(DispatchLayout.Action.LINE_PREVIOUS,
+            monitor.hit(monitor.linePrevious.centerX(), monitor.linePrevious.centerY()).action());
+        assertEquals(DispatchLayout.Action.LINE_NEXT,
+            monitor.hit(monitor.lineNext.centerX(), monitor.lineNext.centerY()).action());
         assertFalse(monitor.trains.isEmpty());
         var operation = new DispatchLayout(data, 5, 2, OPERATION);
         assertNull(operation.map);

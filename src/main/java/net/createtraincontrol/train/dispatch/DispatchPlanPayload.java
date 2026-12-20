@@ -83,7 +83,7 @@ public final class DispatchPlanPayload {
 
     public static void open(ServerPlayer player, BlockPos panel, DisplayBoardBlockEntity board) {
         var computer = RailDesktopApps.editable(board, player, panel);
-        var snapshot = computer == null ? null : DispatchConsole.of(computer).serviceSettings(player, "", "");
+        var snapshot = computer == null ? null : DispatchConsole.of(computer).display(board.getBlockPos(), DispatchLayout.View.OPERATION).serviceSettings(player, "", "");
         if (snapshot != null) {
             send(player, panel, snapshot.toString(), Status.OPEN);
         }
@@ -123,22 +123,23 @@ public final class DispatchPlanPayload {
             PacketDistributor.sendToPlayer(player, new View(edit.panel(), "{}", Status.INVALID));
             return;
         }
+        var console = DispatchConsole.of(computer).display(board.getBlockPos(), DispatchLayout.View.OPERATION);
         Status result;
         String stations = "", trains = "";
         try {
             var input = JsonParser.parseString(edit.json()).getAsJsonObject();
             if (edit.action().equals("track_preview")) {
-                send(player, edit.panel(), DispatchConsole.of(computer).trackPreview(player, input).toString(), Status.TRACK_PREVIEW);
+                send(player, edit.panel(), console.trackPreview(player, input).toString(), Status.TRACK_PREVIEW);
                 return;
             }
             stations = text(input, "stationQuery");
             trains = text(input, "trainQuery");
             // A search changes nothing; it only narrows the lists of a long network.
-            result = edit.action().equals("query") ? Status.QUERY : DispatchConsole.of(computer).editService(player, edit.revision(), edit.action(), input);
+            result = edit.action().equals("query") ? Status.QUERY : console.editService(player, edit.revision(), edit.action(), input);
         } catch (RuntimeException invalid) {
             result = Status.INVALID;
         }
-        var snapshot = DispatchConsole.of(computer).serviceSettings(player, stations, trains);
+        var snapshot = console.serviceSettings(player, stations, trains);
         send(player, edit.panel(), snapshot == null ? "{}" : snapshot.toString(), result);
     }
 

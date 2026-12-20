@@ -36,8 +36,20 @@ public final class RailDesktopApps {
 
         @Override
         public CompoundTag snapshot(ControlComputerEntity computer) {
+            return snapshot(computer, null);
+        }
+
+        @Override
+        public CompoundTag snapshot(ControlComputerEntity computer, DisplayBoardBlockEntity board) {
+            var console = DispatchConsole.of(computer);
+            if (board != null) {
+                console = console.display(board.getBlockPos(), view);
+            }
             var tag = new CompoundTag();
-            tag.put("Panel", DispatchConsole.of(computer).panel().save());
+            if (console.line() != null) {
+                tag.putUUID("Controller", console.line().computer);
+            }
+            tag.put("Panel", console.panel().save());
             tag.putInt("View", view.ordinal());
             return tag;
         }
@@ -46,12 +58,18 @@ public final class RailDesktopApps {
         public void click(DesktopApps.Click click) {
             var player = click.player();
             var shown = panel(click.shown());
+            var pos = click.board().getBlockPos();
+            var console = DispatchConsole.of(click.computer()).display(pos, view);
+            if (click.shown().hasUUID("Controller") && (console.line() == null
+                    || !click.shown().getUUID("Controller").equals(console.line().computer))) {
+                return;
+            }
             if (!player.isShiftKeyDown() && shown != null
                     && action(shown, view, click.width(), click.height(), click.x(), click.y()) == DispatchLayout.Action.SERVICE_SETUP) {
                 DispatchPlanPayload.open(player, click.panel(), click.board());
                 return;
             }
-            DispatchConsole.of(click.computer()).click(player, click.x(), click.y(), click.width(), click.height(), view);
+            console.click(player, click.x(), click.y(), click.width(), click.height(), view, pos);
         }
     }
 
@@ -117,7 +135,7 @@ public final class RailDesktopApps {
             return;
         }
         var computer = board.linkedComputer();
-        if (computer != null && DispatchConsole.of(computer).queueDestination(player, train, pattern)) {
+        if (computer != null && DispatchConsole.of(computer).display(board.getBlockPos(), view(board.desktopData())).queueDestination(player, train, pattern)) {
             var label = panel(board.desktopData()).selectedTrain().run();
             player.displayClientMessage(DispatchPanel.label("destination_queued", pattern.equals(label.choiceKey()) ? label.choice() : pattern), true);
             board.refreshComputer();

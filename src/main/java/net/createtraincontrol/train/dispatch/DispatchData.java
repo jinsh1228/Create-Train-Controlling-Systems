@@ -68,7 +68,12 @@ final class DispatchData extends SavedData {
         return server.overworld().getDataStorage().computeIfAbsent(FACTORY, "cfs_rail_dispatch");
     }
 
+    record Display(BlockPos board, DispatchLayout.View view) {}
+
     static final class Line {
+        // A rack has one stable dispatch identity per route. Its original line keeps the rack UUID.
+        UUID rack;
+        final Map<Display, UUID> selections = new HashMap<>();
         final UUID computer, owner;
         final String dimension;
         final BlockPos pos;
@@ -88,6 +93,7 @@ final class DispatchData extends SavedData {
 
         Line(UUID computer, UUID owner, String dimension, BlockPos pos) {
             this.computer = computer;
+            this.rack = computer;
             this.owner = owner;
             this.dimension = dimension;
             this.pos = pos.immutable();
@@ -141,6 +147,16 @@ final class DispatchData extends SavedData {
                 continue;
             }
             var line = new Line(tag.getUUID("Computer"), tag.getUUID("Owner"), tag.getString("Dimension"), BlockPos.of(tag.getLong("Pos")));
+            if (tag.hasUUID("Rack")) {
+                line.rack = tag.getUUID("Rack");
+            }
+            for (Tag item : tag.getList("Displays", Tag.TAG_COMPOUND)) {
+                var display = (CompoundTag) item;
+                if (display.hasUUID("Route") && display.contains("Board", Tag.TAG_LONG)) {
+                    line.selections.put(new Display(BlockPos.of(display.getLong("Board")),
+                        DispatchLayout.View.of(display.getInt("View"))), display.getUUID("Route"));
+                }
+            }
             line.route = tag.hasUUID("Route") ? tag.getUUID("Route") : null;
             line.admin = tag.getBoolean("Admin");
             line.enabled = tag.getBoolean("Enabled");
@@ -186,6 +202,20 @@ final class DispatchData extends SavedData {
             CompoundTag tag = new CompoundTag();
             tag.putUUID("Computer", line.computer);
             tag.putUUID("Owner", line.owner);
+            if (!line.rack.equals(line.computer)) {
+                tag.putUUID("Rack", line.rack);
+            }
+            if (!line.selections.isEmpty()) {
+                var displays = new ListTag();
+                line.selections.forEach((key, route) -> {
+                    var display = new CompoundTag();
+                    display.putLong("Board", key.board().asLong());
+                    display.putInt("View", key.view().ordinal());
+                    display.putUUID("Route", route);
+                    displays.add(display);
+                });
+                tag.put("Displays", displays);
+            }
             tag.putString("Dimension", line.dimension);
             tag.putLong("Pos", line.pos.asLong());
             if (line.route != null) {

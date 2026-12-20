@@ -25,7 +25,7 @@ public final class RailDispatchPonderScenes {
         var operation = util.grid().at(12, 2, 6);
         var battery = util.grid().at(7, 1, 9);
         scene.overlay().showText(125)
-            .text("Create the line and group the platforms into station tags in Railways Navigator. Then select the line on the control panel.")
+            .text("Create the line and group the platforms into station tags in Railways Navigator. Use the arrows on each monitor or control panel to choose its line.")
             .pointAt(util.vector().centerOf(computer)).placeNearTarget().attachKeyFrame();
         scene.idle(135);
         scene.rotateCameraY(180);
@@ -48,7 +48,7 @@ public final class RailDispatchPonderScenes {
         scene.idle(160);
         show(scene, monitor, operation, false, false);
         scene.overlay().showText(150)
-            .text("The line monitor draws the track, its platforms and signals, and each train with its name, service and destination. The control panel chooses the line and sets the target arrival interval, the stop time at every station, control and Stop line.")
+            .text("The line monitor draws the track, its platforms and signals, and each train with its name, service and destination. One computer can manage multiple lines. Each control panel sets the target arrival interval, the stop time at every station, control and Stop line.")
             .pointAt(util.vector().centerOf(monitor)).attachKeyFrame();
         scene.idle(160);
         show(scene, monitor, operation, true, false);

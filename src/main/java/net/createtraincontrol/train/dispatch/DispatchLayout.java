@@ -118,9 +118,6 @@ public final class DispatchLayout {
         var body = new BoardBox(margin, header.bottom() + gap, width - 2 * margin, height - margin - header.bottom() - gap);
         header(s);
         if (view == View.MONITOR) {
-            // The line is chosen on the control panel.
-            linePrevious = null;
-            lineNext = null;
             map = body;
             map(s);
         } else {
@@ -1026,6 +1023,12 @@ public final class DispatchLayout {
         if (!fits) {
             return null;
         }
+        if (linePrevious.contains(x, y)) {
+            return new Hit(Action.LINE_PREVIOUS, -1);
+        }
+        if (lineNext.contains(x, y)) {
+            return new Hit(Action.LINE_NEXT, -1);
+        }
         return view == View.MONITOR ? hitMonitor(x, y) : hitOperation(x, y);
     }
 
@@ -1059,8 +1062,8 @@ public final class DispatchLayout {
         if (selection != Selection.NONE && clear.contains(x, y)) {
             return new Hit(Action.CLEAR, -1);
         }
-        BoardBox[] boxes = {linePrevious, lineNext, intervalDown, intervalUp, dwellDown, dwellUp, control, lineStop};
-        Action[] actions = {Action.LINE_PREVIOUS, Action.LINE_NEXT, Action.INTERVAL_DOWN, Action.INTERVAL_UP, Action.LINE_DWELL_DOWN,
+        BoardBox[] boxes = {intervalDown, intervalUp, dwellDown, dwellUp, control, lineStop};
+        Action[] actions = {Action.INTERVAL_DOWN, Action.INTERVAL_UP, Action.LINE_DWELL_DOWN,
             Action.LINE_DWELL_UP, Action.CONTROL, Action.LINE_STOP};
         for (int i = 0; i < boxes.length; i++) {
             if (boxes[i] != null && boxes[i].contains(x, y)) {

@@ -89,7 +89,7 @@ final class DispatchPainter {
 
     private void header() {
         canvas.rect(new BoardBox(layout.header.x(), layout.header.bottom() - .012f * s, layout.header.w(), .012f * s), TRACK_EDGE);
-        if (layout.linePrevious != null && data.lineChoice() && !data.enabled()) {
+        if (data.lineChoice()) {
             canvas.arrow(layout.linePrevious, false, WHITE);
             canvas.arrow(layout.lineNext, true, WHITE);
         }

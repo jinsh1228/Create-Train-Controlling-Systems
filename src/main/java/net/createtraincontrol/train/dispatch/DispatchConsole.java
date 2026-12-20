@@ -2,6 +2,9 @@ package net.createtraincontrol.train.dispatch;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.HashMap;
+import java.util.Map;
+import net.minecraft.core.BlockPos;
 import java.util.UUID;
 
 import net.createfrontier.computer.ControlComputerEntity;
@@ -10,8 +13,8 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.entity.player.Player;
 
 /**
- * The railway line a control computer manages: its {@link DispatchData.Line} and what the operator selected on the line monitor
- * and control panel. One is attached to every control computer and to the rail dispatch computer.
+ * One dispatch session per route. The computer extension owns the original session and
+ * any additional ones. Monitors and control panels share selections only on the same route.
  */
 public final class DispatchConsole {
     private static final Object KEY = DispatchConsole.class;
@@ -23,6 +26,51 @@ public final class DispatchConsole {
     private String shownPattern = "";
     private long confirmUntil;
     private DispatchData.Line line;
+    // Shared by windows showing the same route, isolated from every other route.
+    private final Map<UUID, DispatchConsole> additional = new HashMap<>();
+
+    DispatchConsole display(BlockPos board, DispatchLayout.View view) {
+        if (line == null) {
+            return this;
+        }
+        UUID route = line.selections.get(new DispatchData.Display(board, view));
+        return route == null ? this : additional.getOrDefault(route, this);
+    }
+
+    private DispatchConsole attach(DispatchData.Line saved) {
+        var child = new DispatchConsole(computer);
+        child.line = saved;
+        additional.put(saved.route, child);
+        return child;
+    }
+
+    private void select(DispatchData data, BlockPos board, DispatchLayout.View view, UUID route) {
+        if (line.route == null) {
+            line.route = route;
+            data.adoptTargets(line);
+        } else if (!route.equals(line.route) && !additional.containsKey(route)) {
+            var saved = new DispatchData.Line(UUID.randomUUID(), line.owner, line.dimension, line.pos);
+            saved.rack = line.computer;
+            saved.route = route;
+            saved.powered = line.powered;
+            data.adoptTargets(saved);
+            data.lines.put(saved.computer, saved);
+            attach(saved);
+        }
+        var key = new DispatchData.Display(board.immutable(), view);
+        if (route.equals(line.route)) {
+            line.selections.remove(key);
+        } else {
+            line.selections.put(key, route);
+        }
+        data.setDirty();
+        DispatchTracks.invalidate();
+    }
+
+    private void each(java.util.function.Consumer<DispatchConsole> action) {
+        action.accept(this);
+        additional.values().forEach(action);
+    }
 
     private DispatchConsole(ControlComputerEntity computer) {
         this.computer = computer;
@@ -43,12 +91,12 @@ public final class DispatchConsole {
 
         @Override
         public void powerLost(ControlComputerEntity computer) {
-            of(computer).powerLost();
+            of(computer).each(DispatchConsole::powerLost);
         }
 
         @Override
         public void stopped(ControlComputerEntity computer, net.createfrontier.api.computer.ComputerPower.Stop reason) {
-            of(computer).holdAll();
+            of(computer).each(DispatchConsole::holdAll);
         }
 
         @Override
@@ -58,10 +106,11 @@ public final class DispatchConsole {
 
         @Override
         public void unloaded(ControlComputerEntity computer) {
-            var line = of(computer).line;
-            if (line != null) {
-                line.powered = false;
-            }
+            of(computer).each(console -> {
+                if (console.line != null) {
+                    console.line.powered = false;
+                }
+            });
         }
     };
 
@@ -70,15 +119,25 @@ public final class DispatchConsole {
         var data = DispatchData.get(server);
         if (line == null) {
             var saved = data.lines.get(computer.identity());
-            if (saved != null && (!computer.getBlockPos().equals(saved.pos) || !dimension().equals(saved.dimension))) {
+            if (saved != null && (!saved.rack.equals(computer.identity()) || !computer.getBlockPos().equals(saved.pos) || !dimension().equals(saved.dimension))) {
                 computer.renewIdentity();
             }
             line = data.lines.computeIfAbsent(computer.identity(), id -> {
                 data.setDirty();
                 return new DispatchData.Line(id, computer.owner(), dimension(), computer.getBlockPos());
             });
+            for (var other : data.lines.values()) {
+                if (other != line && other.rack.equals(line.computer) && other.route != null
+                        && other.pos.equals(line.pos) && other.dimension.equals(line.dimension) && other.owner.equals(line.owner)) {
+                    attach(other);
+                }
+            }
         }
         boolean supplied = computer.powered();
+        each(console -> console.updatePower(data, supplied));
+    }
+
+    private void updatePower(DispatchData data, boolean supplied) {
         if (line.powered != supplied) {
             line.powered = supplied;
             if (!line.closedBlocks.isEmpty()) {
@@ -149,7 +208,9 @@ public final class DispatchConsole {
             var data = DispatchData.get(server.getServer());
             var saved = data.lines.get(computer.identity());
             if (saved != null && computer.getBlockPos().equals(saved.pos) && dimension().equals(saved.dimension)) {
-                data.lines.remove(computer.identity());
+                data.lines.values().removeIf(value -> value.rack.equals(computer.identity())
+                    && value.pos.equals(saved.pos) && value.dimension.equals(saved.dimension));
+                additional.clear();
                 LineDispatch.publishClosures(data);
                 data.setDirty();
                 DispatchTracks.invalidate();
@@ -179,7 +240,7 @@ public final class DispatchConsole {
         var stops = new ArrayList<DispatchPanel.Stop>();
         for (int i = 0; i < calls.size(); i++) {
             var call = calls.get(i);
-            long gap = LineDispatch.arrivalGap(computer.identity(), line.route, call.key());
+            long gap = LineDispatch.arrivalGap(line.computer, line.route, call.key());
             stops.add(new DispatchPanel.Stop(call.label(), call.station(),
                 gap == LineDispatch.UNKNOWN ? -1 : gap / LineDispatch.TICKS, line.dwellOverride(call),
                 selected == null && i == selectedStation));
@@ -339,6 +400,10 @@ public final class DispatchConsole {
      * A right-click on the board, in blocks from the top-left corner of a board of the given size.
      */
     public void click(Player player, float x, float y, int width, int height, DispatchLayout.View display) {
+        click(player, x, y, width, height, display, null);
+    }
+
+    void click(Player player, float x, float y, int width, int height, DispatchLayout.View display, BlockPos board) {
         if (!(computer.getLevel() instanceof ServerLevel server) || !player.mayBuild() || player.isSpectator()) {
             return;
         }
@@ -387,7 +452,7 @@ public final class DispatchConsole {
         var calls = calls(members, pattern(members, patterns, selected));
         switch (hit.action()) {
             case LINE_PREVIOUS, LINE_NEXT -> {
-                if (line.enabled || LineDispatch.routes.isEmpty()) {
+                if ((board == null && line.enabled) || LineDispatch.routes.isEmpty()) {
                     return;
                 }
                 var choices = LineDispatch.routes;
@@ -399,7 +464,12 @@ public final class DispatchConsole {
                         break;
                     }
                 }
-                line.route = choices.get(index < 0 && change < 0 ? choices.size() - 1 : Math.floorMod(index + change, choices.size())).id();
+                UUID target = choices.get(index < 0 && change < 0 ? choices.size() - 1 : Math.floorMod(index + change, choices.size())).id();
+                if (board != null) {
+                    of(computer).select(data, board, display, target);
+                    return;
+                }
+                line.route = target;
                 DispatchTracks.invalidate();
                 line.dwell.clear();
                 data.adoptTargets(line);
