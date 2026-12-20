@@ -8,7 +8,6 @@ SHOTS = [  # file, preset, screen
  ('hanshin-lcd', 'hanshin-lcd', 'hanshin_lcd_departures'),
  ('jre-lcd', 'jre-lcd', 'jre_lcd_departures'),
  ('nankai-lcd', 'nankai-lcd', 'nankai_lcd_departures'), ('nankai-lcd-arriving', 'nankai-lcd-arriving', 'nankai_lcd_departures'), ('nankai-lcd-leaving', 'nankai-lcd-leaving', 'nankai_lcd_departures'),
- ('nankai-concourse', 'nankai-concourse', 'nankai_lcd_concourse', '640x256'),
  ('osaka-metro-lcd', 'osaka-metro-lcd', 'osaka_metro_lcd_departures'), ('osaka-metro-lcd-arriving', 'osaka-metro-lcd-arriving', 'osaka_metro_lcd_departures'), ('osaka-metro-lcd-leaving', 'osaka-metro-lcd-leaving', 'osaka_metro_lcd_departures'),
  ('west-vision', 'west-vision', 'west_vision'),
  ('west-vision-moving', 'moving', 'west_vision'), ('image-demo', 'moving', 'images')]

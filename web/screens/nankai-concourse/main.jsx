@@ -1,5 +1,5 @@
 import { mount, useLcd } from '@trainlcd/sdk';
-import { boardFor } from '../departures/board.js';
+import { concourseBoard } from './board.js';
 import { ink } from '../shared/color.js';
 import { bandColor, bandText, outOfService, remarksOf, rowsOf, trainName } from '../nankai-lcd/board.js';
 import './style.css';
@@ -35,7 +35,7 @@ function Row({ row, data, names, columns, u }) {
   const remarks = remarksOf(data, row, names);
   const platform = String(row.platform ?? '').replace(/番線$/, '');
   const title = columns.title;
-  return <div class="row">
+  return <div class={row.blinking ? 'row blink' : 'row'}>
     <div class="time" style={{ width: `${columns.time}px` }}>
       {row.state === 'cancelled' ? <b class="cancelled">運休</b> : <b>{clock(row.time)}</b>}
       {row.state === 'delayed' && <small>遅れ</small>}
@@ -83,7 +83,7 @@ function Board() {
   const columns = { time: Math.round(inner * 0.11), title: Math.round(inner * 0.32), track: Math.round(inner * 0.06) };
   const rows = rowsOf(data, height);
   const u = height / (rows * ROW + HEADER);
-  const board = boardFor(data, station, rows);
+  const board = concourseBoard(data, station, rows);
   const time = now?.text ? clock(now.text.slice(0, 5)) : '';
 
   return <>

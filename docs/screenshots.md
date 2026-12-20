@@ -25,6 +25,13 @@ node docs/shots/led-boards.mjs > /tmp/led.json
 python3 tools/doc_shots.py /tmp/led.json
 ```
 
+南海風大型発車標は、先頭の列車が発車間近の状態を実ゲームで連続撮影します。描画時刻により点滅の位相は変わります。`run/screenshots/nankai-concourse-*.png` から先頭行の点灯・消灯を各1枚選び、`docs/train-lcd/images/` にそれぞれ `nankai-concourse.png`、`nankai-concourse-off.png` として保存します。
+
+```sh
+node docs/shots/nankai-concourse.mjs > /tmp/nankai.json
+./gradlew runClient -PdocShots=/tmp/nankai.json
+```
+
 液晶式の発車標の見本はWebプレビューでも作れます。
 
 ## 文書への反映（`tools/doc_shots.py`）

@@ -2,6 +2,10 @@
 
 CFS時代（CFS 0.23.5まで）の鉄道機能の履歴は、[CFSの変更履歴](https://github.com/Chemi-Create-Team/Create-Frontier-Science/blob/main/CHANGELOG.md)を参照してください。
 
+## 0.1.118
+
+- 南海風大型発車標で、発車間近の列車の行を1秒ごとに点灯・消灯するようにしました。
+
 ## 0.1.117
 
 - 南海 駅名標の帯の下から NANKAI ロゴを削除し、帯に路線色を反映。色は手入力でも変更できます。
