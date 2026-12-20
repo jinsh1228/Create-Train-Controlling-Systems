@@ -79,6 +79,9 @@ public final class ScreenSettings {
     private ScreenSettings() {}
 
     public static boolean valid(DisplayContent content) {
+        if (StationSign.supports(content.screen())) {
+            return StationSign.valid(JsonParser.parseString(content.data()).getAsJsonObject());
+        }
         if (!SCREENS.contains(content.screen())) return false;
         JsonObject data = JsonParser.parseString(content.data()).getAsJsonObject();
         boolean signed = SIGNED_BOARDS.contains(content.screen());

@@ -80,7 +80,7 @@ public final class LcdRenderer implements BlockEntityRenderer<LcdBlockEntity> {
                 continue;
             }
             if (panel.printed()) {
-                printed(panel, contexts.apply(panel), density, light, pose, buffers);
+                printed(panel, LedGlyphs.context(panel.content(), contexts.apply(panel)), density, light, pose, buffers);
                 pose.popPose();
                 continue;
             }
@@ -99,7 +99,7 @@ public final class LcdRenderer implements BlockEntityRenderer<LcdBlockEntity> {
                 pose.popPose();
                 continue;
             }
-            var context = contexts.apply(panel);
+            var context = LedGlyphs.context(panel.content(), contexts.apply(panel));
             var viewport = ScreenClient.SCREENS.viewport(panel.content(), context, panel.width(), panel.height());
             // Flexible screens are laid out for this panel's shape; fixed 512x256 screens are letterboxed.
             float aspect = (float) viewport.width() / viewport.height();

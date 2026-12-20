@@ -28,14 +28,16 @@ main { flex: 1; min-height: 0; display: flex; flex-direction: column; padding: 0
 .platform-label i { font-style: normal; background: #ffe100; color: #111; padding: 1px 4px; }
 .panel { position: relative; flex: 1; min-height: 0; background: #1c1c1c; overflow: hidden; }
 .row { height: 44px; display: flex; align-items: center; white-space: nowrap; }
-.row > div { flex-shrink: 0; overflow: hidden; }
+.row > div { position: relative; height: 44px; display: flex; align-items: center; flex-shrink: 0; overflow: hidden; }
 .led { text-shadow: .5px 0 currentColor, -.5px 0 currentColor, 0 .5px currentColor, 0 -.5px currentColor; }
 .kind { padding-left: 4px; line-height: 1; white-space: nowrap; transform-origin: left center; text-shadow: none; }
 .time { text-align: center; font-size: 34px; line-height: 1; }
 .destination { text-align: center; line-height: 1; white-space: nowrap; transform-origin: center; }
 .destination.wide { letter-spacing: .6em; padding-left: .6em; }
 .platform { text-align: center; font-size: 34px; line-height: 1; }
-.message { height: 100%; display: flex; align-items: center; justify-content: center; font-size: 26px; }
+.message { position: relative; height: 100%; display: flex; align-items: center; justify-content: center; font-size: 26px; }
 /* Round LED dots on a 2 px pitch drawn over the text (an SVG pattern in main.jsx): black with a round hole 1.76 px across
    in every cell, so the light shows only through each dot and unlit dots stay faintly grey. */
 .dots { position: absolute; left: 0; top: 0; }
+
+.time, .destination-column, .platform { justify-content: center; text-align: center; }

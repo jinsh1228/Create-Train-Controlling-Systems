@@ -29,7 +29,7 @@ CTCSの設定は、ゲームを起動したまま書き換えて保存すると�
 | 種別・区間別の本数・単線・待避・折返し・直通・行先予約 | [物理路線・種別・区間別運行](railway-service-operation.md) |
 | 速度制限と停止信号 | [速度制限標識とATS](train-protection.md) |
 | 空気ブレーキの元空気とコンプレッサー | [床下コンプレッサー](train-air-brake.md) |
-| 車内案内・発車標・時刻表の方面と行先 | [列車用LCD](train-lcd.md) · [駅の発車標](train-lcd/departure-boards.md) · [時刻表の設定](train-lcd.md#時刻表での方面と行先) |
+| 車内案内・発車標・駅名標・時刻表の方面と行先 | [駅名標](train-lcd.md#駅名標) · [列車用LCD](train-lcd.md) · [駅の発車標](train-lcd/departure-boards.md) · [時刻表の設定](train-lcd.md#時刻表での方面と行先) |
 | 接近・発車メロディ、放送、車内放送、検知器 | [放送と検知器](train-announcements.md) |
 | HTML画面の制作と配布 | [画面の開発](train-lcd/development.md) · [描画構成](train-lcd/architecture.md) · [Web API](train-lcd/web-api.md) · [サーバー画面](train-lcd/server-designs.md) |
 | VVVF設定・走行音・試聴・利用条件 | [音響仕様](train-vvvf-synthesis.md) · [走行音・ジョイント音](train-vvvf-synthesis.md#走行音ジョイント音分岐器の通過音) · [試聴](audio/README.md) · [帰属](third-party-vvvf.md) |

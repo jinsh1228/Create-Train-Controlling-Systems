@@ -15,6 +15,8 @@ section { height: 100%; flex-shrink: 0; }
 .labels span { font-size: 0.7em; }
 .labels small { font-size: 0.55em; margin-top: 0.1em; }
 .row { height: 4.6em; flex-shrink: 0; display: flex; align-items: center; border-top: 1px solid #e8e8e8; white-space: nowrap; }
+.row.blink { animation: departure-blink 2s step-end infinite; }
+@keyframes departure-blink { 0% { opacity: 1; } 50% { opacity: 0; } }
 .time { flex-shrink: 0; display: flex; flex-direction: column; align-items: center; line-height: 1; }
 .time b { font-size: 2.1em; letter-spacing: .02em; }
 .time small { font-size: 0.8em; color: #ffd400; margin-top: 0.2em; }

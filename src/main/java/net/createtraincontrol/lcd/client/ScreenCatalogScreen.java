@@ -3,6 +3,7 @@ package net.createtraincontrol.lcd.client;
 import net.createfrontier.screen.client.ScreenClient;
 
 import net.createtraincontrol.lcd.ScreenCatalog;
+import net.createtraincontrol.lcd.StationSign;
 
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.components.Button;
@@ -117,7 +118,7 @@ final class ScreenCatalogScreen extends Screen {
 
     private void select(ScreenCatalog.Entry entry) {
         selected = entry;
-        preview = new DisplayContent(entry.id(), original.data());
+        preview = StationSign.select(original, entry.id());
         updateButtons();
     }
 
@@ -165,7 +166,7 @@ final class ScreenCatalogScreen extends Screen {
             graphics.drawWordWrap(font, ScreenCatalog.label("choose"), x + 6, previewTop + 8, previewWidth - 12, 0xffc4ccd1);
             return;
         }
-        var context = StationDataClient.context(preview);
+        var context = LedGlyphs.context(preview, StationDataClient.context(preview));
         var texture = ScreenClient.SCREENS.texture(preview, context, 2, 1, NativeRenderer.MAX_SCALE);
         String error = ScreenClient.SCREENS.error(preview, context, 2, 1);
         if (texture != null) {

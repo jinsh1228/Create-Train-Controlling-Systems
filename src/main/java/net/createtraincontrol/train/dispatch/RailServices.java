@@ -112,6 +112,10 @@ public final class RailServices {
         }
     }
 
+    static RailServiceConfig signConfiguration() {
+        return configuration;
+    }
+
     static List<LineDispatch.Route> routes() {
         return state.config().routes().values().stream().map(route -> new LineDispatch.Route(route.id(), route.name(), route.color())).toList();
     }

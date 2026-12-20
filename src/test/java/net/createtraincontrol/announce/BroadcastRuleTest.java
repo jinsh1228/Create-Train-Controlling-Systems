@@ -252,6 +252,16 @@ class BroadcastRuleTest {
     }
 
     @Test
+    void interiorSkipsConsecutiveTechnicalStopsAndOnlyWrapsOnCyclicSchedules() {
+        var calls = List.of(true, false, false, true, false);
+        assertEquals(3, TrainBroadcasts.nextPassengerIndex(1, calls.size(), false, calls::get));
+        assertEquals(3, TrainBroadcasts.nextPassengerIndex(2, calls.size(), false, calls::get));
+        assertEquals(-1, TrainBroadcasts.nextPassengerIndex(4, calls.size(), false, calls::get));
+        assertEquals(0, TrainBroadcasts.nextPassengerIndex(4, calls.size(), true, calls::get));
+        assertEquals(-1, TrainBroadcasts.nextPassengerIndex(1, 3, true, i -> false));
+    }
+
+    @Test
     void theStopsVariablesListTheStopsAfterTheStationBeforeTheTerminus() {
         var stops = java.util.List.of("新宿", "代々木", "原宿", "渋谷", "恵比寿");
         var after = TrainBroadcasts.stopsAfter(stops, "代々木", "恵比寿");

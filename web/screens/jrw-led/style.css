@@ -39,7 +39,7 @@ header > div { position: absolute; }
 main { position: relative; flex: 1; min-height: 0; margin: 0 8px 6px; background: #2b221c; overflow: hidden; }
 .rows { position: relative; }
 .row { height: 32px; display: flex; align-items: center; white-space: nowrap; }
-.cell { flex-shrink: 0; overflow: hidden; display: flex; align-items: center; justify-content: center; height: 32px; }
+.cell { position: relative; flex-shrink: 0; overflow: hidden; display: flex; align-items: center; justify-content: center; height: 32px; }
 .cell span { display: inline-block; line-height: 1; white-space: nowrap; }
 .type { justify-content: flex-start; padding-left: 4px; }
 .type span { transform-origin: left center; }
@@ -53,8 +53,8 @@ main { position: relative; flex: 1; min-height: 0; margin: 0 8px 6px; background
 @keyframes jrw-blink { 50% { background: transparent; color: #ff9a1a; } }
 /* JR West boards draw single-dot strokes: the regular weight, with only a slight glow so the dots stay lit. */
 .led { text-shadow: none; }
-.message { height: 128px; display: flex; align-items: center; justify-content: center; font-size: 24px; }
-.approach { position: absolute; left: 0; bottom: 4px; height: 30px; }
+.message { position: relative; height: 128px; display: flex; align-items: center; justify-content: center; font-size: 24px; }
+.approach { position: absolute; left: 0; height: 30px; }
 .approach > * { position: absolute; }
 .box { top: 1px; height: 28px; color: #ff9a1a; }
 /* The body is a bordered block and only the tip an SVG beside the name, so no renderer paints a fill over the name. */
@@ -70,3 +70,9 @@ main { position: relative; flex: 1; min-height: 0; margin: 0 8px 6px; background
 .box span.lit { color: #2b221c; text-shadow: none; }
 .arrow { top: 5px; }
 .dots { position: absolute; left: 0; top: 0; }
+
+/* Pixel glyphs carry explicit SVG fill colours. The alternate notice colour follows the background blink. */
+.alternate-glyphs { position: absolute; inset: 0; opacity: 0; animation: notice-glyphs 2s step-end infinite; }
+@keyframes notice-glyphs { 50% { opacity: 1; } }
+
+.box span svg { position: static; }

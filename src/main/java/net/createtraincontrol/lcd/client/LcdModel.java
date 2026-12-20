@@ -25,6 +25,7 @@ import java.util.List;
 
 public final class LcdModel extends BakedModelWrapper<BakedModel> {
     private static final ResourceLocation CASING = CreateTrainControl.location("block/train_lcd_casing");
+    private static final ResourceLocation SIGN_FRAME = CreateTrainControl.location("block/station_sign_frame");
     private static final ResourceLocation BRASS = CreateTrainControl.location("block/train_lcd_brass");
     private static final ResourceLocation SCREW = CreateTrainControl.location("block/train_lcd_screw");
     private static final ResourceLocation BEZEL = CreateTrainControl.location("block/train_lcd_bezel");
@@ -47,7 +48,7 @@ public final class LcdModel extends BakedModelWrapper<BakedModel> {
             if (state != null && (spriteName.equals(BEZEL) || spriteName.equals(SCREEN)
                     || spriteName.equals(BRASS) || spriteName.equals(SCREW))) continue;
             if (state != null) quad = reshape(quad, state, spriteName, bounds);
-            if (model == null || !spriteName.equals(CASING)) {
+            if (model == null || !(spriteName.equals(CASING) || spriteName.equals(SIGN_FRAME))) {
                 result.add(quad);
                 continue;
             }
@@ -63,7 +64,7 @@ public final class LcdModel extends BakedModelWrapper<BakedModel> {
     private static BakedQuad reshape(BakedQuad quad, BlockState state, ResourceLocation spriteName, LcdMountBounds bounds) {
         int bottom = state.getValue(LcdBlock.THICKNESS);
         int top = LcdBlock.topThickness(state);
-        boolean casing = spriteName.equals(CASING);
+        boolean casing = spriteName.equals(CASING) || spriteName.equals(SIGN_FRAME);
         // The casing is stretched to the mount's extent, which ends where a sloped front reaches the wall.
         LcdMountBounds extent = (bounds == null ? LcdMountBounds.DEFAULT : bounds).clip(top, bottom);
         boolean wide = casing && !extent.equals(LcdMountBounds.DEFAULT);

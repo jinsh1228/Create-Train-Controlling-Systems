@@ -11,7 +11,7 @@ Createの列車に、電車らしい動力・運転・保安・案内・運行�
 
 Create: Train Controlling Systems（CTCS）は [Create: Frontier Science](https://github.com/Chemi-Create-Team/Create-Frontier-Science)（CFS）のアドオンです。鉄道の機能はCFS 0.24.0でCFSからこのMODへ移しました。
 
-- [配布案内](dist/README.md)：最新JAR（0.1.111）のダウンロードと必要なMOD。クライアントとサーバーの両方に入れる
+- [配布案内](dist/README.md)：最新JAR（0.1.118）のダウンロードと必要なMOD。クライアントとサーバーの両方に入れる
 - [文書案内](docs/README.md)：機能別の操作・製法・設定値
 - [変更履歴](CHANGELOG.md)
 - [開発規約](AGENTS.md) · [デザイン指針](DESIGN.md)
@@ -43,13 +43,13 @@ Create: Train Controlling Systems（CTCS）は [Create: Frontier Science](https:
 | 路線の監視・間隔調整・遠隔停止 | [運行管理コンピュータ](docs/railway-line-control.md) |
 | 種別・区間別の本数・単線・待避・折返し・直通 | [物理路線・種別・区間別運行](docs/railway-service-operation.md) |
 | Steam 'n' Railsのモノレールの運行管理と給電 | [モノレール](docs/railway-monorail.md) |
-| 列車用LCD・駅の発車標 | [列車用LCD](docs/train-lcd.md) · [駅の発車標](docs/train-lcd/departure-boards.md) |
+| 列車用LCD・駅の発車標・駅名標 | [駅名標](docs/train-lcd.md#駅名標) · [列車用LCD](docs/train-lcd.md) · [駅の発車標](docs/train-lcd/departure-boards.md) |
 
 全文書の一覧は[文書案内](docs/README.md)にあります。
 
 ## 依存MOD
 
-必須・任意のMODと版は[配布案内](dist/README.md#必須mod)にあります。CFS（1.0.20以降）・Create・CEE・Create Diesel Generators・Create Railways Navigatorが必須です。
+必須・任意のMODと版は[配布案内](dist/README.md#必須mod)にあります。CFS（1.0.42以降）・Create・CEE・Create Diesel Generators・Create Railways Navigatorが必須です。
 
 ## CFSの旧版から移るとき
 

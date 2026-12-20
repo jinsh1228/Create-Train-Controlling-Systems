@@ -13,6 +13,7 @@ import net.createfrontier.screen.client.ScreenClient;
 import net.createtraincontrol.lcd.client.web.ServerScreens;
 import net.createtraincontrol.lcd.network.DesignPayloads;
 import net.createtraincontrol.lcd.network.StationPayloads;
+import net.createtraincontrol.lcd.network.SignCatalog;
 import net.createtraincontrol.lcd.network.TrainDataPayload;
 import net.createfrontier.registry.FSBlocks;
 import net.minecraft.client.Minecraft;
@@ -52,6 +53,7 @@ public final class TrainLcdClient {
         };
         ScreenClient.clock = RailwaysNavigator::clock;
         net.createtraincontrol.lcd.network.SetLayoutResultPayload.receiver = LcdScreen::receive;
+        SignCatalog.receiver = StationSignPickerScreen::receive;
         StationPayloads.catalogReceiver = StationDataClient::receiveCatalog;
         if (Boolean.getBoolean("createtraincontrol.lcdUiCheck")) {
             NeoForge.EVENT_BUS.addListener(LcdDesignerClientCheck::server);
@@ -70,7 +72,8 @@ public final class TrainLcdClient {
                         event.getModels()
                                 .replaceAll(
                                         (id, model) ->
-                                                id.id().equals(CreateTrainControl.location("train_lcd"))
+                                                id.id().equals(CreateTrainControl.location("station_sign"))
+                                                        || id.id().equals(CreateTrainControl.location("train_lcd"))
                                                                 || id.id()
                                                                         .equals(
                                                                                 CreateTrainControl.location("train_lcd_base"))
@@ -81,10 +84,11 @@ public final class TrainLcdClient {
                 return Minecraft.getInstance().getBlockColors().getColor(lcd.getMaterial(), level, pos, tint);
             }
             return -1;
-        }, CTBlocks.TRAIN_LCD.get(), CTBlocks.TRAIN_LCD_BASE.get()));
+        }, CTBlocks.TRAIN_LCD.get(), CTBlocks.TRAIN_LCD_BASE.get(), CTBlocks.STATION_SIGN.get()));
         bus.addListener((RegisterClientReloadListenersEvent event) -> event.registerReloadListener(
                 (ResourceManagerReloadListener) manager -> {
                     StationDataClient.clear();
+                    LedGlyphs.clear();
                     DESIGNS.reload();
                 }));
         NeoForge.EVENT_BUS.addListener(
@@ -97,6 +101,7 @@ public final class TrainLcdClient {
                 (ClientPlayerNetworkEvent.LoggingOut event) -> {
                     TrainDataClient.clear();
                     StationDataClient.clear();
+                    LedGlyphs.clear();
                     DESIGNS.clear();
                 });
         NeoForge.EVENT_BUS.addListener(LcdClientCommands::register);

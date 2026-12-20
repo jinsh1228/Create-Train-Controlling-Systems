@@ -62,6 +62,63 @@ class LcdPresetsTest {
     }
 
     @Test
+    void signPresetsReuseStationDataAndOfferFivePrintedLayouts() {
+        var content = customSignContent();
+        var normal = LcdPresets.builtIns();
+        var presets = LcdPresets.signPresets(content);
+        assertEquals(11, presets.size());
+        var signs = presets.subList(0, 5);
+        assertEquals(List.of("sign_standard", "sign_small", "sign_large", "sign_down", "sign_up"),
+                signs.stream().map(LcdPresets.Preset::name).toList());
+        assertEquals(List.of(4, 4, 4, 7, 4), signs.stream().map(LcdPresets.Preset::top).toList());
+        assertEquals(List.of(4, 4, 4, 4, 7), signs.stream().map(LcdPresets.Preset::bottom).toList());
+
+        var standard = new DisplayPanel(content, 8, 8, 40, 16, 0, 0, 0, 0, 0, true);
+        var compact = new DisplayPanel(content, 8, 8, 25, 10, 0, 0, 0, 0, 0, true);
+        var large = new DisplayPanel(content, 8, 8, 60, 24, 0, 0, 0, 0, 0, true);
+        assertEquals(List.of(List.of(standard), List.of(compact), List.of(large), List.of(standard), List.of(standard)),
+                signs.stream().map(LcdPresets.Preset::panels).toList());
+        for (var sign : signs) {
+            assertEquals(0, DisplayPanel.screens(sign.panels()));
+            assertNull(sign.frame());
+            assertNull(sign.material());
+        }
+
+        // Tilt comes from the mount depths, leaving the print flush against the mount.
+        assertTrue(signs.get(3).top() > signs.get(3).bottom());
+        assertTrue(signs.get(4).top() < signs.get(4).bottom());
+        assertEquals(normal, presets.subList(5, presets.size()));
+        assertEquals(6, LcdPresets.builtIns().size());
+        assertEquals(normal, LcdPresets.builtIns());
+        assertThrows(UnsupportedOperationException.class, presets::clear);
+    }
+
+    @Test
+    void savedSignPresetKeepsItsStationDataAndLayoutWhenReopened() throws IOException {
+        var content = customSignContent();
+        var store = new LcdPresets(gameDirectory);
+        var tilted = LcdPresets.signPresets(content).get(4);
+        var personal = new LcdPresets.Preset("中央駅 上向き", tilted.top(), tilted.bottom(), tilted.panels());
+        assertEquals(List.of(), store.list());
+        store.save(personal);
+
+        var otherContent = StationSign.PANEL.content();
+        assertEquals(otherContent, LcdPresets.signPresets(otherContent).get(4).panels().getFirst().content());
+        var reopened = new LcdPresets(gameDirectory);
+        assertEquals(List.of(personal), reopened.list());
+        var loaded = reopened.list().getFirst();
+        assertEquals(content, loaded.panels().getFirst().content());
+        assertEquals(0, DisplayPanel.screens(loaded.panels()));
+    }
+
+    private static DisplayContent customSignContent() {
+        return new DisplayContent(StationSign.NANKAI, """
+                {"left":"西町","here":"中央","right":"東町","kana":"ちゅうおう",
+                 "leftEn":"West","hereEn":"Central","rightEn":"East",
+                 "leftNumber":"CT 01","hereNumber":"CT 02","rightNumber":"CT 03","reverse":true}""");
+    }
+
+    @Test
     void builtInsDoNotReduceTheSavedPresetLimit() throws IOException {
         var store = new LcdPresets(gameDirectory);
         for (int i = 0; i < 32; i++) store.save(new LcdPresets.Preset("Saved " + i, 4, 4, List.of()));

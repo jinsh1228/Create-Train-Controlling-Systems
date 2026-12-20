@@ -43,6 +43,8 @@ public class RailwayPonderPlugin implements PonderPlugin {
                 .addStoryBoard("speed_limit_sign", TrainProtectionPonderScenes::signs);
         helper.forComponents(CreateTrainControl.location("rail_dispatch_computer"), frontier("lcd_display_board"))
                 .addStoryBoard("rail_dispatch_computer", RailDispatchPonderScenes::control);
+        helper.forComponents(ids("station_sign"))
+                .addStoryBoard("station_sign", TrainLcdPonderScenes::stationSign);
         helper.forComponents(ids("train_lcd", "train_lcd_base", "train_lcd_screen"))
                 .addStoryBoard("train_lcd", TrainLcdPonderScenes::display);
         helper.forComponents(ids("train_monitor"))

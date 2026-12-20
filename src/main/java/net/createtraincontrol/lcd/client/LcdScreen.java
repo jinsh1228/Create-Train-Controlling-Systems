@@ -2,6 +2,8 @@ package net.createtraincontrol.lcd.client;
 
 import net.createfrontier.screen.client.ScreenClient;
 import net.createtraincontrol.lcd.ScreenCatalog;
+import net.createtraincontrol.lcd.StationSign;
+import net.createtraincontrol.registry.CTBlocks;
 
 import com.google.gson.JsonObject;
 import com.google.gson.JsonParser;
@@ -107,6 +109,8 @@ public final class LcdScreen extends Screen {
     private Button stationSettings;
     private Button routeSettings;
     private Button boardSign;
+    private Button stationSign;
+    private final List<Button> signTools = new ArrayList<>();
     private Button printed;
     private Button cancel;
     private int pendingRequest;
@@ -231,6 +235,8 @@ public final class LcdScreen extends Screen {
         stationSettings = addRenderableWidget(Button.builder(StationSettingsScreen.label("open"), button ->
                 minecraft.setScreen(new StationSettingsScreen(this))).bounds(width - 223, 6, 59, 16)
                 .tooltip(Tooltip.create(StationSettingsScreen.label("title"))).build());
+        stationSign = addRenderableWidget(Button.builder(StationSignScreen.label("title"), button ->
+                minecraft.setScreen(new StationSignScreen(this))).bounds(width - 223, 6, 59, 16).build());
         boardSign = addRenderableWidget(Button.builder(BoardSignScreen.label("open"), button ->
                 minecraft.setScreen(new BoardSignScreen(this))).bounds(width - 286, 6, 59, 16)
                 .tooltip(Tooltip.create(BoardSignScreen.label("title"))).build());
@@ -285,12 +291,64 @@ public final class LcdScreen extends Screen {
                 before = null;
             }
         });
+        signTools.clear();
+        signTool("smaller", () -> resizeSign(0.8f));
+        signTool("larger", () -> resizeSign(1.25f));
+        signTool("up", () -> tiltSign(true));
+        signTool("down", () -> tiltSign(false));
         apply = addRenderableWidget(Button.builder(Component.translatable("gui.done"), button -> submit())
                 .bounds(width - 67, height - 23, 57, 18).build());
         cancel = addRenderableWidget(Button.builder(Component.translatable("gui.cancel"), button -> onClose())
                 .bounds(width - 129, height - 23, 57, 18).build());
         select(selected);
         fit();
+    }
+
+    private void signTool(String key, Runnable action) {
+        signTools.add(addRenderableWidget(Button.builder(StationSignScreen.label(key), button -> action.run())
+                .bounds(canvasLeft + 49 + 25 * signTools.size(), 25, 24, 16)
+                .tooltip(Tooltip.create(StationSignScreen.label(key + "_hint"))).build()));
+    }
+
+    private void resizeSign(float factor) {
+        var before = draft();
+        var panel = panels.get(selected);
+        factor = Mth.clamp(factor, 0.5f / Math.min(panel.width(), panel.height()),
+                64f / Math.max(panel.width(), panel.height()));
+        float w = Mth.clamp(panel.width() * factor, 0.5f, 64f);
+        float h = Mth.clamp(panel.height() * factor, 0.5f, 64f);
+        panels.set(selected, panel.withGeometry(panel.x(), panel.y(), w, h));
+        select(selected);
+        fit();
+        remember(before);
+    }
+
+    private void tiltSign(boolean up) {
+        var before = draft();
+        // Change the slope of the actual mount, keeping the print flush against it.
+        int edge = up ? -1 : 1;
+        int near = up ? baseThickness : topThickness;
+        int far = up ? topThickness : baseThickness;
+        // Alternate edges to keep the centre depth stable as the sign turns.
+        int sum = near + far;
+        if (near < 12 && (sum % 2 == 0 || sum == 1 || far == 0)) {
+            setDepth(edge, near + 1);
+        } else if (far > 0) {
+            setDepth(-edge, far - 1);
+        }
+        updateButtons(null);
+        fit();
+        remember(before);
+    }
+
+    List<LcdPresets.Preset> builtInPresets() {
+        if (selected >= 0 && StationSign.supports(selectedScreen())) {
+            return LcdPresets.signPresets(selectedContent());
+        }
+        if (originalState.is(CTBlocks.STATION_SIGN.get())) {
+            return LcdPresets.signPresets(StationSign.PANEL.content());
+        }
+        return LcdPresets.builtIns();
     }
 
     private EditBox field(int x, int y, int width, Component name, int limit) {
@@ -342,6 +400,8 @@ public final class LcdScreen extends Screen {
         catalog.active = valid && selected >= 0;
         stationSettings.visible = selected >= 0 && net.createtraincontrol.lcd.ScreenSettings.STATION_BOARDS.contains(selectedContent().screen());
         stationSettings.active = valid && stationSettings.visible;
+        stationSign.visible = selected >= 0 && StationSign.supports(selectedScreen());
+        stationSign.active = valid && stationSign.visible;
         boardSign.visible = selected >= 0 && BoardSignScreen.supports(selectedContent().screen());
         boardSign.active = valid && boardSign.visible;
         routeSettings.visible = selected >= 0 && RouteSettingsScreen.supports(selectedContent().screen());
@@ -352,7 +412,13 @@ public final class LcdScreen extends Screen {
         for (EditBox value : values) value.setEditable(editing);
         topThicknessField.setEditable(editing);
         baseThicknessField.setEditable(editing);
-        brightnessSlider.active = editing;
+        boolean showTools = stationSign.visible && panels.get(selected).printed();
+        brightnessSlider.visible = !showTools;
+        brightnessSlider.active = editing && !showTools;
+        for (Button tool : signTools) {
+            tool.visible = showTools;
+            tool.active = valid && showTools;
+        }
     }
 
     private void submit() {
@@ -399,6 +465,10 @@ public final class LcdScreen extends Screen {
         return selectedContent().screen();
     }
 
+    BlockPos pos() {
+        return pos;
+    }
+
     DisplayContent selectedContent() {
         return panels.get(selected).content();
     }
@@ -410,7 +480,7 @@ public final class LcdScreen extends Screen {
     void useScreen(String id) {
         var before = draft();
         var panel = panels.get(selected);
-        panels.set(selected, panel.withContent(new DisplayContent(id, panel.content().data())));
+        panels.set(selected, panel.withContent(StationSign.select(panel.content(), id)));
         remember(before);
     }
 

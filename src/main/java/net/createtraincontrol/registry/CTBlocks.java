@@ -60,8 +60,9 @@ public final class CTBlocks {
 
     public static final DeferredBlock<LcdBlock> TRAIN_LCD = block("train_lcd", LcdBlock::new, metal().noOcclusion().dynamicShape());
     public static final DeferredBlock<LcdBlock> TRAIN_LCD_BASE = block("train_lcd_base", LcdBlock::new, metal().noOcclusion().dynamicShape());
+    public static final DeferredBlock<LcdBlock> STATION_SIGN = block("station_sign", LcdBlock::new, metal().noOcclusion().dynamicShape());
     public static final Supplier<BlockEntityType<LcdBlockEntity>> TRAIN_LCD_ENTITY = type("train_lcd",
-        () -> BlockEntityType.Builder.of(LcdBlockEntity::new, TRAIN_LCD.get(), TRAIN_LCD_BASE.get()).build(null));
+        () -> BlockEntityType.Builder.of(LcdBlockEntity::new, TRAIN_LCD.get(), TRAIN_LCD_BASE.get(), STATION_SIGN.get()).build(null));
 
     private CTBlocks() { }
 
