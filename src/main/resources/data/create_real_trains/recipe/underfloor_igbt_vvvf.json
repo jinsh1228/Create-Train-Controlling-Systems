@@ -1,0 +1,27 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "SSS",
+    "PBP",
+    "CCC"
+  ],
+  "key": {
+    "S": {
+      "item": "create:iron_sheet"
+    },
+    "P": {
+      "item": "create_real_trains:igbt_power_module"
+    },
+    "B": {
+      "item": "create_real_trains:electronic_control_board"
+    },
+    "C": {
+      "item": "create:copper_sheet"
+    }
+  },
+  "result": {
+    "id": "create_real_trains:underfloor_igbt_vvvf",
+    "count": 1
+  }
+}

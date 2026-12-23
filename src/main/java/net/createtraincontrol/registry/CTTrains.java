@@ -137,7 +137,7 @@ public final class CTTrains {
                     new net.createtraincontrol.compat.diesel.UnderfloorMovement());
             }
             if (net.neoforged.fml.ModList.get().isLoaded("create_train_physics")) {
-                org.slf4j.LoggerFactory.getLogger(CTTrains.class).warn("Train Controlling Systems traction is disabled: create_train_physics owns train movement. Underfloor blocks remain available.");
+                org.slf4j.LoggerFactory.getLogger(CTTrains.class).warn("Create: Real Trains traction is disabled: create_train_physics owns train movement. Underfloor blocks remain available.");
             }
         }));
         net.neoforged.neoforge.common.NeoForge.EVENT_BUS.register(TrainTraction.class);

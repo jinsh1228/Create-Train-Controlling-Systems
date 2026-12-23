@@ -115,7 +115,7 @@ public final class ServerScreens {
         deadline = System.nanoTime() + TimeUnit.SECONDS.toNanos(35);
         if (ack.error().isEmpty() && upload != null && (ack.offset() != sent
                 || (ack.offset() == upload.size() && !DesignLibrary.isServerId(ack.id())))) {
-            ack(new DesignPayloads.Ack(request, -1, "", "create_train_controlling_systems.lcd.designs.transfer_failed"));
+            ack(new DesignPayloads.Ack(request, -1, "", "create_real_trains.lcd.designs.transfer_failed"));
             return;
         }
         if (!ack.error().isEmpty() || upload == null || ack.offset() == upload.size()) {
@@ -155,7 +155,7 @@ public final class ServerScreens {
 
     public void tick() {
         long now = System.nanoTime();
-        if (busy() && now > deadline) ack(new DesignPayloads.Ack(request, -1, "", "create_train_controlling_systems.lcd.designs.timeout"));
+        if (busy() && now > deadline) ack(new DesignPayloads.Ack(request, -1, "", "create_real_trains.lcd.designs.timeout"));
         if (download != null && now - download.touched > TimeUnit.SECONDS.toNanos(35)) {
             failed.add(download.info.id());
             download = null;

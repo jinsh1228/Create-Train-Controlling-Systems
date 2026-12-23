@@ -12,8 +12,12 @@ public final class TrainScreens {
 
     private TrainScreens() { }
 
-    /** The id a saved screen reference uses now: old CFS ids of the bundled train screens point at this mod's copies. */
+    /** The id a saved screen reference uses now: this mod's previous id, and old CFS ids of the bundled train screens point at this mod's copies. */
     public static String current(String screen) {
+        String previous = LegacyIds.PREVIOUS + ":";
+        if (screen != null && screen.startsWith(previous)) {
+            return CreateTrainControl.MOD_ID + ":" + screen.substring(previous.length());
+        }
         String prefix = LegacyIds.FRONTIER + ":";
         if (screen != null && screen.startsWith(prefix) && BUNDLED.contains(screen.substring(prefix.length()))) {
             return CreateTrainControl.MOD_ID + ":" + screen.substring(prefix.length());

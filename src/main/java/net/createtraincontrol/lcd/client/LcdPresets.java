@@ -28,20 +28,20 @@ public final class LcdPresets {
             new Preset("wide", 4, 4, List.of(
                     new DisplayPanel(DisplayPanel.DEFAULT_CONTENT, 8, 8, 30, 7, 0, 0, 0))),
             new Preset("information_clock", 4, 4, List.of(
-                    new DisplayPanel(new DisplayContent("create_train_controlling_systems:telemetry", "{}"), 0, 8, 14, 7, 0, 0, 0),
-                    new DisplayPanel(new DisplayContent("create_train_controlling_systems:clock", "{}"), 16, 8, 14, 7, 0, 0, 0))),
+                    new DisplayPanel(new DisplayContent("create_real_trains:telemetry", "{}"), 0, 8, 14, 7, 0, 0, 0),
+                    new DisplayPanel(new DisplayContent("create_real_trains:clock", "{}"), 16, 8, 14, 7, 0, 0, 0))),
             // Departure boards with their header printed on the mount above the LED rows. A printed header is kept to
             // 8:1, the widest panel a screen is drawn for without stretching (ScreenCache.Viewport).
             new Preset("jrw_printed", 4, 4, List.of(
-                    new DisplayPanel(new DisplayContent("create_train_controlling_systems:jrw_led_departures", "{\"part\":\"sign\"}"),
+                    new DisplayPanel(new DisplayContent("create_real_trains:jrw_led_departures", "{\"part\":\"sign\"}"),
                             8, 13.875f, 46, 5.75f, 0, 0, 0, 0, 0, true),
-                    new DisplayPanel(new DisplayContent("create_train_controlling_systems:jrw_led_departures", "{\"part\":\"led\"}"),
+                    new DisplayPanel(new DisplayContent("create_real_trains:jrw_led_departures", "{\"part\":\"led\"}"),
                             8, 5.5f, 46, 10, 0, 0, 0))),
             // The LED panel stands right of the header's centre as on the boards at Tokyo station.
             new Preset("jre_printed", 4, 4, List.of(
-                    new DisplayPanel(new DisplayContent("create_train_controlling_systems:jre_led_platform_departures", "{\"part\":\"sign\"}"),
+                    new DisplayPanel(new DisplayContent("create_real_trains:jre_led_platform_departures", "{\"part\":\"sign\"}"),
                             8, 13.5f, 48, 6, 0, 0, 0, 0, 0, true),
-                    new DisplayPanel(new DisplayContent("create_train_controlling_systems:jre_led_platform_departures", "{\"part\":\"led\"}"),
+                    new DisplayPanel(new DisplayContent("create_real_trains:jre_led_platform_departures", "{\"part\":\"led\"}"),
                             9.25f, 7.375f, 40, 6.25f, 0, 0, 0))));
     private final Path file;
 
@@ -50,19 +50,17 @@ public final class LcdPresets {
     }
 
     /**
-     * This mod's copy of a client file that CFS kept under create_frontier_science/ before the railway moved here. The old
-     * file is copied once, with the bundled screen ids it names pointed at this mod's screens, and left in place.
+     * This mod's copy of a client file kept under the folder of an earlier id: this mod's previous one, or CFS's before the railway
+     * moved here. The newest of them is copied once, with the bundled screen ids it names pointed at this mod's screens, and left
+     * in place.
      */
     static Path legacyCopy(Path gameDirectory, String name) {
         Path file = gameDirectory.resolve(net.createtraincontrol.CreateTrainControl.MOD_ID).resolve(name);
-        Path old = gameDirectory.resolve(net.createtraincontrol.registry.LegacyIds.FRONTIER).resolve(name);
+        Path previous = gameDirectory.resolve(net.createtraincontrol.registry.LegacyIds.PREVIOUS).resolve(name);
+        Path old = Files.isRegularFile(previous) ? previous : gameDirectory.resolve(net.createtraincontrol.registry.LegacyIds.FRONTIER).resolve(name);
         if (Files.notExists(file) && Files.isRegularFile(old)) {
             try {
-                String text = Files.readString(old);
-                for (String screen : net.createtraincontrol.lcd.TrainScreens.BUNDLED) {
-                    String id = net.createtraincontrol.registry.LegacyIds.FRONTIER + ":" + screen;
-                    text = text.replace('"' + id + '"', '"' + net.createtraincontrol.lcd.TrainScreens.current(id) + '"');
-                }
+                String text = currentScreens(Files.readString(old));
                 Files.createDirectories(file.getParent());
                 Files.writeString(file, text);
             } catch (IOException exception) {
@@ -70,6 +68,16 @@ public final class LcdPresets {
             }
         }
         return file;
+    }
+
+    /** The JSON with the screens it names under the mod's previous id, or under CFS's, pointed at this mod's screens. */
+    private static String currentScreens(String json) {
+        String text = json.replace('"' + net.createtraincontrol.registry.LegacyIds.PREVIOUS + ":", '"' + net.createtraincontrol.CreateTrainControl.MOD_ID + ":");
+        for (String screen : net.createtraincontrol.lcd.TrainScreens.BUNDLED) {
+            String id = net.createtraincontrol.registry.LegacyIds.FRONTIER + ":" + screen;
+            text = text.replace('"' + id + '"', '"' + net.createtraincontrol.lcd.TrainScreens.current(id) + '"');
+        }
+        return text;
     }
 
     public static List<Preset> builtIns() {
@@ -96,7 +104,7 @@ public final class LcdPresets {
 
     private static List<Preset> read(Path path) throws IOException {
         try {
-            Preset[] presets = GSON.fromJson(Files.readString(path), Preset[].class);
+            Preset[] presets = GSON.fromJson(currentScreens(Files.readString(path)), Preset[].class);
             if (presets == null) throw new IOException("Invalid preset list");
             // Gson builds records through their canonical constructor, so each entry is validated here.
             return List.of(presets);

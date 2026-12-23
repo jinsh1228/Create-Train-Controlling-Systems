@@ -45,7 +45,7 @@ public class TrainSpeakerBlock extends Block implements IWrenchable {
     protected net.minecraft.world.InteractionResult useWithoutItem(BlockState state, net.minecraft.world.level.Level level,
             net.minecraft.core.BlockPos pos, net.minecraft.world.entity.player.Player player, net.minecraft.world.phys.BlockHitResult hit) {
         if (!level.isClientSide) {
-            player.displayClientMessage(net.minecraft.network.chat.Component.translatable("create_train_controlling_systems.broadcast.assign.train")
+            player.displayClientMessage(net.minecraft.network.chat.Component.translatable("create_real_trains.broadcast.assign.train")
                 .withStyle(net.minecraft.ChatFormatting.YELLOW), true);
         }
         return net.minecraft.world.InteractionResult.sidedSuccess(level.isClientSide);

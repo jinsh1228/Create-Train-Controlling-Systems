@@ -92,7 +92,7 @@ final class ComputerMediaRenderer {
         float areaW = area[2] - area[0], areaH = area[1] - area[3];
         Component message = null;
         if (!BoardMedia.available()) {
-            message = Component.translatable("machine.create_train_controlling_systems.board.no_cms");
+            message = Component.translatable("machine.create_real_trains.board.no_cms");
         } else if (url.isEmpty()) {
             message = ComputerApp.label(video ? "video_hint" : "image_hint");
         } else if (!BoardMedia.allowed(url)) {
@@ -112,7 +112,7 @@ final class ComputerMediaRenderer {
                     Z_PICTURE, true, 0xffffffff);
                 return;
             }
-            message = Component.translatable("machine.create_train_controlling_systems.board.loading");
+            message = Component.translatable("machine.create_real_trains.board.loading");
         }
         ComputerDesktopRenderer.text(message, 0xc4ccd6, area[0] + areaW * .1f, area[3] + areaH * .55f, areaW * .8f, areaH * .07f, .5f, false,
             pose, buffers);

@@ -211,7 +211,7 @@ public final class SignRoutes {
     private static List<Line> catalog(MinecraftServer server) {
         if (owner.get() != server || server.getTickCount() >= expires) {
             var snapshot = new ArrayList<>(new SignRoutes(server).lines.values());
-            if (System.getProperty("createfrontier.docShots", "").endsWith("station-sign.json")) {
+            if (System.getProperty("createtraincontrol.docShots", "").endsWith("station-sign.json")) {
                 // Sample timetable for the documentation world, which has no trains.
                 snapshot.add(new Line("sample", "高野線", "高野線  各停  橋本 → 林間田園都市", 0x8652ad,
                         List.of(new Stop("橋本", "はしもと", "Hashimoto", "NK 77"),

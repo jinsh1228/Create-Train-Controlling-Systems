@@ -31,7 +31,7 @@ public final class RailwaysNavigator {
             return Access.clock();
         } catch (LinkageError error) {
             incompatibleClock = true;
-            LogUtils.getLogger().warn("CTCS LCD cannot read the Navigator clock; using PC time", error);
+            LogUtils.getLogger().warn("CRT LCD cannot read the Navigator clock; using PC time", error);
             return null;
         }
     }
@@ -48,7 +48,7 @@ public final class RailwaysNavigator {
                 return Access.train(trainId);
             } catch (LinkageError error) {
                 incompatible = true;
-                LogUtils.getLogger().warn("CTCS LCD needs the Create Railways Navigator 0.10 API for train lines and categories", error);
+                LogUtils.getLogger().warn("CRT LCD needs the Create Railways Navigator 0.10 API for train lines and categories", error);
             }
         }
         return unknown();
@@ -128,7 +128,7 @@ public final class RailwaysNavigator {
             var category = train.category();
             if (configured != null && configured.id() != null) {
                 JsonObject service = new JsonObject();
-                service.addProperty("source", "create_frontier_science");
+                service.addProperty("source", "create_real_trains");
                 service.addProperty("id", configured.id().toString());
                 service.addProperty("name", configured.name());
                 service.addProperty("color", color(0xff000000 | configured.color()));

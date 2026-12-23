@@ -20,16 +20,16 @@ import net.minecraft.world.level.saveddata.SavedData;
 import net.neoforged.neoforge.event.tick.ServerTickEvent;
 
 /**
- * The train detectors: Create track observers that CTCS's broadcasts treat as a point between stations (an approach
+ * The train detectors: Create track observers that CRT's broadcasts treat as a point between stations (an approach
  * is announced once the last one before the stop is passed). Like a Create signal, a one-way detector only counts for
  * trains heading the way it was placed facing; a two-way one (every detector from before 0.1.106) for both.
  * Saved in world data by observer, so the look ahead along a train's way works with the detector's chunk unloaded.
- * Moved from Create: Media Systems. CMS keeps its own train detectors under its old name, so CTCS saves under its own.
+ * Moved from Create: Media Systems. CMS keeps its own train detectors under its old name, so CRT saves under its own.
  */
 public class TrainSignals extends SavedData {
     public static final int MAX_CHANNEL_LENGTH = 32;
-    private static final String NAME = "create_train_controlling_systems_train_detectors";
-    /** Where CTCS 0.1.36-0.1.41 kept them (Create: Media Systems' name); read once, never written, as CMS owns it again. */
+    private static final String NAME = net.createtraincontrol.registry.LegacyIds.PREVIOUS + "_train_detectors";
+    /** Where CRT 0.1.36-0.1.41 kept them (Create: Media Systems' name); read once, never written, as CMS owns it again. */
     private static final String LEGACY = "create_media_systems_train_detectors";
     private static final Factory<TrainSignals> FACTORY = new Factory<>(TrainSignals::new, TrainSignals::load);
 

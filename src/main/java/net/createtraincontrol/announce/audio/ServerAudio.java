@@ -15,7 +15,7 @@ import net.neoforged.neoforge.network.PacketDistributor;
 
 /**
  * Create: Media Systems' audio API, for other mods. Players put audio files (16-bit PCM WAV or Ogg Vorbis, up to
- * {@link AudioStore#MAX_FILE_BYTES}) into the world; CTCS keeps them, hands every client a copy, and plays them as
+ * {@link AudioStore#MAX_FILE_BYTES}) into the world; CRT keeps them, hands every client a copy, and plays them as
  * <em>clips</em> where a mod says: at a point, all around the listener, or inside moving carriages.
  *
  * <p>Text to speech: {@link Tts}. Sequences of files played without a gap: {@link #playSequence}.

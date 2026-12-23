@@ -4,8 +4,8 @@
 
 | 部品 | ID | 役割 |
 | --- | --- | --- |
-| 速度制限標識 | `create_train_controlling_systems:speed_limit_sign` | 線路上の1点から、速度制限を始める・解除する |
-| 床下ATS装置 | `create_train_controlling_systems:underfloor_ats` | 載せた編成の手動運転を、速度制限と停止信号から守る |
+| 速度制限標識 | `create_real_trains:speed_limit_sign` | 線路上の1点から、速度制限を始める・解除する |
+| 床下ATS装置 | `create_real_trains:underfloor_ats` | 載せた編成の手動運転を、速度制限と停止信号から守る |
 
 2つは別々に使えます。標識だけでも時刻表の列車は制限に従い、ATS装置だけでも停止信号の手前で止まります。
 
@@ -64,7 +64,7 @@ Createの信号と同じ置き方です。
 
 ### 取り付け
 
-- ほかのCTCS床下機器と同じ1×1×1ブロックで、列車の車体へ組み込んでから、駅で列車を組み立てます。上面はCopycatの天板で、建材を貼れます。
+- ほかのCRT床下機器と同じ1×1×1ブロックで、列車の車体へ組み込んでから、駅で列車を組み立てます。上面はCopycatの天板で、建材を貼れます。
 - 1編成に1台あれば、編成全体に働きます。2台以上載せても効果は同じです。
 - 取り付け・取り外しは、列車を組み立て直したときに反映されます。
 - 独立した配線・搬入出・設定はありません。列車に動力（通電中の架線、残量のある蓄電池、燃料のあるディーゼル）がある間だけ働きます。[動力がない列車](train-traction.md#動力がある列車とない列車)では、ATSも速度制限標識も働きません。通過した標識の値は覚えていて、動力が戻ると再び働きます。装置自体の消費電力は計算しません。
@@ -150,8 +150,8 @@ ATSがブレーキをかけたときと緩めたときに、運転台のベル�
 | 材料 | ID |
 | --- | --- |
 | 鉄板 | `create:iron_sheet` |
-| 基本IC | `create_train_controlling_systems:basic_ic`（[作り方](materials.md)） |
-| 電子制御基板（制御基板） | `create_train_controlling_systems:electronic_control_board`（[作り方](materials.md)） |
+| 基本IC | `create_real_trains:basic_ic`（[作り方](materials.md)） |
+| 電子制御基板（制御基板） | `create_real_trains:electronic_control_board`（[作り方](materials.md)） |
 | 安山岩合金 | `create:andesite_alloy` |
 | 銅板 | `create:copper_sheet` |
 | 精密機構 | `create:precision_mechanism` |

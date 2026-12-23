@@ -112,13 +112,13 @@ public final class RailwayTestWorld {
         sign(level, new BlockPos(15, -60, -8), "運転手を右クリック", "時刻表を再開", "See worlds/README", "for test procedures");
         sign(level, new BlockPos(18, -60, -8), "電車は架線が必要", "燃料切れも試験可", "No onboard battery", "No creative motor");
         command(level, "tp @a 12 -59 -8 110 12");
-        for (String item : List.of("create:wrench", "create:super_glue", "create:goggles", CAPACITY ? "create_train_controlling_systems:high_capacity_wire_spool" : "electroenergetics:copper_wire_spool",
-            "create_train_controlling_systems:underfloor_gto_vvvf", "create_train_controlling_systems:underfloor_igbt_vvvf", "create_train_controlling_systems:underfloor_sic_vvvf")) {
+        for (String item : List.of("create:wrench", "create:super_glue", "create:goggles", CAPACITY ? "create_real_trains:high_capacity_wire_spool" : "electroenergetics:copper_wire_spool",
+            "create_real_trains:underfloor_gto_vvvf", "create_real_trains:underfloor_igbt_vvvf", "create_real_trains:underfloor_sic_vvvf")) {
             command(level, "give @a " + item);
         }
         if (Boolean.getBoolean("createtraincontrol.cabCheck")) {
-            command(level, "give @a create_train_controlling_systems:underfloor_accumulator");
-            command(level, "give @a create_train_controlling_systems:train_monitor");
+            command(level, "give @a create_real_trains:underfloor_accumulator");
+            command(level, "give @a create_real_trains:train_monitor");
         }
         if (CAPACITY) {
             for (int i = 0; i < 2; i++) {

@@ -23,7 +23,7 @@ public final class DevScreens {
     public DevScreens() {
         if (!Boolean.getBoolean("createtraincontrol.lcdDev")) return;
         var worker = Executors.newSingleThreadScheduledExecutor(task -> {
-            Thread thread = new Thread(task, "CTCS LCD development reload");
+            Thread thread = new Thread(task, "CRT LCD development reload");
             thread.setDaemon(true);
             return thread;
         });
@@ -57,10 +57,10 @@ public final class DevScreens {
             pages = Map.copyOf(updated);
             etag = connection.getHeaderField("ETag");
             if (etag == null) etag = "";
-            if (!connected) LogUtils.getLogger().info("CTCS LCD development server connected at 127.0.0.1:8450");
+            if (!connected) LogUtils.getLogger().info("CRT LCD development server connected at 127.0.0.1:8450");
             connected = true;
         } catch (Exception exception) {
-            if (connected) LogUtils.getLogger().info("CTCS LCD development server disconnected; keeping the last working screens");
+            if (connected) LogUtils.getLogger().info("CRT LCD development server disconnected; keeping the last working screens");
             connected = false;
         } finally {
             if (connection != null) connection.disconnect();

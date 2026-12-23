@@ -16,7 +16,7 @@ import org.spongepowered.asm.mixin.injection.At;
 @Mixin(value = CarriageContraptionEntity.class, remap = false)
 public class CarriageControlMixin {
     @WrapMethod(method = "control")
-    private boolean frontier$tascInput(BlockPos pos, Collection<Integer> held, Player player, Operation<Boolean> original) {
+    private boolean crt$tascInput(BlockPos pos, Collection<Integer> held, Player player, Operation<Boolean> original) {
         var entity = (CarriageContraptionEntity)(Object)this;
         if (!entity.level().isClientSide && !TrainMascon.tascEnabled(entity) && held.contains(4)) {
             held = held.stream().filter(key -> key != 4).toList();
@@ -25,14 +25,14 @@ public class CarriageControlMixin {
     }
 
     @WrapOperation(method = "control", at = @At(value = "INVOKE", target = "Lcom/simibubi/create/content/trains/entity/Train;maxTurnSpeed()F"), require = 0)
-    private float frontier$manualCurveSpeed(com.simibubi.create.content.trains.entity.Train train, Operation<Float> original) {
+    private float crt$manualCurveSpeed(com.simibubi.create.content.trains.entity.Train train, Operation<Float> original) {
         float limit = original.call(train);
         return net.createtraincontrol.train.TrainTraction.managed(train)
             ? limit * com.simibubi.create.infrastructure.config.AllConfigs.server().trains.manualTrainSpeedModifier.getF() : limit;
     }
 
     @WrapOperation(method = "control", at = @At(value = "INVOKE", target = "Lcom/simibubi/create/content/trains/entity/Navigation;findNearestApproachable(Z)Lcom/simibubi/create/content/trains/station/GlobalStation;"), require = 0)
-    private GlobalStation frontier$tascPrompt(Navigation nav, boolean forward, Operation<GlobalStation> original) {
+    private GlobalStation crt$tascPrompt(Navigation nav, boolean forward, Operation<GlobalStation> original) {
         return TrainMascon.tascEnabled((CarriageContraptionEntity)(Object)this) ? original.call(nav, forward) : null;
     }
 }

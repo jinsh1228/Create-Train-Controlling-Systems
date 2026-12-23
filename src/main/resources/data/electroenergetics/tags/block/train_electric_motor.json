@@ -1,9 +1,9 @@
 {
   "replace": false,
   "values": [
-    "create_train_controlling_systems:underfloor_gto_vvvf",
-    "create_train_controlling_systems:underfloor_igbt_vvvf",
-    "create_train_controlling_systems:underfloor_sic_vvvf",
-    "create_train_controlling_systems:underfloor_motor"
+    "create_real_trains:underfloor_gto_vvvf",
+    "create_real_trains:underfloor_igbt_vvvf",
+    "create_real_trains:underfloor_sic_vvvf",
+    "create_real_trains:underfloor_motor"
   ]
 }

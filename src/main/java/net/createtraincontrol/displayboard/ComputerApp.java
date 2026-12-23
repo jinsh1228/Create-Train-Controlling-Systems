@@ -103,7 +103,9 @@ public final class ComputerApp {
     }
 
     /** The app with this saved name. A bare name also finds the added app with that path, as old boards saved rail apps. */
-    public static ComputerApp byKey(String key) {
+    public static ComputerApp byKey(String saved) {
+        var id = saved.contains(":") ? ResourceLocation.tryParse(saved) : null;
+        String key = id == null ? saved : net.createtraincontrol.registry.LegacyIds.current(id).toString();
         for (var app : values()) {
             if (app.key.equals(key)) {
                 return app;
@@ -301,7 +303,7 @@ public final class ComputerApp {
     }
 
     public static MutableComponent label(String key, Object... args) {
-        return Component.translatable("machine.create_train_controlling_systems.computer." + key, args);
+        return Component.translatable("machine.create_real_trains.computer." + key, args);
     }
 
     public MutableComponent title() {

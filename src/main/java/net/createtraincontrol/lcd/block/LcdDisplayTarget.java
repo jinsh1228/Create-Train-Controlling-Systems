@@ -30,6 +30,6 @@ public class LcdDisplayTarget extends DisplayTarget {
 
     @Override
     public Component getLineOptionText(int line) {
-        return Component.translatable("create_train_controlling_systems.lcd.layout.panel", Character.toString('A' + line));
+        return Component.translatable("create_real_trains.lcd.layout.panel", Character.toString('A' + line));
     }
 }

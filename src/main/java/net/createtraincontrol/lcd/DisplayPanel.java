@@ -12,7 +12,7 @@ import java.util.Objects;
 public record DisplayPanel(DisplayContent content, float x, float y, float width, float height,
                            float yaw, float pitch, float roll, float thickness, float depth, boolean printed) {
     public static final int MAX_PANELS = 8;
-    public static final DisplayContent DEFAULT_CONTENT = new DisplayContent("create_train_controlling_systems:welcome", "{}");
+    public static final DisplayContent DEFAULT_CONTENT = new DisplayContent("create_real_trains:welcome", "{}");
     public static final DisplayPanel DEFAULT = new DisplayPanel(DEFAULT_CONTENT, 8, 8, 14, 7, 0, 0, 0);
 
     public DisplayPanel {

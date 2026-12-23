@@ -210,9 +210,9 @@ public final class DisplayBoardBlock extends SimpleElectricalDeviceBlock<Resisti
             if (panel.builtInComputer() instanceof MicrocomputerEntity micro && micro.installGpu()) {
                 stack.consume(1, player);
                 level.playSound(null, pos, SoundEvents.COPPER_PLACE, SoundSource.BLOCKS, .7f, 1.2f);
-                player.displayClientMessage(Component.translatable("machine.create_train_controlling_systems.computer.micro.gpu_installed"), true);
+                player.displayClientMessage(Component.translatable("machine.create_real_trains.computer.micro.gpu_installed"), true);
             } else {
-                player.displayClientMessage(Component.translatable("machine.create_train_controlling_systems.computer.micro.gpu_present"), true);
+                player.displayClientMessage(Component.translatable("machine.create_real_trains.computer.micro.gpu_present"), true);
             }
         }
         return ItemInteractionResult.sidedSuccess(level.isClientSide);
@@ -236,7 +236,7 @@ public final class DisplayBoardBlock extends SimpleElectricalDeviceBlock<Resisti
                     level.playSound(null, pos, SoundEvents.COPPER_BREAK, SoundSource.BLOCKS, .6f, 1.2f);
                 }
             } else {
-                player.displayClientMessage(Component.translatable("machine.create_train_controlling_systems.computer.micro.app_chosen", micro.nextApp()), true);
+                player.displayClientMessage(Component.translatable("machine.create_real_trains.computer.micro.app_chosen", micro.nextApp()), true);
                 level.playSound(null, pos, SoundEvents.UI_BUTTON_CLICK.value(), SoundSource.BLOCKS, .3f, 1.3f);
             }
         }

@@ -12,7 +12,7 @@ import org.spongepowered.asm.mixin.injection.ModifyVariable;
 @Mixin(value = Train.class, remap = false)
 public class TrainDisassemblyMixin {
     @ModifyVariable(method = "disassemble", at = @At("HEAD"), argsOnly = true)
-    private BlockPos ctcs$layOutWhereItStands(BlockPos pos, Direction direction) {
+    private BlockPos crt$layOutWhereItStands(BlockPos pos, Direction direction) {
         return TrainDisassembly.prepare((Train)(Object)this, direction, pos);
     }
 }

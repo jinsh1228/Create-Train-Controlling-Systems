@@ -1,0 +1,19 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "SMS"
+  ],
+  "key": {
+    "S": {
+      "item": "create:iron_sheet"
+    },
+    "M": {
+      "item": "create_real_trains:lcd_module"
+    }
+  },
+  "result": {
+    "id": "create_real_trains:train_lcd_screen",
+    "count": 1
+  }
+}

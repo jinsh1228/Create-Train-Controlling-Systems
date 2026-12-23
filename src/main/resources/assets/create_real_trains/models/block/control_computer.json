@@ -1,0 +1,501 @@
+{
+  "parent": "minecraft:block/block",
+  "textures": {
+    "case": "create_real_trains:block/control_computer_case",
+    "front": "create_real_trains:block/control_computer_front",
+    "terminal": "create_real_trains:block/rail_dispatch_computer_terminal",
+    "particle": "create_real_trains:block/control_computer_case"
+  },
+  "elements": [
+    {
+      "name": "case",
+      "from": [
+        0,
+        0,
+        1
+      ],
+      "to": [
+        16,
+        16,
+        15
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": "#front"
+        },
+        "east": {
+          "uv": [
+            1,
+            0,
+            15,
+            16
+          ],
+          "texture": "#case"
+        },
+        "south": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": "#case"
+        },
+        "west": {
+          "uv": [
+            1,
+            0,
+            15,
+            16
+          ],
+          "texture": "#case"
+        },
+        "up": {
+          "uv": [
+            0,
+            1,
+            16,
+            15
+          ],
+          "texture": "#case"
+        },
+        "down": {
+          "uv": [
+            0,
+            1,
+            16,
+            15
+          ],
+          "texture": "#case"
+        }
+      }
+    },
+    {
+      "name": "bezel_top",
+      "from": [
+        0,
+        15,
+        0
+      ],
+      "to": [
+        16,
+        16,
+        1
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            0,
+            0,
+            16,
+            1
+          ],
+          "texture": "#front"
+        },
+        "east": {
+          "uv": [
+            15,
+            0,
+            16,
+            1
+          ],
+          "texture": "#case"
+        },
+        "west": {
+          "uv": [
+            0,
+            0,
+            1,
+            1
+          ],
+          "texture": "#case"
+        },
+        "up": {
+          "uv": [
+            0,
+            0,
+            16,
+            1
+          ],
+          "texture": "#case"
+        },
+        "down": {
+          "uv": [
+            0,
+            0,
+            16,
+            1
+          ],
+          "texture": "#front"
+        }
+      }
+    },
+    {
+      "name": "bezel_bottom",
+      "from": [
+        0,
+        0,
+        0
+      ],
+      "to": [
+        16,
+        1,
+        1
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            0,
+            15,
+            16,
+            16
+          ],
+          "texture": "#front"
+        },
+        "east": {
+          "uv": [
+            15,
+            15,
+            16,
+            16
+          ],
+          "texture": "#case"
+        },
+        "west": {
+          "uv": [
+            0,
+            15,
+            1,
+            16
+          ],
+          "texture": "#case"
+        },
+        "up": {
+          "uv": [
+            0,
+            15,
+            16,
+            16
+          ],
+          "texture": "#front"
+        },
+        "down": {
+          "uv": [
+            0,
+            15,
+            16,
+            16
+          ],
+          "texture": "#case"
+        }
+      }
+    },
+    {
+      "name": "bezel_left",
+      "from": [
+        15,
+        1,
+        0
+      ],
+      "to": [
+        16,
+        15,
+        1
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            0,
+            1,
+            1,
+            15
+          ],
+          "texture": "#front"
+        },
+        "east": {
+          "uv": [
+            15,
+            1,
+            16,
+            15
+          ],
+          "texture": "#case"
+        },
+        "west": {
+          "uv": [
+            0,
+            1,
+            1,
+            15
+          ],
+          "texture": "#front"
+        }
+      }
+    },
+    {
+      "name": "bezel_right",
+      "from": [
+        0,
+        1,
+        0
+      ],
+      "to": [
+        1,
+        15,
+        1
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            15,
+            1,
+            16,
+            15
+          ],
+          "texture": "#front"
+        },
+        "east": {
+          "uv": [
+            15,
+            1,
+            16,
+            15
+          ],
+          "texture": "#front"
+        },
+        "west": {
+          "uv": [
+            0,
+            1,
+            1,
+            15
+          ],
+          "texture": "#case"
+        }
+      }
+    },
+    {
+      "name": "power_button",
+      "from": [
+        3,
+        3,
+        0.5
+      ],
+      "to": [
+        5,
+        5,
+        1
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            11,
+            11,
+            13,
+            13
+          ],
+          "texture": "#front"
+        },
+        "east": {
+          "uv": [
+            11,
+            11,
+            11.5,
+            13
+          ],
+          "texture": "#front"
+        },
+        "west": {
+          "uv": [
+            12.5,
+            11,
+            13,
+            13
+          ],
+          "texture": "#front"
+        },
+        "up": {
+          "uv": [
+            11,
+            11,
+            13,
+            11.5
+          ],
+          "texture": "#front"
+        },
+        "down": {
+          "uv": [
+            11,
+            12.5,
+            13,
+            13
+          ],
+          "texture": "#front"
+        }
+      }
+    },
+    {
+      "name": "cee_terminal_left",
+      "from": [
+        3,
+        7,
+        15
+      ],
+      "to": [
+        6,
+        11,
+        16
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            10,
+            5,
+            13,
+            9
+          ],
+          "texture": "#terminal"
+        },
+        "east": {
+          "uv": [
+            0,
+            5,
+            1,
+            9
+          ],
+          "texture": "#terminal"
+        },
+        "south": {
+          "uv": [
+            3,
+            5,
+            6,
+            9
+          ],
+          "texture": "#terminal"
+        },
+        "west": {
+          "uv": [
+            15,
+            5,
+            16,
+            9
+          ],
+          "texture": "#terminal"
+        },
+        "up": {
+          "uv": [
+            3,
+            15,
+            6,
+            16
+          ],
+          "texture": "#terminal"
+        },
+        "down": {
+          "uv": [
+            3,
+            0,
+            6,
+            1
+          ],
+          "texture": "#terminal"
+        }
+      }
+    },
+    {
+      "name": "cee_terminal_right",
+      "from": [
+        10,
+        7,
+        15
+      ],
+      "to": [
+        13,
+        11,
+        16
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            3,
+            5,
+            6,
+            9
+          ],
+          "texture": "#terminal"
+        },
+        "east": {
+          "uv": [
+            0,
+            5,
+            1,
+            9
+          ],
+          "texture": "#terminal"
+        },
+        "south": {
+          "uv": [
+            10,
+            5,
+            13,
+            9
+          ],
+          "texture": "#terminal"
+        },
+        "west": {
+          "uv": [
+            15,
+            5,
+            16,
+            9
+          ],
+          "texture": "#terminal"
+        },
+        "up": {
+          "uv": [
+            10,
+            15,
+            13,
+            16
+          ],
+          "texture": "#terminal"
+        },
+        "down": {
+          "uv": [
+            10,
+            0,
+            13,
+            1
+          ],
+          "texture": "#terminal"
+        }
+      }
+    }
+  ],
+  "display": {
+    "gui": {
+      "rotation": [
+        25,
+        225,
+        0
+      ],
+      "translation": [
+        0,
+        0,
+        0
+      ],
+      "scale": [
+        0.8,
+        0.8,
+        0.8
+      ]
+    }
+  }
+}

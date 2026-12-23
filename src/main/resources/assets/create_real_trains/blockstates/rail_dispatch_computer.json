@@ -1,0 +1,19 @@
+{
+  "variants": {
+    "facing=north": {
+      "model": "create_real_trains:block/rail_dispatch_computer"
+    },
+    "facing=east": {
+      "model": "create_real_trains:block/rail_dispatch_computer",
+      "y": 90
+    },
+    "facing=south": {
+      "model": "create_real_trains:block/rail_dispatch_computer",
+      "y": 180
+    },
+    "facing=west": {
+      "model": "create_real_trains:block/rail_dispatch_computer",
+      "y": 270
+    }
+  }
+}

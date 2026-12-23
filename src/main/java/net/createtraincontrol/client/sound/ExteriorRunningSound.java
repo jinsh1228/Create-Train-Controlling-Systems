@@ -31,11 +31,11 @@ import java.util.function.Predicate;
  * traction train is a source of low, city and high-speed rolling layers that cross-fade with speed, motor cars add
  * their gear noise while coasting, each bogie and the nose give a short thump as they pass the listener, and the
  * leading car brings wind above about 55 km/h. Brake application, the rub of shoes at walking pace, the stop, the
- * compressor and the idling underfloor equipment follow the train state CTCS sends. Near the train these layers take
- * over from CTCS's shared rolling loops ({@link #stockGain}); aboard they are silent.
+ * compressor and the idling underfloor equipment follow the train state CRT sends. Near the train these layers take
+ * over from CRT's shared rolling loops ({@link #stockGain}); aboard they are silent.
  */
 public final class ExteriorRunningSound {
-    /** Trains another mod voices itself (Create: Real Train's E235); they keep CTCS's ordinary sounds. */
+    /** Trains another mod voices itself (Create: Real Train's E235); they keep CRT's ordinary sounds. */
     public static volatile Predicate<Train> ownedElsewhere = train -> false;
     private static final int MAX_VOICES = 28;
     private static final ExteriorRunningSound INSTANCE = new ExteriorRunningSound();
@@ -59,7 +59,7 @@ public final class ExteriorRunningSound {
 
     private ExteriorRunningSound() { }
 
-    /** Share of CTCS's shared rolling loops kept for this train: 0 beside it, where the bogie layers sound instead. */
+    /** Share of CRT's shared rolling loops kept for this train: 0 beside it, where the bogie layers sound instead. */
     public static float stockGain(UUID train) {
         return STOCK.getOrDefault(train, 1f);
     }
@@ -69,7 +69,7 @@ public final class ExteriorRunningSound {
         return DRIVE.getOrDefault(train, 1.0);
     }
 
-    /** Whether the exterior layers voice this train, so CTCS's brake squeal loop gives way to the shoe rub. */
+    /** Whether the exterior layers voice this train, so CRT's brake squeal loop gives way to the shoe rub. */
     public static boolean handles(UUID train) {
         return STOCK.containsKey(train);
     }
@@ -357,7 +357,7 @@ public final class ExteriorRunningSound {
             Vec3 offset = delta.subtract(dir.scale(axial));
             double dist = Math.hypot(offset.horizontalDistance(), Math.max(0, Math.abs(offset.y - 1.7) - 1.9));
             Vec3 center = a.lerp(b, .5).add(0, .55, 0);
-            // The compressor hangs under a motor car; CTCS does not tell clients which one, so the nearest is used.
+            // The compressor hangs under a motor car; CRT does not tell clients which one, so the nearest is used.
             if ((motorCars.isEmpty() || motorCars.contains(i)) && (pump == null || center.distanceToSqr(ear) < pump.distanceToSqr(ear))) {
                 pump = center;
             }

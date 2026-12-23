@@ -14,7 +14,7 @@ import java.util.ArrayList;
 import java.util.List;
 
 /**
- * Departure-board signage saved on this computer, in the game folder's create_train_controlling_systems/lcd/board-signage.json
+ * Departure-board signage saved on this computer, in the game folder's create_real_trains/lcd/board-signage.json
  * (copied once from create_frontier_science/lcd/ when it was saved by CFS).
  * Each preset keeps only the signage of a JR East style board (line, direction, station and train-type names), never the
  * station the board is bound to. Loading a preset fills the signage screen; nothing changes until the designer is done.
@@ -88,7 +88,7 @@ public final class BoardSignPresets {
     static boolean valid(JsonObject signage) {
         try {
             return signage.isEmpty() || ScreenSettings.valid(new net.createtraincontrol.screen.DisplayContent(
-                    "create_train_controlling_systems:jre_lcd_departures", signage.toString()));
+                    "create_real_trains:jre_lcd_departures", signage.toString()));
         } catch (IllegalArgumentException tooLarge) {
             return false;
         }

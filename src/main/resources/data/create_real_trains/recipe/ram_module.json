@@ -1,0 +1,20 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "III",
+    "NNN"
+  ],
+  "key": {
+    "I": {
+      "item": "create_real_trains:basic_ic"
+    },
+    "N": {
+      "item": "minecraft:gold_nugget"
+    }
+  },
+  "result": {
+    "id": "create_real_trains:ram_module",
+    "count": 2
+  }
+}

@@ -15,12 +15,12 @@ import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.neoforge.event.RegisterCommandsEvent;
 
-@EventBusSubscriber(modid = "create_train_controlling_systems")
+@EventBusSubscriber(modid = "create_real_trains")
 public final class CantDocScene {
     @SubscribeEvent
     public static void register(RegisterCommandsEvent event) {
-        if (System.getProperty("createfrontier.docShots") != null) {
-            event.getDispatcher().register(Commands.literal("ctcs_cant_scene")
+        if (System.getProperty("createtraincontrol.docShots") != null) {
+            event.getDispatcher().register(Commands.literal("crt_cant_scene")
                 .requires(source -> source.hasPermission(2))
                 .executes(context -> place(context.getSource().getLevel())));
         }

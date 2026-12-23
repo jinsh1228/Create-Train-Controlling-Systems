@@ -13,7 +13,7 @@ import java.util.LinkedHashMap;
 import java.util.Map;
 
 public final class StationDataClient {
-    private static final boolean DOC_SHOTS = System.getProperty("createfrontier.docShots") != null;
+    private static final boolean DOC_SHOTS = System.getProperty("createtraincontrol.docShots") != null;
     private static final Map<String, BoardState> BOARDS = new LinkedHashMap<>();
     private static Object level;
     private static long tick;

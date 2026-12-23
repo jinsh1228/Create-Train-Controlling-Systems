@@ -41,7 +41,7 @@ public final class HighCapacitySpoolItem extends WireSpoolItem {
         }
         var sd = InfrastructureSavedData.load(level);
         var key = new CatenaryConnection(first.sourcePos(), second.sourcePos());
-        if (!(((HighCapacityCatenary.Access)sd).frontier$catenaryData().get(key) instanceof HighCapacityCatenary.Data)) {
+        if (!(((HighCapacityCatenary.Access)sd).crt$catenaryData().get(key) instanceof HighCapacityCatenary.Data)) {
             return;
         }
         var player = event.getEntity();
@@ -67,7 +67,7 @@ public final class HighCapacitySpoolItem extends WireSpoolItem {
     public void appendHoverText(net.minecraft.world.item.ItemStack stack, TooltipContext context,
         java.util.List<net.minecraft.network.chat.Component> tooltip, net.minecraft.world.item.TooltipFlag flag) {
         super.appendHoverText(stack, context, tooltip, flag);
-        tooltip.add(net.minecraft.network.chat.Component.translatable("machine.create_train_controlling_systems.train.wire_rating"));
+        tooltip.add(net.minecraft.network.chat.Component.translatable("machine.create_real_trains.train.wire_rating"));
     }
 
     @Override

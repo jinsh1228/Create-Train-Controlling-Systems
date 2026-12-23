@@ -34,33 +34,33 @@ public class CatenaryInfrastructureMixin implements HighCapacityCatenary.Access 
     public WireLifetimeModule wireLifetimeModule;
 
     @Override
-    public Map<CatenaryConnection, CatenaryConnectionData> frontier$catenaryData() {
+    public Map<CatenaryConnection, CatenaryConnectionData> crt$catenaryData() {
         return CATENARY_DATA;
     }
 
     @Inject(method = "<init>", at = @At("RETURN"))
-    private void frontier$typedWireHeat(ServerLevel level, CallbackInfo callback) {
+    private void crt$typedWireHeat(ServerLevel level, CallbackInfo callback) {
         var sd = (InfrastructureSavedData)(Object)this;
         wireLifetimeModule = new TractionWireLifetime(sd, level, sd.wireSimulationState);
     }
 
     @ModifyExpressionValue(method = "connectCatenary", at = @At(value = "NEW", target = "com/george_vi/electroenergetics/simulation/infrastructure/CatenaryConnectionData"))
-    private CatenaryConnectionData frontier$typedCatenary(CatenaryConnectionData original) {
+    private CatenaryConnectionData crt$typedCatenary(CatenaryConnectionData original) {
         return HighCapacityCatenary.created(original);
     }
 
     @Inject(method = "save", at = @At("RETURN"))
-    private void frontier$saveType(CompoundTag tag, HolderLookup.Provider registries, CallbackInfoReturnable<CompoundTag> callback) {
+    private void crt$saveType(CompoundTag tag, HolderLookup.Provider registries, CallbackInfoReturnable<CompoundTag> callback) {
         HighCapacityCatenary.saved((InfrastructureSavedData)(Object)this, callback.getReturnValue());
     }
 
     @Inject(method = "load(Lnet/minecraft/server/level/ServerLevel;Lnet/minecraft/nbt/CompoundTag;)Lcom/george_vi/electroenergetics/simulation/infrastructure/InfrastructureSavedData;", at = @At("RETURN"))
-    private static void frontier$loadType(ServerLevel level, CompoundTag tag, CallbackInfoReturnable<InfrastructureSavedData> callback) {
+    private static void crt$loadType(ServerLevel level, CompoundTag tag, CallbackInfoReturnable<InfrastructureSavedData> callback) {
         HighCapacityCatenary.loaded(callback.getReturnValue(), tag);
     }
 
     @WrapOperation(method = "removeNodes", at = @At(value = "INVOKE", target = "Lnet/minecraft/world/Containers;dropItemStack(Lnet/minecraft/world/level/Level;DDDLnet/minecraft/world/item/ItemStack;)V"))
-    private void frontier$recoverTypedWire(Level level, double x, double y, double z, ItemStack stack, Operation<Void> original) {
+    private void crt$recoverTypedWire(Level level, double x, double y, double z, ItemStack stack, Operation<Void> original) {
         var pos = BlockPos.containing(x, y, z);
         int high = 0;
         for (var entry : CATENARY_DATA.entrySet()) {

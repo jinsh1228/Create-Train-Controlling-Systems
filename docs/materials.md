@@ -1,8 +1,8 @@
 # シリコンと電子部品
 
-CTCSの機器に使う電子部品は、CTCSが追加する**シリコン鉱石**と、CreateとCreate: Electro Energetics（CEE）の材料から作ります。専用の製造装置はありません。Createのシーケンス組立・加圧・切断・混合と作業台だけで作れます。
+CRTの機器に使う電子部品は、CRTが追加する**シリコン鉱石**と、CreateとCreate: Electro Energetics（CEE）の材料から作ります。専用の製造装置はありません。Createのシーケンス組立・加圧・切断・混合と作業台だけで作れます。
 
-IDの名前空間は `create_train_controlling_systems:` です。
+IDの名前空間は `create_real_trains:` です。
 
 ## シリコン鉱石
 

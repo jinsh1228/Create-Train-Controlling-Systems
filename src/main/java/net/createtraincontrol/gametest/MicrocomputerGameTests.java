@@ -67,7 +67,7 @@ public final class MicrocomputerGameTests {
     }
 
     private static String key(String suffix) {
-        return net.minecraft.network.chat.Component.translatable("item.create_train_controlling_systems.info_link_tool." + suffix).getString();
+        return net.minecraft.network.chat.Component.translatable("item.create_real_trains.info_link_tool." + suffix).getString();
     }
 
     private static void power(ControlComputerEntity computer, DisplayBoardBlockEntity... boards) {

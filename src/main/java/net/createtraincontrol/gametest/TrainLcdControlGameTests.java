@@ -104,8 +104,8 @@ public final class TrainLcdControlGameTests {
         lcd.select(0);
         lcd.select(5);
         helper.assertTrue(lcd.selected() == 0, "Selecting a display that does not exist must be ignored");
-        lcd.setScreen("create_train_controlling_systems:clock");
-        helper.assertTrue(lcd.panels().getFirst().content().screen().equals("create_train_controlling_systems:clock")
+        lcd.setScreen("create_real_trains:clock");
+        helper.assertTrue(lcd.panels().getFirst().content().screen().equals("create_real_trains:clock")
             && lcd.panels().get(1).content().equals(DisplayPanel.DEFAULT_CONTENT), "Only the selected display must change its screen");
 
         lcd.setBrightness(40);
@@ -172,8 +172,8 @@ public final class TrainLcdControlGameTests {
     @GameTest(template = "test_empty")
     public static void clipboardCopiesALayoutAndChargesForItsDisplays(GameTestHelper helper) {
         var source = place(helper, CTBlocks.TRAIN_LCD_BASE.get());
-        var wide = new DisplayPanel(new DisplayContent("create_train_controlling_systems:departures", "{\"station\":{\"kind\":\"name\",\"value\":\"Central\"}}"), 8, 8, 46, 11.5f, 0, 0, 0);
-        var custom = DisplayPanel.DEFAULT.withContent(new DisplayContent("create_train_controlling_systems:welcome", "{\"destination\":\"Depot\"}"));
+        var wide = new DisplayPanel(new DisplayContent("create_real_trains:departures", "{\"station\":{\"kind\":\"name\",\"value\":\"Central\"}}"), 8, 8, 46, 11.5f, 0, 0, 0);
+        var custom = DisplayPanel.DEFAULT.withContent(new DisplayContent("create_real_trains:welcome", "{\"destination\":\"Depot\"}"));
         source.setPanels(List.of(wide, DisplayPanel.DEFAULT));
         source.setMount(2, 6);
         source = (LcdBlockEntity) helper.getBlockEntity(LOCAL);

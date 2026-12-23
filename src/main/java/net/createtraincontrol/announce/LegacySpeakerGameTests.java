@@ -31,7 +31,7 @@ public class LegacySpeakerGameTests {
         properties.putString("facing", "west");
         saved.put("Properties", properties);
         BlockState state = NbtUtils.readBlockState(helper.getLevel().holderLookup(Registries.BLOCK), saved);
-        helper.assertTrue(state.is(CTAnnounce.TRAIN_SPEAKER.get()), "read as the CTCS train speaker, got " + state);
+        helper.assertTrue(state.is(CTAnnounce.TRAIN_SPEAKER.get()), "read as the CRT train speaker, got " + state);
         helper.assertTrue(state.getValue(BlockStateProperties.FACING) == Direction.WEST, "facing kept");
         helper.assertTrue(BuiltInRegistries.ITEM.get(net.minecraft.resources.ResourceLocation.fromNamespaceAndPath(
             "create_media_systems", "train_speaker")) == CTAnnounce.TRAIN_SPEAKER.get().asItem(), "the item too");

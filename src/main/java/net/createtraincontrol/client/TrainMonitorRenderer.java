@@ -46,7 +46,7 @@ public class TrainMonitorRenderer implements BlockEntityRenderer<TrainMonitorBlo
         pose.scale(-14f / 16 / 160, -10f / 16 / 112, 1);
         rectangle(pose, buffers, 0, 0, 160, 112, 0xff0b151c, 0);
         rectangle(pose, buffers, 1, 1, 159, 15, 0xff25343c);
-        text(pose, buffers, "CTCS", 5, 4, WHITE, .8f);
+        text(pose, buffers, "CRT", 5, 4, WHITE, .8f);
         String supply = view.supply();
         text(pose, buffers, label(supply), 35, 4, view.usingBattery() ? RED : GREEN, .8f);
         text(pose, buffers, label(view.automatic() ? "auto" : "manual"), 119, 4, CYAN, .7f);
@@ -88,7 +88,7 @@ public class TrainMonitorRenderer implements BlockEntityRenderer<TrainMonitorBlo
     }
 
     private static String label(String key) {
-        return Component.translatable("machine.create_train_controlling_systems.monitor." + key).getString();
+        return Component.translatable("machine.create_real_trains.monitor." + key).getString();
     }
 
     private static void text(PoseStack pose, MultiBufferSource buffers, String value, float x, float y, int color, float scale) {

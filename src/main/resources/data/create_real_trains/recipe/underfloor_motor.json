@@ -1,0 +1,21 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    " S ",
+    "SMS",
+    " S "
+  ],
+  "key": {
+    "S": {
+      "item": "create:iron_sheet"
+    },
+    "M": {
+      "item": "electroenergetics:red_electric_motor"
+    }
+  },
+  "result": {
+    "id": "create_real_trains:underfloor_motor",
+    "count": 1
+  }
+}

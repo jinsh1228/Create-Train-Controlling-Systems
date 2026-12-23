@@ -97,7 +97,7 @@ public final class InfoLinkToolItem extends Item {
     }
 
     private static net.minecraft.network.chat.MutableComponent text(String key, Object... args) {
-        return Component.translatable("item.create_train_controlling_systems.info_link_tool." + key, args);
+        return Component.translatable("item.create_real_trains.info_link_tool." + key, args);
     }
 
     /** The name of a computer and its display slots in use, as the tool shows them. */

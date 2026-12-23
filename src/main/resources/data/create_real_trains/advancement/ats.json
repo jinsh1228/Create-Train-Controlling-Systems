@@ -1,0 +1,43 @@
+{
+  "display": {
+    "icon": {
+      "id": "create_real_trains:speed_limit_sign"
+    },
+    "title": {
+      "translate": "advancements.create_real_trains.ats.title"
+    },
+    "description": {
+      "translate": "advancements.create_real_trains.ats.description"
+    },
+    "frame": "task"
+  },
+  "criteria": {
+    "speed_limit_sign": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "create_real_trains:speed_limit_sign"
+          }
+        ]
+      }
+    },
+    "underfloor_ats": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "create_real_trains:underfloor_ats"
+          }
+        ]
+      }
+    }
+  },
+  "requirements": [
+    [
+      "speed_limit_sign",
+      "underfloor_ats"
+    ]
+  ],
+  "parent": "create_real_trains:vvvf"
+}

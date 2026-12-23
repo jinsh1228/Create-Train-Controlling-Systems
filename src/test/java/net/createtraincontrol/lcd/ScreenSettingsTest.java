@@ -35,20 +35,20 @@ class ScreenSettingsTest {
         assertFalse(valid("create_frontier_science:accelerator_control", "{\"machines\":[1]}"));
         assertTrue(
                 valid(
-                        "create_train_controlling_systems:departures",
+                        "create_real_trains:departures",
                         "{\"station\":{\"kind\":\"name\",\"value\":\"中央駅\"}}"));
         assertFalse(
                 valid(
-                        "create_train_controlling_systems:keihin_tohoku",
+                        "create_real_trains:keihin_tohoku",
                         "{\"destination\":\"港\",\"line\":{\"color\":\"#12ab34\",\"letter\":\"CR\"},\"stations\":[{\"name\":\"中央\",\"number\":1,\"en\":\"Central\"}]}"));
-        assertTrue(valid("create_train_controlling_systems:west_vision", "{}"));
+        assertTrue(valid("create_real_trains:west_vision", "{}"));
         String signage = "{\"station\":{\"kind\":\"name\",\"value\":\"大宮\"},\"line\":{\"name\":\"高崎線\",\"en\":\"Takasaki Line\",\"letter\":\"JU\"},"
                 + "\"direction\":\"大宮・東京・新宿・横浜方面\",\"directionEn\":\"for Ōmiya, Tōkyō, Shinjuku & Yokohama\"}";
         for (String board : ScreenSettings.STATION_BOARDS) {
             assertTrue(valid(board, "{\"station\":{\"kind\":\"name\",\"value\":\"蒲田\"}}"));
             assertEquals(ScreenSettings.SIGNED_BOARDS.contains(board), valid(board, signage), board);
         }
-        String led = "create_train_controlling_systems:jre_led_departures";
+        String led = "create_real_trains:jre_led_departures";
         assertTrue(valid(led, "{\"direction\":\"大船方面\"}"));
         assertTrue(valid(led, "{\"line\":{\"color\":\"#f68b1e\"}}"));
         assertTrue(valid(led, "{\"line\":{\"color\":\"#f68b1eff\"}}"));
@@ -62,20 +62,20 @@ class ScreenSettingsTest {
         assertFalse(valid(led, "{\"stations\":[]}"));
         assertFalse(valid(led, "{\"services\":[{\"name\":\"快速\",\"number\":\"1\"}]}"));
         assertFalse(valid(led, "{\"stations\":[" + "{\"name\":\"a\"},".repeat(ScreenSettings.MAX_STATIONS) + "{\"name\":\"b\"}]}"));
-        assertFalse(valid("create_train_controlling_systems:departures", "{\"stations\":[{\"name\":\"長居\"}]}"));
-        String west = "create_train_controlling_systems:jrw_led_departures";
+        assertFalse(valid("create_real_trains:departures", "{\"stations\":[{\"name\":\"長居\"}]}"));
+        String west = "create_real_trains:jrw_led_departures";
         assertTrue(valid(west, "{\"through\":[{\"letter\":\"P\",\"color\":\"#1d4fa0\"},{\"letter\":\"Q\"}]}"));
         assertFalse(valid(west, "{\"through\":[{\"color\":\"#1d4fa0\"}]}"));
         assertFalse(valid(west, "{\"through\":[{\"letter\":\"P\",\"color\":\"blue\"}]}"));
         assertFalse(valid(west, "{\"through\":[" + "{\"letter\":\"P\"},".repeat(ScreenSettings.MAX_THROUGH) + "{\"letter\":\"Q\"}]}"));
-        assertFalse(valid("create_train_controlling_systems:departures", "{\"boarding\":\"△\"}"));
+        assertFalse(valid("create_real_trains:departures", "{\"boarding\":\"△\"}"));
         // The platform number is signage; the JR East board with a platform number splits like the JR West board.
-        String platformBoard = "create_train_controlling_systems:jre_led_platform_departures";
+        String platformBoard = "create_real_trains:jre_led_platform_departures";
         assertTrue(valid(platformBoard, "{\"platform\":\"10\",\"part\":\"sign\",\"line\":{\"name\":\"東海道線\",\"letter\":\"JT\"}}"));
         assertTrue(valid(platformBoard, "{\"part\":\"led\",\"station\":{\"kind\":\"name\",\"value\":\"東京\"}}"));
         assertFalse(valid(platformBoard, "{\"platform\":\"123456789\"}"));
         assertFalse(valid(platformBoard, "{\"platform\":10}"));
-        assertFalse(valid("create_train_controlling_systems:departures", "{\"platform\":\"10\"}"));
+        assertFalse(valid("create_real_trains:departures", "{\"platform\":\"10\"}"));
         assertFalse(valid(led, "{\"part\":\"sign\"}"));
         assertFalse(valid(led, "{\"line\":{\"letter\":\"JUJUJ\"}}"));
         assertFalse(valid(led, "{\"line\":{}}"));
@@ -87,24 +87,24 @@ class ScreenSettingsTest {
         assertFalse(valid(led, "{\"destination\":\"港\"}"));
         assertFalse(
                 valid(
-                        "create_train_controlling_systems:west_vision",
+                        "create_real_trains:west_vision",
                         "{\"stations\":[{\"name\":\"大阪\",\"number\":47}]}"));
         assertFalse(valid("custom:screen", "{\"destination\":\"港\"}"));
         assertFalse(
                 valid(
-                        "create_train_controlling_systems:departures",
+                        "create_real_trains:departures",
                         "{\"station\":{\"kind\":\"name\",\"value\":\"中央\",\"extra\":true}}"));
-        assertFalse(valid("create_train_controlling_systems:welcome", "{\"html\":\"<script>1</script>\"}"));
-        assertFalse(valid("create_train_controlling_systems:welcome", "{\"destination\":\"bad\\ntext\"}"));
+        assertFalse(valid("create_real_trains:welcome", "{\"html\":\"<script>1</script>\"}"));
+        assertFalse(valid("create_real_trains:welcome", "{\"destination\":\"bad\\ntext\"}"));
         assertFalse(
                 valid(
-                        "create_train_controlling_systems:keihin_tohoku",
+                        "create_real_trains:keihin_tohoku",
                         "{\"line\":{\"color\":\"url(file:///tmp/x)\"}}"));
         assertFalse(
-                valid("create_train_controlling_systems:keihin_tohoku", "{\"stations\":[{\"name\":\"\"}]}"));
+                valid("create_real_trains:keihin_tohoku", "{\"stations\":[{\"name\":\"\"}]}"));
         assertFalse(
                 valid(
-                        "create_train_controlling_systems:keihin_tohoku",
+                        "create_real_trains:keihin_tohoku",
                         "{\"stations\":[{\"name\":\"中央\",\"number\":1.2}]}"));
     }
 

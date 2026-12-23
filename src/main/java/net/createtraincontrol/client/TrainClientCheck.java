@@ -23,7 +23,7 @@ public final class TrainClientCheck {
             be.setConsumedItem(floors[i].asItem().getDefaultInstance());
             be.setMaterial(floors[i].defaultBlockState());
             level.getServer().getCommands().performPrefixedCommand(level.getServer().createCommandSourceStack().withSuppressedOutput(),
-                "give @a create_train_controlling_systems:" + ((net.createtraincontrol.block.UnderfloorBlock)blocks.get(i).get()).kind.id);
+                "give @a create_real_trains:" + ((net.createtraincontrol.block.UnderfloorBlock)blocks.get(i).get()).kind.id);
         }
         var pipe = com.simibubi.create.AllBlocks.FLUID_PIPE.get();
         for (BlockPos pos : java.util.List.of(new BlockPos(7, -59, 7), new BlockPos(7, -58, 8))) {

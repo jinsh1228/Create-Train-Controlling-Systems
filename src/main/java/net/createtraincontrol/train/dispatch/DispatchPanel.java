@@ -17,7 +17,7 @@ import net.minecraft.network.chat.Component;
 public record DispatchPanel(String line, int color, String status, String time, boolean lineChoice, int interval,
                             boolean enabled, boolean stopped, boolean confirm, int pattern, int patterns, int page,
                             int dwell, List<Stop> stops, List<Train> trains, DispatchDiagram diagram) {
-    public static final String PREFIX = "machine.create_train_controlling_systems.dispatch.";
+    public static final String PREFIX = "machine.create_real_trains.dispatch.";
     /** Map page that shows the selected train, set when the train was chosen on the control panel rather than the monitor. */
     public static final int FOLLOW_SELECTED = -1;
     /** Map position of a train that is not on the shown stopping pattern. */
@@ -250,7 +250,7 @@ public record DispatchPanel(String line, int color, String status, String time, 
 
     /** Fixed example used by the Ponder scene: an out-and-back line with nothing, a train or a station selected. */
     public static DispatchPanel example(boolean selectTrain, boolean selectStation) {
-        String[] names = {"Depot", "Frontier", "Quarry", "Summit"};
+        String[] names = {"Depot", "Riverside", "Quarry", "Summit"};
         long[] gaps = {-1, 118, 131, 96, 124, 140};
         var stops = new ArrayList<Stop>();
         for (int i = 0; i < 6; i++) {
@@ -261,8 +261,8 @@ public record DispatchPanel(String line, int color, String status, String time, 
             new Train("Summit", 1.55f, "running", "240, 72, 0", 68, "Quarry", false, 24, 0, false, true, selectTrain,
                 new Protection(Protection.ATS_READY, 75, 45, 2, 32, false), 3),
             new Train("Depot", 4f, "station", "420, 74, 0", 0, "Quarry", true, 22, 0, false, true, false, Protection.NONE, 3),
-            new Train("Summit", .4f, "signal", "96, 70, 0", 0, "Frontier", false, 40, 75, false, true, false, Protection.NONE, 2));
-        return new DispatchPanel("Frontier Line", 0x62c5af, "running", "15:42", true, 120, true, false, false, 0, 1, 0,
+            new Train("Summit", .4f, "signal", "96, 70, 0", 0, "Riverside", false, 40, 75, false, true, false, Protection.NONE, 2));
+        return new DispatchPanel("Riverside Line", 0x62c5af, "running", "15:42", true, 120, true, false, false, 0, 1, 0,
             20, List.copyOf(stops), trains);
     }
 
@@ -300,7 +300,7 @@ public record DispatchPanel(String line, int color, String status, String time, 
         var base = example(true, false);
         var trains = new ArrayList<>(base.trains());
         var train = trains.getFirst();
-        trains.set(0, new Train(train.destination(), 1f, "waiting", "240, 72, 0", 0, "Frontier",
+        trains.set(0, new Train(train.destination(), 1f, "waiting", "240, 72, 0", 0, "Riverside",
             true, -1, 0, false, true, true, Protection.NONE, train.cars(),
             new Run("普通", "本線 A → B", 4, 4, 720, false, "", "B折返し", 2, "single_wait", new UUID(0, 1), "short")));
         return new DispatchPanel(base.line(), base.color(), base.status(), base.time(), base.lineChoice(), base.interval(), base.enabled(),

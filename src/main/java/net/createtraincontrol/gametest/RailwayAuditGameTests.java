@@ -117,7 +117,7 @@ public class RailwayAuditGameTests {
     }
 
     @GameTest(template = "test_empty")
-    public static void cdgEngineControlsAlsoDisableCfsTraction(GameTestHelper h) {
+    public static void cdgEngineControlsAlsoDisableCrtTraction(GameTestHelper h) {
         if (!net.createtraincontrol.compat.Mods.DIESEL_GENERATORS) {
             h.succeed();
             return;
@@ -132,7 +132,7 @@ public class RailwayAuditGameTests {
         state.demandUntil = TrainTraction.currentTick() + 3;
         TrainTraction.update(h.getLevel(), rig.train());
         h.assertTrue(state.ratedDiesel == 0 && state.mechanicalWatts == 0 && fuel.available() == 1000,
-            "Disabling the actual CDG engine actor also disables CFS's compatibility traction accounting");
+            "Disabling the actual CDG engine actor also disables CRT's compatibility traction accounting");
         h.succeed();
     }
 }

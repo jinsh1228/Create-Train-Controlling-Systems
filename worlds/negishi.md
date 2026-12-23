@@ -2,17 +2,17 @@
 
 [ワールド ZIP](cfs-negishi-railway-0.22.11.zip) · [SHA-256](SHA256SUMS) · [検証マニフェスト](manifest-negishi-0.22.11.json)
 
-横浜から大船までの根岸線全12駅を上下複線で走れます。横浜のホームにE233系1000番台を参考にした車幅5ブロックの4両編成が停車しています。屋根の肩部にはFramedBlocksを使い、各車のドア上にはCTCS同梱の京浜東北線LCDを取り付けました。
+横浜から大船までの根岸線全12駅を上下複線で走れます。横浜のホームにE233系1000番台を参考にした車幅5ブロックの4両編成が停車しています。屋根の肩部にはFramedBlocksを使い、各車のドア上にはCRT同梱の京浜東北線LCDを取り付けました。
 
 ![横浜から大船までの12駅と沿線の起伏を示す路線図](negishi-map.png)
 
 ## 始め方
 
-1. Minecraft 1.21.1、Java 21と、NeoForge 21.1.x、CTCS 0.2.2以降と、CTCSの[必須MOD](../dist/README.md#必須mod)・[任意MOD](../dist/README.md#任意連携)のうちCreate Diesel GeneratorsとCreate Railways Navigator、FramedBlocks 10.6.3を用意します。このワールドはCFSに鉄道機能があった0.22.11で作ったもので、CFS時代のID・保存データはCTCSが読み替えます。
+1. Minecraft 1.21.1、Java 21と、NeoForge 21.1.x、CRT 0.2.2以降と、CRTの[必須MOD](../dist/README.md#必須mod)・[任意MOD](../dist/README.md#任意連携)のうちCreate Diesel GeneratorsとCreate Railways Navigator、FramedBlocks 10.6.3を用意します。このワールドはCFSに鉄道機能があった0.22.11で作ったもので、CFS時代のID・保存データはCRTが読み替えます。
 2. ZIPを展開し、`saves/cfs-negishi-railway-0.22.11/level.dat` となるように置きます。シングルプレイで **CFS 京浜東北・根岸線** を開きます。
 3. 横浜のホームからドアへは、すき間をジャンプして乗ります。大船行きを自動運転する場合は編成端の運転台の隣にあるブレイズバーナーを、素手で右クリックします。車両は横浜を発車し、各駅に停車して大船から折り返します。手動運転では運転台を右クリックし、Zで力行、Qで制動、Fで停車中のドアを開閉します。 [マスコンの操作](../docs/mascon.md)
 
-初回の読み込み時にMinecraftが実験的設定の確認を開いた場合は、バックアップを作成して読み込みます。架線は直流1,500 Vです。CEEの列車動作下限は850 Vで検証しました。起動環境が共通の `config/electroenergetics-server.toml` を優先する場合は、このワールド用のインスタンスに同梱のCEE設定を適用します。CTCSの公称電圧も同梱の設定で1,500 Vに揃えています。
+初回の読み込み時にMinecraftが実験的設定の確認を開いた場合は、バックアップを作成して読み込みます。架線は直流1,500 Vです。CEEの列車動作下限は850 Vで検証しました。起動環境が共通の `config/electroenergetics-server.toml` を優先する場合は、このワールド用のインスタンスに同梱のCEE設定を適用します。CRTの公称電圧も同梱の設定で1,500 Vに揃えています。
 
 初期の持ち物はレンチ、設定済みの予備時刻表、エンジニアのゴーグルです。運転はクリエイティブ、ピースフルで始まります。
 
@@ -36,7 +36,7 @@
 
 ![横浜のホームに停車する横5ブロックの編成](negishi-yokohama.png)
 
-![車内で発車前の横浜と次駅の桜木町を案内するCTCS同梱LCD](negishi-interior.png)
+![車内で発車前の横浜と次駅の桜木町を案内するCRT同梱LCD](negishi-interior.png)
 
 ![桜木町のホームとみなとみらいの景観](negishi-sakuragicho.png)
 

@@ -65,7 +65,7 @@ class DesignPackageTest {
         Path broken = root.resolve("broken/index.html");
         write(broken, "<img src=\"../secret.png\">");
         var problem = assertThrows(DesignPackage.Problem.class, () -> DesignPackage.bundle(broken.getParent()));
-        assertEquals("create_train_controlling_systems.lcd.designs.package_missing", problem.getMessage());
+        assertEquals("create_real_trains.lcd.designs.package_missing", problem.getMessage());
         assertEquals("../secret.png", problem.detail);
     }
 }

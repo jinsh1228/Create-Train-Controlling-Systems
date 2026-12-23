@@ -63,7 +63,7 @@ public final class MonorailFeedBlock extends MonorailTrackBlock implements Elect
 
     @Override
     public MutableComponent getNodeLabel(Level level, BlockPos pos, BlockState state, int node) {
-        return Component.translatable("create_train_controlling_systems.monorail." + (node % 2 == 0 ? "supply" : "return"));
+        return Component.translatable("create_real_trains.monorail." + (node % 2 == 0 ? "supply" : "return"));
     }
 
     @Override

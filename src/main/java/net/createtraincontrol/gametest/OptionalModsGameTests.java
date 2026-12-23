@@ -84,7 +84,7 @@ public class OptionalModsGameTests {
 
     @GameTest(template = "test_empty")
     public static void createTimetableFillsTheDepartureBoard(GameTestHelper h) {
-        String here = "CTCS Timetable " + UUID.randomUUID();
+        String here = "CRT Timetable " + UUID.randomUUID();
         var graph = new TrackGraph();
         var origin = Vec3.atCenterOf(h.absolutePos(new BlockPos(1, 2, 0)));
         var first = new DiscoveredLocation(h.getLevel(), origin).withNormal(new Vec3(0, 1, 0)).materialA(TrackMaterial.ANDESITE);

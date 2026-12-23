@@ -1,6 +1,6 @@
 # 鉄道テストワールド：CFS 0.16.0
 
-> 履歴：CFS 0.16.0時点の手順です。今このワールドを開くには、NeoForge 21.1.x、Create 6.0.10以降、Create: Frontier Science 1.0.20以降、CTCS 0.1.42以降と[CTCSの依存MOD](../README.md#依存mod)を導入します。下の必要環境の節の版と、開発用の生成コマンドは当時のものです。CFS時代のID・保存データはCTCSが読み替えます。
+> 履歴：CFS 0.16.0時点の手順です。今このワールドを開くには、NeoForge 21.1.x、Create 6.0.10以降、Create: Frontier Science 1.0.20以降、CRT 0.1.42以降と[CRTの依存MOD](../README.md#依存mod)を導入します。下の必要環境の節の版と、開発用の生成コマンドは当時のものです。CFS時代のID・保存データはCRTが読み替えます。
 
 VVVF・液晶の装置試験は新しい[製造テストワールド0.18.2](https://github.com/Chemi-Create-Team/Create-Frontier-Science/blob/main/worlds/manufacturing-0.18.2.md)を使用してください。UVとArFの両方、各クリーンルーム内の資材、自動供給・回収、流体に対応した耐食配管を含みます。
 

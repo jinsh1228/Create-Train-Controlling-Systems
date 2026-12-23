@@ -1,0 +1,34 @@
+{
+  "variants": {
+    "end=false,facing=north": {
+      "model": "create_real_trains:block/speed_limit_sign"
+    },
+    "end=false,facing=east": {
+      "model": "create_real_trains:block/speed_limit_sign",
+      "y": 90
+    },
+    "end=false,facing=south": {
+      "model": "create_real_trains:block/speed_limit_sign",
+      "y": 180
+    },
+    "end=false,facing=west": {
+      "model": "create_real_trains:block/speed_limit_sign",
+      "y": 270
+    },
+    "end=true,facing=north": {
+      "model": "create_real_trains:block/speed_limit_sign_end"
+    },
+    "end=true,facing=east": {
+      "model": "create_real_trains:block/speed_limit_sign_end",
+      "y": 90
+    },
+    "end=true,facing=south": {
+      "model": "create_real_trains:block/speed_limit_sign_end",
+      "y": 180
+    },
+    "end=true,facing=west": {
+      "model": "create_real_trains:block/speed_limit_sign_end",
+      "y": 270
+    }
+  }
+}

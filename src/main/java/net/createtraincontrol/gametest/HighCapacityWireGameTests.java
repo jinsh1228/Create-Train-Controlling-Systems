@@ -174,7 +174,7 @@ public class HighCapacityWireGameTests {
                 h.assertTrue(result.consumesAction(), "The real spool item accepts a native holder terminal");
             }
             var key = new com.george_vi.electroenergetics.content.railway_electrification.catenary.CatenaryConnection(first, second);
-            h.assertTrue(((HighCapacityCatenary.Access)sd).frontier$catenaryData().get(key) instanceof HighCapacityCatenary.Data
+            h.assertTrue(((HighCapacityCatenary.Access)sd).crt$catenaryData().get(key) instanceof HighCapacityCatenary.Data
                 && spool.isEmpty(), "Native terminal placement consumes one high-capacity spool and creates typed catenary");
             var empty = com.george_vi.electroenergetics.CEEItems.EMPTY_SPOOL.asStack();
             empty.set(com.george_vi.electroenergetics.CEEDataComponents.SELECTED_NODE, new InWorldNode(0, first));
@@ -223,7 +223,7 @@ public class HighCapacityWireGameTests {
                 var load = InfrastructureSavedData.class.getDeclaredMethod("load", net.minecraft.server.level.ServerLevel.class, CompoundTag.class);
                 load.setAccessible(true);
                 var restored = (InfrastructureSavedData)load.invoke(null, h.getLevel(), tag);
-                var values = ((HighCapacityCatenary.Access)restored).frontier$catenaryData().values();
+                var values = ((HighCapacityCatenary.Access)restored).crt$catenaryData().values();
                 h.assertTrue(values.stream().filter(v -> v instanceof HighCapacityCatenary.Data).count() == 1
                     && values.stream().anyMatch(v -> v instanceof HighCapacityCatenary.Data && v.temperature == 1234),
                     "Native CEE persistence restores the new type and heat exactly once");
@@ -261,7 +261,7 @@ public class HighCapacityWireGameTests {
         var first = new InWorldNode(0, h.absolutePos(new BlockPos(1, 2, 1)));
         var second = new InWorldNode(0, h.absolutePos(new BlockPos(7, 2, 1)));
         var connection = new InWorldNodeConnection(first, second);
-        var cut = new AttachedNode(1, "cfs_thermal_tail");
+        var cut = new AttachedNode(1, "crt_thermal_tail");
         var wire = new HighCapacityCatenary.Data(0, false, 100);
         var data = new ConnectionEntry(first.sourcePos().getCenter(), second.sourcePos().getCenter(), List.of(), wire,
             new AABB(first.sourcePos().getCenter(), second.sourcePos().getCenter()), true,

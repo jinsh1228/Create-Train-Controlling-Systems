@@ -41,7 +41,7 @@ def main():
         assert train['Carriages'][0]['FrontConductor'] == train['Carriages'][0]['BackConductor'] == 1
     level = nbtlib.load(source / 'level.dat')
     data = level['Data']
-    data['LevelName'] = nbtlib.String('CTCS Railway Test ' + args.version)
+    data['LevelName'] = nbtlib.String('CRT Railway Test ' + args.version)
     data['SpawnX'], data['SpawnY'], data['SpawnZ'] = nbtlib.Int(12), nbtlib.Int(-59), nbtlib.Int(-8)
     data['SpawnAngle'] = nbtlib.Float(45)
     player = data['Player']
@@ -91,7 +91,7 @@ def main():
         guide_info = zipfile.ZipInfo(f'{NAME}/TESTING.txt', date_time=(2026, 11, 13, 0, 0, 0))
         guide_info.compress_type = zipfile.ZIP_DEFLATED
         archive.writestr(guide_info,
-                         f'CTCS 鉄道試験ワールド {args.version}\n'
+                         f'CRT 鉄道試験ワールド {args.version}\n'
                          '4本ともHOMEに停車・往復時刻表は一時停止。空の手でブレイズバーナーの運転手を右クリックして再開。\n'
                          'GTO/IGBT/SiCは共通DC 3000 V架線給電。Dieselは専用タンクの燃料で走行。\n'
                          '導入、必要MOD、座標、操作、停電・増設給電・重量試験の詳しい説明:\n'
@@ -122,7 +122,7 @@ def main():
         metadata['feeder_spacing_blocks'] = 512
         metadata['continuous_track_blocks_checked'] = 4 * 529
         metadata['final_max_wire_heat_index'] = max(float(c.get('Temperature', 0)) for n in infrastructure['Catenary'] for c in n['Connections'])
-        metadata['wire'] = {'type': 'create_train_controlling_systems:high_capacity', 'copper_resistance_multiplier': .5,
+        metadata['wire'] = {'type': 'create_real_trains:high_capacity', 'copper_resistance_multiplier': .5,
                             'continuous_amperes': 2000, 'operating_limit_volts': 30000}
     metadata['zip_bytes'] = output.stat().st_size
     metadata['sha256'] = hashlib.sha256(output.read_bytes()).hexdigest()

@@ -100,7 +100,7 @@ public final class VvvfAudio {
             candidates.put(id, new Candidate(id, TrainSoundPacket.profile(id, type), position, TrainSoundPacket.speedMps(id), distance, soundState));
         }
         // CEE may stop publishing a motor sound when coasting or losing power. The rotating
-        // motor layer can continue from fresh CFS state, without keeping an inverter energized.
+        // motor layer can continue from fresh CRT state, without keeping an inverter energized.
         if (TrainSoundConfig.MOTOR_VOLUME.get() > 0) {
             for (UUID id : TrainSoundPacket.trackedTrains()) {
                 var train = CreateClient.RAILWAYS.trains.get(id);
@@ -294,7 +294,7 @@ public final class VvvfAudio {
         public WeighedSoundEvents resolve(SoundManager manager) {
             sound = new Sound(getLocation(), ConstantFloat.of(1), ConstantFloat.of(1), 1, Sound.Type.FILE,
                 true, false, TrainSoundConfig.RANGE.get());
-            var event = new WeighedSoundEvents(getLocation(), "subtitle.create_train_controlling_systems.vvvf");
+            var event = new WeighedSoundEvents(getLocation(), "subtitle.create_real_trains.vvvf");
             event.addSound(sound);
             return event;
         }

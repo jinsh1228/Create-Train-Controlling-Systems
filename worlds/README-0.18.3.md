@@ -1,6 +1,6 @@
 # 鉄道テストワールド：CFS 0.18.3
 
-> 履歴：CFS 0.18.3時点の手順です。今このワールドを開くには、NeoForge 21.1.x、Create 6.0.10以降、Create: Frontier Science 1.0.20以降、CTCS 0.1.42以降と[CTCSの依存MOD](../README.md#依存mod)を導入します。下の必要環境の節の版と、開発用の生成コマンドは当時のものです。CFS時代のID・保存データはCTCSが読み替えます。
+> 履歴：CFS 0.18.3時点の手順です。今このワールドを開くには、NeoForge 21.1.x、Create 6.0.10以降、Create: Frontier Science 1.0.20以降、CRT 0.1.42以降と[CRTの依存MOD](../README.md#依存mod)を導入します。下の必要環境の節の版と、開発用の生成コマンドは当時のものです。CFS時代のID・保存データはCRTが読み替えます。
 
 [ワールドZIP](cfs-railway-test-0.18.3.zip) を展開し、`cfs-railway-test-0.18.3` フォルダーをMinecraftの `saves/` へ置きます。`saves/cfs-railway-test-0.18.3/level.dat` となる配置です。メニュー名は **CFS Railway Test 0.18.3**。以前の独立4線から、車両基地・電化複線3駅・無電化単線2駅・緩やかなカーブを持つ路線へ作り直しました。Creative・Peaceful・コマンド有効です。
 

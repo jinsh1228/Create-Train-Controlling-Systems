@@ -19,14 +19,14 @@ public class DispatchSignalGroupMixin {
     @Shadow public Set<Train> trains;
 
     @Inject(method = "isThisOccupiedUnless(Lcom/simibubi/create/content/trains/entity/Train;)Z", at = @At("HEAD"), cancellable = true)
-    private void frontier$blockEntry(Train train, CallbackInfoReturnable<Boolean> callback) {
+    private void crt$blockEntry(Train train, CallbackInfoReturnable<Boolean> callback) {
         if (LineDispatch.blockClosed(id, train) && !trains.contains(train)) {
             callback.setReturnValue(true);
         }
     }
 
     @Inject(method = "isThisOccupiedUnless(Lcom/simibubi/create/content/trains/signal/SignalBoundary;)Z", at = @At("HEAD"), cancellable = true)
-    private void frontier$showClosedSignal(SignalBoundary boundary, CallbackInfoReturnable<Boolean> callback) {
+    private void crt$showClosedSignal(SignalBoundary boundary, CallbackInfoReturnable<Boolean> callback) {
         if (LineDispatch.blockClosed(id)) {
             callback.setReturnValue(true);
         }

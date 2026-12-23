@@ -61,7 +61,7 @@ public class TrainMassGameTests {
         h.assertTrue(TrainTraction.state(iron.train()).assembly == heavy, "Runtime cache eviction does not rescan an edited train; reassembly is required");
         var registries = h.getLevel().registryAccess();
         var serverData = TrainAssemblyData.get(h.getLevel());
-        var file = h.getLevel().getServer().getWorldPath(net.minecraft.world.level.storage.LevelResource.ROOT).resolve("cfs-train-assembly-gametest.dat");
+        var file = h.getLevel().getServer().getWorldPath(net.minecraft.world.level.storage.LevelResource.ROOT).resolve("crt-train-assembly-gametest.dat");
         serverData.setDirty();
         serverData.save(file.toFile(), registries);
         net.neoforged.neoforge.common.IOUtilities.waitUntilIOWorkerComplete();

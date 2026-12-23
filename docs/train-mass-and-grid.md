@@ -91,7 +91,7 @@ Sableなしで使う素材の密度（kg/m³、上から順に判定）：
 
 Sableがある場合は、インストールされたSableの `PhysicsBlockPropertyHelper.getMass(BlockGetter, BlockPos, BlockState)` を読みます。Sable／Aeronauticsやデータパックが設定した `sable:mass` を利用し、別のサブレベルや物理ボディを作りません。[確認したSable API](https://github.com/ryanhcode/sable/blob/25a9a0baf1ed6fa7b92baebf1ef824e7939a0c1f/common/src/main/java/dev/ryanhcode/sable/physics/config/block_properties/PhysicsBlockPropertyHelper.java)。
 
-Sableは質量単位を **kpg** と記載しています。これを実世界のkgと同一とは扱わず、CTCSのゲーム用換算 `kilogramsPerSableUnit`（既定1,000）を掛けて、既存のkW・牽引力との釣合いを計算します。1,000という値はCTCSの縮尺であり、Sable公式の物理単位換算ではありません。
+Sableは質量単位を **kpg** と記載しています。これを実世界のkgと同一とは扱わず、CRTのゲーム用換算 `kilogramsPerSableUnit`（既定1,000）を掛けて、既存のkW・牽引力との釣合いを計算します。1,000という値はCRTの縮尺であり、Sable公式の物理単位換算ではありません。
 
 Sableの値も中身の詰まったブロックの質量として扱い、車体ブロックには[板厚の換算](#車体の板厚換算)を掛けます。台車・床下機器はSableの値ではなく固定の質量を使います。
 
@@ -106,7 +106,7 @@ Sableなしでも起動できます。その場合は[素材の密度の表](#�
 | 部品 | 計算する内容 |
 | --- | --- |
 | Create標準Copycat | コピーした素材の質量密度×部品の体積。標準Copycat Panelは3/16厚 |
-| CTCSの床下機器 | 機械本体の[固定質量](#車体の板厚換算)＋天板素材の2/16相当（天板だけ板厚換算）。天板を木にしてもエンジン本体を木の重量へ置き換えない |
+| CRTの床下機器 | 機械本体の[固定質量](#車体の板厚換算)＋天板素材の2/16相当（天板だけ板厚換算）。天板を木にしてもエンジン本体を木の重量へ置き換えない |
 | Copycats+単一素材 | 保存素材と部品形状の体積 |
 | Copycats+複数素材 | 実在する各部位の素材を取得。部品の形状を16px相当の小区画で測り、公開の部位判定で素材へ配分。上下スラブ、複数の薄板などを全ブロックの重さで重複加算しない |
 | FramedBlocks単一素材 | Camo Containerの素材と部品の形状 |
@@ -146,6 +146,6 @@ Createの公開イベントと通常のサーバー処理を使います。組�
 
 組立済みの床下機器を右クリックすると、チャットへ4行で保存重量t、定格最高速度km/h、0→95%加速秒数、現在の速度上限・電気入力kW・電圧Vを表示します。操作は読み取り専用です。定置ブロックのゴーグルとディスプレイリンクは従来の燃料量・定格を表示します。Ponderにも重量の固定、再組立、多列車の共通給電を追記しました。
 
-Sable・FramedBlocks・Copycats+は任意で、JARへ同梱しません。現行CTCSは[配布案内](../dist/README.md)のNeoForge 21.1.249以上を使用します。 検証した組合せはSable 2.0.6、FramedBlocks 10.6.3、Copycats+ 3.0.11、AE2 19.2.19です。FramedBlocks 10.6.3とJEIを併用する場合はFramedBlocks側が要求するJEI版も必要です。
+Sable・FramedBlocks・Copycats+は任意で、JARへ同梱しません。現行CRTは[配布案内](../dist/README.md)のNeoForge 21.1.249以上を使用します。 検証した組合せはSable 2.0.6、FramedBlocks 10.6.3、Copycats+ 3.0.11、AE2 19.2.19です。FramedBlocks 10.6.3とJEIを併用する場合はFramedBlocks側が要求するJEI版も必要です。
 
 Mixinは0.7.0の `TrainTractionMixin` 1クラスのままです。新しいMixin・Overwrite・依存MODの改造・独自物理エンジン・GUIは追加していません。Create Train Physicsが列車物理を所有する場合の自動無効化も維持します。

@@ -342,7 +342,7 @@ public final class DispatchGameTests {
             console.releaseLine();
             helper.assertTrue(!line.holds(trains[0].id) && !line.holds(trains[1].id) && branchLine.stopped,
                 "Resume line releases only the selected line");
-            // CFS 1.0.10: a rack that overheats stops like an outage and holds every train.
+            // A rack that overheats stops like an outage and holds every train.
             computer.stop(net.createtraincontrol.computer.ComputerPower.Stop.OVERHEAT);
             helper.assertTrue(line.holds(trains[0].id) && line.holds(trains[1].id), "An overheat stop holds every train");
             computer.bootNow();
@@ -657,11 +657,11 @@ public final class DispatchGameTests {
                 var commands = server.getCommands().getDispatcher();
                 String valid = "{\"routes\":{\"test_line\":{\"name\":\"Test line\"}}}";
                 Files.writeString(file, valid);
-                helper.assertTrue(commands.execute("cfsdispatch reload", source) == 1 && valid.equals(saved.configuration),
+                helper.assertTrue(commands.execute("crtdispatch reload", source) == 1 && valid.equals(saved.configuration),
                     "The admin reload imports a valid new railway");
                 for (String invalid : List.of("{", "{\"sections\":{\"missing\":{\"anchors\":[[0,1,0,\"up\"],[1,1,0,\"east\"]]}}}")) {
                     Files.writeString(file, invalid);
-                    helper.assertTrue(commands.execute("cfsdispatch reload", source) == 0 && valid.equals(saved.configuration),
+                    helper.assertTrue(commands.execute("crtdispatch reload", source) == 0 && valid.equals(saved.configuration),
                         "Syntax damage and an impossible anchor cannot overwrite the accepted configuration");
                 }
             } finally {

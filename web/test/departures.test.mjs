@@ -48,7 +48,7 @@ test('departure rows preserve server order, times and missing fields, cap four r
 });
 
 test('departure board bundles its flexible template and actual display logic', async () => {
-  const screen = (await loadScreens()).find(screen => screen.id === 'create_train_controlling_systems:departures');
+  const screen = (await loadScreens()).find(screen => screen.id === 'create_real_trains:departures');
   assert.ok(screen);
   const pages = [], failures = [];
   const build = await bundle(screen, (_, html) => pages.push(html), error => failures.push(error));

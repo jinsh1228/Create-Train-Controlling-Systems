@@ -16,13 +16,13 @@ import net.neoforged.fml.config.ModConfig;
 import net.neoforged.neoforge.common.NeoForge;
 
 /**
- * Create: Train Controlling Systems. Train traction, underfloor equipment, cabs, train LCDs, rail dispatch and railway power,
+ * Create: Real Trains. Train traction, underfloor equipment, cabs, train LCDs, rail dispatch and railway power,
  * taken over from Create: Frontier Science. It needs Create and Create: Electro Energetics; what works with other mods is behind
  * the flags of {@link Mods}. Rail dispatch runs on this mod's control computers with Railways Navigator's lines.
  */
 @Mod(CreateTrainControl.MOD_ID)
 public class CreateTrainControl {
-    public static final String MOD_ID = "create_train_controlling_systems";
+    public static final String MOD_ID = "create_real_trains";
     public static final String LEGACY_CONFIG = "create_frontier_science";
 
     public CreateTrainControl(IEventBus modEventBus, ModContainer container) {
@@ -36,6 +36,7 @@ public class CreateTrainControl {
         CTBlocks.register(modEventBus);
         CTItems.register(modEventBus);
         net.createtraincontrol.registry.LegacyIds.components(modEventBus);
+        modEventBus.addListener(net.neoforged.bus.api.EventPriority.LOWEST, net.createtraincontrol.registry.LegacyIds::renamed);
         CTWires.register(modEventBus);
         NeoForge.EVENT_BUS.addListener(net.createtraincontrol.train.ElectricalContact::finishSimulation);
         NeoForge.EVENT_BUS.register(net.createtraincontrol.item.HighCapacitySpoolItem.class);

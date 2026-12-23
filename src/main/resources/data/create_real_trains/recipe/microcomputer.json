@@ -1,0 +1,27 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "SCS",
+    "MBM",
+    "S S"
+  ],
+  "key": {
+    "S": {
+      "item": "create:iron_sheet"
+    },
+    "C": {
+      "item": "create_real_trains:microcontroller"
+    },
+    "B": {
+      "item": "create_real_trains:electronic_control_board"
+    },
+    "M": {
+      "item": "create:copper_sheet"
+    }
+  },
+  "result": {
+    "id": "create_real_trains:microcomputer",
+    "count": 1
+  }
+}

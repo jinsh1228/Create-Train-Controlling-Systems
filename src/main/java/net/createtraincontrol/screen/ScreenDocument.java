@@ -17,12 +17,12 @@ public final class ScreenDocument {
     private final String hash;
 
     public ScreenDocument(byte[] bytes) {
-        if (bytes.length == 0 || bytes.length > MAX_BYTES) throw new IllegalArgumentException("create_train_controlling_systems.lcd.designs.size");
+        if (bytes.length == 0 || bytes.length > MAX_BYTES) throw new IllegalArgumentException("create_real_trains.lcd.designs.size");
         try {
             html = StandardCharsets.UTF_8.newDecoder().onMalformedInput(CodingErrorAction.REPORT)
                     .onUnmappableCharacter(CodingErrorAction.REPORT).decode(ByteBuffer.wrap(bytes)).toString();
         } catch (CharacterCodingException exception) {
-            throw new IllegalArgumentException("create_train_controlling_systems.lcd.designs.encoding", exception);
+            throw new IllegalArgumentException("create_real_trains.lcd.designs.encoding", exception);
         }
         this.bytes = bytes;
         hash = hash(bytes);

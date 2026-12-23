@@ -47,12 +47,12 @@ public class UnderfloorBlockEntity extends CopycatBlockEntity implements IHaveGo
         };
         soundOption = new com.simibubi.create.foundation.blockEntity.behaviour.scrollValue.ScrollValueBehaviour(
             Component.translatable(kind == net.createtraincontrol.train.UnderfloorKind.COMPRESSOR
-                ? "machine.create_train_controlling_systems.train.release_sound" : "machine.create_train_controlling_systems.train.sound_profile"), this, slot) {
+                ? "machine.create_real_trains.train.release_sound" : "machine.create_real_trains.train.sound_profile"), this, slot) {
             @Override
             public com.simibubi.create.foundation.blockEntity.behaviour.ValueSettingsBoard createBoard(
                 net.minecraft.world.entity.player.Player player, net.minecraft.world.phys.BlockHitResult hit) {
                 return new com.simibubi.create.foundation.blockEntity.behaviour.ValueSettingsBoard(label, soundChoices.size() - 1, 1,
-                    com.google.common.collect.ImmutableList.of(Component.translatable("machine.create_train_controlling_systems.train.profile_options")),
+                    com.google.common.collect.ImmutableList.of(Component.translatable("machine.create_real_trains.train.profile_options")),
                     new com.simibubi.create.foundation.blockEntity.behaviour.ValueSettingsFormatter(value -> profileName(value.value())));
             }
         };
@@ -61,7 +61,7 @@ public class UnderfloorBlockEntity extends CopycatBlockEntity implements IHaveGo
     }
 
     private net.minecraft.network.chat.MutableComponent profileName(int index) {
-        return Component.translatable("machine.create_train_controlling_systems.train.profile." + soundChoices.get(Math.clamp(index, 0, soundChoices.size() - 1)));
+        return Component.translatable("machine.create_real_trains.train.profile." + soundChoices.get(Math.clamp(index, 0, soundChoices.size() - 1)));
     }
 
     public String soundProfile() {
@@ -169,25 +169,25 @@ public class UnderfloorBlockEntity extends CopycatBlockEntity implements IHaveGo
     @Override
     public boolean addToGoggleTooltip(List<Component> tooltip, boolean sneaking) {
         var kind = ((UnderfloorBlock)getBlockState().getBlock()).kind;
-        tooltip.add(Component.translatable("block.create_train_controlling_systems." + kind.id));
+        tooltip.add(Component.translatable("block.create_real_trains." + kind.id));
         if (kind == UnderfloorKind.BATTERY) {
-            tooltip.add(Component.translatable("machine.create_train_controlling_systems.train.battery_charge", Math.round(batteryCharge * 100)));
-            tooltip.add(Component.translatable("machine.create_train_controlling_systems.train.battery_rating"));
+            tooltip.add(Component.translatable("machine.create_real_trains.train.battery_charge", Math.round(batteryCharge * 100)));
+            tooltip.add(Component.translatable("machine.create_real_trains.train.battery_rating"));
         } else if (kind == UnderfloorKind.TANK) {
-            tooltip.add(Component.translatable("machine.create_train_controlling_systems.train.fuel", tank.getFluidAmount(), CAPACITY));
+            tooltip.add(Component.translatable("machine.create_real_trains.train.fuel", tank.getFluidAmount(), CAPACITY));
         } else if (kind == UnderfloorKind.ATS) {
-            tooltip.add(Component.translatable("machine.create_train_controlling_systems.train.ats"));
+            tooltip.add(Component.translatable("machine.create_real_trains.train.ats"));
         } else if (kind == UnderfloorKind.COMPRESSOR) {
-            tooltip.add(Component.translatable("machine.create_train_controlling_systems.train.compressor"));
+            tooltip.add(Component.translatable("machine.create_real_trains.train.compressor"));
         } else if (kind == UnderfloorKind.RESISTOR) {
-            tooltip.add(Component.translatable("machine.create_train_controlling_systems.train.resistor", Math.round(kind.watts / 1000), Math.round(kind.efficiency * 100)));
+            tooltip.add(Component.translatable("machine.create_real_trains.train.resistor", Math.round(kind.watts / 1000), Math.round(kind.efficiency * 100)));
         } else {
-            tooltip.add(Component.translatable("machine.create_train_controlling_systems.train.rated", Math.round(kind.watts / 1000)));
+            tooltip.add(Component.translatable("machine.create_real_trains.train.rated", Math.round(kind.watts / 1000)));
         }
         if (!soundProfile().isEmpty()) {
-            tooltip.add(Component.translatable("machine.create_train_controlling_systems.train.profile." + soundProfile()));
+            tooltip.add(Component.translatable("machine.create_real_trains.train.profile." + soundProfile()));
         }
-        tooltip.add(Component.translatable("machine.create_train_controlling_systems.train.floor"));
+        tooltip.add(Component.translatable("machine.create_real_trains.train.floor"));
         return true;
     }
 }

@@ -159,8 +159,8 @@ public class SubstationGameTests {
                 var train = rigs.get(i).train();
                 var data = ((ICEETrainExtension)train).getElectricTrainData();
                 data.connectedWireState = event.sd.wireSimulationState;
-                data.trainNode = new AttachedNode(i, "cfs_substation_collect_" + key);
-                data.groundNode = new AttachedNode(i, "cfs_substation_return_" + key);
+                data.trainNode = new AttachedNode(i, "crt_substation_collect_" + key);
+                data.groundNode = new AttachedNode(i, "crt_substation_return_" + key);
                 event.builder.addNode(data.trainNode);
                 event.builder.addNode(data.groundNode);
                 event.builder.ground(data.groundNode, 10);

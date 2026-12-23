@@ -1,0 +1,6 @@
+{
+  "parent": "create_real_trains:block/silicon_ore_overlay",
+  "textures": {
+    "stone": "minecraft:block/deepslate"
+  }
+}

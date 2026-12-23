@@ -41,9 +41,9 @@ public final class DesignLibrary extends SavedData {
         try {
             canonical = new DisplayContent(source, "{}").screen();
         } catch (IllegalArgumentException exception) {
-            throw new IllegalArgumentException("create_train_controlling_systems.lcd.designs.invalid_source");
+            throw new IllegalArgumentException("create_real_trains.lcd.designs.invalid_source");
         }
-        if (!canonical.equals(source) || isServerId(canonical)) throw new IllegalArgumentException("create_train_controlling_systems.lcd.designs.invalid_source");
+        if (!canonical.equals(source) || isServerId(canonical)) throw new IllegalArgumentException("create_real_trains.lcd.designs.invalid_source");
         return ResourceLocation.fromNamespaceAndPath(NAMESPACE, owner.toString().replace("-", "") + "/"
                 + ScreenDocument.hash(canonical.getBytes(StandardCharsets.UTF_8)).substring(0, 32)).toString();
     }
@@ -56,14 +56,14 @@ public final class DesignLibrary extends SavedData {
         String resolved = target.isEmpty() ? ownId : target;
         Design previous = designs.get(resolved);
         if (previous == null) {
-            if (!resolved.equals(ownId) || !expected.isEmpty()) throw new IllegalArgumentException("create_train_controlling_systems.lcd.designs.conflict");
+            if (!resolved.equals(ownId) || !expected.isEmpty()) throw new IllegalArgumentException("create_real_trains.lcd.designs.conflict");
         } else {
-            if (!previous.owner().equals(player) && !operator) throw new IllegalArgumentException("create_train_controlling_systems.lcd.designs.permission");
+            if (!previous.owner().equals(player) && !operator) throw new IllegalArgumentException("create_real_trains.lcd.designs.permission");
             if (!previous.source().equals(source) || !previous.document().hash().equals(expected)) {
-                throw new IllegalArgumentException("create_train_controlling_systems.lcd.designs.conflict");
+                throw new IllegalArgumentException("create_real_trains.lcd.designs.conflict");
             }
         }
-        if (size <= 0 || size > ScreenDocument.MAX_BYTES) throw new IllegalArgumentException("create_train_controlling_systems.lcd.designs.size");
+        if (size <= 0 || size > ScreenDocument.MAX_BYTES) throw new IllegalArgumentException("create_real_trains.lcd.designs.size");
         UUID owner = previous == null ? player : previous.owner();
         long ownerCount = designs.values().stream().filter(design -> design.owner().equals(owner)).count();
         long total = designs.values().stream().mapToLong(design -> design.document().size()).sum();
@@ -72,7 +72,7 @@ public final class DesignLibrary extends SavedData {
         int oldSize = previous == null ? 0 : previous.document().size();
         if ((previous == null && (designs.size() >= MAX_DESIGNS || ownerCount >= MAX_OWNER_DESIGNS))
                 || total - oldSize + size > MAX_TOTAL_BYTES || ownerBytes - oldSize + size > MAX_OWNER_BYTES) {
-            throw new IllegalArgumentException("create_train_controlling_systems.lcd.designs.quota");
+            throw new IllegalArgumentException("create_real_trains.lcd.designs.quota");
         }
         return resolved;
     }
@@ -90,8 +90,8 @@ public final class DesignLibrary extends SavedData {
 
     public void delete(UUID player, String id, String expected, boolean operator) {
         Design previous = designs.get(id);
-        if (previous == null || !previous.document().hash().equals(expected)) throw new IllegalArgumentException("create_train_controlling_systems.lcd.designs.conflict");
-        if (!previous.owner().equals(player) && !operator) throw new IllegalArgumentException("create_train_controlling_systems.lcd.designs.permission");
+        if (previous == null || !previous.document().hash().equals(expected)) throw new IllegalArgumentException("create_real_trains.lcd.designs.conflict");
+        if (!previous.owner().equals(player) && !operator) throw new IllegalArgumentException("create_real_trains.lcd.designs.permission");
         designs.remove(id);
         setDirty();
     }
@@ -120,7 +120,7 @@ public final class DesignLibrary extends SavedData {
                 library.publish(entry.getUUID("Owner"), entry.getString("OwnerName"), entry.getString("Source"), "", "",
                         new ScreenDocument(entry.getByteArray("Html")), false);
             } catch (IllegalArgumentException exception) {
-                LogUtils.getLogger().warn("Ignoring invalid saved CTCS LCD design: {}", exception.getMessage());
+                LogUtils.getLogger().warn("Ignoring invalid saved CRT LCD design: {}", exception.getMessage());
             }
         }
         library.setDirty(false);

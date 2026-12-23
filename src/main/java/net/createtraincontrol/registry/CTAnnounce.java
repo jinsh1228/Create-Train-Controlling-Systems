@@ -25,7 +25,7 @@ import net.neoforged.neoforge.registries.DeferredRegister;
 /**
  * The announcement devices: train and platform speakers, the train disc reader, the train detector
  * and the broadcast console. The train speaker, disc reader and detector came from a fork of Create:
- * Media Systems; CMS itself still has its own under its ids, so these keep theirs ({@code create_train_controlling_systems:}).
+ * Media Systems; CMS itself still has its own under its ids, so these keep theirs ({@code create_real_trains:}).
  */
 public final class CTAnnounce {
     private static final DeferredRegister.Blocks BLOCKS = DeferredRegister.createBlocks(CreateTrainControl.MOD_ID);

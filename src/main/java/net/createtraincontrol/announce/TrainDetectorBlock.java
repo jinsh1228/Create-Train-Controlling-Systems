@@ -46,7 +46,7 @@ public class TrainDetectorBlock extends Block implements IBE<TrainDetectorBlock.
         if (!level.isClientSide && level.getBlockEntity(pos) instanceof Entity detector) {
             detector.setOneWay(!detector.oneWay);
             player.displayClientMessage(Component.translatable(detector.oneWay
-                ? "create_train_controlling_systems.train_detector.one_way" : "create_train_controlling_systems.train_detector.two_way"), true);
+                ? "create_real_trains.train_detector.one_way" : "create_real_trains.train_detector.two_way"), true);
         }
         return InteractionResult.sidedSuccess(level.isClientSide);
     }

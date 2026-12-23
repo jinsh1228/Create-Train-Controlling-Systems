@@ -49,7 +49,7 @@ Navigatorのグローバル設定でカテゴリを作成し、列車スケジ�
 
 未追跡の列車やカテゴリ未設定では `service: null` です。未設定を「普通」に置き換えることはありません。
 
-連携先は [Minecraft 1.21.1 / NeoForge用Navigator 0.10.0-C6](https://modrinth.com/mod/create-railways-navigator/version/rlsRwxq3) の公開Java API `RailwayBackendApi` です。HTTP APIの有効化やポート設定は不要です。NavigatorとDragonLibは任意で、使うときはサーバーとクライアントの両方へ導入します。CTCSのJARには同梱しません。カテゴリのない列車は `service: null`、路線のない列車は `line: null`、スケジュールのない列車は `destination: null` です。
+連携先は [Minecraft 1.21.1 / NeoForge用Navigator 0.10.0-C6](https://modrinth.com/mod/create-railways-navigator/version/rlsRwxq3) の公開Java API `RailwayBackendApi` です。HTTP APIの有効化やポート設定は不要です。NavigatorとDragonLibは任意で、使うときはサーバーとクライアントの両方へ導入します。CRTのJARには同梱しません。カテゴリのない列車は `service: null`、路線のない列車は `line: null`、スケジュールのない列車は `destination: null` です。
 
 ## 開発環境と検証
 
@@ -68,7 +68,7 @@ npm run dev
 .\gradlew.bat runGameTestServer
 ```
 
-以下はCreate-TrainLCD単体での確認記録です。CTCSへ移行した後の確認は[鉄道の記録](../archive/railway.md#train-lcd-migration-016)を参照してください。
+以下はCreate-TrainLCD単体での確認記録です。CRTへ移行した後の確認は[鉄道の記録](../archive/railway.md#train-lcd-migration-016)を参照してください。
 
 2026-11-05、取付側の4方位・中央・逆走・停止、複数パネルの位置・土台の向き・傾斜、左右の描画キャッシュの分離を自動テストで確認しました。Navigatorを実際に読み込んだ専用サーバーのGameTestでは、4種類のカテゴリを持つスケジュールから現在区間の名前・UUID・色を取得し、区間切り替え、改名、未設定・未追跡時の動作を確認しています。
 

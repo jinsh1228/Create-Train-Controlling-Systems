@@ -96,7 +96,7 @@ public class TrainMonitorBlockEntity extends SmartBlockEntity implements IHaveGo
         if (view == null || !view.enabled()) {
             return Component.literal("--");
         }
-        return Component.translatable("machine.create_train_controlling_systems.monitor."
+        return Component.translatable("machine.create_real_trains.monitor."
             + (view.powered() ? view.supply() : "off"));
     }
 
@@ -116,13 +116,13 @@ public class TrainMonitorBlockEntity extends SmartBlockEntity implements IHaveGo
 
     @Override
     public boolean addToGoggleTooltip(List<Component> tooltip, boolean sneaking) {
-        tooltip.add(Component.translatable("block.create_train_controlling_systems.train_monitor"));
+        tooltip.add(Component.translatable("block.create_real_trains.train_monitor"));
         if (view == null || !view.enabled()) {
-            tooltip.add(Component.translatable("machine.create_train_controlling_systems.monitor.mount"));
+            tooltip.add(Component.translatable("machine.create_real_trains.monitor.mount"));
         } else {
-            tooltip.add(Component.translatable("machine.create_train_controlling_systems.monitor.speed", Math.round(view.currentSpeed() * 72), Math.round(view.maxSpeed() * 72)));
-            tooltip.add(Component.translatable("machine.create_train_controlling_systems.monitor.goggle_voltage", Math.round(view.voltage())));
-            tooltip.add(Component.translatable("machine.create_train_controlling_systems.monitor.display_link"));
+            tooltip.add(Component.translatable("machine.create_real_trains.monitor.speed", Math.round(view.currentSpeed() * 72), Math.round(view.maxSpeed() * 72)));
+            tooltip.add(Component.translatable("machine.create_real_trains.monitor.goggle_voltage", Math.round(view.voltage())));
+            tooltip.add(Component.translatable("machine.create_real_trains.monitor.display_link"));
         }
         return true;
     }

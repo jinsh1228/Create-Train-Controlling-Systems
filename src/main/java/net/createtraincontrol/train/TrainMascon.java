@@ -46,7 +46,7 @@ public final class TrainMascon {
             return;
         }
         boolean standing = Math.abs(train.speed) <= 1e-4 && !automatic(train) && train.navigation.destination == null;
-        player.displayClientMessage(net.minecraft.network.chat.Component.translatable("mascon.create_train_controlling_systems."
+        player.displayClientMessage(net.minecraft.network.chat.Component.translatable("mascon.create_real_trains."
             + (!standing ? "door_refused" : state.release.key(train) ? "door_open" : "door_close")), true);
     }
 
@@ -189,7 +189,7 @@ public final class TrainMascon {
         TrainBrakeRelease.manual(train, session.notch, packet.notch());
         var state = TrainTraction.state(train);
         if (packet.notch() > 0 && state != null && state.release.keptOpen()) {
-            player.displayClientMessage(net.minecraft.network.chat.Component.translatable("mascon.create_train_controlling_systems.door_interlock"), true);
+            player.displayClientMessage(net.minecraft.network.chat.Component.translatable("mascon.create_real_trains.door_interlock"), true);
         }
         session.notch = packet.notch();
         session.failsafe = false;

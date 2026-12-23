@@ -15,7 +15,7 @@ import net.neoforged.neoforge.network.handling.IPayloadContext;
 import net.neoforged.neoforge.server.ServerLifecycleHooks;
 
 /**
- * NeoForge reloads a config file edited while the game runs; this applies what CTCS keeps from it. Mass settings measure
+ * NeoForge reloads a config file edited while the game runs; this applies what CRT keeps from it. Mass settings measure
  * the running trains again, and the server config goes to the players, since NeoForge sends it only when they join.
  */
 public final class ConfigReload {

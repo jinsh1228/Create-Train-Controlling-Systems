@@ -70,7 +70,7 @@ public final class TrainLcdGameTests {
             var state = block.defaultBlockState().setValue(LcdBlock.FACING, Direction.NORTH);
             helper.setBlock(local, state);
             var lcd = (LcdBlockEntity) helper.getBlockEntity(local);
-            var panels = List.of(DisplayPanel.DEFAULT.withContent(new DisplayContent("create_train_controlling_systems:clock", "{}")));
+            var panels = List.of(DisplayPanel.DEFAULT.withContent(new DisplayContent("create_real_trains:clock", "{}")));
             lcd.setPanels(panels);
             lcd.setBrightness(40);
             player.setPos(Vec3.atCenterOf(pos).add(0, 0, -2));
@@ -203,7 +203,7 @@ public final class TrainLcdGameTests {
         BlockPos local = new BlockPos(3, 3, 3);
         helper.setBlock(local, CTBlocks.TRAIN_LCD.get().defaultBlockState().setValue(LcdBlock.FACING, Direction.NORTH));
         LcdBlockEntity lcd = (LcdBlockEntity) helper.getBlockEntity(local);
-        var content = new DisplayContent("create_train_controlling_systems:clock", "{\"nextStation\":\"Foundry\"}");
+        var content = new DisplayContent("create_real_trains:clock", "{\"nextStation\":\"Foundry\"}");
         var legacy = new CompoundTag();
         legacy.putString("Screen", content.screen());
         legacy.putString("Data", content.data());
@@ -280,8 +280,8 @@ public final class TrainLcdGameTests {
         helper.setBlock(local, CTBlocks.TRAIN_LCD_BASE.get().defaultBlockState().setValue(LcdBlock.FACING, Direction.NORTH));
         LcdBlockEntity lcd = (LcdBlockEntity) helper.getBlockEntity(local);
         var panels = List.of(
-                new DisplayPanel(new DisplayContent("create_train_controlling_systems:clock", "{}"), 3, 8, 5, 6, 0, 15, 0, 3.5f, 5),
-                new DisplayPanel(new DisplayContent("create_train_controlling_systems:welcome", "{\"service\":\"LOCAL\"}"), 12, 9, 10, 5, 20, 0, -10, 4, -2.5f));
+                new DisplayPanel(new DisplayContent("create_real_trains:clock", "{}"), 3, 8, 5, 6, 0, 15, 0, 3.5f, 5),
+                new DisplayPanel(new DisplayContent("create_real_trains:welcome", "{\"service\":\"LOCAL\"}"), 12, 9, 10, 5, 20, 0, -10, 4, -2.5f));
         lcd.setPanels(panels);
         BlockPos absolute = helper.absolutePos(local);
         helper.assertTrue(lcd.baseThickness() == 4, "LCD base must default to its legacy thickness");
@@ -305,9 +305,9 @@ public final class TrainLcdGameTests {
                 .anyMatch(box -> box.contains(0.5, 3.5 / 16, 15.7 / 16)), "The thin lower end must have collision");
         helper.getLevel().getServer().getCommands().performPrefixedCommand(
                 helper.getLevel().getServer().createCommandSourceStack().withLevel(helper.getLevel()).withPermission(2),
-                "cfslcd panel_data " + absolute.getX() + " " + absolute.getY() + " " + absolute.getZ()
+                "crtlcd panel_data " + absolute.getX() + " " + absolute.getY() + " " + absolute.getZ()
                         + " 2 {\"service\":\"EXPRESS\"}");
-        panels = List.of(panels.getFirst(), panels.get(1).withContent(new DisplayContent("create_train_controlling_systems:welcome", "{\"service\":\"EXPRESS\"}")));
+        panels = List.of(panels.getFirst(), panels.get(1).withContent(new DisplayContent("create_real_trains:welcome", "{\"service\":\"EXPRESS\"}")));
         helper.assertTrue(lcd.panels().equals(panels), "Command must update only the selected display");
         var drops = Block.getDrops(lcd.getBlockState(), helper.getLevel(), helper.absolutePos(local), lcd);
         helper.assertTrue(drops.stream().filter(stack -> stack.is(CTItems.TRAIN_LCD_SCREEN.get()))

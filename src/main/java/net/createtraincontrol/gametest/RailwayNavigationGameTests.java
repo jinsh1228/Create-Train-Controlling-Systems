@@ -61,7 +61,7 @@ public class RailwayNavigationGameTests {
         ((CarriageContraption)rig.entities().getFirst().getContraption()).blockConductors.replace(side -> true);
         var station = EdgePointType.STATION.create();
         station.setId(UUID.randomUUID());
-        station.name = "CFS audit destination " + station.id;
+        station.name = "CRT audit destination " + station.id;
         station.setLocation(net.createmod.catnip.data.Couple.create(car.getLeadingPoint().node1.getLocation(), car.getLeadingPoint().node2.getLocation()), 100);
         graph.addPoint(EdgePointType.STATION, station);
         return new TrackRig(rig, graph, station);
@@ -221,7 +221,7 @@ public class RailwayNavigationGameTests {
                 for (int i = 0; i < 4000 && train.getCurrentStation() != fixture.station(); i++) {
                     // This loop ticks the train directly; Create normally resets temporary reservations before each tick.
                     group.reserved = null;
-                    // The server clock stays still in this loop. Let CFS's short brake-release coasting delay elapse.
+                    // The server clock stays still in this loop. Let CRT's short brake-release coasting delay elapse.
                     TrainTraction.state(train).easeUntil = TrainTraction.currentTick() - 1;
                     TrainTraction.update(h.getLevel(), train);
                     train.tick(h.getLevel());
@@ -508,7 +508,7 @@ public class RailwayNavigationGameTests {
         state.lastBatteryAccountedTick = -1;
         state.lastCeeBatteryTick = TrainTraction.currentTick();
         TrainTraction.accountBattery(rig.train());
-        h.assertTrue(Math.abs(data.accumulatorCharge - expected) < 1e-12, "CEE's own timed discharge is not debited again by CFS");
+        h.assertTrue(Math.abs(data.accumulatorCharge - expected) < 1e-12, "CEE's own timed discharge is not debited again by CRT");
         data.accumulatorCharge = 0;
         TrainTraction.update(h.getLevel(), rig.train());
         h.assertTrue(state.mechanicalWatts == 0 && rig.train().maxSpeed() == 0, "An exhausted battery removes both propulsion and available speed");
@@ -593,7 +593,7 @@ public class RailwayNavigationGameTests {
                     try {
                         var state = TrainTraction.state(train);
                         h.assertTrue(entry.node != null && entry.pos != null && state.voltage > 1900 && state.electricalWatts > 300_000 && state.mechanicalWatts > 100_000,
-                            "CEE's native pantograph search, catenary cut and real solver supply CFS traction: voltage=" + state.voltage + ", input=" + state.electricalWatts + ", contact=" + entry.pos);
+                            "CEE's native pantograph search, catenary cut and real solver supply CRT traction: voltage=" + state.voltage + ", input=" + state.electricalWatts + ", contact=" + entry.pos);
                         h.getLevel().removeBlock(first, false);
                         h.getLevel().removeBlock(last, false);
                     } catch (RuntimeException | Error failure) {
@@ -660,7 +660,7 @@ public class RailwayNavigationGameTests {
             var state = TrainTraction.state(fixture.rig().train());
             h.assertTrue(state.assembly.valid() && state.assembly.cars().getFirst().motors() == 1
                 && state.assembly.cars().getFirst().gto() == 1 && state.assembly.cars().getFirst().ownDiesels() == 1,
-                "CFS captures the physically assembled equipment without counting the VVVF as an extra motor");
+                "CRT captures the physically assembled equipment without counting the VVVF as an extra motor");
             h.assertTrue(((ICEETrainExtension)fixture.rig().train()).getElectricTrainData().pantographs.size() == 1,
                 "CEE aggregates the captured pantograph into the actual train");
             h.assertTrue(carriage.storage.getFluids().storages.values().stream()

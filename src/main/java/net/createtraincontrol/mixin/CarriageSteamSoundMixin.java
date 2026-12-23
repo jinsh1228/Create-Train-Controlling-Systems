@@ -19,22 +19,22 @@ import org.spongepowered.asm.mixin.injection.At;
 public class CarriageSteamSoundMixin {
     @Shadow CarriageContraptionEntity entity;
 
-    private boolean frontier$customTraction() {
+    private boolean crt$customTraction() {
         return entity.getCarriage() != null && TrainTraction.managed(entity.getCarriage().train);
     }
 
     @WrapOperation(method = "tick", at = @At(value = "INVOKE", target = "Lcom/simibubi/create/AllSoundEvents$SoundEntry;playAt(Lnet/minecraft/world/level/Level;Lnet/minecraft/world/phys/Vec3;FFZ)V"))
-    private void frontier$noSteam(AllSoundEvents.SoundEntry sound, Level level, Vec3 pos, float volume, float pitch,
+    private void crt$noSteam(AllSoundEvents.SoundEntry sound, Level level, Vec3 pos, float volume, float pitch,
             boolean delay, Operation<Void> original) {
-        if (sound != AllSoundEvents.STEAM || !frontier$customTraction()) {
+        if (sound != AllSoundEvents.STEAM || !crt$customTraction()) {
             original.call(sound, level, pos, volume, pitch, delay);
         }
     }
 
     @WrapOperation(method = "tick", at = @At(value = "INVOKE", target = "Lnet/minecraft/world/level/Level;playLocalSound(DDDLnet/minecraft/sounds/SoundEvent;Lnet/minecraft/sounds/SoundSource;FFZ)V"))
-    private void frontier$noSteamRelease(Level level, double x, double y, double z, SoundEvent sound, SoundSource source,
+    private void crt$noSteamRelease(Level level, double x, double y, double z, SoundEvent sound, SoundSource source,
             float volume, float pitch, boolean delay, Operation<Void> original) {
-        if (!frontier$customTraction()) {
+        if (!crt$customTraction()) {
             original.call(level, x, y, z, sound, source, volume, pitch, delay);
         }
     }

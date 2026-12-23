@@ -37,7 +37,7 @@ public final class NativeRenderer implements AutoCloseable {
     public static final int MAX_PIXELS = WIDTH * HEIGHT * MAX_SCALE * MAX_SCALE;
     private static final int MAX_EXECUTABLE_BYTES = 64 * 1024 * 1024;
     private static final ScheduledExecutorService WATCHDOG = Executors.newSingleThreadScheduledExecutor(task -> {
-        Thread thread = new Thread(task, "CTCS LCD watchdog");
+        Thread thread = new Thread(task, "CRT LCD watchdog");
         thread.setDaemon(true);
         return thread;
     });
@@ -164,7 +164,7 @@ public final class NativeRenderer implements AutoCloseable {
         input = new DataInputStream(new BufferedInputStream(child.getInputStream()));
         output = new DataOutputStream(new BufferedOutputStream(child.getOutputStream()));
         Thread.ofVirtual()
-                .name("CTCS LCD diagnostics")
+                .name("CRT LCD diagnostics")
                 .start(
                         () -> {
                             try (var errors = child.getErrorStream()) {
@@ -175,7 +175,7 @@ public final class NativeRenderer implements AutoCloseable {
                                     int count = Math.min(length, remaining);
                                     LogUtils.getLogger()
                                             .warn(
-                                                    "CTCS LCD renderer: {}",
+                                                    "CRT LCD renderer: {}",
                                                     new String(
                                                                     buffer,
                                                                     0,
@@ -194,7 +194,7 @@ public final class NativeRenderer implements AutoCloseable {
         } catch (IOException exception) {
             child.destroyForcibly();
             process = null;
-            throw new IOException("Could not start the CTCS LCD renderer", exception);
+            throw new IOException("Could not start the CRT LCD renderer", exception);
         } finally {
             timeout.cancel(false);
         }
@@ -202,7 +202,7 @@ public final class NativeRenderer implements AutoCloseable {
 
     private byte[] exchange(JsonObject request, int frameBytes) throws IOException {
         Process child = process;
-        if (child == null) throw new IOException("The CTCS LCD renderer was stopped");
+        if (child == null) throw new IOException("The CRT LCD renderer was stopped");
         var timeout = WATCHDOG.schedule(child::destroyForcibly, 5, TimeUnit.SECONDS);
         try {
             byte[] bytes = request.toString().getBytes(StandardCharsets.UTF_8);
@@ -235,7 +235,7 @@ public final class NativeRenderer implements AutoCloseable {
         String platform = (os.contains("win") ? "windows" : os.contains("mac") ? "macos" : "linux")
                 + (arch.equals("aarch64") || arch.equals("arm64") ? "-aarch64" : "-x86_64");
         String name = os.contains("win") ? "trainlcd-renderer.exe" : "trainlcd-renderer";
-        String resource = "/create_train_controlling_systems/native/" + platform + "/" + name;
+        String resource = "/create_real_trains/native/" + platform + "/" + name;
         String hash;
         try (var checksum = NativeRenderer.class.getResourceAsStream(resource + ".sha256")) {
             if (checksum == null) {
@@ -255,7 +255,7 @@ public final class NativeRenderer implements AutoCloseable {
             extract(resource, hash, target);
         }
         if (!os.contains("win") && !target.toFile().setExecutable(true, true)) {
-            throw new IOException("Cannot make the CTCS LCD renderer executable: " + target);
+            throw new IOException("Cannot make the CRT LCD renderer executable: " + target);
         }
         return target;
     }

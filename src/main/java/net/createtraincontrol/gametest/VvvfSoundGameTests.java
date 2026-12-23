@@ -154,7 +154,7 @@ public class VvvfSoundGameTests {
     @GameTest(template = "test_empty")
     public static void shippedProfilesMatchDefaultsAndRejectInvalidValues(GameTestHelper h) {
         for (String name : new String[] {"gto", "igbt", "sic"}) {
-            try (var stream = VvvfSoundGameTests.class.getResourceAsStream("/assets/create_train_controlling_systems/vvvf_profiles/" + name + ".json")) {
+            try (var stream = VvvfSoundGameTests.class.getResourceAsStream("/assets/create_real_trains/vvvf_profiles/" + name + ".json")) {
                 var json = JsonParser.parseReader(new java.io.InputStreamReader(java.util.Objects.requireNonNull(stream), java.nio.charset.StandardCharsets.UTF_8));
                 h.assertTrue(VvvfProfile.read(json).equals(name.equals("sic") ? VvvfProfile.SIC : name.equals("igbt") ? VvvfProfile.IGBT : VvvfProfile.GTO), "Bundled resource and safe fallback agree");
                 json.getAsJsonObject().addProperty("hz_per_mps", Double.NaN);
@@ -306,7 +306,7 @@ public class VvvfSoundGameTests {
 
     @GameTest(template = "test_empty")
     public static void pwmProfileCompatibilityAndBufferLimits(GameTestHelper h) {
-        try (var stream = VvvfSoundGameTests.class.getResourceAsStream("/assets/create_train_controlling_systems/vvvf_profiles/gto.json")) {
+        try (var stream = VvvfSoundGameTests.class.getResourceAsStream("/assets/create_real_trains/vvvf_profiles/gto.json")) {
             var json = JsonParser.parseReader(new java.io.InputStreamReader(java.util.Objects.requireNonNull(stream), java.nio.charset.StandardCharsets.UTF_8)).getAsJsonObject();
             json.addProperty("model", "spectral_pwm");
             json.remove("start_hz");

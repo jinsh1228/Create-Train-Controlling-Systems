@@ -14,7 +14,7 @@ import net.minecraft.network.chat.Component;
 
 /** Picks a platform speaker's station from a scrolling list that a search box narrows, however many stations there are. */
 final class StationPickerScreen extends Screen {
-    private static final String KEY = "create_train_controlling_systems.speaker.";
+    private static final String KEY = "create_real_trains.speaker.";
     private final Screen parent;
     /** The choices: "" (the nearest station) first, then the stations sorted by name. */
     private final List<String> stations;

@@ -12,7 +12,7 @@ import net.createtraincontrol.lcd.train.StationNames;
 import java.util.Arrays;
 import java.util.function.Consumer;
 
-/** The kanji, hiragana and English fields that CFS adds above Create's station screen. */
+/** The kanji, hiragana and English fields that CRT adds above Create's station screen. */
 public final class StationNameFields {
     public static final int HEIGHT = 48;
     private static final String[] KEYS = {"kanji", "kana", "en"};
@@ -35,7 +35,7 @@ public final class StationNameFields {
         Component[] labels = new Component[KEYS.length];
         int labelWidth = 0;
         for (int i = 0; i < KEYS.length; i++) {
-            labels[i] = Component.translatable("create_train_controlling_systems.lcd.station_names." + KEYS[i]);
+            labels[i] = Component.translatable("create_real_trains.lcd.station_names." + KEYS[i]);
             labelWidth = Math.max(labelWidth, font.width(labels[i]));
         }
         drawings.accept((graphics, mouseX, mouseY, partialTick) -> {

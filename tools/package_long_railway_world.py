@@ -53,7 +53,7 @@ def main():
     spans = {tuple(sorted((tuple(n['From']), tuple(c['Pos'])))) for n in infrastructure['Catenary'] for c in n['Connections']}
     assert all(c.get('CFSHighCapacity', 0) for n in infrastructure['Catenary'] for c in n['Connections'])
     assert all(int(n['From'][0]) <= 1792 for n in infrastructure['Catenary']), 'The terminal branch must have no overhead line'
-    limit_points = [(g, p) for g in railways['RailGraphs'] for p in g['Points'].get('create_train_controlling_systems:speed_limit', [])]
+    limit_points = [(g, p) for g in railways['RailGraphs'] for p in g['Points'].get('create_real_trains:speed_limit', [])]
     assert len(limit_points) == 13, 'Trunk curves both ways, four depot exits and their lift, hill halt both ways'
     assert sorted(int(p['Limit']) for _, p in limit_points) == [0] * 5 + [25] * 4 + [45] * 2 + [60] * 2
     assert all(int(n['From'][1]) == -51 for n in infrastructure['Catenary']), 'Catenary must be ten blocks above the ground block at Y=-61'
@@ -87,12 +87,12 @@ def main():
     curves = [c for chunk in chunks.values() for be in chunk.get('block_entities', []) if str(be['id']) == 'create:track'
               for c in be.get('Connections', []) if c.get('Primary', 0)]
     assert len(curves) == 12, 'Four trunk bends, four depot approaches, one branch merge, one crossover and the two hill grades'
-    signs = [be for chunk in chunks.values() for be in chunk.get('block_entities', []) if str(be['id']) == 'create_train_controlling_systems:speed_limit_sign']
+    signs = [be for chunk in chunks.values() for be in chunk.get('block_entities', []) if str(be['id']) == 'create_real_trains:speed_limit_sign']
     assert len(signs) == 13
     signals = [be for chunk in chunks.values() for be in chunk.get('block_entities', []) if str(be['id']) == 'create:track_signal']
     assert len(signals) == 26, 'Thirteen paired signal boundaries'
     level = nbtlib.load(source / 'level.dat'); data = level['Data']
-    data['LevelName'] = nbtlib.String('CTCS Railway Test ' + VERSION)
+    data['LevelName'] = nbtlib.String('CRT Railway Test ' + VERSION)
     data['SpawnX'], data['SpawnY'], data['SpawnZ'] = nbtlib.Int(12), nbtlib.Int(-59), nbtlib.Int(-12)
     player = data['Player']
     player['playerGameType'] = nbtlib.Int(1)
@@ -115,7 +115,7 @@ def main():
             info = zipfile.ZipInfo(f'{NAME}/{relative.as_posix()}', date_time=(2026, 11, 17, 0, 0, 0)); info.compress_type = zipfile.ZIP_DEFLATED
             archive.writestr(info, content, compresslevel=9)
         archive.writestr(f'{NAME}/TESTING.txt', (
-            f'CTCS {VERSION} 鉄道試験\n'
+            f'CRT {VERSION} 鉄道試験\n'
             'スポーンは4線の車両基地。Diesel/GTO/IGBT/SiC、時刻表は一時停止。\n'
             f'電化複線3駅→無電化単線2駅（勾配の頂上に04 Hill Halt）。架線はDC {VOLTS} V、公称電圧も{VOLTS} V。\n'
             '速度制限標識：基地出口25、本線カーブ60、Hill Halt前後45 km/h。ATSはDiesel/IGBT/SiCに搭載、GTOは非搭載。\n'

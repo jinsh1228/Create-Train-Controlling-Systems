@@ -27,7 +27,7 @@ class BundledScreensTest {
     void stationSignReversesItsDottedStripe() throws IOException {
         String html;
         try (var resource = getClass().getResourceAsStream(
-                "/assets/create_train_controlling_systems/screens/nankai_station_sign.html")) {
+                "/assets/create_real_trains/screens/nankai_station_sign.html")) {
             assertNotNull(resource);
             html = LcdFonts.withBundledFont(new ScreenDocument(resource.readAllBytes()));
         }
@@ -59,7 +59,7 @@ class BundledScreensTest {
         try (var resource =
                 getClass()
                         .getResourceAsStream(
-                                "/assets/create_train_controlling_systems/screens/departures.html")) {
+                                "/assets/create_real_trains/screens/departures.html")) {
             assertNotNull(resource);
             html = new String(resource.readAllBytes(), StandardCharsets.UTF_8);
         }
@@ -104,7 +104,7 @@ class BundledScreensTest {
         try (var resource =
                 getClass()
                         .getResourceAsStream(
-                                "/assets/create_train_controlling_systems/screens/welcome.html")) {
+                                "/assets/create_real_trains/screens/welcome.html")) {
             assertNotNull(resource);
             html = new String(resource.readAllBytes(), StandardCharsets.UTF_8);
         }
@@ -133,7 +133,7 @@ class BundledScreensTest {
         try (var resource =
                 getClass()
                         .getResourceAsStream(
-                                "/assets/create_train_controlling_systems/screens/images.html")) {
+                                "/assets/create_real_trains/screens/images.html")) {
             assertNotNull(resource);
             html = new String(resource.readAllBytes(), StandardCharsets.UTF_8);
         }
@@ -155,14 +155,14 @@ class BundledScreensTest {
         try (var resource =
                 getClass()
                         .getResourceAsStream(
-                                "/assets/create_train_controlling_systems/screens/welcome.html")) {
+                                "/assets/create_real_trains/screens/welcome.html")) {
             assertNotNull(resource);
             html = new String(resource.readAllBytes(), StandardCharsets.UTF_8);
         }
         try (var renderer = new NativeRenderer(cache)) {
             for (String train :
                     new String[] {
-                        // Without a train the welcome screen shows only the CTCS logo, so it has no footer to anchor.
+                        // Without a train the welcome screen shows only the CRT logo, so it has no footer to anchor.
                         "{\"status\":\"travelling\",\"speedKmh\":25,\"nextStation\":{\"name\":\"Foundry\"},\"distanceMeters\":420,\"arrivalSeconds\":62}",
                         "{\"status\":\"at_station\",\"speedKmh\":0,\"currentStation\":{\"name\":\"Central\",\"doors\":{\"side\":\"left\"}},\"departureSeconds\":15}"
                     }) {
@@ -186,7 +186,7 @@ class BundledScreensTest {
     void bundledScreensFillWideAndTallPanels() throws IOException {
         var pages = new java.util.HashMap<String, String>();
         for (String screen : new String[] {"welcome", "telemetry", "images", "keihin_tohoku", "west_vision", "departures", "clock", "display_list"}) {
-            try (var resource = getClass().getResourceAsStream("/assets/create_train_controlling_systems/screens/" + screen + ".html")) {
+            try (var resource = getClass().getResourceAsStream("/assets/create_real_trains/screens/" + screen + ".html")) {
                 assertNotNull(resource, screen);
                 pages.put(screen, LcdFonts.withBundledFont(new ScreenDocument(resource.readAllBytes())));
             }
@@ -223,7 +223,7 @@ class BundledScreensTest {
         try (var resource =
                 getClass()
                         .getResourceAsStream(
-                                "/assets/create_train_controlling_systems/screens/welcome.html")) {
+                                "/assets/create_real_trains/screens/welcome.html")) {
             assertNotNull(resource);
             html = new String(resource.readAllBytes(), StandardCharsets.UTF_8);
         }

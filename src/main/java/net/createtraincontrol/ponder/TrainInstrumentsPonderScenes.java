@@ -39,7 +39,7 @@ public final class TrainInstrumentsPonderScenes {
         setup(scene, util);
         var wires = new WireConnectionInstructions(scene);
         var wire = wires.createCatenaryConnection(util.grid().at(1, 6, 4), util.grid().at(7, 6, 4), CEEWireTypes.STANDARD.get(), 1);
-        scene.overlay().showText(170).text("Fit the underfloor accumulator to the same glued carriage as the electrical equipment. Its upper face accepts Copycat floor materials, just like the other CTCS underfloor units.")
+        scene.overlay().showText(170).text("Fit the underfloor accumulator to the same glued carriage as the electrical equipment. Its upper face accepts Copycat floor materials, just like the other CRT underfloor units.")
             .pointAt(util.vector().topOf(4, 2, 4)).placeNearTarget().attachKeyFrame();
         scene.idle(180);
         scene.overlay().showText(170).text("A battery is not a motor. Assemble a train with a CEE electric motor and a VVVF drive; a pantograph and powered CEE catenary are needed to recharge it. A newly crafted battery is empty.")
@@ -57,11 +57,11 @@ public final class TrainInstrumentsPonderScenes {
             .pointAt(util.vector().centerOf(4, 2, 4)).placeNearTarget().attachKeyFrame();
         scene.idle(180);
         display(scene, util, example(false, .1, 30, true));
-        scene.overlay().showText(170).text("CEE uses timed charge units, not a new kWh capacity. CTCS and native CEE accumulators share one pool. At zero charge electric traction stops: fuelled diesels take over, or the train runs as an ordinary Create train.")
+        scene.overlay().showText(170).text("CEE uses timed charge units, not a new kWh capacity. CRT and native CEE accumulators share one pool. At zero charge electric traction stops: fuelled diesels take over, or the train runs as an ordinary Create train.")
             .pointAt(util.vector().centerOf(5, 3, 3)).placeNearTarget().attachKeyFrame();
         scene.idle(180);
         display(scene, util, example(false, 0, 0, false));
-        scene.overlay().showText(170).text("The CTCS battery retains its share when the train is saved, disassembled or rebuilt. Breaking and placing the battery also preserves charge. It has no stationary charging terminals: recharge it on the assembled train.")
+        scene.overlay().showText(170).text("The CRT battery retains its share when the train is saved, disassembled or rebuilt. Breaking and placing the battery also preserves charge. It has no stationary charging terminals: recharge it on the assembled train.")
             .pointAt(util.vector().centerOf(4, 2, 4)).placeNearTarget().attachKeyFrame();
         scene.idle(180);
         var braking = new TrainTraction.View(90d / 72, 0, 0, 0, 0, true, 18562.5, 120d / 72, 25,

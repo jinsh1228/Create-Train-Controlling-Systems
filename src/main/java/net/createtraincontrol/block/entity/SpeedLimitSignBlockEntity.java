@@ -33,7 +33,7 @@ public class SpeedLimitSignBlockEntity extends SmartBlockEntity implements IHave
     /** The setting counts in steps of this many km/h; step 0 lifts the limit. */
     public static final int STEP = 5;
     public static final int STEPS = 80;
-    private static final String TEXT = "machine.create_train_controlling_systems.speed_limit.";
+    private static final String TEXT = "machine.create_real_trains.speed_limit.";
     public TrackTargetingBehaviour<SpeedLimitPoint> edgePoint;
     private ScrollValueBehaviour setting;
 
@@ -98,7 +98,7 @@ public class SpeedLimitSignBlockEntity extends SmartBlockEntity implements IHave
 
     @Override
     public boolean addToGoggleTooltip(List<Component> tooltip, boolean sneaking) {
-        tooltip.add(Component.translatable("block.create_train_controlling_systems.speed_limit_sign"));
+        tooltip.add(Component.translatable("block.create_real_trains.speed_limit_sign"));
         tooltip.add(limit() <= 0 ? Component.translatable(TEXT + "lifts") : Component.translatable(TEXT + "limits", limit()));
         tooltip.add(Component.translatable(TEXT + (edgePoint.getEdgePoint() == null ? "no_track" : "direction")));
         return true;

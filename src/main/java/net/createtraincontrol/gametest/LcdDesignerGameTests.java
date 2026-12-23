@@ -42,7 +42,7 @@ public final class LcdDesignerGameTests {
         player.getInventory().clearContent();
         player.setPos(Vec3.atCenterOf(lcd.getBlockPos()).add(0, 0, -2));
         player.getInventory().add(new ItemStack(CTItems.TRAIN_LCD_SCREEN.get()));
-        var added = new DisplayPanel(new DisplayContent("create_train_controlling_systems:clock", "{}"), 24, 8, 20, 7, 12, 4, 2, 1, -1);
+        var added = new DisplayPanel(new DisplayContent("create_real_trains:clock", "{}"), 24, 8, 20, 7, 12, 4, 2, 1, -1);
         var payload = SetLayoutPayload.create(lcd.getBlockPos(), lcd.panels(), List.of(DisplayPanel.DEFAULT, added), 4, 2, 4, 3);
         h.assertTrue(payload.apply(player) == null, "A valid designer draft must be acknowledged");
         h.assertTrue(player.getInventory().countItem(CTItems.TRAIN_LCD_SCREEN.get()) == 0, "Adding a display costs exactly one item");
@@ -63,9 +63,9 @@ public final class LcdDesignerGameTests {
         player.setPos(Vec3.atCenterOf(lcd.getBlockPos()).add(0, 0, -2));
         var item = CTItems.TRAIN_LCD_SCREEN.get();
         // An ordinary player may print the JR West header with a font, and show the LED rows on the included display.
-        var sign = new DisplayPanel(new DisplayContent("create_train_controlling_systems:jrw_led_departures",
+        var sign = new DisplayPanel(new DisplayContent("create_real_trains:jrw_led_departures",
                 "{\"part\":\"sign\",\"fonts\":{\"headingEn\":\"mypack:serif\"}}"), 8, 13.25f, 46, 4.5f, 0, 0, 0, 0, 0, true);
-        var led = new DisplayPanel(new DisplayContent("create_train_controlling_systems:jrw_led_departures", "{\"part\":\"led\"}"), 8, 5.5f, 46, 10, 0, 0, 0);
+        var led = new DisplayPanel(new DisplayContent("create_real_trains:jrw_led_departures", "{\"part\":\"led\"}"), 8, 5.5f, 46, 10, 0, 0, 0);
         var printed = SetLayoutPayload.create(lcd.getBlockPos(), lcd.panels(), List.of(sign, led), 4, 4, 4, 4);
         h.assertTrue(printed.apply(player) == null && lcd.panels().equals(List.of(sign, led)),
                 "A printed display needs no LCD display item beside the one the train LCD includes");
@@ -96,7 +96,7 @@ public final class LcdDesignerGameTests {
         player.setGameMode(GameType.SURVIVAL);
         player.getInventory().clearContent();
         player.setPos(Vec3.atCenterOf(lcd.getBlockPos()).add(0, 0, -2));
-        String board = "create_train_controlling_systems:jre_led_platform_departures";
+        String board = "create_real_trains:jre_led_platform_departures";
         var sign = new DisplayPanel(new DisplayContent(board, "{\"part\":\"sign\",\"platform\":\"10\",\"line\":{\"name\":\"東海道線\",\"letter\":\"JT\"}}"),
                 8, 13.5f, 48, 6, 0, 0, 0, 0, 0, true);
         var led = new DisplayPanel(new DisplayContent(board, "{\"part\":\"led\"}"), 9.25f, 7.375f, 40, 6.25f, 0, 0, 0);
@@ -116,11 +116,11 @@ public final class LcdDesignerGameTests {
         var original = lcd.panels();
         var unpaid = SetLayoutPayload.create(lcd.getBlockPos(), original, List.of(DisplayPanel.DEFAULT, DisplayPanel.DEFAULT), 4, 2, 4, 2);
         h.assertTrue(unpaid.apply(player) != null && lcd.panels().equals(original) && lcd.baseThickness() == 4, "Unpaid edits do not change the LCD");
-        var manual = DisplayPanel.DEFAULT.withContent(new DisplayContent("create_train_controlling_systems:welcome", "{\"destination\":\"Override\"}"));
+        var manual = DisplayPanel.DEFAULT.withContent(new DisplayContent("create_real_trains:welcome", "{\"destination\":\"Override\"}"));
         h.assertTrue(!player.hasPermissions(2), "The test player is not an operator");
         h.assertTrue(SetLayoutPayload.create(lcd.getBlockPos(), original, List.of(manual), 4, 4, 4, 4).apply(player) != null
                 && lcd.panels().equals(original), "UI restoration does not allow ordinary players to override Navigator data");
-        var station = DisplayPanel.DEFAULT.withContent(new DisplayContent("create_train_controlling_systems:departures",
+        var station = DisplayPanel.DEFAULT.withContent(new DisplayContent("create_real_trains:departures",
                 "{\"station\":{\"kind\":\"name\",\"value\":\"Central\"}}"));
         var allowed = SetLayoutPayload.create(lcd.getBlockPos(), original, List.of(station), 4, 4, 4, 4);
         player.setPos(Vec3.atCenterOf(lcd.getBlockPos()).add(100, 0, 0));

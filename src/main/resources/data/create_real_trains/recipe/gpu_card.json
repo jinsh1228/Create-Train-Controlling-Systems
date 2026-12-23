@@ -1,0 +1,26 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "RPR",
+    "SGS"
+  ],
+  "key": {
+    "R": {
+      "item": "create_real_trains:ram_module"
+    },
+    "P": {
+      "item": "create_real_trains:microprocessor"
+    },
+    "S": {
+      "item": "create:iron_sheet"
+    },
+    "G": {
+      "item": "create_real_trains:simple_gpu"
+    }
+  },
+  "result": {
+    "id": "create_real_trains:gpu_card",
+    "count": 1
+  }
+}

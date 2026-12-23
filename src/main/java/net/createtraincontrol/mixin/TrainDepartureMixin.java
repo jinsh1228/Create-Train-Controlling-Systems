@@ -14,7 +14,7 @@ public class TrainDepartureMixin {
     @Shadow public com.simibubi.create.content.trains.entity.Train train;
 
     @Inject(method = "tick", at = @At(value = "INVOKE", target = "Lcom/simibubi/create/content/trains/entity/Train;leaveStation()V"), cancellable = true)
-    private void frontier$releaseBeforeDeparture(Level level, CallbackInfo callback) {
+    private void crt$releaseBeforeDeparture(Level level, CallbackInfo callback) {
         if (TrainBrakeRelease.beforeDeparture(train)) {
             callback.cancel();
         }

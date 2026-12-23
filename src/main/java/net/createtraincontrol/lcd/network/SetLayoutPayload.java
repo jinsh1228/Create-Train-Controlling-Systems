@@ -175,25 +175,25 @@ public record SetLayoutPayload(BlockPos pos, int requestId, int previous, int pr
 
     public Component apply(Player player) {
         var level = player.level();
-        if (!player.mayBuild() || player.isSpectator()) return Component.translatable("create_train_controlling_systems.lcd.layout_permission");
+        if (!player.mayBuild() || player.isSpectator()) return Component.translatable("create_real_trains.lcd.layout_permission");
         if (!level.hasChunkAt(pos) || !player.canInteractWithBlock(pos, 1.0)
                 || !(level.getBlockEntity(pos) instanceof LcdBlockEntity lcd)) {
-            return Component.translatable("create_train_controlling_systems.lcd.layout_unavailable");
+            return Component.translatable("create_real_trains.lcd.layout_unavailable");
         }
-        if (!level.mayInteract(player, pos)) return Component.translatable("create_train_controlling_systems.lcd.layout_permission");
+        if (!level.mayInteract(player, pos)) return Component.translatable("create_real_trains.lcd.layout_permission");
         if (lcd.panels().hashCode() != previous || lcd.baseThickness() != previousBaseThickness
                 || lcd.topThickness() != previousTopThickness
                 || previousMaterial != null && lcd.getMaterial() != previousMaterial) {
-            return Component.translatable("create_train_controlling_systems.lcd.layout_changed");
+            return Component.translatable("create_real_trains.lcd.layout_changed");
         }
         if (!player.hasPermissions(2) && entries.stream().anyMatch(entry -> entry.source == NEW_DATA)) {
-            return Component.translatable("create_train_controlling_systems.lcd.preset.data_permission");
+            return Component.translatable("create_real_trains.lcd.preset.data_permission");
         }
         var panels = new ArrayList<DisplayPanel>();
         try {
             for (Entry entry : entries) {
                 if (entry.source < SETTINGS_DATA || entry.source >= lcd.panels().size()) {
-                    return Component.translatable("create_train_controlling_systems.lcd.invalid_screen");
+                    return Component.translatable("create_real_trains.lcd.invalid_screen");
                 }
                 String data = switch (entry.source) {
                     case EMPTY_DATA -> "{}";
@@ -201,12 +201,12 @@ public record SetLayoutPayload(BlockPos pos, int requestId, int previous, int pr
                     default -> lcd.panels().get(entry.source).content().data();
                 };
                 var content = new DisplayContent(entry.screen, data);
-                if (entry.source == SETTINGS_DATA && !ScreenSettings.valid(content)) return Component.translatable("create_train_controlling_systems.lcd.invalid_screen");
+                if (entry.source == SETTINGS_DATA && !ScreenSettings.valid(content)) return Component.translatable("create_real_trains.lcd.invalid_screen");
                 panels.add(new DisplayPanel(content, entry.x, entry.y,
                         entry.width, entry.height, entry.yaw, entry.pitch, entry.roll, entry.thickness, entry.depth, entry.printed));
             }
         } catch (IllegalArgumentException exception) {
-            return Component.translatable("create_train_controlling_systems.lcd.invalid_screen");
+            return Component.translatable("create_real_trains.lcd.invalid_screen");
         }
         var inventory = player.getInventory();
         var displayItem = CTItems.TRAIN_LCD_SCREEN.get();
@@ -216,7 +216,7 @@ public record SetLayoutPayload(BlockPos pos, int requestId, int previous, int pr
         int delta = lcd.extraDisplays(panels) - lcd.extraDisplayCount();
         if (!player.isCreative() && delta > 0
                 && displayStacks.stream().mapToInt(ItemStack::getCount).sum() < delta) {
-            return Component.translatable("create_train_controlling_systems.lcd.display_items_required", delta);
+            return Component.translatable("create_real_trains.lcd.display_items_required", delta);
         }
         ItemStack oldMaterialItem = lcd.getConsumedItem();
         ItemStack newMaterialItem = oldMaterialItem;
@@ -230,13 +230,13 @@ public record SetLayoutPayload(BlockPos pos, int requestId, int previous, int pr
                 var block = (LcdBlock) lcd.getBlockState().getBlock();
                 var accepted = item == null ? null : block.getAcceptedBlockState(level, pos, new ItemStack(item), null);
                 if (accepted == null || !material.is(accepted.getBlock())) {
-                    return Component.translatable("create_train_controlling_systems.lcd.preset.invalid_material");
+                    return Component.translatable("create_real_trains.lcd.preset.invalid_material");
                 }
                 newMaterialItem = player.isCreative() ? new ItemStack(item)
                         : Stream.concat(inventory.items.stream(), inventory.offhand.stream())
                                 .filter(stack -> stack.is(item)).findFirst().orElse(ItemStack.EMPTY);
                 if (newMaterialItem.isEmpty()) {
-                    return Component.translatable("create_train_controlling_systems.lcd.preset.material_required", item.getDescription());
+                    return Component.translatable("create_real_trains.lcd.preset.material_required", item.getDescription());
                 }
             }
         }
@@ -244,7 +244,7 @@ public record SetLayoutPayload(BlockPos pos, int requestId, int previous, int pr
             if (!level.setBlockAndUpdate(pos, lcd.getBlockState()
                     .setValue(LcdBlock.THICKNESS, baseThickness)
                     .setValue(LcdBlock.TOP_THICKNESS, topThickness == baseThickness ? 0 : topThickness + 1))) {
-                return Component.translatable("create_train_controlling_systems.lcd.layout_changed");
+                return Component.translatable("create_real_trains.lcd.layout_changed");
             }
         }
         if (changeMaterial) {
@@ -259,7 +259,7 @@ public record SetLayoutPayload(BlockPos pos, int requestId, int previous, int pr
         lcd.setPanels(panels);
         lcd.setBrightness(brightness);
         lcd.setFrame(frame);
-        // What /cfslcd screen and pulling a display off by hand act on afterwards.
+        // What /crtlcd screen and pulling a display off by hand act on afterwards.
         lcd.select(selected);
         if (!player.isCreative()) {
             if (delta > 0) removeDisplayItems(displayStacks, delta);

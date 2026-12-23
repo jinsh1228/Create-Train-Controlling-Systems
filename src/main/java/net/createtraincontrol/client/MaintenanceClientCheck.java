@@ -18,7 +18,7 @@ import org.slf4j.LoggerFactory;
 
 /** Opt-in manual integration harness; no bindings or actions are installed in ordinary clients. */
 public final class MaintenanceClientCheck {
-    public static final KeyMapping COLLISION = new KeyMapping("key.cfs_check.collision", InputConstants.Type.KEYSYM, GLFW.GLFW_KEY_Z, "key.categories.cfs_check");
+    public static final KeyMapping COLLISION = new KeyMapping("key.crt_check.collision", InputConstants.Type.KEYSYM, GLFW.GLFW_KEY_Z, "key.categories.crt_check");
     private static int ticks;
     private static boolean remapped, reloadChecked;
     private MaintenanceClientCheck() { }
@@ -72,10 +72,10 @@ public final class MaintenanceClientCheck {
         if (event.getKey() == GLFW.GLFW_KEY_F4 && ControlsHandler.getContraption() == null) {
             remapped = !remapped;
             for (var mapping : mc.options.keyMappings) {
-                if (mapping.getName().equals("key.create_train_controlling_systems.mascon.power")) {
+                if (mapping.getName().equals("key.create_real_trains.mascon.power")) {
                     mapping.setKey(remapped ? InputConstants.getKey(GLFW.GLFW_KEY_K, 0) : mapping.getDefaultKey());
                 }
-                if (mapping.getName().equals("key.create_train_controlling_systems.mascon.exit")) {
+                if (mapping.getName().equals("key.create_real_trains.mascon.exit")) {
                     mapping.setKey(remapped ? InputConstants.getKey(GLFW.GLFW_KEY_L, 0) : mapping.getDefaultKey());
                 }
             }

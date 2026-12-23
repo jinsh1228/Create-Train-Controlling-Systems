@@ -1,69 +1,69 @@
 {
-  "create_train_controlling_systems:welcome": {
+  "create_real_trains:welcome": {
     "entry": "screens/welcome/main.jsx",
     "template": "screens/flexible.html"
   },
-  "create_train_controlling_systems:telemetry": {
+  "create_real_trains:telemetry": {
     "entry": "screens/telemetry/main.jsx",
     "template": "screens/flexible.html"
   },
-  "create_train_controlling_systems:images": {
+  "create_real_trains:images": {
     "entry": "screens/images/main.jsx",
     "template": "screens/flexible.html"
   },
-  "create_train_controlling_systems:keihin_tohoku": {
+  "create_real_trains:keihin_tohoku": {
     "entry": "screens/keihin-tohoku/main.jsx",
     "template": "screens/flexible.html"
   },
-  "create_train_controlling_systems:west_vision": {
+  "create_real_trains:west_vision": {
     "entry": "screens/west-vision/main.jsx",
     "template": "screens/flexible.html"
   },
-  "create_train_controlling_systems:departures": {
+  "create_real_trains:departures": {
     "entry": "screens/departures/main.jsx",
     "template": "screens/flexible.html"
   },
-  "create_train_controlling_systems:jre_led_departures": {
+  "create_real_trains:jre_led_departures": {
     "entry": "screens/jre-led/main.jsx",
     "template": "screens/flexible.html"
   },
-  "create_train_controlling_systems:jre_lcd_departures": {
+  "create_real_trains:jre_lcd_departures": {
     "entry": "screens/jre-lcd/main.jsx",
     "template": "screens/flexible.html"
   },
-  "create_train_controlling_systems:jrw_led_departures": {
+  "create_real_trains:jrw_led_departures": {
     "entry": "screens/jrw-led/main.jsx",
     "template": "screens/flexible.html"
   },
-  "create_train_controlling_systems:jre_led_platform_departures": {
+  "create_real_trains:jre_led_platform_departures": {
     "entry": "screens/jre-led-platform/main.jsx",
     "template": "screens/flexible.html"
   },
-  "create_train_controlling_systems:clock": {
+  "create_real_trains:clock": {
     "entry": "screens/clock/main.jsx",
     "template": "screens/flexible.html"
   },
-  "create_train_controlling_systems:nankai_lcd_departures": {
+  "create_real_trains:nankai_lcd_departures": {
     "entry": "screens/nankai-lcd/main.jsx",
     "template": "screens/flexible.html"
   },
-  "create_train_controlling_systems:hanshin_lcd_departures": {
+  "create_real_trains:hanshin_lcd_departures": {
     "entry": "screens/hanshin-lcd/main.jsx",
     "template": "screens/flexible.html"
   },
-  "create_train_controlling_systems:nankai_lcd_concourse": {
+  "create_real_trains:nankai_lcd_concourse": {
     "entry": "screens/nankai-concourse/main.jsx",
     "template": "screens/flexible.html"
   },
-  "create_train_controlling_systems:osaka_metro_lcd_departures": {
+  "create_real_trains:osaka_metro_lcd_departures": {
     "entry": "screens/osaka-metro-lcd/main.jsx",
     "template": "screens/flexible.html"
   },
-  "create_train_controlling_systems:nankai_station_sign": {
+  "create_real_trains:nankai_station_sign": {
     "entry": "screens/nankai-station-sign/main.jsx",
     "template": "screens/flexible.html"
   },
-  "create_train_controlling_systems:display_list": {
+  "create_real_trains:display_list": {
     "entry": "screens/display-list/main.jsx",
     "template": "screens/flexible.html"
   }

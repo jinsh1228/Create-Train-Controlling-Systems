@@ -113,7 +113,7 @@ public final class DispatchBoardCheck {
             file.getParentFile().mkdirs();
             image.writeToFile(file);
             java.nio.file.Files.writeString(new File(mc.gameDirectory, "screenshots/dispatch-" + sample.name() + ".json").toPath(), list);
-            LogUtils.getLogger().info("CTCS dispatch board {} ({} x {} panels) saved as {} x {} px", sample.name(), sample.width(),
+            LogUtils.getLogger().info("CRT dispatch board {} ({} x {} panels) saved as {} x {} px", sample.name(), sample.width(),
                 sample.height(), w, h);
         } catch (IOException exception) {
             throw new IllegalStateException(exception);
@@ -136,7 +136,7 @@ public final class DispatchBoardCheck {
             return;
         }
         if (ponder >= PONDER.length) {
-            LogUtils.getLogger().info("CTCS DISPATCH BOARD CHECK PASSED: {} boards and {} Ponder shots saved", samples.size(), PONDER.length);
+            LogUtils.getLogger().info("CRT DISPATCH BOARD CHECK PASSED: {} boards and {} Ponder shots saved", samples.size(), PONDER.length);
             mc.stop();
             return;
         }
@@ -149,7 +149,7 @@ public final class DispatchBoardCheck {
             return;
         }
         net.minecraft.client.Screenshot.grab(mc.gameDirectory, "dispatch-" + PONDER_NAMES[ponder] + ".png", mc.getMainRenderTarget(), message -> { });
-        LogUtils.getLogger().info("CTCS dispatch Ponder shot {} saved", PONDER_NAMES[ponder]);
+        LogUtils.getLogger().info("CRT dispatch Ponder shot {} saved", PONDER_NAMES[ponder]);
         ponder++;
         ponderTicks = 0;
     }

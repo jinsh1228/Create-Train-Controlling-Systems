@@ -1,8 +1,0 @@
-{
-  "parent": "minecraft:block/cube_bottom_top",
-  "textures": {
-    "top": "create_train_controlling_systems:block/train_speaker_front",
-    "bottom": "create_train_controlling_systems:block/platform_speaker_side",
-    "side": "create_train_controlling_systems:block/platform_speaker_side"
-  }
-}

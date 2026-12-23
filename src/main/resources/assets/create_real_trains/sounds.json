@@ -1,0 +1,403 @@
+{
+  "vvvf_synth": {
+    "subtitle": "subtitle.create_real_trains.vvvf",
+    "sounds": []
+  },
+  "brake_release": {
+    "subtitle": "subtitle.create_real_trains.brake_release",
+    "sounds": [
+      "create_real_trains:train/brake_release"
+    ]
+  },
+  "brake_release_e235": {
+    "subtitle": "subtitle.create_real_trains.brake_release",
+    "sounds": [
+      "create_real_trains:train/brake_release_e235"
+    ]
+  },
+  "ats_bell": {
+    "subtitle": "subtitle.create_real_trains.ats_bell",
+    "sounds": [
+      "create_real_trains:train/ats_bell"
+    ]
+  },
+  "handle_power_up": {
+    "subtitle": "subtitle.create_real_trains.handle",
+    "sounds": [
+      "create_real_trains:train/handle/power_up"
+    ]
+  },
+  "handle_power_down": {
+    "subtitle": "subtitle.create_real_trains.handle",
+    "sounds": [
+      "create_real_trains:train/handle/power_down"
+    ]
+  },
+  "handle_power_max": {
+    "subtitle": "subtitle.create_real_trains.handle",
+    "sounds": [
+      "create_real_trains:train/handle/power_max"
+    ]
+  },
+  "handle_power_min": {
+    "subtitle": "subtitle.create_real_trains.handle",
+    "sounds": [
+      "create_real_trains:train/handle/power_min"
+    ]
+  },
+  "handle_brake_apply": {
+    "subtitle": "subtitle.create_real_trains.handle",
+    "sounds": [
+      "create_real_trains:train/handle/brake_apply"
+    ]
+  },
+  "handle_brake_release": {
+    "subtitle": "subtitle.create_real_trains.handle",
+    "sounds": [
+      "create_real_trains:train/handle/brake_release"
+    ]
+  },
+  "handle_brake_max": {
+    "subtitle": "subtitle.create_real_trains.handle",
+    "sounds": [
+      "create_real_trains:train/handle/brake_max"
+    ]
+  },
+  "handle_brake_min": {
+    "subtitle": "subtitle.create_real_trains.handle",
+    "sounds": [
+      "create_real_trains:train/handle/brake_min"
+    ]
+  },
+  "handle_reverser": {
+    "subtitle": "subtitle.create_real_trains.handle",
+    "sounds": [
+      "create_real_trains:train/handle/reverser"
+    ]
+  },
+  "rail_joint": {
+    "subtitle": "subtitle.create_real_trains.rail_joint",
+    "sounds": [
+      {
+        "name": "create_real_trains:train/rail/joint_1",
+        "attenuation_distance": 40,
+        "volume": 1.0
+      },
+      {
+        "name": "create_real_trains:train/rail/joint_2",
+        "attenuation_distance": 40,
+        "volume": 1.0
+      },
+      {
+        "name": "create_real_trains:train/rail/joint_3",
+        "attenuation_distance": 40,
+        "volume": 1.0
+      },
+      {
+        "name": "create_real_trains:train/rail/joint_4",
+        "attenuation_distance": 40,
+        "volume": 1.0
+      },
+      {
+        "name": "create_real_trains:train/rail/joint_5",
+        "attenuation_distance": 40,
+        "volume": 1.0
+      },
+      {
+        "name": "create_real_trains:train/rail/joint_6",
+        "attenuation_distance": 40,
+        "volume": 1.0
+      },
+      {
+        "name": "create_real_trains:train/rail/joint_7",
+        "attenuation_distance": 40,
+        "volume": 1.0
+      },
+      {
+        "name": "create_real_trains:train/rail/joint_8",
+        "attenuation_distance": 40,
+        "volume": 1.0
+      }
+    ]
+  },
+  "rail_switch": {
+    "subtitle": "subtitle.create_real_trains.rail_switch",
+    "sounds": [
+      {
+        "name": "create_real_trains:train/rail/switch_1",
+        "attenuation_distance": 56,
+        "volume": 1.0
+      },
+      {
+        "name": "create_real_trains:train/rail/switch_2",
+        "attenuation_distance": 56,
+        "volume": 1.0
+      },
+      {
+        "name": "create_real_trains:train/rail/switch_3",
+        "attenuation_distance": 56,
+        "volume": 1.0
+      }
+    ]
+  },
+  "rail_frog": {
+    "subtitle": "subtitle.create_real_trains.rail_switch",
+    "sounds": [
+      {
+        "name": "create_real_trains:train/rail/frog_1",
+        "attenuation_distance": 56,
+        "volume": 1.0
+      },
+      {
+        "name": "create_real_trains:train/rail/frog_2",
+        "attenuation_distance": 56,
+        "volume": 1.0
+      }
+    ]
+  },
+  "rail_rolling": {
+    "subtitle": "subtitle.create_real_trains.rail_rolling",
+    "sounds": [
+      {
+        "name": "create_real_trains:train/rail/rolling",
+        "attenuation_distance": 64,
+        "volume": 1.0
+      }
+    ]
+  },
+  "rail_rolling_inside": {
+    "sounds": [
+      {
+        "name": "create_real_trains:train/rail/rolling_inside",
+        "attenuation_distance": 16,
+        "volume": 1.0
+      }
+    ]
+  },
+  "rail_roar": {
+    "sounds": [
+      {
+        "name": "create_real_trains:train/rail/roar",
+        "attenuation_distance": 64,
+        "volume": 1.0
+      }
+    ]
+  },
+  "rail_flange": {
+    "sounds": [
+      {
+        "name": "create_real_trains:train/rail/flange",
+        "attenuation_distance": 64,
+        "volume": 1.0
+      }
+    ]
+  },
+  "rail_brake_squeal": {
+    "sounds": [
+      {
+        "name": "create_real_trains:train/rail/brake_squeal",
+        "attenuation_distance": 56,
+        "volume": 1.0
+      }
+    ]
+  },
+  "running.rolling_low": {
+    "sounds": [
+      {
+        "name": "create_real_trains:train/running/rolling_low",
+        "stream": false,
+        "attenuation_distance": 80
+      }
+    ]
+  },
+  "running.rolling_city": {
+    "sounds": [
+      {
+        "name": "create_real_trains:train/running/rolling_city",
+        "stream": false,
+        "attenuation_distance": 80
+      }
+    ]
+  },
+  "running.rolling_fast": {
+    "sounds": [
+      {
+        "name": "create_real_trains:train/running/rolling_fast",
+        "stream": false,
+        "attenuation_distance": 80
+      }
+    ]
+  },
+  "running.motor_city": {
+    "sounds": [
+      {
+        "name": "create_real_trains:train/running/motor_city",
+        "stream": false,
+        "attenuation_distance": 80
+      }
+    ]
+  },
+  "running.motor_fast": {
+    "sounds": [
+      {
+        "name": "create_real_trains:train/running/motor_fast",
+        "stream": false,
+        "attenuation_distance": 80
+      }
+    ]
+  },
+  "running.bogie": {
+    "sounds": [
+      {
+        "name": "create_real_trains:train/running/bogie",
+        "stream": false,
+        "attenuation_distance": 80
+      }
+    ]
+  },
+  "running.nose": {
+    "sounds": [
+      {
+        "name": "create_real_trains:train/running/nose",
+        "stream": false,
+        "attenuation_distance": 80
+      }
+    ]
+  },
+  "running.wind": {
+    "sounds": [
+      {
+        "name": "create_real_trains:train/running/wind",
+        "stream": false,
+        "attenuation_distance": 80
+      }
+    ]
+  },
+  "running.brake_apply": {
+    "sounds": [
+      {
+        "name": "create_real_trains:train/running/brake_apply",
+        "stream": false,
+        "attenuation_distance": 36
+      }
+    ]
+  },
+  "running.stop": {
+    "sounds": [
+      {
+        "name": "create_real_trains:train/running/stop",
+        "stream": false,
+        "attenuation_distance": 36
+      }
+    ]
+  },
+  "running.compressor_start": {
+    "sounds": [
+      {
+        "name": "create_real_trains:train/running/compressor_start",
+        "stream": false,
+        "attenuation_distance": 36
+      }
+    ]
+  },
+  "running.compressor_loop": {
+    "sounds": [
+      {
+        "name": "create_real_trains:train/running/compressor_loop",
+        "stream": false,
+        "attenuation_distance": 36
+      }
+    ]
+  },
+  "running.compressor_end": {
+    "sounds": [
+      {
+        "name": "create_real_trains:train/running/compressor_end",
+        "stream": false,
+        "attenuation_distance": 36
+      }
+    ]
+  },
+  "running.aux_idle": {
+    "sounds": [
+      {
+        "name": "create_real_trains:train/running/aux_idle",
+        "stream": false,
+        "attenuation_distance": 36
+      }
+    ]
+  },
+  "running.brake_rub": {
+    "sounds": [
+      {
+        "name": "create_real_trains:train/running/brake_rub",
+        "stream": false,
+        "attenuation_distance": 36
+      }
+    ]
+  },
+  "announce_stream": {
+    "sounds": [
+      {
+        "name": "minecraft:music_disc.13",
+        "type": "event",
+        "stream": true
+      }
+    ]
+  },
+  "computer_rack_startup": {
+    "sounds": [
+      "create_real_trains:computer/rack_startup"
+    ]
+  },
+  "computer_rack_idle": {
+    "sounds": [
+      "create_real_trains:computer/rack_idle"
+    ]
+  },
+  "computer_rack_medium": {
+    "sounds": [
+      "create_real_trains:computer/rack_medium"
+    ]
+  },
+  "computer_rack_high": {
+    "sounds": [
+      "create_real_trains:computer/rack_high"
+    ]
+  },
+  "computer_rack_shutdown": {
+    "sounds": [
+      "create_real_trains:computer/rack_shutdown"
+    ]
+  },
+  "computer_rack_idle_to_medium": {
+    "sounds": [
+      "create_real_trains:computer/rack_idle_to_medium"
+    ]
+  },
+  "computer_rack_idle_to_high": {
+    "sounds": [
+      "create_real_trains:computer/rack_idle_to_high"
+    ]
+  },
+  "computer_rack_medium_to_idle": {
+    "sounds": [
+      "create_real_trains:computer/rack_medium_to_idle"
+    ]
+  },
+  "computer_rack_medium_to_high": {
+    "sounds": [
+      "create_real_trains:computer/rack_medium_to_high"
+    ]
+  },
+  "computer_rack_high_to_idle": {
+    "sounds": [
+      "create_real_trains:computer/rack_high_to_idle"
+    ]
+  },
+  "computer_rack_high_to_medium": {
+    "sounds": [
+      "create_real_trains:computer/rack_high_to_medium"
+    ]
+  }
+}

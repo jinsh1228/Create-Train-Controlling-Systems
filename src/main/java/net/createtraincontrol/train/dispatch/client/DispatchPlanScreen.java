@@ -95,7 +95,7 @@ public final class DispatchPlanScreen extends Screen {
     }
 
     private static Component label(String key, Object... args) {
-        return Component.translatable("create_train_controlling_systems.dispatch.plan." + key, args);
+        return Component.translatable("create_real_trains.dispatch.plan." + key, args);
     }
 
     private static List<Option> options(JsonArray array) {

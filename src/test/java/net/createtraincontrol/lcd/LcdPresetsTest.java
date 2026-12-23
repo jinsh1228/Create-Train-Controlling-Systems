@@ -31,7 +31,7 @@ class LcdPresetsTest {
         var builtIns = LcdPresets.builtIns();
         assertEquals(6, builtIns.size());
         assertEquals(List.of(1, 2, 1, 2, 2, 2), builtIns.stream().map(preset -> preset.panels().size()).toList());
-        assertEquals(List.of("create_train_controlling_systems:telemetry", "create_train_controlling_systems:clock"), builtIns.get(3).panels().stream()
+        assertEquals(List.of("create_real_trains:telemetry", "create_real_trains:clock"), builtIns.get(3).panels().stream()
                 .map(panel -> panel.content().screen()).toList());
         // The JR West and JR East boards print their header above the LED rows, which stay an LCD display. A printed
         // header is at most 8:1 so its screen is not stretched.
@@ -48,14 +48,14 @@ class LcdPresetsTest {
         }
         assertThrows(UnsupportedOperationException.class, () -> builtIns.clear());
         assertEquals(List.of(), store.list());
-        assertFalse(Files.exists(gameDirectory.resolve("create_train_controlling_systems/lcd/presets.json")));
+        assertFalse(Files.exists(gameDirectory.resolve("create_real_trains/lcd/presets.json")));
 
         var userPreset = new LcdPresets.Preset(builtIns.getFirst().name(), 2, 3, List.of());
         store.save(userPreset);
-        String saved = Files.readString(gameDirectory.resolve("create_train_controlling_systems/lcd/presets.json"));
+        String saved = Files.readString(gameDirectory.resolve("create_real_trains/lcd/presets.json"));
         assertEquals(List.of(userPreset), new LcdPresets(gameDirectory).list());
         assertEquals(builtIns, LcdPresets.builtIns());
-        assertEquals(saved, Files.readString(gameDirectory.resolve("create_train_controlling_systems/lcd/presets.json")));
+        assertEquals(saved, Files.readString(gameDirectory.resolve("create_real_trains/lcd/presets.json")));
         store.delete(userPreset.name());
         assertEquals(List.of(), store.list());
         assertEquals(builtIns, LcdPresets.builtIns());
@@ -131,7 +131,7 @@ class LcdPresetsTest {
     @Test
     void presetsSurviveReopeningAndKeepTheFullDesign() throws IOException {
         var store = new LcdPresets(gameDirectory);
-        var panel = new DisplayPanel(new DisplayContent("create_train_controlling_systems:route", "{\"station\":\"渋谷\"}"),
+        var panel = new DisplayPanel(new DisplayContent("create_real_trains:route", "{\"station\":\"渋谷\"}"),
                 3.25f, 9, 8, 5, -45, 15, 30, 2, -3);
         var state = Blocks.OAK_LOG.defaultBlockState().setValue(BlockStateProperties.AXIS, Direction.Axis.X);
         var material = MaterialDesign.capture(state, new ItemStack(Blocks.OAK_LOG));
@@ -147,7 +147,7 @@ class LcdPresetsTest {
         reopened.save(replacement);
         assertEquals(List.of(replacement), store.list());
         // A file without the frame, as every file saved before the frame existed, reads as a mount that follows its displays.
-        assertFalse(Files.readString(gameDirectory.resolve("create_train_controlling_systems/lcd/presets.json")).contains("frame"));
+        assertFalse(Files.readString(gameDirectory.resolve("create_real_trains/lcd/presets.json")).contains("frame"));
         assertNull(store.list().getFirst().frame());
         reopened.delete(preset.name());
         assertEquals(List.of(), store.list());
@@ -158,7 +158,7 @@ class LcdPresetsTest {
         var store = new LcdPresets(gameDirectory);
         var existing = new LcdPresets.Preset("Existing", 4, 4, List.of(DisplayPanel.DEFAULT));
         store.save(existing);
-        var panel = new DisplayPanel(new DisplayContent("create_train_controlling_systems:departures",
+        var panel = new DisplayPanel(new DisplayContent("create_real_trains:departures",
                 "{\"station\":{\"kind\":\"name\",\"value\":\"中央駅\"}}"), 4, 10, 20, 6, 15, 30, -45, 2, -3);
         var material = MaterialDesign.capture(Blocks.OAK_LOG.defaultBlockState()
                 .setValue(BlockStateProperties.AXIS, Direction.Axis.X), new ItemStack(Blocks.OAK_LOG));
@@ -183,7 +183,7 @@ class LcdPresetsTest {
         var store = new LcdPresets(gameDirectory);
         var existing = new LcdPresets.Preset("Existing", 4, 4, List.of(DisplayPanel.DEFAULT));
         store.save(existing);
-        var file = gameDirectory.resolve("create_train_controlling_systems/lcd/presets.json");
+        var file = gameDirectory.resolve("create_real_trains/lcd/presets.json");
         String before = Files.readString(file);
         Path imported = gameDirectory.resolve("import.json");
         var invalidMaterial = new LcdPresets.Preset("Bad material", 4, 4, List.of(),
@@ -202,8 +202,23 @@ class LcdPresetsTest {
     }
 
     @Test
+    void presetsSavedUnderEarlierModIdsKeepTheirScreens() throws IOException {
+        var preset = new LcdPresets.Preset("Clock", 4, 4, List.of(new DisplayPanel(new DisplayContent("create_real_trains:clock", "{}"), 0, 8, 14, 7, 0, 0, 0)));
+        for (String earlier : List.of("create_frontier_science", "create_train_controlling_systems")) {
+            String json = new com.google.gson.Gson().toJson(List.of(preset)).replace("create_real_trains:", earlier + ":");
+            Path game = gameDirectory.resolve(earlier + "-game");
+            Path old = game.resolve(earlier + "/lcd/presets.json");
+            Files.createDirectories(old.getParent());
+            Files.writeString(old, json);
+            assertEquals(List.of(preset), new LcdPresets(game).list());
+            assertEquals(json, Files.readString(old));
+            assertEquals(List.of(preset), LcdPresets.readImport(old));
+        }
+    }
+
+    @Test
     void invalidPresetFileIsNotOverwritten() throws IOException {
-        var file = gameDirectory.resolve("create_train_controlling_systems/lcd/presets.json");
+        var file = gameDirectory.resolve("create_real_trains/lcd/presets.json");
         Files.createDirectories(file.getParent());
         String invalid = "[{\"name\":\"Broken\",\"top\":0,\"bottom\":0,\"panels\":[]}]";
         Files.writeString(file, invalid);

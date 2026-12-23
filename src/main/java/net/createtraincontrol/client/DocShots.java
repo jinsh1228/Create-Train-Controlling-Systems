@@ -117,7 +117,7 @@ public final class DocShots {
                     });
                 } else {
                     // A fresh world every run: the old save kept the last run's dimension and scene (a player left in the_frontier shot black).
-                    var old = mc.getLevelSource().getBaseDir().resolve("ctcs-doc-shots");
+                    var old = mc.getLevelSource().getBaseDir().resolve("crt-doc-shots");
                     if (java.nio.file.Files.exists(old)) {
                         try (var paths = java.nio.file.Files.walk(old)) {
                             paths.sorted(java.util.Comparator.reverseOrder()).forEach(path -> path.toFile().delete());
@@ -125,9 +125,9 @@ public final class DocShots {
                             LOG.error("DOC SHOTS: cannot delete the old world", e);
                         }
                     }
-                    var settings = new LevelSettings("ctcs-doc-shots", GameType.CREATIVE, false, Difficulty.PEACEFUL, true,
+                    var settings = new LevelSettings("crt-doc-shots", GameType.CREATIVE, false, Difficulty.PEACEFUL, true,
                         new GameRules(), WorldDataConfiguration.DEFAULT);
-                    mc.createWorldOpenFlows().createFreshLevel("ctcs-doc-shots", settings, new WorldOptions(1L, false, false),
+                    mc.createWorldOpenFlows().createFreshLevel("crt-doc-shots", settings, new WorldOptions(1L, false, false),
                         access -> access.registryOrThrow(Registries.WORLD_PRESET).getHolderOrThrow(WorldPresets.FLAT).value().createWorldDimensions(),
                         mc.screen);
                 }

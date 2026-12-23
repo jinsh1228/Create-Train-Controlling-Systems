@@ -1,0 +1,21 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "SSS",
+    "SBS",
+    "SSS"
+  ],
+  "key": {
+    "S": {
+      "item": "create:iron_sheet"
+    },
+    "B": {
+      "item": "create_real_trains:microcontroller"
+    }
+  },
+  "result": {
+    "id": "create_real_trains:train_lcd_base",
+    "count": 2
+  }
+}

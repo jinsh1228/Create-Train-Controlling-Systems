@@ -24,7 +24,7 @@ import net.neoforged.neoforge.network.PacketDistributor;
  * a platform speaker with it makes that speaker say that one of its kind (sneaking: clears what is set there).
  */
 public class BroadcastConsoleItem extends Item {
-    private static final String KEY = "create_train_controlling_systems.broadcast.assign.";
+    private static final String KEY = "create_real_trains.broadcast.assign.";
 
     public BroadcastConsoleItem(Properties properties) {
         super(properties);
@@ -55,7 +55,7 @@ public class BroadcastConsoleItem extends Item {
 
     private static Component assign(ServerPlayer player, ItemStack console, PlatformSpeakerBlock.Entity speaker) {
         if (!AudioPackets.mayEdit(player)) {
-            return Component.translatable("create_train_controlling_systems.broadcast.permission").withStyle(ChatFormatting.RED);
+            return Component.translatable("create_real_trains.broadcast.permission").withStyle(ChatFormatting.RED);
         }
         if (speaker == null) {
             return Component.empty();
@@ -76,7 +76,7 @@ public class BroadcastConsoleItem extends Item {
             return Component.translatable(KEY + "interior").withStyle(ChatFormatting.RED);
         }
         speaker.assign(rule.kind(), rule.id());
-        return Component.translatable(KEY + "done", Component.translatable("create_train_controlling_systems.broadcast.kind."
+        return Component.translatable(KEY + "done", Component.translatable("create_real_trains.broadcast.kind."
             + rule.kind().name().toLowerCase(java.util.Locale.ROOT)), summary(rule));
     }
 

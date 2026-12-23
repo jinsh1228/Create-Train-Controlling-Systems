@@ -37,7 +37,7 @@ public final class RailServiceInstruction extends TextScheduleInstruction {
 
     @Override
     public List<Component> getSecondLineTooltip(int slot) {
-        return List.of(Component.translatable("create_train_controlling_systems.schedule.instruction.rail_service_pattern.hint"));
+        return List.of(Component.translatable("create_real_trains.schedule.instruction.rail_service_pattern.hint"));
     }
 
     @Override

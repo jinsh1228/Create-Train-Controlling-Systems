@@ -5,4 +5,4 @@ pluginManagement {
     }
 }
 
-rootProject.name = "create-train-controlling-systems"
+rootProject.name = "create-real-trains"

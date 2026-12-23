@@ -262,7 +262,7 @@ public final class LineDispatch {
             RailServices.update(server, tick);
         } catch (LinkageError | RuntimeException error) {
             if (!reported) {
-                LogUtils.getLogger().warn("CTCS could not update registered railway services", error);
+                LogUtils.getLogger().warn("CRT could not update registered railway services", error);
                 reported = true;
             }
         }
@@ -293,7 +293,7 @@ public final class LineDispatch {
             previous.putAll(savedStops(saved, tick));
             directives = Map.copyOf(previous);
             if (!reported) {
-                LogUtils.getLogger().warn("CTCS dispatch could not read the Railways Navigator backend", error);
+                LogUtils.getLogger().warn("CRT dispatch could not read the Railways Navigator backend", error);
                 reported = true;
             }
         }

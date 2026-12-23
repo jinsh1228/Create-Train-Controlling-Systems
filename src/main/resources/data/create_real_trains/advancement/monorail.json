@@ -1,0 +1,38 @@
+{
+  "display": {
+    "icon": {
+      "id": "create_real_trains:monorail_feed"
+    },
+    "title": {
+      "translate": "advancements.create_real_trains.monorail.title"
+    },
+    "description": {
+      "translate": "advancements.create_real_trains.monorail.description"
+    },
+    "frame": "task"
+  },
+  "criteria": {
+    "monorail_feed": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "create_real_trains:monorail_feed"
+          }
+        ]
+      }
+    }
+  },
+  "requirements": [
+    [
+      "monorail_feed"
+    ]
+  ],
+  "neoforge:conditions": [
+    {
+      "type": "neoforge:mod_loaded",
+      "modid": "railways"
+    }
+  ],
+  "parent": "create_real_trains:vvvf"
+}

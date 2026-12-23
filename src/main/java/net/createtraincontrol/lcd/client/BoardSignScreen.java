@@ -75,7 +75,7 @@ public final class BoardSignScreen extends Screen {
     }
 
     static Component label(String key, Object... arguments) {
-        return Component.translatable("create_train_controlling_systems.lcd.board." + key, arguments);
+        return Component.translatable("create_real_trains.lcd.board." + key, arguments);
     }
 
     /** Opens on the given tab, for the client check. */

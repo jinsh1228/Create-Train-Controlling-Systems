@@ -1,0 +1,63 @@
+{
+  "type": "create:sequenced_assembly",
+  "ingredient": {
+    "item": "create_real_trains:silicon_wafer"
+  },
+  "transitional_item": {
+    "id": "create_real_trains:incomplete_basic_ic"
+  },
+  "sequence": [
+    {
+      "type": "create:deploying",
+      "ingredients": [
+        {
+          "item": "create_real_trains:incomplete_basic_ic"
+        },
+        {
+          "item": "create:copper_nugget"
+        }
+      ],
+      "results": [
+        {
+          "id": "create_real_trains:incomplete_basic_ic"
+        }
+      ]
+    },
+    {
+      "type": "create:deploying",
+      "ingredients": [
+        {
+          "item": "create_real_trains:incomplete_basic_ic"
+        },
+        {
+          "item": "minecraft:redstone"
+        }
+      ],
+      "results": [
+        {
+          "id": "create_real_trains:incomplete_basic_ic"
+        }
+      ]
+    },
+    {
+      "type": "create:pressing",
+      "ingredients": [
+        {
+          "item": "create_real_trains:incomplete_basic_ic"
+        }
+      ],
+      "results": [
+        {
+          "id": "create_real_trains:incomplete_basic_ic"
+        }
+      ]
+    }
+  ],
+  "loops": 1,
+  "results": [
+    {
+      "id": "create_real_trains:basic_ic",
+      "count": 2
+    }
+  ]
+}

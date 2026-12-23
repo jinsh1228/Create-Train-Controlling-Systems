@@ -19,21 +19,21 @@ import java.util.List;
 @Mixin(Entity.class)
 abstract class EntityWideCollisionMixin {
     @Unique
-    private static final ThreadLocal<Boolean> ctcs$colliding = ThreadLocal.withInitial(() -> false);
+    private static final ThreadLocal<Boolean> crt$colliding = ThreadLocal.withInitial(() -> false);
 
     @Inject(method = "collideBoundingBox", at = @At("HEAD"), cancellable = true)
-    private static void ctcs$collideWide(Entity entity, Vec3 movement, AABB box, Level level, List<VoxelShape> hits,
+    private static void crt$collideWide(Entity entity, Vec3 movement, AABB box, Level level, List<VoxelShape> hits,
                                          CallbackInfoReturnable<Vec3> result) {
-        if (ctcs$colliding.get()) return;
+        if (crt$colliding.get()) return;
         var wide = WideCollision.near(level, box.expandTowards(movement));
         if (wide.isEmpty()) return;
         var all = new ArrayList<VoxelShape>(hits);
         all.addAll(wide);
-        ctcs$colliding.set(true);
+        crt$colliding.set(true);
         try {
             result.setReturnValue(Entity.collideBoundingBox(entity, movement, box, level, all));
         } finally {
-            ctcs$colliding.set(false);
+            crt$colliding.set(false);
         }
     }
 }

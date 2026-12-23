@@ -1,0 +1,27 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "SSS",
+    "CAC",
+    "CBC"
+  ],
+  "key": {
+    "S": {
+      "item": "create:iron_sheet"
+    },
+    "C": {
+      "item": "create:copper_sheet"
+    },
+    "A": {
+      "item": "electroenergetics:accumulator"
+    },
+    "B": {
+      "item": "create_real_trains:electronic_control_board"
+    }
+  },
+  "result": {
+    "id": "create_real_trains:underfloor_accumulator",
+    "count": 1
+  }
+}

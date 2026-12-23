@@ -1,0 +1,27 @@
+{
+  "variants": {
+    "facing=north": {
+      "model": "create_real_trains:block/train_lcd_base"
+    },
+    "facing=east": {
+      "model": "create_real_trains:block/train_lcd_base",
+      "y": 90
+    },
+    "facing=south": {
+      "model": "create_real_trains:block/train_lcd_base",
+      "y": 180
+    },
+    "facing=west": {
+      "model": "create_real_trains:block/train_lcd_base",
+      "y": 270
+    },
+    "facing=up": {
+      "model": "create_real_trains:block/train_lcd_base",
+      "x": 270
+    },
+    "facing=down": {
+      "model": "create_real_trains:block/train_lcd_base",
+      "x": 90
+    }
+  }
+}

@@ -22,7 +22,7 @@ import sys
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
-TRAIN = 'assets/create_train_controlling_systems/sounds/train'
+TRAIN = 'assets/create_real_trains/sounds/train'
 # (section, key) of the BVE settings -> file the game plays, under sounds/train.
 KEYS = {
     ('master controller', 'up'): 'handle/power_up',
@@ -109,7 +109,7 @@ def main(source, name):
         print(f'  {game:20} <- {files[game].relative_to(config.parent)} ({gain:+.1f} dB)')
     if not bundle:
         # Resource pack format 34 is Minecraft 1.21.1.
-        (pack / 'pack.mcmeta').write_text(json.dumps({'pack': {'pack_format': 34, 'description': f'CTCS cab sounds: {name}'}}, indent=2),
+        (pack / 'pack.mcmeta').write_text(json.dumps({'pack': {'pack_format': 34, 'description': f'CRT cab sounds: {name}'}}, indent=2),
                                           encoding='utf-8')
 
 

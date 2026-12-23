@@ -1,0 +1,8 @@
+{
+  "parent": "minecraft:block/cube_bottom_top",
+  "textures": {
+    "top": "create_real_trains:block/train_speaker_front",
+    "bottom": "create_real_trains:block/platform_speaker_side",
+    "side": "create_real_trains:block/platform_speaker_side"
+  }
+}

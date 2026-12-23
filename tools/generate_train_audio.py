@@ -89,7 +89,7 @@ def whistle_release_pcm():
 
 
 def write(name, pcm):
-    target = ROOT / f'src/main/resources/assets/create_train_controlling_systems/sounds/train/{name}.ogg'
+    target = ROOT / f'src/main/resources/assets/create_real_trains/sounds/train/{name}.ogg'
     target.parent.mkdir(parents=True, exist_ok=True)
     with tempfile.TemporaryDirectory() as tmp:
         wav = Path(tmp) / 'release.wav'

@@ -74,7 +74,7 @@ public final class DispatchAuditGameTests {
                 helper.assertTrue(json.getAsJsonArray("entries").size() == 1 && json.get("status").getAsString().equals("ok"),
                     "An unassigned departure does not invalidate the whole board");
                 helper.assertTrue(RailServices.managed(managed.id) && RailServices.sign(managed.id) != null,
-                    "An explicitly assigned train can have no Navigator line or CFS service");
+                    "An explicitly assigned train can have no Navigator line or CRT service");
             } finally {
                 resetNavigator(train, managed);
                 data.configuration = previous;

@@ -17,7 +17,7 @@ public class TrainDispatchScheduleMixin {
     @Inject(method = "tick", at = @At(value = "INVOKE", target =
         "Lcom/simibubi/create/content/trains/schedule/ScheduleRuntime;startCurrentInstruction(Lnet/minecraft/world/level/Level;)Lcom/simibubi/create/content/trains/graph/DiscoveredPath;"),
         cancellable = true)
-    private void frontier$holdBeforeBooking(Level level, CallbackInfo callback) {
+    private void crt$holdBeforeBooking(Level level, CallbackInfo callback) {
         if (LineDispatch.hold(train, level)) {
             callback.cancel();
         }

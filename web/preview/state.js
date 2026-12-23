@@ -1,17 +1,17 @@
 export const SCREEN_NAMES = {
-  'create_train_controlling_systems:display_list': '運行管理の盤面（表示一覧）',
-  'create_train_controlling_systems:welcome': '標準車内案内', 'create_train_controlling_systems:keihin_tohoku': '京浜東北線 E233系',
-  'create_train_controlling_systems:west_vision': 'JR西日本 WESTビジョン風',
-  'create_train_controlling_systems:telemetry': '車両情報', 'create_train_controlling_systems:images': '画像サンプル',
-  'create_train_controlling_systems:clock': '時計', 'create_train_controlling_systems:departures': '駅の発車案内',
-  'create_train_controlling_systems:jre_led_departures': 'JR東日本 LED発車標風',
-  'create_train_controlling_systems:jre_lcd_departures': 'JR東日本 フルカラー発車標風',
-  'create_train_controlling_systems:jrw_led_departures': 'JR西日本 LED発車標風',
-  'create_train_controlling_systems:jre_led_platform_departures': 'JR東日本 LED発車標風（番線入り）',
-  'create_train_controlling_systems:nankai_lcd_departures': '南海 フルカラー発車標風',
-  'create_train_controlling_systems:hanshin_lcd_departures': '阪神 フルカラー発車標風',
-  'create_train_controlling_systems:nankai_lcd_concourse': '南海 大型発車標風（駅全体）',
-  'create_train_controlling_systems:osaka_metro_lcd_departures': '大阪メトロ 中央線 LED発車標風',
+  'create_real_trains:display_list': '運行管理の盤面（表示一覧）',
+  'create_real_trains:welcome': '標準車内案内', 'create_real_trains:keihin_tohoku': '京浜東北線 E233系',
+  'create_real_trains:west_vision': 'JR西日本 WESTビジョン風',
+  'create_real_trains:telemetry': '車両情報', 'create_real_trains:images': '画像サンプル',
+  'create_real_trains:clock': '時計', 'create_real_trains:departures': '駅の発車案内',
+  'create_real_trains:jre_led_departures': 'JR東日本 LED発車標風',
+  'create_real_trains:jre_lcd_departures': 'JR東日本 フルカラー発車標風',
+  'create_real_trains:jrw_led_departures': 'JR西日本 LED発車標風',
+  'create_real_trains:jre_led_platform_departures': 'JR東日本 LED発車標風（番線入り）',
+  'create_real_trains:nankai_lcd_departures': '南海 フルカラー発車標風',
+  'create_real_trains:hanshin_lcd_departures': '阪神 フルカラー発車標風',
+  'create_real_trains:nankai_lcd_concourse': '南海 大型発車標風（駅全体）',
+  'create_real_trains:osaka_metro_lcd_departures': '大阪メトロ 中央線 LED発車標風',
 };
 
 export const PRESETS = [
@@ -21,30 +21,30 @@ export const PRESETS = [
   { id: 'reversing', label: '逆走', group: '車内案内' },
   { id: 'signal', label: '信号待ち', group: '車内案内' },
   { id: 'unlinked', label: '列車なし', group: '車内案内' },
-  { id: 'keihin', label: '京浜東北線の走行例', group: '車内案内', screen: 'create_train_controlling_systems:keihin_tohoku' },
-  { id: 'west-vision', label: 'WESTビジョン風の走行例', group: '車内案内', screen: 'create_train_controlling_systems:west_vision' },
-  { id: 'departures', label: '通常・遅延・運休', group: '駅の発車案内', screen: 'create_train_controlling_systems:departures' },
-  { id: 'departures-empty', label: '発車予定なし', group: '駅の発車案内', screen: 'create_train_controlling_systems:departures' },
-  { id: 'departures-loading', label: '読み込み中', group: '駅の発車案内', screen: 'create_train_controlling_systems:departures' },
-  { id: 'departures-missing', label: '駅が見つからない', group: '駅の発車案内', screen: 'create_train_controlling_systems:departures' },
-  { id: 'departures-inactive', label: '運行情報を利用できない', group: '駅の発車案内', screen: 'create_train_controlling_systems:departures' },
-  { id: 'departures-error', label: '取得エラー', group: '駅の発車案内', screen: 'create_train_controlling_systems:departures' },
-  { id: 'jre-led', label: 'LED発車標風（高崎線の例）', group: '駅の発車案内', screen: 'create_train_controlling_systems:jre_led_departures' },
-  { id: 'jre-lcd', label: 'フルカラー発車標風（京浜東北線 蒲田の例）', group: '駅の発車案内', screen: 'create_train_controlling_systems:jre_lcd_departures' },
-  { id: 'jrw-led', label: 'JR西日本 LED発車標風（大阪環状線 大阪の例）', group: '駅の発車案内', screen: 'create_train_controlling_systems:jrw_led_departures' },
-  { id: 'jrw-led-notices', label: 'JR西日本 LED発車標風（停車中・電車がまいります）', group: '駅の発車案内', screen: 'create_train_controlling_systems:jrw_led_departures' },
-  { id: 'jrw-led-approach', label: 'JR西日本 LED発車標風（手前の駅が1つ）', group: '駅の発車案内', screen: 'create_train_controlling_systems:jrw_led_departures' },
-  { id: 'jrw-led-leaving', label: 'JR西日本 LED発車標風（まもなく発車）', group: '駅の発車案内', screen: 'create_train_controlling_systems:jrw_led_departures' },
-  { id: 'nankai-lcd', label: '南海 フルカラー発車標風（新今宮 3番線の例）', group: '駅の発車案内', screen: 'create_train_controlling_systems:nankai_lcd_departures' },
-  { id: 'nankai-lcd-arriving', label: '南海 フルカラー発車標風（まもなく到着）', group: '駅の発車案内', screen: 'create_train_controlling_systems:nankai_lcd_departures' },
-  { id: 'nankai-lcd-leaving', label: '南海 フルカラー発車標風（まもなく発車）', group: '駅の発車案内', screen: 'create_train_controlling_systems:nankai_lcd_departures' },
-  { id: 'osaka-metro-lcd', label: '大阪メトロ 中央線風（堺筋本町の例。次の電車）', group: '駅の発車案内', screen: 'create_train_controlling_systems:osaka_metro_lcd_departures' },
-  { id: 'osaka-metro-lcd-arriving', label: '大阪メトロ 中央線風（電車にごちゅうい）', group: '駅の発車案内', screen: 'create_train_controlling_systems:osaka_metro_lcd_departures' },
-  { id: 'osaka-metro-lcd-leaving', label: '大阪メトロ 中央線風（電車が発車します）', group: '駅の発車案内', screen: 'create_train_controlling_systems:osaka_metro_lcd_departures' },
-  { id: 'hanshin-lcd', label: '阪神 フルカラー発車標風（甲子園の例）', group: '駅の発車案内', screen: 'create_train_controlling_systems:hanshin_lcd_departures' },
-  { id: 'nankai-concourse', label: '南海 大型発車標風（難波 1〜4番線の例）', group: '駅の発車案内', screen: 'create_train_controlling_systems:nankai_lcd_concourse' },
+  { id: 'keihin', label: '京浜東北線の走行例', group: '車内案内', screen: 'create_real_trains:keihin_tohoku' },
+  { id: 'west-vision', label: 'WESTビジョン風の走行例', group: '車内案内', screen: 'create_real_trains:west_vision' },
+  { id: 'departures', label: '通常・遅延・運休', group: '駅の発車案内', screen: 'create_real_trains:departures' },
+  { id: 'departures-empty', label: '発車予定なし', group: '駅の発車案内', screen: 'create_real_trains:departures' },
+  { id: 'departures-loading', label: '読み込み中', group: '駅の発車案内', screen: 'create_real_trains:departures' },
+  { id: 'departures-missing', label: '駅が見つからない', group: '駅の発車案内', screen: 'create_real_trains:departures' },
+  { id: 'departures-inactive', label: '運行情報を利用できない', group: '駅の発車案内', screen: 'create_real_trains:departures' },
+  { id: 'departures-error', label: '取得エラー', group: '駅の発車案内', screen: 'create_real_trains:departures' },
+  { id: 'jre-led', label: 'LED発車標風（高崎線の例）', group: '駅の発車案内', screen: 'create_real_trains:jre_led_departures' },
+  { id: 'jre-lcd', label: 'フルカラー発車標風（京浜東北線 蒲田の例）', group: '駅の発車案内', screen: 'create_real_trains:jre_lcd_departures' },
+  { id: 'jrw-led', label: 'JR西日本 LED発車標風（大阪環状線 大阪の例）', group: '駅の発車案内', screen: 'create_real_trains:jrw_led_departures' },
+  { id: 'jrw-led-notices', label: 'JR西日本 LED発車標風（停車中・電車がまいります）', group: '駅の発車案内', screen: 'create_real_trains:jrw_led_departures' },
+  { id: 'jrw-led-approach', label: 'JR西日本 LED発車標風（手前の駅が1つ）', group: '駅の発車案内', screen: 'create_real_trains:jrw_led_departures' },
+  { id: 'jrw-led-leaving', label: 'JR西日本 LED発車標風（まもなく発車）', group: '駅の発車案内', screen: 'create_real_trains:jrw_led_departures' },
+  { id: 'nankai-lcd', label: '南海 フルカラー発車標風（新今宮 3番線の例）', group: '駅の発車案内', screen: 'create_real_trains:nankai_lcd_departures' },
+  { id: 'nankai-lcd-arriving', label: '南海 フルカラー発車標風（まもなく到着）', group: '駅の発車案内', screen: 'create_real_trains:nankai_lcd_departures' },
+  { id: 'nankai-lcd-leaving', label: '南海 フルカラー発車標風（まもなく発車）', group: '駅の発車案内', screen: 'create_real_trains:nankai_lcd_departures' },
+  { id: 'osaka-metro-lcd', label: '大阪メトロ 中央線風（堺筋本町の例。次の電車）', group: '駅の発車案内', screen: 'create_real_trains:osaka_metro_lcd_departures' },
+  { id: 'osaka-metro-lcd-arriving', label: '大阪メトロ 中央線風（電車にごちゅうい）', group: '駅の発車案内', screen: 'create_real_trains:osaka_metro_lcd_departures' },
+  { id: 'osaka-metro-lcd-leaving', label: '大阪メトロ 中央線風（電車が発車します）', group: '駅の発車案内', screen: 'create_real_trains:osaka_metro_lcd_departures' },
+  { id: 'hanshin-lcd', label: '阪神 フルカラー発車標風（甲子園の例）', group: '駅の発車案内', screen: 'create_real_trains:hanshin_lcd_departures' },
+  { id: 'nankai-concourse', label: '南海 大型発車標風（難波 1〜4番線の例）', group: '駅の発車案内', screen: 'create_real_trains:nankai_lcd_concourse' },
   { id: 'jre-led-platform', label: 'JR東日本 LED発車標風・番線入り（東海道線 東京の例）', group: '駅の発車案内',
-    screen: 'create_train_controlling_systems:jre_led_platform_departures' },
+    screen: 'create_real_trains:jre_led_platform_departures' },
 ];
 
 export const SAMPLE_CLOCK = { source: 'createrailwaysnavigator', hour: 8, minute: 0, second: 0,
@@ -273,8 +273,8 @@ export function makeMock(initial, preset, screen = '') {
   const mock = structuredClone(initial);
   mock.station = null;
   const train = mock.train;
-  const keihin = preset === 'keihin' || screen === 'create_train_controlling_systems:keihin_tohoku';
-  const west = preset === 'west-vision' || screen === 'create_train_controlling_systems:west_vision';
+  const keihin = preset === 'keihin' || screen === 'create_real_trains:keihin_tohoku';
+  const west = preset === 'west-vision' || screen === 'create_real_trains:west_vision';
   if (keihin || west) {
     const names = keihin ? { Central: '田町', Foundry: '浜松町', Harbour: '東京', Grove: '上野' }
       : { Central: '大阪', Foundry: '新大阪', Harbour: '高槻', Grove: '京都' };

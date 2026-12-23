@@ -51,10 +51,10 @@ public final class ServerDesigns {
     }
 
     private static void mayChange(ServerPlayer player) {
-        if (player.isSpectator() || !player.mayBuild()) throw new IllegalArgumentException("create_train_controlling_systems.lcd.designs.permission");
+        if (player.isSpectator() || !player.mayBuild()) throw new IllegalArgumentException("create_real_trains.lcd.designs.permission");
         long now = System.nanoTime();
         Long previous = MUTATIONS.get(player.getUUID());
-        if (previous != null && now - previous < TimeUnit.SECONDS.toNanos(1)) throw new IllegalArgumentException("create_train_controlling_systems.lcd.designs.busy");
+        if (previous != null && now - previous < TimeUnit.SECONDS.toNanos(1)) throw new IllegalArgumentException("create_real_trains.lcd.designs.busy");
         MUTATIONS.put(player.getUUID(), now);
     }
 
@@ -65,7 +65,7 @@ public final class ServerDesigns {
     public static void begin(ServerPlayer player, DesignPayloads.Begin begin) {
         try {
             mayChange(player);
-            if (UPLOADS.containsKey(player.getUUID()) || UPLOADS.size() >= 4) throw new IllegalArgumentException("create_train_controlling_systems.lcd.designs.busy");
+            if (UPLOADS.containsKey(player.getUUID()) || UPLOADS.size() >= 4) throw new IllegalArgumentException("create_real_trains.lcd.designs.busy");
             DesignLibrary.get(player.getServer()).checkUpload(player.getUUID(), begin.source(), begin.target(), begin.expected(), begin.size(), player.hasPermissions(2));
             UPLOADS.put(player.getUUID(), new Upload(begin));
             PacketDistributor.sendToPlayer(player, new DesignPayloads.Ack(begin.request(), 0, "", ""));
@@ -78,7 +78,7 @@ public final class ServerDesigns {
         Upload upload = UPLOADS.get(player.getUUID());
         if (upload == null || upload.begin.request() != chunk.request()) return;
         try {
-            if (player.isSpectator() || !player.mayBuild()) throw new IllegalArgumentException("create_train_controlling_systems.lcd.designs.permission");
+            if (player.isSpectator() || !player.mayBuild()) throw new IllegalArgumentException("create_real_trains.lcd.designs.permission");
             upload.transfer.append(chunk.offset(), chunk.bytes());
             upload.touched = System.nanoTime();
             String id = "";

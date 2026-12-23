@@ -8,7 +8,7 @@ GTO/IGBTは `ConventionalPwmSynth`、SiCは三相PWMの `VvvfSynth` に V7音色
 
 GTOは既定2レベル、IGBTは3レベル。JSONの `pwm_levels` は整数2/3のみ、未指定なら2。既定JSONと内蔵値の一致を検査しています。旧パックをIGBTの3レベルとして使う場合は、この値を明示してください。共通PWM側も現在はこの項目を使い分けます。
 
-[シーメンス系の参考例](vvvf-presets/siemens-gto.json)を使う場合、リソースパック内の `assets/create_train_controlling_systems/vvvf_profiles/gto.json` として配置します。例のファイル名のままでは自動選択されません。実車別設定の完全再現ではありません。
+[シーメンス系の参考例](vvvf-presets/siemens-gto.json)を使う場合、リソースパック内の `assets/create_real_trains/vvvf_profiles/gto.json` として配置します。例のファイル名のままでは自動選択されません。実車別設定の完全再現ではありません。
 
 ## 音の作り方
 
@@ -27,7 +27,7 @@ flowchart LR
     A --> PCM[44.1 kHz / 16 bit / mono]
 ```
 
-三相の正弦波と三角波の比較でON/OFFを決め、線間の差から生じるパルス列を処理します。三相キャリアPWMの原理は[NXPの誘導電動機制御資料 AN1930](https://www.nxp.com/docs/en/application-note/AN1930.pdf)、PWMと電磁・機械騒音の関係は[TIの技術解説](https://www.ti.com/document-viewer/lit/html/SSZTCX2)を参照しました。以下の周波数・共振・重みはCTCS用の音響設定で、これらの資料が特定鉄道車両の設定値を裏付けるものではありません。
+三相の正弦波と三角波の比較でON/OFFを決め、線間の差から生じるパルス列を処理します。三相キャリアPWMの原理は[NXPの誘導電動機制御資料 AN1930](https://www.nxp.com/docs/en/application-note/AN1930.pdf)、PWMと電磁・機械騒音の関係は[TIの技術解説](https://www.ti.com/document-viewer/lit/html/SSZTCX2)を参照しました。以下の周波数・共振・重みはCRT用の音響設定で、これらの資料が特定鉄道車両の設定値を裏付けるものではありません。
 
 PR #2の線間波形の重み、740/2300/4800 Hzの共振、電流近似の370 Hz低域・45 Hz高域、6500 Hzの出力低域、ソフト圧縮を引き継ぎます。低次の電磁音を加え、最後に直流分を除きます。電動機の微分方程式や実電流・磁束・電力収支を解く物理シミュレーターではありません。筐体の共振も校正された実測値ではありません。
 
@@ -97,7 +97,7 @@ VVVFを積まず抵抗制御器（`underfloor_resistance_controller`）だけで
 
 ## 走行音・ジョイント音・分岐器の通過音
 
-Createの列車の走行音（トロッコ風のループ）は、速度とともにピッチが最大約2.9倍まで上がり、軽く聞こえます。CTCSを入れると、すべてのCreate列車で次の音に置き換わります（`CarriageRailSoundMixin`）。
+Createの列車の走行音（トロッコ風のループ）は、速度とともにピッチが最大約2.9倍まで上がり、軽く聞こえます。CRTを入れると、すべてのCreate列車で次の音に置き換わります（`CarriageRailSoundMixin`）。
 
 | 音 | 内容 |
 | --- | --- |
@@ -124,7 +124,7 @@ Createの列車の走行音（トロッコ風のループ）は、速度とと�
 
 ### 線路脇の走行音（Create: Real Trainより、0.1.40）
 
-[Create: Real Train](https://github.com/hayabusa255/CreateRealTrain) 0.4.4のE235系の空間音響の仕組みを、CTCSの動力車（モニター情報のある列車）すべてに使います（`ExteriorRunningSound`）。音源もCRTのものです。
+[Create: Real Train](https://github.com/hayabusa255/CreateRealTrain) 0.4.4のE235系の空間音響の仕組みを、CRTの動力車（モニター情報のある列車）すべてに使います（`ExteriorRunningSound`）。音源もCRTのものです。
 
 - 台車（1両に2か所）ごとに、低速の転動音（約1～57 km/h）、市街地の走行音（約29 km/hから）、高速の走行音（74～99 km/hで入れ替わる）を鳴らし、ピッチは速度で上がります。台車ごとに音程をわずかにずらし、同じループが重なってこもるのを防ぎます。
 - 惰行中は、電動車（CEEがモーター音を出した車両）の台車から歯車音（`motor_city`・`motor_fast`）を鳴らし、近くではVVVF合成の追加モーター音を下げます。
@@ -157,7 +157,7 @@ fは音響用の基本周波数です。上昇は開始f＋0.8 Hz、下降は開
 
 追加の形式2は `braking_bands`、`voltage_compensation`、`carrier_response_seconds` と各Bandの任意 `modulation/modulation_slope`・`dipolar` を扱います。`dipolar` は3レベルのキャリア振幅（0.25～2、省略時0.5＝ユニポーラ）で、VVVF-Simulator L3と同じ意味です。内蔵の名前付きプロファイルは `voltage_compensation` を使いません（給電不足で切替速度が前倒しにならないよう、切替は速度だけで決まります）。制動表の省略時は力行表を使用し、形式1の既定45 ms応答を維持。新2機種は別表・3 ms応答で実機にある段階切替を残します。IDはサーバー側の13種ホワイトリスト。任意IDの配信や未検証候補の選択は許可しません。追加JSONも同じフォルダーで上書きでき、詳細値と出典は[今回の仕様](railway-performance.md)。
 
-`assets/create_train_controlling_systems/vvvf_profiles/` の `gto.json`、`igbt.json`、`sic.json` を上書きし、`F3+T`で読み直せます。正常な再読込みでは発音を止め、新しい設定で再開します。不正な値はログへ記録し、対応する内蔵設定へ戻します。生成元 `tools/cfs-generators/trains.py` と内蔵値 `VvvfProfile` の一致をGameTestで確認します。
+`assets/create_real_trains/vvvf_profiles/` の `gto.json`、`igbt.json`、`sic.json` を上書きし、`F3+T`で読み直せます。正常な再読込みでは発音を止め、新しい設定で再開します。不正な値はログへ記録し、対応する内蔵設定へ戻します。生成元 `tools/cfs-generators/trains.py` と内蔵値 `VvvfProfile` の一致をGameTestで確認します。
 
 `format: 1`、`model: "three_phase_pwm"`。旧名 `"spectral_pwm"` も受理しますが、描画する音源は共通PWMです。追加した `start_hz` と `carrier_jitter_hz` の省略値は0。旧パックのキャリア表を読み込めますが、旧加算合成と同じ音を維持するものではありません。
 
@@ -165,7 +165,7 @@ fは音響用の基本周波数です。上昇は開始f＋0.8 Hz、下降は開
 
 ## ゲームへの接続
 
-CEEの公開 `ElectricTrainSounds.soundProperties` からCTCSのGTO/IGBT/SiC音タイプと発音位置を選び、速度はCTCSサーバーの実速度を使います。クライアントの `Train.speed` は組立・読込時の値から更新されない場合があるため、音程の取得元に使いません。前後の発音点をまとめ、1編成1音声とします。第三者の音タイプとCEEの共通登録、Createの車輪・警笛は維持します。CTCS牽引有効な列車では、Createの蒸気走行音と複合の蒸気解放音だけを限定的なMixinで抑止します。混載の代表タイプは既存CEEの優先順位に従います。配置後の同世代メーカー選択を追加しました。代表はSiC→IGBT→GTO、同世代は指定音優先、同順位はID辞書順です。[2種類の根拠・制約・操作](railway-performance.md)。
+CEEの公開 `ElectricTrainSounds.soundProperties` からCRTのGTO/IGBT/SiC音タイプと発音位置を選び、速度はCRTサーバーの実速度を使います。クライアントの `Train.speed` は組立・読込時の値から更新されない場合があるため、音程の取得元に使いません。前後の発音点をまとめ、1編成1音声とします。第三者の音タイプとCEEの共通登録、Createの車輪・警笛は維持します。CRT牽引有効な列車では、Createの蒸気走行音と複合の蒸気解放音だけを限定的なMixinで抑止します。混載の代表タイプは既存CEEの優先順位に従います。配置後の同世代メーカー選択を追加しました。代表はSiC→IGBT→GTO、同世代は指定音優先、同順位はID辞書順です。[2種類の根拠・制約・操作](railway-performance.md)。
 
 サーバーの `train_sound` はUUID・更新番号・モード・負荷・供給・選択IDと実速度の絶対値（m/s）を送ります。IDなし36バイト、ID付き最大132バイト、通信登録版11です。運動・制動確定後のtick末に送信し、モード変化は即時、速度・負荷・供給の変化は最短2tick、定常値は10tick間隔です。手動マスコン・Create標準手動・時刻表自動運転・TASCを同じ経路で扱い、近くの乗客・見物人にも同期します。受信速度は100msで補間し、既存のサンプル単位の周波数・負荷平滑化へ渡します。初回受信はその速度から開始し、通信の途絶時は速度を外挿しません。VVVF・汎用モーター・MT79・CEE発音通知の短時間欠落時も同じ同期速度を使います。制御の1.5秒の期限、2秒のキャッシュ解放、古い更新の破棄、ログアウト解放も維持します。PCMは通信しません。
 

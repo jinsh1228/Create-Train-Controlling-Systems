@@ -5,7 +5,7 @@
     "fill -12 -60 -3 16 -60 25 minecraft:stone",
     "fill -12 -59 0 -1 -59 0 create:track[shape=xo]",
     "fill 13 -59 14 13 -59 25 create:track[shape=zo]",
-    "ctcs_cant_scene"
+    "crt_cant_scene"
   ],
   "setupWait": 90,
   "shots": [

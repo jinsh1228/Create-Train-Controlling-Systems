@@ -1,0 +1,30 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "SGS",
+    "EBE",
+    "SPS"
+  ],
+  "key": {
+    "S": {
+      "item": "create:iron_sheet"
+    },
+    "G": {
+      "item": "create_real_trains:lcd_module"
+    },
+    "E": {
+      "item": "create_real_trains:electronic_control_board"
+    },
+    "B": {
+      "item": "create_real_trains:basic_ic"
+    },
+    "P": {
+      "item": "create:precision_mechanism"
+    }
+  },
+  "result": {
+    "id": "create_real_trains:train_monitor",
+    "count": 1
+  }
+}

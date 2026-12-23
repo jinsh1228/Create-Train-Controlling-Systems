@@ -1,0 +1,62 @@
+{
+  "type": "create:sequenced_assembly",
+  "ingredient": {
+    "item": "create:copper_sheet"
+  },
+  "transitional_item": {
+    "id": "create_real_trains:incomplete_power_module"
+  },
+  "sequence": [
+    {
+      "type": "create:deploying",
+      "ingredients": [
+        {
+          "item": "create_real_trains:incomplete_power_module"
+        },
+        {
+          "item": "create_real_trains:silicon_wafer"
+        }
+      ],
+      "results": [
+        {
+          "id": "create_real_trains:incomplete_power_module"
+        }
+      ]
+    },
+    {
+      "type": "create:deploying",
+      "ingredients": [
+        {
+          "item": "create_real_trains:incomplete_power_module"
+        },
+        {
+          "item": "electroenergetics:copper_wire"
+        }
+      ],
+      "results": [
+        {
+          "id": "create_real_trains:incomplete_power_module"
+        }
+      ]
+    },
+    {
+      "type": "create:pressing",
+      "ingredients": [
+        {
+          "item": "create_real_trains:incomplete_power_module"
+        }
+      ],
+      "results": [
+        {
+          "id": "create_real_trains:incomplete_power_module"
+        }
+      ]
+    }
+  ],
+  "loops": 1,
+  "results": [
+    {
+      "id": "create_real_trains:gto_power_module"
+    }
+  ]
+}

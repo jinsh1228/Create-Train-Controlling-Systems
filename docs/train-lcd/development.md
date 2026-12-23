@@ -13,7 +13,7 @@ npm run dev
 .\gradlew.bat runClient -PlcdDev
 ```
 
-`-PlcdDev` を付けた `runClient` はローカル開発サーバーへの接続を有効にします。列車に設置済みの `create_train_controlling_systems:welcome` も、そのまま編集中の画面に切り替わります。**HTML・CSS・JS/JSX・依存モジュールを保存すると、ブラウザーとゲーム内LCDが自動更新されます。F3＋Tや再起動は不要です。** 通常、ビルド後1秒程度で反映します。
+`-PlcdDev` を付けた `runClient` はローカル開発サーバーへの接続を有効にします。列車に設置済みの `create_real_trains:welcome` も、そのまま編集中の画面に切り替わります。**HTML・CSS・JS/JSX・依存モジュールを保存すると、ブラウザーとゲーム内LCDが自動更新されます。F3＋Tや再起動は不要です。** 通常、ビルド後1秒程度で反映します。
 
 ソース変更時はWebドキュメント全体を読み直すため、コンポーネントのローカル状態やタイマーはリセットされます。列車情報だけの更新ではリセットされません。ブラウザーは編集できるモック情報、ゲームは実際の列車情報を使用します。ブラウザーのプレビューへ実列車情報を転送する機能はありません。
 
@@ -71,7 +71,7 @@ HTMLには `<!-- trainlcd:style -->` と `<!-- trainlcd:script -->`、描画先�
 
 ```json
 {
-  "create_train_controlling_systems:welcome": { "entry": "screens/welcome/main.jsx", "template": "screens/flexible.html" },
+  "create_real_trains:welcome": { "entry": "screens/welcome/main.jsx", "template": "screens/flexible.html" },
   "railway:platform": { "entry": "screens/my-display/main.jsx", "template": "screens/flexible.html" }
 }
 ```
@@ -95,9 +95,9 @@ npm run build:mod
 .\gradlew.bat build
 ```
 
-`src/main/resources/assets/create_train_controlling_systems/screens/` の同梱HTMLは生成物です。変更は `web/screens/` 側で行ってください。
+`src/main/resources/assets/create_real_trains/screens/` の同梱HTMLは生成物です。変更は `web/screens/` 側で行ってください。
 
-CTCSに同梱する液晶画面の新規制作・デザイン変更では、実ゲームで撮影したスクリーンショットを `docs/images/` に収録し、該当するGitHubの機能別文書に埋め込みます。 [開発規約](../../AGENTS.md#文書と検証)
+CRTに同梱する液晶画面の新規制作・デザイン変更では、実ゲームで撮影したスクリーンショットを `docs/images/` に収録し、該当するGitHubの機能別文書に埋め込みます。 [開発規約](../../AGENTS.md#文書と検証)
 
 同梱画面のNoto Sans JPは、Minecraftの液晶表示が使うJAR内のフォントを共用します。Mod向けの生成時はHTML中のフォントを参照に置き換え、描画や内蔵画面の共有用コピーを作るときに元のデータURLに戻します。通常の `npm run build` と開発サーバーは、従来どおりフォントを埋め込んだ単一HTMLを出力します。
 
@@ -113,6 +113,6 @@ CTCSに同梱する液晶画面の新規制作・デザイン変更では、実�
 
 ## デザイナーのGPU確認
 
-`mc-debug ./gradlew --no-daemon -PlcdUiCheck=true runClient` は、開発用の `ctcs-lcd-ui-check` ワールドで空手の右クリックイベントからUIを開きます。この検証用ワールドを事前に用意してください。通常起動では検証処理を登録しません。`-PlcdUiCheck.presets=true` を足すと、プリセット画面のボタンで標準プリセット全種と保存済みプリセットを順に読み込んで適用し、LCDに反映されたかを確かめて終了します（`LCD PRESETS VERIFIED`）。`-PlcdUiCheck.survival=true` はサバイバル・権限なしで同じ確認をします。
+`mc-debug ./gradlew --no-daemon -PlcdUiCheck=true runClient` は、開発用の `crt-lcd-ui-check` ワールドで空手の右クリックイベントからUIを開きます。この検証用ワールドを事前に用意してください。通常起動では検証処理を登録しません。`-PlcdUiCheck.presets=true` を足すと、プリセット画面のボタンで標準プリセット全種と保存済みプリセットを順に読み込んで適用し、LCDに反映されたかを確かめて終了します（`LCD PRESETS VERIFIED`）。`-PlcdUiCheck.survival=true` はサバイバル・権限なしで同じ確認をします。
 
 F4は幅32の確定を実際のクライアント送信・サーバー応答で確認し、幅36のキャンセルが保存されないことを検査します。F5は3D、F6はデザイナー、F7は画面一覧、F8は駅設定、F9はプリセット、F10はサーバー画面、F12は表示設定を開きます。F2でスクリーンショットを保存できます。検証用のキーと設備の自動配置はこの起動オプションだけで有効です。

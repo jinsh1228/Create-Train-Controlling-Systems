@@ -421,7 +421,7 @@ public class ControlComputerEntity extends SmartBlockEntity implements Resistive
     private void tellLocked(Player player) {
         for (var rack : linkedComputers()) {
             if (rack.isRack() && rack.cooling.locked()) {
-                player.displayClientMessage(Component.translatable("machine.create_train_controlling_systems.computer.rack.locked",
+                player.displayClientMessage(Component.translatable("machine.create_real_trains.computer.rack.locked",
                     String.format(java.util.Locale.ROOT, "%.0f", rack.cooling.celsius()),
                     String.format(java.util.Locale.ROOT, "%.0f", RackCooling.RESUME_CELSIUS)), true);
                 return;
@@ -803,10 +803,10 @@ public class ControlComputerEntity extends SmartBlockEntity implements Resistive
     public boolean addToGoggleTooltip(List<Component> tooltip, boolean sneaking) {
         tooltip.add(getBlockState().getBlock().getName());
         if (isRack()) {
-            tooltip.add(Component.translatable("machine.create_train_controlling_systems.computer.rack.power"));
-            tooltip.add(Component.translatable(gpuCard.isEmpty() ? "machine.create_train_controlling_systems.computer.gpu.none"
-                : "machine.create_train_controlling_systems.computer.gpu.installed_slots", screens.size(), displaySlots()));
-            String rack = "machine.create_train_controlling_systems.computer.rack.";
+            tooltip.add(Component.translatable("machine.create_real_trains.computer.rack.power"));
+            tooltip.add(Component.translatable(gpuCard.isEmpty() ? "machine.create_real_trains.computer.gpu.none"
+                : "machine.create_real_trains.computer.gpu.installed_slots", screens.size(), displaySlots()));
+            String rack = "machine.create_real_trains.computer.rack.";
             tooltip.add(Component.translatable(rack + "temperature", String.format(java.util.Locale.ROOT, "%.0f", cooling.celsius())));
             if (frontRunning) {
                 tooltip.add(Component.translatable(rack + "cpu_usage", usagePercent));
@@ -823,7 +823,7 @@ public class ControlComputerEntity extends SmartBlockEntity implements Resistive
                 tooltip.add(Component.translatable(rack + "warm_full"));
             }
         } else {
-            tooltip.add(Component.translatable("machine.create_train_controlling_systems.computer.terminals"));
+            tooltip.add(Component.translatable("machine.create_real_trains.computer.terminals"));
         }
         return true;
     }

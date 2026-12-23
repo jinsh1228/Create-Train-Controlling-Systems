@@ -25,7 +25,7 @@ import net.neoforged.neoforge.common.NeoForge;
 import net.neoforged.neoforge.network.PacketDistributor;
 
 /**
- * Client side of {@link ServerAudio}: keeps a copy of the world's audio files (in {@code ctcs_audio_cache}, named by
+ * Client side of {@link ServerAudio}: keeps a copy of the world's audio files (in {@code crt_audio_cache}, named by
  * their SHA-256, so servers share them), plays clips, and takes uploads for screens. Call only on the client.
  */
 public final class ClientAudio {
@@ -83,7 +83,7 @@ public final class ClientAudio {
     }
 
     private static Path folder() {
-        return Minecraft.getInstance().gameDirectory.toPath().resolve("ctcs_audio_cache");
+        return Minecraft.getInstance().gameDirectory.toPath().resolve("crt_audio_cache");
     }
 
     private static Path file(String id) {
@@ -123,7 +123,7 @@ public final class ClientAudio {
         PacketDistributor.sendToServer(new AudioPackets.DeleteFile(id));
     }
 
-    /** Where the end of an upload is told: its file id, or an error key (see the {@code create_train_controlling_systems.audio.error} texts). */
+    /** Where the end of an upload is told: its file id, or an error key (see the {@code create_real_trains.audio.error} texts). */
     public static void onUploaded(Consumer<AudioPackets.UploadResult> listener) {
         uploadListener = listener;
     }
@@ -268,7 +268,7 @@ public final class ClientAudio {
         var player = Minecraft.getInstance().player;
         if (player != null && net.createtraincontrol.announce.BroadcastRules.PREVIEW_KEY.equals(key)) {
             player.displayClientMessage(net.minecraft.network.chat.Component.translatable(
-                "create_train_controlling_systems.broadcast.preview." + reason).withStyle(net.minecraft.ChatFormatting.RED), false);
+                "create_real_trains.broadcast.preview." + reason).withStyle(net.minecraft.ChatFormatting.RED), false);
         }
     }
 

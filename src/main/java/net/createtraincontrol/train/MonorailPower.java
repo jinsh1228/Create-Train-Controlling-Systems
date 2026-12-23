@@ -253,7 +253,7 @@ public final class MonorailPower {
     }
 
     private static Poles railPoles(int id) {
-        return new Poles(new AttachedNode(id, "CTCSMonorailSupply"), new AttachedNode(id, "CTCSMonorailReturn"));
+        return new Poles(new AttachedNode(id, "CRTMonorailSupply"), new AttachedNode(id, "CRTMonorailReturn"));
     }
 
     private static double resistance(double length) {
@@ -286,7 +286,7 @@ public final class MonorailPower {
                 if (position == null) {
                     continue;
                 }
-                var id = "CTCSMonorailTrain/" + train.id;
+                var id = "CRTMonorailTrain/" + train.id;
                 data.trainNode = new AttachedNode(0, id);
                 data.groundNode = new AttachedNode(1, id);
                 data.connectedWireState = event.sd.wireSimulationState;

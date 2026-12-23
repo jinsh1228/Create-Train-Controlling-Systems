@@ -51,7 +51,7 @@ public final class TrainPonderScenes {
         scene.idle(110);
         scene.overlay().showText(120).text("Diesel is used under power. One engine at rated speed on level track uses about 1,000 mB per 1,500 blocks. Braking remains available with an empty tank.").pointAt(util.vector().topOf(1, 1, 3)).placeNearTarget().attachKeyFrame();
         scene.idle(130);
-        scene.overlay().showText(100).text("CTCS underfloor motors and standard CEE motors can be mixed; their capacities add up at 500 kW per motor. Use VVVF drives, a pantograph and a powered CEE catenary.").pointAt(util.vector().topOf(5, 1, 5)).placeNearTarget().attachKeyFrame();
+        scene.overlay().showText(100).text("CRT underfloor motors and standard CEE motors can be mixed; their capacities add up at 500 kW per motor. Use VVVF drives, a pantograph and a powered CEE catenary.").pointAt(util.vector().topOf(5, 1, 5)).placeNearTarget().attachKeyFrame();
         scene.idle(110);
         scene.overlay().showText(100).text("Assembly stores mass and performance on the server; reassemble after equipment changes. Matched VVVF and motor capacity sets top speed, while weight changes acceleration.").pointAt(util.vector().topOf(5, 1, 3)).placeNearTarget().attachKeyFrame();
         scene.idle(110);
@@ -61,7 +61,7 @@ public final class TrainPonderScenes {
         scene.idle(110);
         scene.overlay().showText(100).text("Resistance controller: 300 kW at 50 percent, no regeneration; GTO: 300 kW at 80 percent; IGBT: 600 kW at 92 percent; SiC: 1000 kW at 98 percent. Low-carrier GTO and higher-carrier IGBT use three-phase PWM: pulse changes shape their traction and braking sounds.").pointAt(util.vector().topOf(5, 1, 3)).placeNearTarget().attachKeyFrame();
         scene.idle(110);
-        scene.overlay().showText(110).text("A train without fuel or electricity runs as an ordinary Create train. CTCS power adds its speed and acceleration, the driving HUD with the mascon, train LCDs and in-car announcements.").pointAt(util.vector().topOf(3, 1, 3)).placeNearTarget().attachKeyFrame();
+        scene.overlay().showText(110).text("A train without fuel or electricity runs as an ordinary Create train. CRT power adds its speed and acceleration, the driving HUD with the mascon, train LCDs and in-car announcements.").pointAt(util.vector().topOf(3, 1, 3)).placeNearTarget().attachKeyFrame();
         scene.idle(120);
         scene.markAsFinished();
     }

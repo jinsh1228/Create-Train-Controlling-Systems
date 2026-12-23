@@ -62,12 +62,12 @@ public final class ComputerPower {
 
     /** The text shown when a new app does not fit: "App slots are full (n/m in use). Close an app you are not using." */
     public static Component appSlotsFull(int used, int slots) {
-        return Component.translatable("machine.create_train_controlling_systems.computer.app_slots.full", used, slots);
+        return Component.translatable("machine.create_real_trains.computer.app_slots.full", used, slots);
     }
 
     /** The text shown when a screen does not fit the display slots. */
     public static Component displaySlotsFull() {
-        return Component.translatable("machine.create_train_controlling_systems.computer.screen_standby");
+        return Component.translatable("machine.create_real_trains.computer.screen_standby");
     }
 
     public static void fireStopped(ControlComputerEntity computer, Stop reason) {

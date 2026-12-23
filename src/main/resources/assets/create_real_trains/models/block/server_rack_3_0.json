@@ -1,0 +1,84 @@
+{
+  "textures": {
+    "side": "create_real_trains:block/control_rack_cluster_side",
+    "back": "create_real_trains:block/control_rack_cluster_back",
+    "parts": "create_real_trains:block/control_rack_cluster_parts",
+    "particle": "create_real_trains:block/server_rack_case",
+    "case": "create_real_trains:block/server_rack_case",
+    "rear": "create_real_trains:block/server_rack_rear",
+    "terminal": "create_real_trains:block/server_rack_terminal",
+    "front": "create_real_trains:block/control_rack_cluster_front_1",
+    "top": "create_real_trains:block/control_rack_cluster_top_3",
+    "board": "create_real_trains:block/control_rack_cluster_board_3"
+  },
+  "elements": [
+    {
+      "from": [
+        15.25,
+        0,
+        0
+      ],
+      "to": [
+        16,
+        16,
+        16
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            0,
+            0,
+            0.75,
+            16
+          ],
+          "texture": "#case"
+        },
+        "south": {
+          "uv": [
+            15.25,
+            0,
+            16,
+            16
+          ],
+          "texture": "#case"
+        },
+        "west": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": "#case"
+        },
+        "east": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": "#case"
+        },
+        "up": {
+          "uv": [
+            15.25,
+            0,
+            16,
+            16
+          ],
+          "texture": "#case"
+        },
+        "down": {
+          "uv": [
+            15.25,
+            0,
+            16,
+            16
+          ],
+          "texture": "#case"
+        }
+      }
+    }
+  ]
+}

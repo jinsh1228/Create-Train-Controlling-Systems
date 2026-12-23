@@ -9,7 +9,7 @@ import net.minecraft.network.chat.Component;
 
 /**
  * Why text to speech failed, as players are told: {@code reason} picks the message
- * ({@code create_train_controlling_systems.tts.error.<reason>}), {@code detail} fills it in.
+ * ({@code create_real_trains.tts.error.<reason>}), {@code detail} fills it in.
  */
 public final class TtsFailure extends IOException {
     public final String reason;
@@ -22,7 +22,7 @@ public final class TtsFailure extends IOException {
     }
 
     public Component message() {
-        return Component.translatable("create_train_controlling_systems.tts.error." + reason, detail);
+        return Component.translatable("create_real_trains.tts.error." + reason, detail);
     }
 
     /** The failure behind {@code error}, thrown while asking the engine at {@code url}. */

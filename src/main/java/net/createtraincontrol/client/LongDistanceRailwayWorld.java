@@ -397,8 +397,8 @@ public final class LongDistanceRailwayWorld {
             throw new IllegalStateException("Could not write the world's traction config override", e);
         }
         command(level, "tp @a 12 -59 -12 0 10");
-        for (String item : List.of("create:wrench", "create:goggles", "create:schedule", "create_train_controlling_systems:high_capacity_wire_spool",
-            "create_train_controlling_systems:speed_limit_sign", "create_train_controlling_systems:underfloor_ats", "create_train_controlling_systems:underfloor_compressor", "create_train_controlling_systems:underfloor_resistance_controller")) {
+        for (String item : List.of("create:wrench", "create:goggles", "create:schedule", "create_real_trains:high_capacity_wire_spool",
+            "create_real_trains:speed_limit_sign", "create_real_trains:underfloor_ats", "create_real_trains:underfloor_compressor", "create_real_trains:underfloor_resistance_controller")) {
             command(level, "give @a " + item);
         }
         built = true;
@@ -487,7 +487,7 @@ public final class LongDistanceRailwayWorld {
             underfloor(level, new BlockPos(2, -59, z - 1), CTBlocks.UNDERFLOOR_ATS.get(), Blocks.OAK_PLANKS);
         }
         if (lane == 3) {
-            // A CFS underfloor motor adds to the two CEE motors.
+            // A CRT underfloor motor adds to the two CEE motors.
             underfloor(level, new BlockPos(6, -59, z - 1), CTBlocks.UNDERFLOOR_MOTOR.get(), Blocks.OAK_PLANKS);
         }
         if (lane == 0) {

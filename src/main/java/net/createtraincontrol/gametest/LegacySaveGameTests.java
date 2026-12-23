@@ -20,6 +20,44 @@ import net.neoforged.neoforge.gametest.PrefixGameTestTemplate;
 @GameTestHolder(CreateTrainControl.MOD_ID)
 @PrefixGameTestTemplate(false)
 public class LegacySaveGameTests {
+    private static final String PREVIOUS = "create_train_controlling_systems";
+
+    /** The mod was create_train_controlling_systems until 0.2.3: every entry of every registry still answers to that id. */
+    @GameTest(template = "test_empty")
+    public static void everyEntryAnswersToThePreviousModId(GameTestHelper h) {
+        int checked = 0;
+        for (var registry : net.minecraft.core.registries.BuiltInRegistries.REGISTRY) {
+            for (var id : registry.keySet()) {
+                if (id.getNamespace().equals(CreateTrainControl.MOD_ID)) {
+                    var old = net.minecraft.resources.ResourceLocation.fromNamespaceAndPath(PREVIOUS, id.getPath());
+                    h.assertTrue(registry.get(old) == registry.get(id), registry.key().location() + " does not know " + old);
+                    checked++;
+                }
+            }
+        }
+        h.assertTrue(checked > 100, "Only " + checked + " entries were found");
+        h.succeed();
+    }
+
+    /** What is saved by name outside a registry: schedule steps, track points, screens and the desktop app a board shows. */
+    @GameTest(template = "test_empty")
+    public static void namesSavedUnderThePreviousModIdStillLoad(GameTestHelper h) {
+        var registries = h.getLevel().registryAccess();
+        var tag = new CompoundTag();
+        tag.putString("Id", PREVIOUS + ":direction");
+        tag.put("Data", new CompoundTag());
+        h.assertTrue(ScheduleInstruction.fromTag(registries, tag).getId().equals(CreateTrainControl.location("direction")), "The direction step was lost");
+        for (var entry : net.createtraincontrol.lcd.ScreenCatalog.ENTRIES) {
+            String old = entry.id().replace(CreateTrainControl.MOD_ID + ":", PREVIOUS + ":");
+            h.assertTrue(net.createtraincontrol.lcd.TrainScreens.current(old).equals(entry.id()), old + " is not a screen any more");
+        }
+        for (var app : net.createtraincontrol.displayboard.ComputerApp.values()) {
+            String old = app.key().replace(CreateTrainControl.MOD_ID + ":", PREVIOUS + ":");
+            h.assertTrue(net.createtraincontrol.displayboard.ComputerApp.byKey(old) == app, old + " is not a desktop app any more");
+        }
+        h.succeed();
+    }
+
     @GameTest(template = "test_empty")
     public static void cfsScheduleInstructionsLoadAsThisModsInstructions(GameTestHelper h) {
         var registries = h.getLevel().registryAccess();
@@ -73,10 +111,15 @@ public class LegacySaveGameTests {
         var tag = saved.write(registries, palette);
         tag.put("create_frontier_science:speed_limit", tag.get(CTTrains.SPEED_LIMIT.getId().toString()));
         tag.remove(CTTrains.SPEED_LIMIT.getId().toString());
-        var loaded = new EdgePointStorage();
-        loaded.read(tag, registries, palette);
-        var points = loaded.values(CTTrains.SPEED_LIMIT);
-        h.assertTrue(points.size() == 1 && points.iterator().next().limit() == 40, "Old speed limit points read: " + points.size());
+        var previous = tag.copy();
+        previous.put(PREVIOUS + ":speed_limit", previous.get("create_frontier_science:speed_limit"));
+        previous.remove("create_frontier_science:speed_limit");
+        for (var old : java.util.List.of(tag, previous)) {
+            var loaded = new EdgePointStorage();
+            loaded.read(old, registries, palette);
+            var points = loaded.values(CTTrains.SPEED_LIMIT);
+            h.assertTrue(points.size() == 1 && points.iterator().next().limit() == 40, "Old speed limit points read: " + points.size());
+        }
         h.succeed();
     }
 

@@ -1,0 +1,16 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    {
+      "item": "create_real_trains:lcd_power_board"
+    },
+    {
+      "item": "create_real_trains:microcomputer"
+    }
+  ],
+  "result": {
+    "id": "create_real_trains:micro_lcd_power_board",
+    "count": 1
+  }
+}

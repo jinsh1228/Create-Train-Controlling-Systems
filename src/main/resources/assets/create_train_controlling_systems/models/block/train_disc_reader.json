@@ -1,7 +1,0 @@
-{
-  "parent": "minecraft:block/cube_top",
-  "textures": {
-    "side": "create_train_controlling_systems:block/train_disc_reader_side",
-    "top": "create_train_controlling_systems:block/train_disc_reader_top"
-  }
-}

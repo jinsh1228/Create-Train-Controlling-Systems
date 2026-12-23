@@ -347,7 +347,7 @@ public final class SiemensGtoV23Audio {
         double[][] pPhase,double[][] bPhase,double[][] oldMotorPhase,double[] motorPhase,
         double[] anchorPPhase,double[] anchorBPhase) {
         static Calibration load(){
-            String path="/assets/create_train_controlling_systems/vvvf_calibration/siemens_gto_v23.bin.gz";
+            String path="/assets/create_real_trains/vvvf_calibration/siemens_gto_v23.bin.gz";
             try(var source=SiemensGtoV23Audio.class.getResourceAsStream(path)){
                 if(source==null)throw new IOException("Missing "+path);
                 try(var in=new DataInputStream(new GZIPInputStream(source))){

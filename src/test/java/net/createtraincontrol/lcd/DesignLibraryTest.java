@@ -25,8 +25,8 @@ class DesignLibraryTest {
         var owner = UUID.randomUUID();
         var other = UUID.randomUUID();
         var original = document("<p>京浜東北線</p>".repeat(8000));
-        var first = library.publish(owner, "owner", "create_train_controlling_systems:line", "", "", original, false);
-        var second = library.publish(other, "other", "create_train_controlling_systems:line", "", "", document("other"), false);
+        var first = library.publish(owner, "owner", "create_real_trains:line", "", "", original, false);
+        var second = library.publish(other, "other", "create_real_trains:line", "", "", document("other"), false);
         assertNotEquals(first.id(), second.id());
         assertThrows(IllegalArgumentException.class, () -> library.publish(other, "other", first.source(), first.id(), original.hash(), original, false));
         assertThrows(IllegalArgumentException.class, () -> library.delete(other, first.id(), original.hash(), false));
@@ -53,16 +53,16 @@ class DesignLibraryTest {
         var owner = UUID.randomUUID();
         var document = document("screen");
         for (int i = 0; i < DesignLibrary.MAX_OWNER_DESIGNS; i++) {
-            library.publish(owner, "owner", "create_train_controlling_systems:screen" + i, "", "", document, false);
+            library.publish(owner, "owner", "create_real_trains:screen" + i, "", "", document, false);
         }
-        assertThrows(IllegalArgumentException.class, () -> library.publish(owner, "owner", "create_train_controlling_systems:excess", "", "", document, false));
+        assertThrows(IllegalArgumentException.class, () -> library.publish(owner, "owner", "create_real_trains:excess", "", "", document, false));
         var first = library.list().getFirst();
         library.publish(owner, "owner", first.source(), first.id(), document.hash(), document("updated"), false);
         assertEquals(DesignLibrary.MAX_OWNER_DESIGNS, library.list().size());
         var largeLibrary = new DesignLibrary();
         var large = new ScreenDocument(new byte[ScreenDocument.MAX_BYTES]);
-        for (int i = 0; i < 4; i++) largeLibrary.publish(owner, "owner", "create_train_controlling_systems:large" + i, "", "", large, false);
-        assertThrows(IllegalArgumentException.class, () -> largeLibrary.publish(owner, "owner", "create_train_controlling_systems:extra", "", "", document, false));
+        for (int i = 0; i < 4; i++) largeLibrary.publish(owner, "owner", "create_real_trains:large" + i, "", "", large, false);
+        assertThrows(IllegalArgumentException.class, () -> largeLibrary.publish(owner, "owner", "create_real_trains:extra", "", "", document, false));
     }
 
     @Test

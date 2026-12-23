@@ -21,7 +21,7 @@ import net.neoforged.neoforge.common.ModConfigSpec;
 
 /**
  * Text to speech for other mods, through a VOICEVOX-compatible engine or a TTS Media Server the server's owner names
- * in {@code create_train_controlling_systems-tts.toml} (empty URL: off). The WAV an engine makes is stored as an ordinary audio file of the world, so
+ * in {@code create_real_trains-tts.toml} (empty URL: off). The WAV an engine makes is stored as an ordinary audio file of the world, so
  * clients get it like any upload, and is kept by the text and voice, so one sentence is made once.
  * The URL is kept out of the config that is sent to clients.
  */
@@ -60,7 +60,7 @@ public final class Tts {
             .define("ttsStyle", "");
     private static final ModConfigSpec SPEC = BUILDER.build();
     private static final ExecutorService WORKER = Executors.newSingleThreadExecutor(runnable -> {
-        Thread thread = new Thread(runnable, "CTCS TTS");
+        Thread thread = new Thread(runnable, "CRT TTS");
         thread.setDaemon(true);
         return thread;
     });
@@ -96,7 +96,7 @@ public final class Tts {
         container.registerConfig(ModConfig.Type.COMMON, SPEC, FILE);
     }
 
-    private static final String FILE = "create_train_controlling_systems-tts.toml";
+    private static final String FILE = net.createtraincontrol.registry.LegacyIds.PREVIOUS + "-tts.toml";
 
     /** The last failure of each sentence (by key) that could not be made, until it is made. */
     private static final Map<String, TtsFailure> FAILURES = new ConcurrentHashMap<>();

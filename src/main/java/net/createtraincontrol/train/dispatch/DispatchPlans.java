@@ -886,7 +886,7 @@ public final class DispatchPlans extends SavedData {
         if (binding == null) {
             // Re-assembly gives the train a new ID; tell the owner once instead of waiting in silence.
             if (published && told.add(train.id)) {
-                train.status.displayInformation("cfs_dispatch_unassigned", true);
+                train.status.displayInformation("crt_dispatch_unassigned", true);
             }
             return true;
         }

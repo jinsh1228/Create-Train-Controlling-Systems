@@ -2,8 +2,8 @@
  "guiScale": 2,
  "setup": [
   "clear @p",
-  "give @p create_train_controlling_systems:broadcast_console",
-  "setblock 0 -59 3 create_train_controlling_systems:platform_speaker{Station:\"東京\",Platform:\"1番線\"}"
+  "give @p create_real_trains:broadcast_console",
+  "setblock 0 -59 3 create_real_trains:platform_speaker{Station:\"東京\",Platform:\"1番線\"}"
  ],
  "shots": [
   {

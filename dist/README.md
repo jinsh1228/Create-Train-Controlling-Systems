@@ -1,10 +1,10 @@
-# Create: Train Controlling Systems 0.2.2
+# Create: Real Trains 0.2.3
 
-**[最新の配布JAR（0.2.2）をダウンロード](create-train-controlling-systems-0.2.2.jar)** · [SHA-256](SHA256SUMS) · [変更履歴](../CHANGELOG.md) · [文書案内](../docs/README.md)
+**[最新の配布JAR（0.2.3）をダウンロード](create-real-trains-0.2.3.jar)** · [SHA-256](SHA256SUMS) · [変更履歴](../CHANGELOG.md) · [文書案内](../docs/README.md)
 
 SHA-256 `83e01725c4be82503edd67ffcce4c3fb16e7c626ffb18fcf463ea9ec7525e6ff`
 
-クライアントとサーバーの両方に同じ版を入れ、旧CTCS JARをmodsから取り除いてください。0.2.2から、Create: Frontier Science（CFS）とCreate: Refinery 'n' Reactors（RnR）は不要です。以前の版から移るときは[移行の説明](../README.md#以前の版から移るとき)を参照してください。
+クライアントとサーバーの両方に同じ版を入れ、旧版（`create-train-controlling-systems-*.jar` を含む）のJARをmodsから取り除いてください。0.2.2から、Create: Frontier Science（CFS）とCreate: Refinery 'n' Reactors（RnR）は不要です。以前の版から移るときは[移行の説明](../README.md#以前の版から移るとき)を参照してください。
 
 ## 対応環境
 
@@ -18,7 +18,7 @@ SHA-256 `83e01725c4be82503edd67ffcce4c3fb16e7c626ffb18fcf463ea9ec7525e6ff`
 
 ## 必須MOD
 
-無いとCTCSは起動しません。
+無いとCRTは起動しません。
 
 | MOD | 版 | 用途 |
 | --- | --- | --- |
@@ -27,7 +27,7 @@ SHA-256 `83e01725c4be82503edd67ffcce4c3fb16e7c626ffb18fcf463ea9ec7525e6ff`
 
 ## 任意連携
 
-無くてもCTCSは起動し、それぞれの連携だけが無効になります。
+無くてもCRTは起動し、それぞれの連携だけが無効になります。
 
 | MOD | 版 | 使用機能 |
 | --- | --- | --- |
@@ -38,6 +38,6 @@ SHA-256 `83e01725c4be82503edd67ffcce4c3fb16e7c626ffb18fcf463ea9ec7525e6ff`
 | Create: Steam 'n' Rails | 0.2.1以降 | 給電用モノレール線路と、その進捗 |
 | Sable | 検証版 2.0.6 | 船体の質量を編成の重量に含める |
 | FramedBlocks・Copycats+ | 任意の版 | 貼付素材の重量と、床下機器の天板 |
-| Create Train Physics | 任意の版 | 入れると列車の動きはそちらが受け持ち、CTCSの牽引は止まる（床下機器は使える） |
+| Create Train Physics | 任意の版 | 入れると列車の動きはそちらが受け持ち、CRTの牽引は止まる（床下機器は使える） |
 
-CTCSを前提とするアドオンに [Create Real Train](https://github.com/hayabusa255/CreateRealTrain)（0.4.5以降）があります。このアドオンはCFS 1.0.19以降とCMS 1.7.0以降も必要とします。CTCS 0.2.2と組み合わせた動作は確認していません。
+CRTを前提とするアドオンに [Create Real Train](https://github.com/hayabusa255/CreateRealTrain) があり、今後CRTへ統合する予定です。現在の公開版（0.4.5以降）は旧ID `create_train_controlling_systems` とCFSを必須にしているため、CRT 0.2.3とは一緒に起動できません。

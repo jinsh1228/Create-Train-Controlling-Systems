@@ -1,0 +1,5 @@
+{
+  "variants": {
+    "": { "model": "create_real_trains:block/train_disc_reader" }
+  }
+}

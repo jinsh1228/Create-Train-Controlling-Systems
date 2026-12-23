@@ -11,7 +11,7 @@ description = '''${mod_description}'''
 logoFile = "logo.png"
 
 [[mixins]]
-config = "create_train_controlling_systems.mixins.json"
+config = "create_real_trains.mixins.json"
 
 [[dependencies."${mod_id}"]]
 modId = "neoforge"
@@ -100,4 +100,12 @@ modId = "create_media_systems"
 type = "optional"
 versionRange = "[${media_systems_version},)"
 ordering = "AFTER"
+side = "BOTH"
+
+# This mod under its name before 0.2.3; the two jars hold the same classes.
+[[dependencies."${mod_id}"]]
+modId = "create_train_controlling_systems"
+type = "incompatible"
+versionRange = "[0,)"
+ordering = "NONE"
 side = "BOTH"

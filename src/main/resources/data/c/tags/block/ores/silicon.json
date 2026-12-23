@@ -1,7 +1,7 @@
 {
   "replace": false,
   "values": [
-    "create_train_controlling_systems:silicon_ore",
-    "create_train_controlling_systems:deepslate_silicon_ore"
+    "create_real_trains:silicon_ore",
+    "create_real_trains:deepslate_silicon_ore"
   ]
 }

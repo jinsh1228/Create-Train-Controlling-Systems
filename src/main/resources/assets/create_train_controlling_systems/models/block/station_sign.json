@@ -1,7 +1,0 @@
-{
-  "parent": "create_train_controlling_systems:block/train_lcd_base",
-  "textures": {
-    "casing": "create_train_controlling_systems:block/station_sign_frame",
-    "particle": "create_train_controlling_systems:block/station_sign_frame"
-  }
-}

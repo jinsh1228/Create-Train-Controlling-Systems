@@ -276,15 +276,15 @@ tasks.register("vvvfAudioCheck", JavaExec) {
     mainClass = "VvvfAudioCheck"
     javaLauncher = javaToolchains.launcherFor { languageVersion = JavaLanguageVersion.of(21) }
     args providers.gradleProperty("audioOutput").getOrElse(layout.buildDirectory.dir("vvvf-audio").get().asFile.absolutePath)
-    args "src/main/resources/assets/create_train_controlling_systems/vvvf_profiles/toyo_igbt.json",
-        "src/main/resources/assets/create_train_controlling_systems/vvvf_profiles/mitsubishi_igbt_2level.json",
-        "src/main/resources/assets/create_train_controlling_systems/vvvf_profiles/toyo_gto.json",
-        "src/main/resources/assets/create_train_controlling_systems/vvvf_profiles/mitsubishi_igbt_3level.json",
-        "src/main/resources/assets/create_train_controlling_systems/vvvf_profiles/toshiba_igbt.json",
-        "src/main/resources/assets/create_train_controlling_systems/vvvf_profiles/siemens_gto.json",
-        "src/main/resources/assets/create_train_controlling_systems/vvvf_profiles/hitachi_gto.json",
-        "src/main/resources/assets/create_train_controlling_systems/vvvf_profiles/siemens_gto_table.json",
-        "src/main/resources/assets/create_train_controlling_systems/vvvf_profiles/mitsubishi_gto.json",
-        "src/main/resources/assets/create_train_controlling_systems/vvvf_profiles/siemens_igbt.json",
-        "src/main/resources/assets/create_train_controlling_systems/vvvf_profiles/hitachi_igbt.json"
+    args "src/main/resources/assets/create_real_trains/vvvf_profiles/toyo_igbt.json",
+        "src/main/resources/assets/create_real_trains/vvvf_profiles/mitsubishi_igbt_2level.json",
+        "src/main/resources/assets/create_real_trains/vvvf_profiles/toyo_gto.json",
+        "src/main/resources/assets/create_real_trains/vvvf_profiles/mitsubishi_igbt_3level.json",
+        "src/main/resources/assets/create_real_trains/vvvf_profiles/toshiba_igbt.json",
+        "src/main/resources/assets/create_real_trains/vvvf_profiles/siemens_gto.json",
+        "src/main/resources/assets/create_real_trains/vvvf_profiles/hitachi_gto.json",
+        "src/main/resources/assets/create_real_trains/vvvf_profiles/siemens_gto_table.json",
+        "src/main/resources/assets/create_real_trains/vvvf_profiles/mitsubishi_gto.json",
+        "src/main/resources/assets/create_real_trains/vvvf_profiles/siemens_igbt.json",
+        "src/main/resources/assets/create_real_trains/vvvf_profiles/hitachi_igbt.json"
 }

@@ -18,7 +18,7 @@ public record DisplayContent(String screen, String data) {
     public DisplayContent {
         ResourceLocation id = ResourceLocation.tryParse(screen);
         if (id == null || id.toString().length() > MAX_ID || id.getPath().startsWith("/") || id.getPath().contains("..")) {
-            throw new IllegalArgumentException("Use a screen ID such as create_train_controlling_systems:welcome");
+            throw new IllegalArgumentException("Use a screen ID such as create_real_trains:welcome");
         }
         screen = id.toString();
         if (data.getBytes(StandardCharsets.UTF_8).length > MAX_DATA) {

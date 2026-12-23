@@ -6,7 +6,7 @@ import net.createtraincontrol.screen.DisplayContent;
 
 /** Station sign designs share a draft so changing the artwork keeps all three stations. */
 public final class StationSign {
-    public static final String NANKAI = "create_train_controlling_systems:nankai_station_sign";
+    public static final String NANKAI = "create_real_trains:nankai_station_sign";
     public static final List<String> FIELDS = List.of("left", "here", "right", "leftEn", "hereEn", "rightEn",
             "leftNumber", "hereNumber", "rightNumber", "kana");
     public static final String EXAMPLE = """

@@ -84,7 +84,7 @@ public final class RailwayClientCheck {
             String version = Boolean.getBoolean("createtraincontrol.longRailwayWorld") ? LongDistanceRailwayWorld.VERSION
                 : Boolean.getBoolean("createtraincontrol.capacityCheck") ? "0.16.0" : Boolean.getBoolean("createtraincontrol.cabCheck") ? "0.14.0" : "0.13.0";
             mc.createWorldOpenFlows().createFreshLevel(railwayWorld ? "ctcs-railway-test-" + version : "ctcs-train-check-" + System.currentTimeMillis(),
-                new LevelSettings(railwayWorld ? "CTCS Railway Test " + version : "Train check", GameType.CREATIVE, false, Difficulty.PEACEFUL, true,
+                new LevelSettings(railwayWorld ? "CRT Railway Test " + version : "Train check", GameType.CREATIVE, false, Difficulty.PEACEFUL, true,
                     new GameRules(), WorldDataConfiguration.DEFAULT),
                 new WorldOptions(42L, false, false),
                 access -> access.registryOrThrow(Registries.WORLD_PRESET).getHolderOrThrow(WorldPresets.FLAT).value().createWorldDimensions(), mc.screen);

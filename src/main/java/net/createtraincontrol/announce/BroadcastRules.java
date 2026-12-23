@@ -30,7 +30,7 @@ import net.neoforged.neoforge.network.event.RegisterPayloadHandlersEvent;
  * {@link #wordSnapshot()} so the train tick, which may run on another thread, reads them without locking.
  */
 public final class BroadcastRules extends SavedData {
-    private static final String NAME = "create_train_controlling_systems_broadcasts";
+    private static final String NAME = net.createtraincontrol.registry.LegacyIds.PREVIOUS + "_broadcasts";
     private static volatile List<BroadcastRule> snapshot = List.of();
     private static volatile List<Word> wordSnapshot = List.of();
     private List<BroadcastRule> rules = new ArrayList<>();
@@ -161,7 +161,7 @@ public final class BroadcastRules extends SavedData {
     }
 
     /** The clip key of {@link Preview}. */
-    public static final String PREVIEW_KEY = "ctcs/preview";
+    public static final String PREVIEW_KEY = "crt/preview";
 
     /** Client → server: play this rule (as edited, saved or not) to me alone, as it would sound. */
     public record Preview(BroadcastRule rule) implements CustomPacketPayload {
@@ -206,7 +206,7 @@ public final class BroadcastRules extends SavedData {
                 BroadcastRules data = get(player.server);
                 PacketDistributor.sendToPlayer(player, new Open(data.rules(), data.words(), Tts.enabled(), TrainBroadcasts.speakerList(player.server)));
             } else {
-                player.displayClientMessage(Component.translatable("create_train_controlling_systems.broadcast.permission"), true);
+                player.displayClientMessage(Component.translatable("create_real_trains.broadcast.permission"), true);
             }
         });
         registrar.playToServer(Preview.TYPE, Preview.CODEC, (payload, context) -> {

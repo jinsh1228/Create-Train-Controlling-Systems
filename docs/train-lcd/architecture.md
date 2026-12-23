@@ -2,7 +2,7 @@
 
 ## 責務
 
-CTCSのJava側がブロック、外装、NBT、権限、駅・列車の情報を管理します。リソース読み込みと共有テクスチャ、描画プロセスの起動は画面基盤（`net.createtraincontrol.screen`）が担当します。Rust側（`native/`）がHTML解析、BoaでのJavaScript実行、Blitzのレイアウト、Vello CPUによる画像化を担当します。
+CRTのJava側がブロック、外装、NBT、権限、駅・列車の情報を管理します。リソース読み込みと共有テクスチャ、描画プロセスの起動は画面基盤（`net.createtraincontrol.screen`）が担当します。Rust側（`native/`）がHTML解析、BoaでのJavaScript実行、Blitzのレイアウト、Vello CPUによる画像化を担当します。
 
 Blitz単体にはブラウザー相当のJavaScript/DOM統合がないため、公開されている `ps-blitz-script` を使用します。Windowsでビルドできる組み合わせをCargo.lockへ固定しています。画像とフォント（`@font-face`）のプロバイダーは埋め込まれたdata URLだけを受け付け、外部通信やファイル読み込みは行いません。フォントはTrueType・OpenTypeの1ファイル4 MiBまでです。スクリプトローダーも外部リソースを拒否します。依存ソースの局所的な修正は、`native/vendor/README.md` に記録しています。
 

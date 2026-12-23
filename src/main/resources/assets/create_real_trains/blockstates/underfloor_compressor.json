@@ -1,0 +1,19 @@
+{
+  "variants": {
+    "facing=north": {
+      "model": "create_real_trains:block/underfloor_compressor"
+    },
+    "facing=east": {
+      "model": "create_real_trains:block/underfloor_compressor",
+      "y": 90
+    },
+    "facing=south": {
+      "model": "create_real_trains:block/underfloor_compressor",
+      "y": 180
+    },
+    "facing=west": {
+      "model": "create_real_trains:block/underfloor_compressor",
+      "y": 270
+    }
+  }
+}

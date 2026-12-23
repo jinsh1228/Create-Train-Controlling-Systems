@@ -1,0 +1,7 @@
+{
+  "parent": "create_real_trains:block/train_lcd_base",
+  "textures": {
+    "casing": "create_real_trains:block/station_sign_frame",
+    "particle": "create_real_trains:block/station_sign_frame"
+  }
+}

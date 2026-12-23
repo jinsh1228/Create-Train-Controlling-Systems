@@ -34,7 +34,13 @@ final class SoundFolder {
 
     /** The folder; created. */
     static Path folder() {
-        Path folder = Minecraft.getInstance().gameDirectory.toPath().resolve("create_train_controlling_systems").resolve("broadcast_sounds");
+        Path game = Minecraft.getInstance().gameDirectory.toPath();
+        Path folder = game.resolve("create_real_trains").resolve("broadcast_sounds");
+        Path previous = game.resolve(net.createtraincontrol.registry.LegacyIds.PREVIOUS).resolve("broadcast_sounds");
+        if (Files.notExists(folder) && Files.isDirectory(previous)) {
+            // A player's sounds stay where they put them.
+            return previous;
+        }
         try {
             Files.createDirectories(folder);
         } catch (IOException e) {

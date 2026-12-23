@@ -57,7 +57,7 @@ public final class SicV7Audio {
 
     /**
      * Mix the V7 motor and inverter texture into the PCM already rendered by
-     * CFS's phase-continuous three-phase SiC PWM engine.
+     * CRT's phase-continuous three-phase SiC PWM engine.
      *
      * @param motorVolume 1 equals V7's default motor balance; 0 mutes motor
      *                    harmonics but retains the V7 inverter/PWM components.

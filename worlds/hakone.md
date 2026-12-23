@@ -8,8 +8,8 @@
 
 ## 始め方
 
-1. Java 21、Minecraft 1.21.1と、NeoForge 21.1.x、CTCS 0.2.2以降と、CTCSの[必須MOD](../dist/README.md#必須mod)・[任意MOD](../dist/README.md#任意連携)のうちCreate Diesel GeneratorsとCreate Railways Navigatorを用意します。
-2. 必要なJARは各配布先から入手して `mods/` に入れます。ワールドZIPにJARは含みません。このワールドはCFSに鉄道機能があった0.22.1で作ったもので、CFS時代のID・保存データはCTCSが読み替えます。
+1. Java 21、Minecraft 1.21.1と、NeoForge 21.1.x、CRT 0.2.2以降と、CRTの[必須MOD](../dist/README.md#必須mod)・[任意MOD](../dist/README.md#任意連携)のうちCreate Diesel GeneratorsとCreate Railways Navigatorを用意します。
+2. 必要なJARは各配布先から入手して `mods/` に入れます。ワールドZIPにJARは含みません。このワールドはCFSに鉄道機能があった0.22.1で作ったもので、CFS時代のID・保存データはCRTが読み替えます。
 3. ZIPを展開し、`saves/cfs-hakone-railway-0.22.1/level.dat` となるように置きます。シングルプレイで **CFS 箱根登山電車** を開くと箱根湯本のホームから始まります。クリエイティブ・ピースフルです。持ち物にはレンチ、設定済み時刻表、エンジニアのゴーグルが入っています。
 
 初回にMinecraftが実験的設定の確認を表示したら、**バックアップを作成して読み込む**を選びます。
@@ -27,7 +27,7 @@
 | OH53 | 大平台 | おおひらだい | Ohiradai |
 | Deyama（信号場） | 出山信号場 | でやましんごうじょう | Deyama Signal Station |
 
-駅番号はCreateの駅名に含め、漢字・ひらがな・英語は駅名の表記（CTCSの[駅名の表記](../docs/train-lcd.md#駅名の表記)）に保存しています。塔ノ沢の2線は同じ駅名と表記を使います。
+駅番号はCreateの駅名に含め、漢字・ひらがな・英語は駅名の表記（CRTの[駅名の表記](../docs/train-lcd.md#駅名の表記)）に保存しています。塔ノ沢の2線は同じ駅名と表記を使います。
 
 ## スクリーンショット
 

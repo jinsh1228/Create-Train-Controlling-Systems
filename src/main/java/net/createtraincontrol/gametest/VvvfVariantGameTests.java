@@ -32,7 +32,7 @@ import net.neoforged.neoforge.gametest.PrefixGameTestTemplate;
 @PrefixGameTestTemplate(false)
 public class VvvfVariantGameTests {
     private static VvvfProfile profile(String id) {
-        try (var stream = VvvfVariantGameTests.class.getResourceAsStream("/assets/create_train_controlling_systems/vvvf_profiles/" + id + ".json")) {
+        try (var stream = VvvfVariantGameTests.class.getResourceAsStream("/assets/create_real_trains/vvvf_profiles/" + id + ".json")) {
             return VvvfProfile.read(JsonParser.parseReader(new java.io.InputStreamReader(java.util.Objects.requireNonNull(stream), java.nio.charset.StandardCharsets.UTF_8)));
         } catch (java.io.IOException failure) {
             throw new IllegalStateException(failure);

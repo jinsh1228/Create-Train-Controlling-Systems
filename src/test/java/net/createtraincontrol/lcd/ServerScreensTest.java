@@ -24,7 +24,7 @@ class ServerScreensTest {
         assertNull(uploader.info(null));
         var document = new ScreenDocument(("<p>京浜東北線</p>".repeat(5000)).getBytes(StandardCharsets.UTF_8));
         var result = new AtomicReference<DesignPayloads.Ack>();
-        uploader.upload("create_train_controlling_systems:line", "", "", document, result::set);
+        uploader.upload("create_real_trains:line", "", "", document, result::set);
         var begin = (DesignPayloads.Begin) outgoing.remove();
         var transfer = new DesignTransfer(begin.size(), begin.hash());
         uploader.ack(new DesignPayloads.Ack(begin.request(), 0, "", ""));

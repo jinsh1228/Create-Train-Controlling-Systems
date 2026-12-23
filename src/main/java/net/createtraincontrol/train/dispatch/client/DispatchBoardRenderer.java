@@ -38,7 +38,7 @@ import net.minecraft.network.chat.Component;
  * bottom-left corner of the board, Y up.
  */
 final class DispatchBoardRenderer {
-    private static final DisplayContent PAGE = new DisplayContent("create_train_controlling_systems:display_list", "{}");
+    private static final DisplayContent PAGE = new DisplayContent("create_real_trains:display_list", "{}");
     /** The frame around the screen that the board renderer leaves. */
     private static final float INSET = .035f;
     private static final Map<DisplayBoardBlockEntity, Cached> CACHE = new WeakHashMap<>();

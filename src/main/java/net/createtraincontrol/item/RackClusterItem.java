@@ -25,7 +25,7 @@ public final class RackClusterItem extends Item {
         var state = level.getBlockState(pos);
         if (!RackStructure.isRack(state)) {
             if (!level.isClientSide) {
-                player.displayClientMessage(Component.translatable("machine.create_train_controlling_systems.computer.rack.needs_cabinet"), true);
+                player.displayClientMessage(Component.translatable("machine.create_real_trains.computer.rack.needs_cabinet"), true);
             }
             return InteractionResult.FAIL;
         }
@@ -37,7 +37,7 @@ public final class RackClusterItem extends Item {
         }
         if (!RackStructure.addCluster(level, base, front, player, cabinet)) {
             if (!level.isClientSide) {
-                player.displayClientMessage(Component.translatable("machine.create_train_controlling_systems.computer.rack.blocked"), true);
+                player.displayClientMessage(Component.translatable("machine.create_real_trains.computer.rack.blocked"), true);
             }
             return InteractionResult.FAIL;
         }
@@ -47,7 +47,7 @@ public final class RackClusterItem extends Item {
             int installed = RackStructure.installed(level, base, front, cabinet);
             if (installed == RackStructure.CAPACITY) {
             }
-            player.displayClientMessage(Component.translatable("machine.create_train_controlling_systems.computer.rack.trays",
+            player.displayClientMessage(Component.translatable("machine.create_real_trains.computer.rack.trays",
                 installed, RackStructure.CAPACITY), true);
         }
         return InteractionResult.sidedSuccess(level.isClientSide);

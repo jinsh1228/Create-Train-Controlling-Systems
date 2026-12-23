@@ -96,6 +96,6 @@ public final class GpuCardItem extends Item {
     }
 
     private static MutableComponent text(String key, Object... args) {
-        return Component.translatable("machine.create_train_controlling_systems.computer.gpu." + key, args);
+        return Component.translatable("machine.create_real_trains.computer.gpu." + key, args);
     }
 }

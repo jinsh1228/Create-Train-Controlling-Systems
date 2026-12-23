@@ -30,7 +30,7 @@ final class StationSignScreen extends ScrollFitScreen {
     }
 
     static Component label(String key) {
-        return Component.translatable("create_train_controlling_systems.lcd.station_sign." + key);
+        return Component.translatable("create_real_trains.lcd.station_sign." + key);
     }
 
     @Override

@@ -840,7 +840,7 @@ public class DisplayBoardBlockEntity extends SmartBlockEntity implements Resisti
 
     public Component modeText() {
         return mode() == DESKTOP_APP && desktopApp != null ? desktopApp.title()
-            : Component.translatable("machine.create_train_controlling_systems.board.mode." + mode());
+            : Component.translatable("machine.create_real_trains.board.mode." + mode());
     }
 
     public void setPaused(boolean value) {
@@ -1141,20 +1141,20 @@ public class DisplayBoardBlockEntity extends SmartBlockEntity implements Resisti
         var board = controller();
         tooltip.add(getBlockState().getBlock().getName());
         if (board == null) {
-            tooltip.add(Component.translatable("machine.create_train_controlling_systems.board.invalid"));
+            tooltip.add(Component.translatable("machine.create_real_trains.board.invalid"));
             return true;
         }
         tooltip.add(board.modeText());
-        tooltip.add(Component.translatable("machine.create_train_controlling_systems.board.size", board.width, board.height));
-        tooltip.add(Component.translatable("machine.create_train_controlling_systems.board.power", Math.round(board.volts), Math.round(board.watts),
-            Component.translatable("machine.create_train_controlling_systems.board." + (board.powered() ? "on" : "off"))));
+        tooltip.add(Component.translatable("machine.create_real_trains.board.size", board.width, board.height));
+        tooltip.add(Component.translatable("machine.create_real_trains.board.power", Math.round(board.volts), Math.round(board.watts),
+            Component.translatable("machine.create_real_trains.board." + (board.powered() ? "on" : "off"))));
         var micro = builtInComputer();
         if (micro != null) {
             var inside = new ArrayList<Component>();
             micro.addToGoggleTooltip(inside, sneaking);
             tooltip.addAll(inside.subList(Math.min(1, inside.size()), inside.size()));
         } else if (DisplayBoardBlock.kindOf(getBlockState()) == null || !DisplayBoardBlock.kindOf(getBlockState()).feeds()) {
-            tooltip.add(Component.translatable(board.fed ? "machine.create_train_controlling_systems.board.fed" : "machine.create_train_controlling_systems.board.no_power_board"));
+            tooltip.add(Component.translatable(board.fed ? "machine.create_real_trains.board.fed" : "machine.create_real_trains.board.no_power_board"));
         }
         return true;
     }

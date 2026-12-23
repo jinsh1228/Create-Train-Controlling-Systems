@@ -15,7 +15,7 @@ import numpy as np
 from scipy import signal
 
 ROOT = Path(__file__).resolve().parents[1]
-OUT = ROOT / 'src/main/resources/assets/create_train_controlling_systems/sounds/train/rail'
+OUT = ROOT / 'src/main/resources/assets/create_real_trains/sounds/train/rail'
 RATE = 44100
 FFMPEG = 'ffmpeg'
 

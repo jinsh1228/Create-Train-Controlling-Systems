@@ -45,7 +45,7 @@ public final class ComputerFront {
         if (!level.isClientSide && level.mayInteract(player, pos) && level.hasChunkAt(controller)
                 && level.getBlockEntity(controller) instanceof ControlComputerEntity computer) {
             if (!computer.changePower(player, !computer.powerRequested())) {
-                player.displayClientMessage(Component.translatable("machine.create_train_controlling_systems.computer.power_denied"), true);
+                player.displayClientMessage(Component.translatable("machine.create_real_trains.computer.power_denied"), true);
             } else if (RackStructure.isRack(state)
                     && RackStructure.installed(level, base, front, state.getValue(RackStructure.CABINET)) == RackStructure.CAPACITY) {
             }

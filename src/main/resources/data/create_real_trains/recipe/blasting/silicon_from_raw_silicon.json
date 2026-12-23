@@ -1,0 +1,13 @@
+{
+  "type": "minecraft:blasting",
+  "category": "misc",
+  "group": "silicon",
+  "ingredient": {
+    "item": "create_real_trains:raw_silicon"
+  },
+  "result": {
+    "id": "create_real_trains:silicon"
+  },
+  "experience": 0.7,
+  "cookingtime": 100
+}

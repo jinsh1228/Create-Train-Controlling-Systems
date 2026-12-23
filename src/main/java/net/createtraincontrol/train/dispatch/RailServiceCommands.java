@@ -27,7 +27,7 @@ public final class RailServiceCommands {
     private RailServiceCommands() { }
 
     public static void register(RegisterCommandsEvent event) {
-        event.getDispatcher().register(Commands.literal("cfsdispatch").requires(source -> source.hasPermission(2))
+        var command = event.getDispatcher().register(Commands.literal("crtdispatch").requires(source -> source.hasPermission(2))
             .then(Commands.literal("validate").executes(context -> config(context, false)))
             .then(Commands.literal("reload").executes(context -> config(context, true)))
             .then(Commands.literal("anchor").executes(context -> {
@@ -77,6 +77,7 @@ public final class RailServiceCommands {
                     source.sendSuccess(() -> DispatchPanel.label("template_saved"), false);
                     return 1;
                 })))));
+        net.createtraincontrol.registry.LegacyIds.command(event.getDispatcher(), command, "cfsdispatch");
     }
 
     private static int config(CommandContext<CommandSourceStack> context, boolean save) {

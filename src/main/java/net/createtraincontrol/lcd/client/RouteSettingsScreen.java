@@ -19,8 +19,8 @@ import java.util.Set;
 final class RouteSettingsScreen extends Screen {
     private static final int ROWS = 3;
     private static final String[] STATION_FIELDS = {"name", "kana", "en", "code"};
-    private static final String WEST_VISION = "create_train_controlling_systems:west_vision";
-    private static final Set<String> ROUTE_SCREENS = Set.of("create_train_controlling_systems:keihin_tohoku", WEST_VISION);
+    private static final String WEST_VISION = "create_real_trains:west_vision";
+    private static final Set<String> ROUTE_SCREENS = Set.of("create_real_trains:keihin_tohoku", WEST_VISION);
     private final LcdScreen editor;
     private final JsonObject original;
     private final boolean route;
@@ -59,11 +59,11 @@ final class RouteSettingsScreen extends Screen {
     }
 
     static boolean supports(String id) {
-        return id.equals("create_train_controlling_systems:welcome") || ROUTE_SCREENS.contains(id);
+        return id.equals("create_real_trains:welcome") || ROUTE_SCREENS.contains(id);
     }
 
     static Component label(String key, Object... arguments) {
-        return Component.translatable("create_train_controlling_systems.lcd.route." + key, arguments);
+        return Component.translatable("create_real_trains.lcd.route." + key, arguments);
     }
 
     private static String text(JsonObject object, String key) {

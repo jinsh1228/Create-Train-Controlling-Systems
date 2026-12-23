@@ -1,6 +1,6 @@
 # 鉄道テストワールド — CFS 0.14.0
 
-> 履歴：CFS 0.14.0時点の手順です。今このワールドを開くには、NeoForge 21.1.x、Create 6.0.10以降、Create: Frontier Science 1.0.20以降、CTCS 0.1.42以降と[CTCSの依存MOD](../README.md#依存mod)を導入します。下の必要環境の節の版と、開発用の生成コマンドは当時のものです。CFS時代のID・保存データはCTCSが読み替えます。
+> 履歴：CFS 0.14.0時点の手順です。今このワールドを開くには、NeoForge 21.1.x、Create 6.0.10以降、Create: Frontier Science 1.0.20以降、CRT 0.1.42以降と[CRTの依存MOD](../README.md#依存mod)を導入します。下の必要環境の節の版と、開発用の生成コマンドは当時のものです。CFS時代のID・保存データはCRTが読み替えます。
 
 [床下蓄電池・モニター付きワールドZIP](cfs-railway-test-0.14.0.zip) をダウンロードし、ZIP内の `cfs-railway-test-0.14.0` フォルダーを Minecraft インスタンスの `saves/` に置きます。`saves/cfs-railway-test-0.14.0/level.dat` の配置にしてください。メニューでは **CFS Railway Test 0.14.0** と表示されます。
 

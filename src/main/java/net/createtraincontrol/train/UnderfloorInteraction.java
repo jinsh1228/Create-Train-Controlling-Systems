@@ -19,17 +19,17 @@ public class UnderfloorInteraction extends MovingInteractionBehaviour {
         if (!player.level().isClientSide()) {
             var view = TrainTraction.view(carriage.getCarriage().train);
             if (!view.enabled() || view.kilograms() <= 0) {
-                player.displayClientMessage(Component.translatable("machine.create_train_controlling_systems.train.unavailable"), false);
+                player.displayClientMessage(Component.translatable("machine.create_real_trains.train.unavailable"), false);
                 return true;
             }
-            player.displayClientMessage(Component.translatable("machine.create_train_controlling_systems.train.assembly_mass", number(view.kilograms() / 1000)), false);
-            player.displayClientMessage(Component.translatable("machine.create_train_controlling_systems.train.assembly_design",
+            player.displayClientMessage(Component.translatable("machine.create_real_trains.train.assembly_mass", number(view.kilograms() / 1000)), false);
+            player.displayClientMessage(Component.translatable("machine.create_real_trains.train.assembly_design",
                 number(view.nominalSpeed() * 72), number(view.secondsTo95())), false);
-            player.displayClientMessage(Component.translatable("machine.create_train_controlling_systems.train.running",
+            player.displayClientMessage(Component.translatable("machine.create_real_trains.train.running",
                 number(view.maxSpeed() * 72), number(view.electricWatts() / 1000), number(view.voltage())), false);
-            player.displayClientMessage(Component.translatable("machine.create_train_controlling_systems.train."
+            player.displayClientMessage(Component.translatable("machine.create_real_trains.train."
                 + (view.managed() ? "driven" : "native")), false);
-            player.displayClientMessage(Component.translatable("machine.create_train_controlling_systems.train.frozen"), false);
+            player.displayClientMessage(Component.translatable("machine.create_real_trains.train.frozen"), false);
         }
         return true;
     }

@@ -18,7 +18,7 @@ import net.minecraft.resources.ResourceLocation;
 
 /**
  * Where a board painting goes, in blocks from the top-left corner. The same painting can go to the HTML renderer as a display list
- * ({@link ListCanvas} for the {@code create_train_controlling_systems:display_list} screen), for the smooth LCD font, or straight onto the
+ * ({@link ListCanvas} for the {@code create_real_trains:display_list} screen), for the smooth LCD font, or straight onto the
  * board ({@link WorldCanvas}) until that frame is ready. Text arrives already fitted: {@code em} is the font size in blocks.
  */
 public interface BoardCanvas {

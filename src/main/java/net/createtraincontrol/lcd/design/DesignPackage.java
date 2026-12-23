@@ -105,11 +105,11 @@ public final class DesignPackage {
     }
 
     private static void add(Map<String, byte[]> files, long[] total, String name, InputStream input) throws IOException {
-        if (files.size() >= MAX_FILES) throw new Problem("create_train_controlling_systems.lcd.designs.package_large", name);
+        if (files.size() >= MAX_FILES) throw new Problem("create_real_trains.lcd.designs.package_large", name);
         // Read one byte past the remaining budget so oversized entries (and ZIP bombs) stop early.
         byte[] bytes = input.readNBytes((int) (MAX_BYTES - total[0] + 1));
         total[0] += bytes.length;
-        if (total[0] > MAX_BYTES) throw new Problem("create_train_controlling_systems.lcd.designs.package_large", name);
+        if (total[0] > MAX_BYTES) throw new Problem("create_real_trains.lcd.designs.package_large", name);
         // Windows PowerShell 5.1 Compress-Archive writes backslash separators into ZIP entry names.
         String normalized = normalize("", name.replace('\\', '/'));
         if (normalized != null) files.put(normalized, bytes);
@@ -122,7 +122,7 @@ public final class DesignPackage {
                 .orElse(null);
         if (entry == null) {
             var pages = files.keySet().stream().filter(name -> name.matches("(?i).*\\.html?")).toList();
-            if (pages.size() != 1) throw new Problem("create_train_controlling_systems.lcd.designs.package_entry", "index.html");
+            if (pages.size() != 1) throw new Problem("create_real_trains.lcd.designs.package_entry", "index.html");
             entry = pages.getFirst();
         }
         return new Bundler(files).html(entry).getBytes(StandardCharsets.UTF_8);
@@ -204,7 +204,7 @@ public final class DesignPackage {
             if (value.isEmpty() || value.startsWith("//") || reference.trim().startsWith("#")
                     || value.matches("(?i)^[a-z][a-z0-9+.-]*:.*")) return null;
             String file = normalize(base, URLDecoder.decode(value.replace("+", "%2B"), StandardCharsets.UTF_8));
-            if (file == null || !files.containsKey(file)) throw new Problem("create_train_controlling_systems.lcd.designs.package_missing", reference.trim());
+            if (file == null || !files.containsKey(file)) throw new Problem("create_real_trains.lcd.designs.package_missing", reference.trim());
             return file;
         }
 
@@ -220,7 +220,7 @@ public final class DesignPackage {
                         .onUnmappableCharacter(CodingErrorAction.REPORT).decode(ByteBuffer.wrap(files.get(file))).toString();
                 return text.startsWith("\uFEFF") ? text.substring(1) : text;
             } catch (CharacterCodingException exception) {
-                throw new Problem("create_train_controlling_systems.lcd.designs.package_encoding", file);
+                throw new Problem("create_real_trains.lcd.designs.package_encoding", file);
             }
         }
     }

@@ -45,6 +45,6 @@ public record MediaUrlPayload(BlockPos panel, int media, String url) implements 
             return;
         }
         boolean accepted = !payload.url().isBlank() && board.setMediaUrl(payload.media(), payload.url());
-        player.displayClientMessage(Component.translatable("machine.create_train_controlling_systems.board." + (accepted ? "configured" : "rejected")), true);
+        player.displayClientMessage(Component.translatable("machine.create_real_trains.board." + (accepted ? "configured" : "rejected")), true);
     }
 }

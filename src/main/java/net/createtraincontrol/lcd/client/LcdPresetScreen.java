@@ -55,7 +55,7 @@ final class LcdPresetScreen extends net.createtraincontrol.client.ScrollFitScree
     }
 
     static Component label(String key, Object... arguments) {
-        return Component.translatable("create_train_controlling_systems.lcd.preset." + key, arguments);
+        return Component.translatable("create_real_trains.lcd.preset." + key, arguments);
     }
 
     @Override
@@ -194,7 +194,7 @@ final class LcdPresetScreen extends net.createtraincontrol.client.ScrollFitScree
             String start = System.getProperty("user.home") + java.io.File.separator;
             try (MemoryStack stack = MemoryStack.stackPush()) {
                 var filters = stack.mallocPointer(1).put(stack.UTF8("*.json")).flip();
-                return exporting ? TinyFileDialogs.tinyfd_saveFileDialog(title, start + "cfs-lcd-preset.json", filters, "JSON")
+                return exporting ? TinyFileDialogs.tinyfd_saveFileDialog(title, start + "crt-lcd-preset.json", filters, "JSON")
                         : TinyFileDialogs.tinyfd_openFileDialog(title, start, filters, "JSON", false);
             }
         }).whenComplete((path, error) -> minecraft.execute(() -> {

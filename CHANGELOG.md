@@ -2,6 +2,12 @@
 
 CFS時代（CFS 0.23.5まで）の鉄道機能の履歴は、[CFSの変更履歴](https://github.com/Chemi-Create-Team/Create-Frontier-Science/blob/main/CHANGELOG.md)を参照してください。
 
+## 0.2.3
+
+- **MOD名を「Create: Real Trains」（略称CRT）、IDを `create_real_trains` に変更しました。** 旧名はCreate: Train Controlling Systems（CTCS、`create_train_controlling_systems`）です。これまでのワールド・設定・キー割り当て・列車用LCDのプリセットは、そのまま引き継ぎます。旧版のJARは `mods` から取り除いてください。[移行の説明](README.md#以前の版から移るとき)
+- コマンドの名前を `/crtlcd`・`/crtlcdscreens`・`/crtdispatch`・`/crtmascon` に変更しました。以前の `/cfs…` も使えます。
+- 画面・メッセージ・コードに残っていたCFSの表記をなくしました。
+
 ## 0.2.2
 
 - **Create: Frontier Science（CFS）とCreate: Refinery 'n' Reactors（RnR）が不要になりました。** 必須の前提はCreateとCreate: Electro Energetics（CEE）だけです。CMS、Create Railways Navigator、Create Diesel Generatorsとの連携は残り、入れると使えます。[移行の説明](README.md#以前の版から移るとき)

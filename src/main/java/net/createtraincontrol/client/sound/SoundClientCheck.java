@@ -29,7 +29,7 @@ public final class SoundClientCheck {
     private static final ElectricTrainSoundType FOREIGN = new ElectricTrainSoundType(() -> () -> new ElectricTrainSoundBehaviour() {
         @Override
         public void tick() { }
-    }, ResourceLocation.fromNamespaceAndPath("cfs_audio_test", "foreign"), it.unimi.dsi.fastutil.objects.Object2IntOpenHashMap::new);
+    }, ResourceLocation.fromNamespaceAndPath("crt_audio_test", "foreign"), it.unimi.dsi.fastutil.objects.Object2IntOpenHashMap::new);
     private static int warmup;
     private static int elapsed;
     private static int maximumVoices;

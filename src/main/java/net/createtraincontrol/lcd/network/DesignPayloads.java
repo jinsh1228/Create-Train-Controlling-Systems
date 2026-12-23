@@ -94,7 +94,7 @@ public final class DesignPayloads {
             }
         }, buffer -> {
             int size = ByteBufCodecs.VAR_INT.decode(buffer);
-            if (size < 0 || size > DesignLibrary.MAX_DESIGNS) throw new DecoderException("Invalid CTCS LCD catalog size");
+            if (size < 0 || size > DesignLibrary.MAX_DESIGNS) throw new DecoderException("Invalid CRT LCD catalog size");
             var designs = new ArrayList<Info>();
             for (int i = 0; i < size; i++) designs.add(new Info(ID.decode(buffer), UUIDUtil.STREAM_CODEC.decode(buffer),
                     ByteBufCodecs.stringUtf8(64).decode(buffer), ID.decode(buffer), HASH.decode(buffer), ByteBufCodecs.VAR_INT.decode(buffer)));

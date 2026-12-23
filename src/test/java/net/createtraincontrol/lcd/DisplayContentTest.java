@@ -25,7 +25,7 @@ class DisplayContentTest {
         }
         assertThrows(IllegalArgumentException.class, () -> new DisplayContent("a".repeat(DisplayContent.MAX_ID), "{}"));
         for (String json : new String[]{"[]", "null", "{", "{\"x\":\"" + "あ".repeat(6000) + "\"}", "{\"x\":" + "[".repeat(40) + "0" + "]".repeat(40) + "}"}) {
-            assertThrows(IllegalArgumentException.class, () -> new DisplayContent("create_train_controlling_systems:welcome", json));
+            assertThrows(IllegalArgumentException.class, () -> new DisplayContent("create_real_trains:welcome", json));
         }
     }
 

@@ -26,7 +26,7 @@ test('stopped mock advances the schedule and retains upcoming stations instead o
 });
 
 test('preview train and station presets use distinct complete states without stale station responses', () => {
-  const keihin = makeMock(initial, 'stopped', 'create_train_controlling_systems:keihin_tohoku');
+  const keihin = makeMock(initial, 'stopped', 'create_real_trains:keihin_tohoku');
   assert.equal(buildRoute(keihin.train, keihin.data).here.number, '23');
   assert.equal(buildRoute(keihin.train, keihin.data).next.ja, '東京');
   const arriving = makeMock(initial, 'arriving');
@@ -101,7 +101,7 @@ test('preview bridge sets viewport before scripts and handles clock overrides, c
 });
 
 test('the existing clock joins development and resource-pack builds with its original design', async () => {
-  const clock = (await loadScreens()).find(screen => screen.id === 'create_train_controlling_systems:clock');
+  const clock = (await loadScreens()).find(screen => screen.id === 'create_real_trains:clock');
   assert.ok(clock);
   const pages = [], failures = [];
   const build = await bundle(clock, (_, html) => pages.push(html), error => failures.push(error));

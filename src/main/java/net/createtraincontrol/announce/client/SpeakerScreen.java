@@ -17,7 +17,7 @@ import net.neoforged.neoforge.network.PacketDistributor;
 
 /** A platform speaker's settings: the station and platform whose broadcasts it plays. */
 public final class SpeakerScreen extends Screen {
-    private static final String KEY = "create_train_controlling_systems.speaker.";
+    private static final String KEY = "create_real_trains.speaker.";
     private final PlatformSpeakerBlock.Open open;
     /** "kind\tfirst words" of the broadcasts set with the console, less those removed here. */
     private final List<String> assigned;
@@ -29,7 +29,7 @@ public final class SpeakerScreen extends Screen {
     }
 
     private SpeakerScreen(PlatformSpeakerBlock.Open open) {
-        super(Component.translatable("create_train_controlling_systems.screen.platform"));
+        super(Component.translatable("create_real_trains.screen.platform"));
         this.open = open;
         assigned = new java.util.ArrayList<>(open.assigned());
         station = open.station();
@@ -118,7 +118,7 @@ public final class SpeakerScreen extends Screen {
         for (int i = 0; i < assigned.size(); i++) {
             String[] f = assigned.get(i).split("\t", 3);
             boolean off = f.length > 2;
-            graphics.drawString(font, font.plainSubstrByWidth(Component.translatable("create_train_controlling_systems.broadcast.kind." + f[0])
+            graphics.drawString(font, font.plainSubstrByWidth(Component.translatable("create_real_trains.broadcast.kind." + f[0])
                 .getString() + ": " + (off ? Component.translatable(KEY + "assigned.off").getString() : f.length > 1 ? f[1] : ""), 236),
                 width / 2 - 140, height / 2 + 82 + i * 14, off ? 0xFF8888 : 0xFFFFFF);
         }

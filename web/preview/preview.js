@@ -67,7 +67,7 @@ document.getElementById('apply').onclick = apply;
 scenario.onchange = () => {
   const preset = PRESETS.find(preset => preset.id === scenario.value);
   if (preset.screen) select.value = preset.screen;
-  else if (select.value === 'create_train_controlling_systems:departures') select.value = 'create_train_controlling_systems:welcome';
+  else if (select.value === 'create_real_trains:departures') select.value = 'create_real_trains:welcome';
   editor.value = JSON.stringify(makeMock(initial, preset.id, select.value), null, 2);
   show();
 };

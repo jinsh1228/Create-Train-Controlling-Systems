@@ -14,7 +14,7 @@ import net.minecraft.network.chat.Component;
 
 /** The rules and words the broadcast console's screens edit together; nothing is sent until Done. */
 final class Draft {
-    static final String KEY = "create_train_controlling_systems.broadcast.";
+    static final String KEY = "create_real_trains.broadcast.";
     final List<BroadcastRule> rules;
     final List<Word> words;
     final boolean speech;

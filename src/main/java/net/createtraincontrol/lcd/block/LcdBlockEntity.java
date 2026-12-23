@@ -239,7 +239,7 @@ public final class LcdBlockEntity extends CopycatBlockEntity implements Clipboar
 
     /**
      * The display last stuck on or last selected in the designer, or -1 without displays. Pulling a display off by
-     * hand and /cfslcd screen act on it.
+     * hand and /crtlcd screen act on it.
      */
     public int selected() {
         return panels.isEmpty() ? -1 : Math.clamp(selected, 0, panels.size() - 1);
@@ -281,7 +281,7 @@ public final class LcdBlockEntity extends CopycatBlockEntity implements Clipboar
             } catch (IllegalArgumentException exception) {
                 LogUtils.getLogger()
                         .warn(
-                                "Cannot bind the CTCS LCD at {} to station {}: {}",
+                                "Cannot bind the CRT LCD at {} to station {}: {}",
                                 worldPosition,
                                 name,
                                 exception.getMessage());
@@ -322,7 +322,7 @@ public final class LcdBlockEntity extends CopycatBlockEntity implements Clipboar
         if (delta > 0 && stacks.stream().mapToInt(ItemStack::getCount).sum() < delta) {
             player.displayClientMessage(
                     Component.translatable(
-                            "create_train_controlling_systems.lcd.display_items_required", delta),
+                            "create_real_trains.lcd.display_items_required", delta),
                     true);
             return false;
         }
@@ -349,7 +349,7 @@ public final class LcdBlockEntity extends CopycatBlockEntity implements Clipboar
         if (panels.size() >= DisplayPanel.MAX_PANELS) {
             player.displayClientMessage(
                     Component.translatable(
-                            "create_train_controlling_systems.lcd.full", DisplayPanel.MAX_PANELS),
+                            "create_real_trains.lcd.full", DisplayPanel.MAX_PANELS),
                     true);
             return false;
         }
@@ -427,7 +427,7 @@ public final class LcdBlockEntity extends CopycatBlockEntity implements Clipboar
                                     panel.getBoolean("Printed")));
                 } catch (IllegalArgumentException exception) {
                     LogUtils.getLogger()
-                            .warn("Invalid CTCS LCD display: {}", exception.getMessage());
+                            .warn("Invalid CRT LCD display: {}", exception.getMessage());
                 }
             }
             return List.copyOf(loaded);
@@ -436,7 +436,7 @@ public final class LcdBlockEntity extends CopycatBlockEntity implements Clipboar
         try {
             return List.of(DisplayPanel.DEFAULT.withContent(readContent(tag)));
         } catch (IllegalArgumentException exception) {
-            LogUtils.getLogger().warn("Invalid CTCS LCD content: {}", exception.getMessage());
+            LogUtils.getLogger().warn("Invalid CRT LCD content: {}", exception.getMessage());
             return fallback;
         }
     }
@@ -448,7 +448,7 @@ public final class LcdBlockEntity extends CopycatBlockEntity implements Clipboar
         var saved = tag.getCompound("Frame");
         var frame = new LcdMountBounds(saved.getFloat("MinX"), saved.getFloat("MaxX"), saved.getFloat("MinY"), saved.getFloat("MaxY"));
         if (!frame.valid()) {
-            LogUtils.getLogger().warn("Invalid CTCS LCD mount frame: {}", frame);
+            LogUtils.getLogger().warn("Invalid CRT LCD mount frame: {}", frame);
             return null;
         }
         return frame;

@@ -21,19 +21,19 @@ import net.minecraft.world.phys.BlockHitResult;
 import net.neoforged.neoforge.event.RegisterCommandsEvent;
 
 /**
- * /cfslcd screen &lt;id&gt; shows a bundled, resource pack or uploaded screen on the selected display of the LCD the
- * player looks at; any player who may build there can use it. /cfslcd data and panel_data write a display's JSON
+ * /crtlcd screen &lt;id&gt; shows a bundled, resource pack or uploaded screen on the selected display of the LCD the
+ * player looks at; any player who may build there can use it. /crtlcd data and panel_data write a display's JSON
  * and need operator permission.
  */
 public final class LcdCommands {
     private LcdCommands() {}
 
     private static SimpleCommandExceptionType error(String key) {
-        return new SimpleCommandExceptionType(Component.translatable("create_train_controlling_systems.lcd." + key));
+        return new SimpleCommandExceptionType(Component.translatable("create_real_trains.lcd." + key));
     }
 
     public static void register(RegisterCommandsEvent event) {
-        event.getDispatcher().register(Commands.literal("cfslcd")
+        var command = event.getDispatcher().register(Commands.literal("crtlcd")
                 .then(Commands.literal("screen").then(Commands.argument("id", ResourceLocationArgument.id())
                         .suggests((context, builder) -> SharedSuggestionProvider.suggest(Stream.concat(
                                 ScreenCatalog.ENTRIES.stream().map(ScreenCatalog.Entry::id),
@@ -50,7 +50,7 @@ public final class LcdCommands {
                             } catch (IllegalArgumentException exception) {
                                 throw new SimpleCommandExceptionType(Component.literal(exception.getMessage())).create();
                             }
-                            context.getSource().sendSuccess(() -> Component.translatable("create_train_controlling_systems.lcd.screen_updated"), false);
+                            context.getSource().sendSuccess(() -> Component.translatable("create_real_trains.lcd.screen_updated"), false);
                             return 1;
                         })))
                 .then(Commands.literal("data").requires(source -> source.hasPermission(2)).then(Commands.argument("pos", BlockPosArgument.blockPos())
@@ -62,7 +62,7 @@ public final class LcdCommands {
                             } catch (IllegalArgumentException exception) {
                                 throw new SimpleCommandExceptionType(Component.literal(exception.getMessage())).create();
                             }
-                            context.getSource().sendSuccess(() -> Component.translatable("create_train_controlling_systems.lcd.data_updated"), false);
+                            context.getSource().sendSuccess(() -> Component.translatable("create_real_trains.lcd.data_updated"), false);
                             return 1;
                         }))))
                 .then(Commands.literal("panel_data").requires(source -> source.hasPermission(2)).then(Commands.argument("pos", BlockPosArgument.blockPos())
@@ -80,9 +80,10 @@ public final class LcdCommands {
                                     } catch (IllegalArgumentException exception) {
                                         throw new SimpleCommandExceptionType(Component.literal(exception.getMessage())).create();
                                     }
-                                    context.getSource().sendSuccess(() -> Component.translatable("create_train_controlling_systems.lcd.data_updated"), false);
+                                    context.getSource().sendSuccess(() -> Component.translatable("create_real_trains.lcd.data_updated"), false);
                                     return 1;
                                 }))))));
+        net.createtraincontrol.registry.LegacyIds.command(event.getDispatcher(), command, "cfslcd");
     }
 
     private static LcdBlockEntity lcd(CommandContext<CommandSourceStack> context) throws CommandSyntaxException {

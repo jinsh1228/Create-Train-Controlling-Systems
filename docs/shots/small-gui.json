@@ -2,8 +2,8 @@
  "guiScale": 3,
  "setup": [
   "clear @p",
-  "setblock 0 -60 2 create_train_controlling_systems:train_lcd",
-  "give @p create_train_controlling_systems:broadcast_console"
+  "setblock 0 -60 2 create_real_trains:train_lcd",
+  "give @p create_real_trains:broadcast_console"
  ],
  "shots": [
   {

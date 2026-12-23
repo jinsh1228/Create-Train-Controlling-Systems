@@ -24,9 +24,9 @@ import net.minecraft.server.packs.resources.ResourceManager;
 /** Client-only bridge from Minecraft bitmap fonts to the LED screens' SVG paths. */
 public final class LedGlyphs {
     private static final Set<String> BOARDS = Set.of(
-            "create_train_controlling_systems:jre_led_departures",
-            "create_train_controlling_systems:jre_led_platform_departures",
-            "create_train_controlling_systems:jrw_led_departures");
+            "create_real_trains:jre_led_departures",
+            "create_real_trains:jre_led_platform_departures",
+            "create_real_trains:jrw_led_departures");
     // Text composed by the screens themselves, in addition to the received names and notices.
     private static final String LABELS = "0123456789: -+./—…　：・駅名か、タグと番線を設定してください"
             + "運行情報読み込中です発車予はありませんが見つ利用き取得休電停もな当方面約分両遅";

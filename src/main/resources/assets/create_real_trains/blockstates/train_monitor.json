@@ -1,0 +1,19 @@
+{
+  "variants": {
+    "facing=north": {
+      "model": "create_real_trains:block/train_monitor"
+    },
+    "facing=east": {
+      "model": "create_real_trains:block/train_monitor",
+      "y": 90
+    },
+    "facing=south": {
+      "model": "create_real_trains:block/train_monitor",
+      "y": 180
+    },
+    "facing=west": {
+      "model": "create_real_trains:block/train_monitor",
+      "y": 270
+    }
+  }
+}

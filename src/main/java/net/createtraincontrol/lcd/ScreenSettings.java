@@ -22,23 +22,23 @@ public final class ScreenSettings {
     /** Departure boards: they show a station's departures and take a station from the designer or a Display Link. */
     public static final Set<String> STATION_BOARDS =
             Set.of(
-                    "create_train_controlling_systems:departures",
-                    "create_train_controlling_systems:jre_led_departures",
-                    "create_train_controlling_systems:jre_lcd_departures",
-                    "create_train_controlling_systems:jrw_led_departures",
-                    "create_train_controlling_systems:jre_led_platform_departures",
-                    "create_train_controlling_systems:nankai_lcd_departures",
-                    "create_train_controlling_systems:hanshin_lcd_departures",
-                    "create_train_controlling_systems:nankai_lcd_concourse",
-                    "create_train_controlling_systems:osaka_metro_lcd_departures");
+                    "create_real_trains:departures",
+                    "create_real_trains:jre_led_departures",
+                    "create_real_trains:jre_lcd_departures",
+                    "create_real_trains:jrw_led_departures",
+                    "create_real_trains:jre_led_platform_departures",
+                    "create_real_trains:nankai_lcd_departures",
+                    "create_real_trains:hanshin_lcd_departures",
+                    "create_real_trains:nankai_lcd_concourse",
+                    "create_real_trains:osaka_metro_lcd_departures");
     /** Boards whose header signage (line name and symbol, direction) the player may write in the designer. */
     public static final Set<String> SIGNED_BOARDS =
-            Set.of("create_train_controlling_systems:jre_led_departures", "create_train_controlling_systems:jre_lcd_departures",
-                    "create_train_controlling_systems:jrw_led_departures", "create_train_controlling_systems:jre_led_platform_departures",
-                    "create_train_controlling_systems:nankai_lcd_departures",
-                    "create_train_controlling_systems:hanshin_lcd_departures",
-                    "create_train_controlling_systems:nankai_lcd_concourse",
-                    "create_train_controlling_systems:osaka_metro_lcd_departures");
+            Set.of("create_real_trains:jre_led_departures", "create_real_trains:jre_lcd_departures",
+                    "create_real_trains:jrw_led_departures", "create_real_trains:jre_led_platform_departures",
+                    "create_real_trains:nankai_lcd_departures",
+                    "create_real_trains:hanshin_lcd_departures",
+                    "create_real_trains:nankai_lcd_concourse",
+                    "create_real_trains:osaka_metro_lcd_departures");
     /** Longest signage text, in characters. */
     public static final int MAX_SIGN = 64;
     /** Longest line symbol, in characters. */
@@ -55,26 +55,26 @@ public final class ScreenSettings {
     /** The parts of a signed board a font can be chosen for: the header in Japanese and in English, and the rows. */
     public static final Set<String> FONT_ROLES = Set.of("heading", "headingEn", "rows");
     /** Boards whose header and LED rows can be shown on separate displays, the header printed on the mount. */
-    public static final Set<String> SPLIT_BOARDS = Set.of("create_train_controlling_systems:jrw_led_departures", "create_train_controlling_systems:jre_led_platform_departures");
+    public static final Set<String> SPLIT_BOARDS = Set.of("create_real_trains:jrw_led_departures", "create_real_trains:jre_led_platform_departures");
     public static final Set<String> PARTS = Set.of("sign", "led");
     /** Boards that list as many departures as the player sets ({@code "rows"}), for large displays. */
-    public static final Set<String> LIST_BOARDS = Set.of("create_train_controlling_systems:nankai_lcd_concourse");
+    public static final Set<String> LIST_BOARDS = Set.of("create_real_trains:nankai_lcd_concourse");
     public static final int MIN_ROWS = 4;
     public static final int MAX_ROWS = 20;
     private static final Set<String> SCREENS =
             Set.of(
-                    "create_train_controlling_systems:welcome",
-                    "create_train_controlling_systems:keihin_tohoku",
-                    "create_train_controlling_systems:west_vision",
-                    "create_train_controlling_systems:departures",
-                    "create_train_controlling_systems:jre_led_departures",
-                    "create_train_controlling_systems:jre_lcd_departures",
-                    "create_train_controlling_systems:jrw_led_departures",
-                    "create_train_controlling_systems:jre_led_platform_departures",
-                    "create_train_controlling_systems:nankai_lcd_departures",
-                    "create_train_controlling_systems:hanshin_lcd_departures",
-                    "create_train_controlling_systems:nankai_lcd_concourse",
-                    "create_train_controlling_systems:osaka_metro_lcd_departures");
+                    "create_real_trains:welcome",
+                    "create_real_trains:keihin_tohoku",
+                    "create_real_trains:west_vision",
+                    "create_real_trains:departures",
+                    "create_real_trains:jre_led_departures",
+                    "create_real_trains:jre_lcd_departures",
+                    "create_real_trains:jrw_led_departures",
+                    "create_real_trains:jre_led_platform_departures",
+                    "create_real_trains:nankai_lcd_departures",
+                    "create_real_trains:hanshin_lcd_departures",
+                    "create_real_trains:nankai_lcd_concourse",
+                    "create_real_trains:osaka_metro_lcd_departures");
 
     private ScreenSettings() {}
 

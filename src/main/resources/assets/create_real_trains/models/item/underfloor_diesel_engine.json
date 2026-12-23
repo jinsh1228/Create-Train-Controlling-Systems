@@ -1,0 +1,827 @@
+{
+  "parent": "minecraft:block/block",
+  "textures": {
+    "particle": "create_real_trains:block/underfloor_diesel_engine",
+    "body": "create_real_trains:block/underfloor_diesel_engine",
+    "frame": "create_real_trains:block/underfloor_frame",
+    "grille": "create_real_trains:block/underfloor_diesel_engine_grille",
+    "fin": "create_real_trains:block/underfloor_heatsink",
+    "floor": "create:block/copycat_base"
+  },
+  "elements": [
+    {
+      "name": "underfloor_diesel_engine_0",
+      "from": [
+        1,
+        13,
+        1
+      ],
+      "to": [
+        15,
+        14,
+        15
+      ],
+      "faces": {
+        "north": {
+          "texture": "#frame",
+          "uv": [
+            1,
+            2,
+            15,
+            3
+          ]
+        },
+        "south": {
+          "texture": "#frame",
+          "uv": [
+            1,
+            2,
+            15,
+            3
+          ]
+        },
+        "west": {
+          "texture": "#frame",
+          "uv": [
+            1,
+            2,
+            15,
+            3
+          ]
+        },
+        "east": {
+          "texture": "#frame",
+          "uv": [
+            1,
+            2,
+            15,
+            3
+          ]
+        },
+        "up": {
+          "texture": "#frame",
+          "uv": [
+            1,
+            1,
+            15,
+            15
+          ]
+        },
+        "down": {
+          "texture": "#frame",
+          "uv": [
+            1,
+            1,
+            15,
+            15
+          ]
+        }
+      }
+    },
+    {
+      "name": "underfloor_diesel_engine_1",
+      "from": [
+        1,
+        11,
+        1
+      ],
+      "to": [
+        3,
+        13,
+        3
+      ],
+      "faces": {
+        "north": {
+          "texture": "#frame",
+          "uv": [
+            13,
+            3,
+            15,
+            5
+          ]
+        },
+        "south": {
+          "texture": "#frame",
+          "uv": [
+            1,
+            3,
+            3,
+            5
+          ]
+        },
+        "west": {
+          "texture": "#frame",
+          "uv": [
+            1,
+            3,
+            3,
+            5
+          ]
+        },
+        "east": {
+          "texture": "#frame",
+          "uv": [
+            13,
+            3,
+            15,
+            5
+          ]
+        },
+        "down": {
+          "texture": "#frame",
+          "uv": [
+            1,
+            13,
+            3,
+            15
+          ]
+        }
+      }
+    },
+    {
+      "name": "underfloor_diesel_engine_2",
+      "from": [
+        1,
+        11,
+        13
+      ],
+      "to": [
+        3,
+        13,
+        15
+      ],
+      "faces": {
+        "north": {
+          "texture": "#frame",
+          "uv": [
+            13,
+            3,
+            15,
+            5
+          ]
+        },
+        "south": {
+          "texture": "#frame",
+          "uv": [
+            1,
+            3,
+            3,
+            5
+          ]
+        },
+        "west": {
+          "texture": "#frame",
+          "uv": [
+            13,
+            3,
+            15,
+            5
+          ]
+        },
+        "east": {
+          "texture": "#frame",
+          "uv": [
+            1,
+            3,
+            3,
+            5
+          ]
+        },
+        "down": {
+          "texture": "#frame",
+          "uv": [
+            1,
+            1,
+            3,
+            3
+          ]
+        }
+      }
+    },
+    {
+      "name": "underfloor_diesel_engine_3",
+      "from": [
+        13,
+        11,
+        1
+      ],
+      "to": [
+        15,
+        13,
+        3
+      ],
+      "faces": {
+        "north": {
+          "texture": "#frame",
+          "uv": [
+            1,
+            3,
+            3,
+            5
+          ]
+        },
+        "south": {
+          "texture": "#frame",
+          "uv": [
+            13,
+            3,
+            15,
+            5
+          ]
+        },
+        "west": {
+          "texture": "#frame",
+          "uv": [
+            1,
+            3,
+            3,
+            5
+          ]
+        },
+        "east": {
+          "texture": "#frame",
+          "uv": [
+            13,
+            3,
+            15,
+            5
+          ]
+        },
+        "down": {
+          "texture": "#frame",
+          "uv": [
+            13,
+            13,
+            15,
+            15
+          ]
+        }
+      }
+    },
+    {
+      "name": "underfloor_diesel_engine_4",
+      "from": [
+        13,
+        11,
+        13
+      ],
+      "to": [
+        15,
+        13,
+        15
+      ],
+      "faces": {
+        "north": {
+          "texture": "#frame",
+          "uv": [
+            1,
+            3,
+            3,
+            5
+          ]
+        },
+        "south": {
+          "texture": "#frame",
+          "uv": [
+            13,
+            3,
+            15,
+            5
+          ]
+        },
+        "west": {
+          "texture": "#frame",
+          "uv": [
+            13,
+            3,
+            15,
+            5
+          ]
+        },
+        "east": {
+          "texture": "#frame",
+          "uv": [
+            1,
+            3,
+            3,
+            5
+          ]
+        },
+        "down": {
+          "texture": "#frame",
+          "uv": [
+            13,
+            1,
+            15,
+            3
+          ]
+        }
+      }
+    },
+    {
+      "name": "underfloor_diesel_engine_6",
+      "from": [
+        3,
+        3,
+        3
+      ],
+      "to": [
+        13,
+        11,
+        13
+      ],
+      "faces": {
+        "north": {
+          "texture": "#body",
+          "uv": [
+            3,
+            5,
+            13,
+            13
+          ]
+        },
+        "south": {
+          "texture": "#body",
+          "uv": [
+            3,
+            5,
+            13,
+            13
+          ]
+        },
+        "west": {
+          "texture": "#body",
+          "uv": [
+            3,
+            5,
+            13,
+            13
+          ]
+        },
+        "east": {
+          "texture": "#body",
+          "uv": [
+            3,
+            5,
+            13,
+            13
+          ]
+        },
+        "up": {
+          "texture": "#body",
+          "uv": [
+            3,
+            3,
+            13,
+            13
+          ]
+        },
+        "down": {
+          "texture": "#body",
+          "uv": [
+            3,
+            3,
+            13,
+            13
+          ]
+        }
+      }
+    },
+    {
+      "name": "underfloor_diesel_engine_7",
+      "from": [
+        4,
+        11,
+        4
+      ],
+      "to": [
+        12,
+        13,
+        12
+      ],
+      "faces": {
+        "north": {
+          "texture": "#body",
+          "uv": [
+            4,
+            3,
+            12,
+            5
+          ]
+        },
+        "south": {
+          "texture": "#body",
+          "uv": [
+            4,
+            3,
+            12,
+            5
+          ]
+        },
+        "west": {
+          "texture": "#body",
+          "uv": [
+            4,
+            3,
+            12,
+            5
+          ]
+        },
+        "east": {
+          "texture": "#body",
+          "uv": [
+            4,
+            3,
+            12,
+            5
+          ]
+        },
+        "up": {
+          "texture": "#body",
+          "uv": [
+            4,
+            4,
+            12,
+            12
+          ]
+        }
+      }
+    },
+    {
+      "name": "underfloor_diesel_engine_8",
+      "from": [
+        1,
+        3,
+        3
+      ],
+      "to": [
+        3,
+        12,
+        13
+      ],
+      "faces": {
+        "north": {
+          "texture": "#frame",
+          "uv": [
+            13,
+            4,
+            15,
+            13
+          ]
+        },
+        "south": {
+          "texture": "#frame",
+          "uv": [
+            1,
+            4,
+            3,
+            13
+          ]
+        },
+        "west": {
+          "texture": "#grille",
+          "uv": [
+            3,
+            4,
+            13,
+            13
+          ]
+        },
+        "up": {
+          "texture": "#frame",
+          "uv": [
+            1,
+            3,
+            3,
+            13
+          ]
+        },
+        "down": {
+          "texture": "#frame",
+          "uv": [
+            1,
+            3,
+            3,
+            13
+          ]
+        }
+      }
+    },
+    {
+      "name": "underfloor_diesel_engine_9",
+      "from": [
+        13,
+        3,
+        3
+      ],
+      "to": [
+        15,
+        12,
+        13
+      ],
+      "faces": {
+        "north": {
+          "texture": "#frame",
+          "uv": [
+            1,
+            4,
+            3,
+            13
+          ]
+        },
+        "south": {
+          "texture": "#frame",
+          "uv": [
+            13,
+            4,
+            15,
+            13
+          ]
+        },
+        "east": {
+          "texture": "#grille",
+          "uv": [
+            3,
+            4,
+            13,
+            13
+          ]
+        },
+        "up": {
+          "texture": "#frame",
+          "uv": [
+            13,
+            3,
+            15,
+            13
+          ]
+        },
+        "down": {
+          "texture": "#frame",
+          "uv": [
+            13,
+            3,
+            15,
+            13
+          ]
+        }
+      }
+    },
+    {
+      "name": "underfloor_diesel_engine_10",
+      "from": [
+        3,
+        1,
+        0
+      ],
+      "to": [
+        13,
+        5,
+        3
+      ],
+      "faces": {
+        "north": {
+          "texture": "#fin",
+          "uv": [
+            3,
+            11,
+            13,
+            15
+          ],
+          "cullface": "north"
+        },
+        "south": {
+          "texture": "#fin",
+          "uv": [
+            3,
+            11,
+            13,
+            15
+          ]
+        },
+        "west": {
+          "texture": "#fin",
+          "uv": [
+            0,
+            11,
+            3,
+            15
+          ]
+        },
+        "east": {
+          "texture": "#fin",
+          "uv": [
+            13,
+            11,
+            16,
+            15
+          ]
+        },
+        "up": {
+          "texture": "#fin",
+          "uv": [
+            3,
+            0,
+            13,
+            3
+          ]
+        },
+        "down": {
+          "texture": "#fin",
+          "uv": [
+            3,
+            13,
+            13,
+            16
+          ]
+        }
+      }
+    },
+    {
+      "name": "underfloor_diesel_engine_11",
+      "from": [
+        5,
+        5,
+        1
+      ],
+      "to": [
+        7,
+        8,
+        3
+      ],
+      "faces": {
+        "north": {
+          "texture": "#frame",
+          "uv": [
+            9,
+            8,
+            11,
+            11
+          ]
+        },
+        "south": {
+          "texture": "#frame",
+          "uv": [
+            5,
+            8,
+            7,
+            11
+          ]
+        },
+        "west": {
+          "texture": "#frame",
+          "uv": [
+            1,
+            8,
+            3,
+            11
+          ]
+        },
+        "east": {
+          "texture": "#frame",
+          "uv": [
+            13,
+            8,
+            15,
+            11
+          ]
+        },
+        "up": {
+          "texture": "#frame",
+          "uv": [
+            5,
+            1,
+            7,
+            3
+          ]
+        }
+      }
+    },
+    {
+      "name": "underfloor_diesel_engine_12",
+      "from": [
+        4,
+        6,
+        13
+      ],
+      "to": [
+        12,
+        11,
+        16
+      ],
+      "faces": {
+        "north": {
+          "texture": "#frame",
+          "uv": [
+            4,
+            5,
+            12,
+            10
+          ]
+        },
+        "south": {
+          "texture": "#frame",
+          "uv": [
+            4,
+            5,
+            12,
+            10
+          ],
+          "cullface": "south"
+        },
+        "west": {
+          "texture": "#frame",
+          "uv": [
+            13,
+            5,
+            16,
+            10
+          ]
+        },
+        "east": {
+          "texture": "#frame",
+          "uv": [
+            0,
+            5,
+            3,
+            10
+          ]
+        },
+        "up": {
+          "texture": "#frame",
+          "uv": [
+            4,
+            13,
+            12,
+            16
+          ]
+        },
+        "down": {
+          "texture": "#frame",
+          "uv": [
+            4,
+            0,
+            12,
+            3
+          ]
+        }
+      }
+    },
+    {
+      "name": "underfloor_diesel_engine_13",
+      "from": [
+        5,
+        7,
+        16
+      ],
+      "to": [
+        11,
+        10,
+        16.01
+      ],
+      "faces": {
+        "south": {
+          "texture": "#grille",
+          "uv": [
+            5,
+            6,
+            11,
+            9
+          ]
+        }
+      }
+    },
+    {
+      "from": [
+        0,
+        14,
+        0
+      ],
+      "to": [
+        16,
+        16,
+        16
+      ],
+      "faces": {
+        "up": {
+          "texture": "#floor"
+        },
+        "down": {
+          "texture": "#floor"
+        },
+        "north": {
+          "texture": "#floor"
+        },
+        "south": {
+          "texture": "#floor"
+        },
+        "east": {
+          "texture": "#floor"
+        },
+        "west": {
+          "texture": "#floor"
+        }
+      }
+    }
+  ]
+}

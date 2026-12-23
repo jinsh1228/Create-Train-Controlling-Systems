@@ -6,7 +6,7 @@
     "fill -12 -56 4 12 -56 4 minecraft:polished_andesite",
     "fill -12 -55 -1 12 -55 4 minecraft:smooth_stone_slab[type=top]",
     "fill -12 -55 2 12 -55 2 minecraft:sea_lantern",
-    "setblock 0 -57 3 create_train_controlling_systems:station_sign[facing=north]"
+    "setblock 0 -57 3 create_real_trains:station_sign[facing=north]"
   ],
   "setupWait": 60,
   "shots": [
@@ -190,7 +190,7 @@
       "name": "station-sign-ponder",
       "output": "docs/images/station-sign-ponder.png",
       "ponder": {
-        "id": "create_train_controlling_systems:station_sign",
+        "id": "create_real_trains:station_sign",
         "scene": 0,
         "time": 100
       },

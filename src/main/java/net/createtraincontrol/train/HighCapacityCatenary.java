@@ -17,7 +17,7 @@ public final class HighCapacityCatenary {
     private static final String MARKER = "CFSHighCapacity";
 
     public interface Access {
-        Map<CatenaryConnection, CatenaryConnectionData> frontier$catenaryData();
+        Map<CatenaryConnection, CatenaryConnectionData> crt$catenaryData();
     }
 
     public static final class Data extends CatenaryConnectionData {
@@ -58,7 +58,7 @@ public final class HighCapacityCatenary {
     }
 
     public static void saved(InfrastructureSavedData sd, CompoundTag tag) {
-        var data = ((Access)sd).frontier$catenaryData();
+        var data = ((Access)sd).crt$catenaryData();
         for (var entry : tag.getList("Catenary", Tag.TAG_COMPOUND)) {
             var fromTag = (CompoundTag)entry;
             BlockPos from = pos(fromTag.getIntArray("From"));
@@ -76,7 +76,7 @@ public final class HighCapacityCatenary {
     }
 
     public static void loaded(InfrastructureSavedData sd, CompoundTag tag) {
-        var data = ((Access)sd).frontier$catenaryData();
+        var data = ((Access)sd).crt$catenaryData();
         for (var entry : tag.getList("Catenary", Tag.TAG_COMPOUND)) {
             var fromTag = (CompoundTag)entry;
             BlockPos from = pos(fromTag.getIntArray("From"));

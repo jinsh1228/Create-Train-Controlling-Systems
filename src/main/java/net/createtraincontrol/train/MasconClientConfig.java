@@ -40,7 +40,7 @@ public final class MasconClientConfig {
             .defineInRange("axis", 1, 0, 31);
         INVERT = builder.define("invertAxis", false);
         DOOR_BUTTON = builder.comment("Zero-based raw GLFW button that opens and closes the doors; -1 leaves it to the door key. "
-            + "/cfsmascon devices lists the buttons held down, /cfsmascon door <button> saves one.")
+            + "/crtmascon devices lists the buttons held down, /crtmascon door <button> saves one.")
             .defineInRange("doorButton", -1, -1, 63);
         CENTERS = builder.comment("15 unsigned 0..255 centers in EB,B8..B1,N,P1..P5 order. F8 captures each detent in game.")
             .defineList("notchCenters", MasconNotch.ZUIKI_SWITCH, value -> value instanceof Integer n && n >= 0 && n <= 255);

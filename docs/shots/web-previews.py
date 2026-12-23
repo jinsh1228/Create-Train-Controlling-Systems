@@ -3,7 +3,7 @@
 # python3 docs/shots/web-previews.py  (Playwright + Chromium; writes docs/train-lcd/images/*.png at 2x; name shots as arguments to render only those)
 import sys
 from playwright.sync_api import sync_playwright
-P = 'create_train_controlling_systems:'
+P = 'create_real_trains:'
 SHOTS = [  # file, preset, screen
  ('hanshin-lcd', 'hanshin-lcd', 'hanshin_lcd_departures'),
  ('jre-lcd', 'jre-lcd', 'jre_lcd_departures'),

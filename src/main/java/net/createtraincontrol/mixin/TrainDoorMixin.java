@@ -16,7 +16,7 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 @Mixin(value = SlidingDoorMovementBehaviour.class, remap = false)
 public class TrainDoorMixin {
     @Inject(method = "shouldOpen", at = @At("HEAD"), cancellable = true)
-    private void frontier$waitAtTheStation(MovementContext context, CallbackInfoReturnable<Boolean> callback) {
+    private void crt$waitAtTheStation(MovementContext context, CallbackInfoReturnable<Boolean> callback) {
         if (!(context.contraption.entity instanceof CarriageContraptionEntity entity) || entity.getCarriage() == null) {
             return;
         }

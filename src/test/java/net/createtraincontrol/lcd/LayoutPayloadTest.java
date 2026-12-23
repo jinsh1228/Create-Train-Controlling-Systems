@@ -16,7 +16,7 @@ class LayoutPayloadTest {
     @Test
     void roundTripRetainsDraftAndReusesOriginalDataWithoutGrantingNewDataPermission() {
         var original = List.of(DisplayPanel.DEFAULT.withContent(new DisplayContent("custom:screen", "{\"private\":7}")));
-        var bound = new DisplayPanel(new DisplayContent("create_train_controlling_systems:departures",
+        var bound = new DisplayPanel(new DisplayContent("create_real_trains:departures",
                 "{\"station\":{\"kind\":\"name\",\"value\":\"中央駅\"}}"), 4, 10, 20, 8, 12, 16, 4, 1, -2);
         var payload = SetLayoutPayload.create(new BlockPos(5, 64, -2), original, List.of(original.getFirst(), bound), 4, 2, 4, 3,
                 null, null, null, 35, 1, new LcdMountBounds(-8, 40, -2.5f, 20), 9);

@@ -1,0 +1,21 @@
+{
+  "type": "create:mixing",
+  "heat_requirement": "heated",
+  "ingredients": [
+    {
+      "tag": "c:raw_materials/silicon"
+    },
+    {
+      "tag": "c:raw_materials/silicon"
+    },
+    {
+      "tag": "minecraft:coals"
+    }
+  ],
+  "results": [
+    {
+      "id": "create_real_trains:silicon",
+      "count": 3
+    }
+  ]
+}

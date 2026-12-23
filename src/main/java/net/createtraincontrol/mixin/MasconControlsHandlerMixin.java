@@ -10,7 +10,7 @@ import org.spongepowered.asm.mixin.injection.At;
 @Mixin(value = ControlsHandler.class, remap = false)
 public class MasconControlsHandlerMixin {
     @WrapOperation(method = "tick", at = @At(value = "INVOKE", target = "Lcom/mojang/blaze3d/platform/InputConstants;isKeyDown(JI)Z"))
-    private static boolean frontier$remappableExit(long window, int key, Operation<Boolean> original) {
+    private static boolean crt$remappableExit(long window, int key, Operation<Boolean> original) {
         return !MasconInputGuard.driving() && original.call(window, key);
     }
 }

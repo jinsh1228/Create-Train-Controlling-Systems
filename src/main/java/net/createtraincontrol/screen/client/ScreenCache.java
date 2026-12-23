@@ -61,18 +61,18 @@ public final class ScreenCache {
                     Minecraft.getInstance()
                             .gameDirectory
                             .toPath()
-                            .resolve("create_train_controlling_systems/lcd_renderer"));
+                            .resolve("create_real_trains/lcd_renderer"));
     private final ByteBuffer upload = ByteBuffer.allocateDirect(NativeRenderer.frameBytes(NativeRenderer.MAX_SCALE));
     private volatile String clock = ClockSnapshot.pc(ZonedDateTime.now()).json();
 
     public ScreenCache() {
         var worker = Executors.newSingleThreadScheduledExecutor(task -> {
-            Thread thread = new Thread(task, "CTCS LCD web renderer");
+            Thread thread = new Thread(task, "CRT LCD web renderer");
             thread.setDaemon(true);
             return thread;
         });
         worker.scheduleWithFixedDelay(this::renderActive, 0, 100, TimeUnit.MILLISECONDS);
-        Runtime.getRuntime().addShutdownHook(new Thread(renderer::close, "CTCS LCD shutdown"));
+        Runtime.getRuntime().addShutdownHook(new Thread(renderer::close, "CRT LCD shutdown"));
     }
 
     /**
@@ -287,13 +287,13 @@ public final class ScreenCache {
                     entry.pending.set(new Frame(pixels, scale));
                 } catch (IOException exception) {
                     entry.error = exception.getMessage();
-                    LogUtils.getLogger().error("CTCS LCD screen {}: {}", entry.key, entry.error);
+                    LogUtils.getLogger().error("CRT LCD screen {}: {}", entry.key, entry.error);
                 }
             }
             if (shared.isEmpty()) renderer.stop();
         } catch (Exception exception) {
             renderer.stop();
-            LogUtils.getLogger().error("CTCS LCD renderer stopped", exception);
+            LogUtils.getLogger().error("CRT LCD renderer stopped", exception);
         }
     }
 

@@ -18,7 +18,7 @@ public class MasconKeyboardMixin {
     }
 
     @Inject(method = "keyPress", at = @At("HEAD"), cancellable = true)
-    private void frontier$cabKeys(long window, int key, int scanCode, int action, int modifiers, CallbackInfo callback) {
+    private void crt$cabKeys(long window, int key, int scanCode, int action, int modifiers, CallbackInfo callback) {
         if (capture(window)) {
             // Keep vanilla view/screenshot controls unless the player assigned that key to the cab.
             if ((key == org.lwjgl.glfw.GLFW.GLFW_KEY_F1 || key == org.lwjgl.glfw.GLFW.GLFW_KEY_F2) && !MasconClient.ownsKey(key, scanCode)) {
@@ -30,7 +30,7 @@ public class MasconKeyboardMixin {
     }
 
     @Inject(method = "charTyped", at = @At("HEAD"), cancellable = true)
-    private void frontier$cabText(long window, int codepoint, int modifiers, CallbackInfo callback) {
+    private void crt$cabText(long window, int codepoint, int modifiers, CallbackInfo callback) {
         if (capture(window)) {
             callback.cancel();
         }

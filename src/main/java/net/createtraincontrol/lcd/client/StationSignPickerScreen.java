@@ -259,7 +259,7 @@ final class StationSignPickerScreen extends ScrollFitScreen {
             } else if (options.isEmpty()) {
                 status = StationSignScreen.label("no_results");
             } else {
-                status = Component.translatable("create_train_controlling_systems.lcd.station_sign.page",
+                status = Component.translatable("create_real_trains.lcd.station_sign.page",
                         offset / PAGE_SIZE + 1);
             }
         }

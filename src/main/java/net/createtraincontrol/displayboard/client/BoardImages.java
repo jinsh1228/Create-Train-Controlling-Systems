@@ -25,7 +25,7 @@ import net.minecraft.client.renderer.texture.DynamicTexture;
 public final class BoardImages {
     private static final HttpClient HTTP = HttpClient.newBuilder().connectTimeout(Duration.ofSeconds(10)).build();
     private static final ThreadPoolExecutor WORKERS = new ThreadPoolExecutor(2, 2, 30, TimeUnit.SECONDS, new ArrayBlockingQueue<>(8), task -> {
-        Thread thread = new Thread(task, "CTCS board image");
+        Thread thread = new Thread(task, "CRT board image");
         thread.setDaemon(true);
         return thread;
     });

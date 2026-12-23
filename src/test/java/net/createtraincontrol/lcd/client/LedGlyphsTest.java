@@ -25,8 +25,8 @@ class LedGlyphsTest {
     @Test
     void leavesLcdAndPrintedHeadersUntouched() {
         var source = new ScreenContext("test", "null", "{}");
-        var lcd = new DisplayContent("create_train_controlling_systems:jre_lcd_departures", "{}");
-        var header = new DisplayContent("create_train_controlling_systems:jrw_led_departures", "{\"part\":\"sign\"}");
+        var lcd = new DisplayContent("create_real_trains:jre_lcd_departures", "{}");
+        var header = new DisplayContent("create_real_trains:jrw_led_departures", "{\"part\":\"sign\"}");
         assertSame(source, LedGlyphs.context(lcd, source));
         assertSame(source, LedGlyphs.context(header, source));
     }

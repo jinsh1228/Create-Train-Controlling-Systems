@@ -26,7 +26,7 @@ public final class ServerRackItem extends BlockItem {
         var front = context.getHorizontalDirection().getOpposite();
         if (!RackStructure.placeCabinet(level, base, front, player)) {
             if (!level.isClientSide) {
-                player.displayClientMessage(Component.translatable("machine.create_train_controlling_systems.computer.rack.cabinet_blocked"), true);
+                player.displayClientMessage(Component.translatable("machine.create_real_trains.computer.rack.cabinet_blocked"), true);
             }
             return InteractionResult.FAIL;
         }

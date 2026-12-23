@@ -49,7 +49,7 @@ public class TrainDiscReaderBlock extends Block implements IBE<TrainDiscReaderBl
 
         @Override
         public void addBehaviours(List<BlockEntityBehaviour> behaviours) {
-            volume = PercentSetting.create(this, "create_train_controlling_systems.train_disc_reader.volume",
+            volume = PercentSetting.create(this, "create_real_trains.train_disc_reader.volume",
                 new CenteredSideValueBoxTransform());
             behaviours.add(volume);
         }

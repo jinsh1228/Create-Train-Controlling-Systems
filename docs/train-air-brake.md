@@ -4,7 +4,7 @@
 
 | 部品 | ID |
 | --- | --- |
-| 床下コンプレッサー | `create_train_controlling_systems:underfloor_compressor` |
+| 床下コンプレッサー | `create_real_trains:underfloor_compressor` |
 
 ## 目的
 

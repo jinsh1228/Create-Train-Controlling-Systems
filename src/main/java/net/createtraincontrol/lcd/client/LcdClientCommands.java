@@ -22,7 +22,7 @@ import org.lwjgl.system.MemoryStack;
 import org.lwjgl.util.tinyfd.TinyFileDialogs;
 
 /**
- * /cfslcdscreens: share screens with the server without a screen of its own. "upload" opens the operating system's
+ * /crtlcdscreens: share screens with the server without a screen of its own. "upload" opens the operating system's
  * file picker, "upload folder" its folder picker; "list" and "delete" manage what is registered.
  */
 public final class LcdClientCommands {
@@ -31,7 +31,7 @@ public final class LcdClientCommands {
     private LcdClientCommands() { }
 
     private static MutableComponent text(String key, Object... arguments) {
-        return Component.translatable("create_train_controlling_systems.lcd.designs." + key, arguments);
+        return Component.translatable("create_real_trains.lcd.designs." + key, arguments);
     }
 
     private static void say(Component message) {
@@ -42,7 +42,7 @@ public final class LcdClientCommands {
     }
 
     public static void register(RegisterClientCommandsEvent event) {
-        event.getDispatcher().register(Commands.literal("cfslcdscreens")
+        var command = event.getDispatcher().register(Commands.literal("crtlcdscreens")
             .then(Commands.literal("upload").executes(context -> choose(false))
                 .then(Commands.literal("folder").executes(context -> choose(true))))
             .then(Commands.literal("list").executes(context -> {
@@ -66,12 +66,13 @@ public final class LcdClientCommands {
                     TrainLcdClient.DESIGNS.delete(info, result -> say(result.error().isEmpty() ? text("deleted") : Component.translatable(result.error())));
                     return 1;
                 }))));
+        net.createtraincontrol.registry.LegacyIds.command(event.getDispatcher(), command, "cfslcdscreens");
     }
 
     /** The ID as a link that fills in the command which shows that screen on the LCD being looked at. */
     private static MutableComponent use(String id) {
         return Component.literal(id).withStyle(style -> style.withColor(ChatFormatting.AQUA)
-            .withClickEvent(new ClickEvent(ClickEvent.Action.SUGGEST_COMMAND, "/cfslcd screen " + id)));
+            .withClickEvent(new ClickEvent(ClickEvent.Action.SUGGEST_COMMAND, "/crtlcd screen " + id)));
     }
 
     /** Opens the OS file or folder picker off the render thread. */

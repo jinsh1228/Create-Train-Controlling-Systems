@@ -28,7 +28,7 @@ public final class LcdFonts {
     public static final int MAX_ROLES = 4;
     public static final Pattern ROLE = Pattern.compile("[A-Za-z][A-Za-z0-9_-]{0,31}");
     private static final Pattern HEAD = Pattern.compile("<head(\\s[^>]*)?>", Pattern.CASE_INSENSITIVE);
-    private static final String BUNDLED_NOTO = "cfs-lcd-font:noto-sans-jp-bold";
+    private static final String BUNDLED_NOTO = "crt-lcd-font:noto-sans-jp-bold";
     /** Base64 of each font read so far, or null for one that cannot be used; cleared on resource reload. */
     private static final Map<ResourceLocation, String> loaded = new HashMap<>();
     private static String bundledNotoUrl;
@@ -37,7 +37,8 @@ public final class LcdFonts {
 
     /** Restores the bundled CSS font URL before rendering or publishing a local screen. */
     public static String withBundledFont(ScreenDocument document) throws IOException {
-        String html = document.html();
+        // Designs copied from a bundled screen before 0.2.3 carry the marker's old name.
+        String html = document.html().replace("cfs-lcd-font:", "crt-lcd-font:");
         int start = html.indexOf(BUNDLED_NOTO);
         if (start < 0) {
             return html;
@@ -53,7 +54,7 @@ public final class LcdFonts {
 
     private static synchronized String bundledNoto() throws IOException {
         if (bundledNotoUrl == null) {
-            try (var font = LcdFonts.class.getResourceAsStream("/assets/create_train_controlling_systems/font/noto-sans-jp-bold.ttf")) {
+            try (var font = LcdFonts.class.getResourceAsStream("/assets/create_real_trains/font/noto-sans-jp-bold.ttf")) {
                 if (font == null) {
                     throw new IOException("Missing bundled LCD font noto-sans-jp-bold.ttf");
                 }

@@ -1,0 +1,8 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "ingredients": [
+    { "item": "create_real_trains:train_speaker" },
+    { "item": "minecraft:paper" }
+  ],
+  "result": { "id": "create_real_trains:broadcast_console", "count": 1 }
+}

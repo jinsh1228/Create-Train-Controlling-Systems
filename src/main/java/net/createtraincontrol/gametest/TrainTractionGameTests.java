@@ -79,8 +79,8 @@ public class TrainTractionGameTests {
             if (sharedFeedOhms > 0) {
                 var source = feed;
                 var sourceBack = back;
-                feed = new AttachedNode(1, "cfs_test_feeder_" + nodeKey);
-                back = new AttachedNode(2, "cfs_test_feeder_" + nodeKey);
+                feed = new AttachedNode(1, "crt_test_feeder_" + nodeKey);
+                back = new AttachedNode(2, "crt_test_feeder_" + nodeKey);
                 event.builder.addNode(feed);
                 event.builder.addNode(back);
                 var line = com.george_vi.electroenergetics.simulation.electrical_properties.ElectricalProperties.resistor(sharedFeedOhms);
@@ -96,8 +96,8 @@ public class TrainTractionGameTests {
                     data.groundNode = null;
                     continue;
                 }
-                data.trainNode = new AttachedNode(1600 + i, "cfs_test_drive_" + nodeKey);
-                data.groundNode = new AttachedNode(1600 + i, "cfs_test_return_" + nodeKey);
+                data.trainNode = new AttachedNode(1600 + i, "crt_test_drive_" + nodeKey);
+                data.groundNode = new AttachedNode(1600 + i, "crt_test_return_" + nodeKey);
                 event.builder.addNode(data.trainNode);
                 event.builder.addNode(data.groundNode);
                 var properties = com.george_vi.electroenergetics.simulation.electrical_properties.ElectricalProperties.resistor(lineOhms);
@@ -129,7 +129,7 @@ public class TrainTractionGameTests {
 
     /**
      * Adds body blocks of this material weighing at least this many kilograms. A block weighs what Sable says when it is
-     * loaded and what CFS's density table says otherwise, so the same block count can differ several times in mass.
+     * loaded and what CRT's density table says otherwise, so the same block count can differ several times in mass.
      */
     public static void body(GameTestHelper h, Rig rig, int carriageIndex, BlockState material, double kilograms) {
         double each = net.createtraincontrol.train.TrainMass.rawKilograms(h.getLevel(), h.absolutePos(BlockPos.ZERO), material)

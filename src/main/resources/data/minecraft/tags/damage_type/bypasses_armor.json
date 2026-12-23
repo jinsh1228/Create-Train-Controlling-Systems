@@ -1,6 +1,6 @@
 {
   "replace": false,
   "values": [
-    "create_train_controlling_systems:electrical_contact"
+    "create_real_trains:electrical_contact"
   ]
 }

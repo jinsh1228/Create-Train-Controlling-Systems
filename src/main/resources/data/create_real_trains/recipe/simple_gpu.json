@@ -1,0 +1,26 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "RPR",
+    "CBC"
+  ],
+  "key": {
+    "R": {
+      "item": "create_real_trains:ram_module"
+    },
+    "P": {
+      "item": "create_real_trains:microprocessor"
+    },
+    "C": {
+      "item": "create:copper_sheet"
+    },
+    "B": {
+      "item": "create_real_trains:electronic_control_board"
+    }
+  },
+  "result": {
+    "id": "create_real_trains:simple_gpu",
+    "count": 1
+  }
+}

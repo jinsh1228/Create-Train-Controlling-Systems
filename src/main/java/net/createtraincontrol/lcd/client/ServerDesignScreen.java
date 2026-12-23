@@ -61,7 +61,7 @@ final class ServerDesignScreen extends Screen {
     }
 
     static Component label(String key, Object... arguments) {
-        return Component.translatable("create_train_controlling_systems.lcd.designs." + key, arguments);
+        return Component.translatable("create_real_trains.lcd.designs." + key, arguments);
     }
 
     @Override

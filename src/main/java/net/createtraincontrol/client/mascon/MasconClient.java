@@ -29,7 +29,7 @@ import net.neoforged.neoforge.network.PacketDistributor;
 import org.lwjgl.glfw.GLFW;
 
 public final class MasconClient {
-    private static final String CATEGORY = "key.categories.create_train_controlling_systems.mascon";
+    private static final String CATEGORY = "key.categories.create_real_trains.mascon";
     private static final KeyMapping POWER = key("power", GLFW.GLFW_KEY_Z);
     private static final KeyMapping BRAKE = key("brake", GLFW.GLFW_KEY_Q);
     private static final KeyMapping NEUTRAL = key("neutral", GLFW.GLFW_KEY_X);
@@ -94,15 +94,20 @@ public final class MasconClient {
     private MasconClient() { }
 
     private static KeyMapping key(String name, int code) {
-        return new KeyMapping("key.create_train_controlling_systems.mascon." + name, code, CATEGORY);
+        return new KeyMapping("key.create_real_trains.mascon." + name, code, CATEGORY);
     }
 
     /**
-     * Keys bound while the mascon belonged to CFS are saved in options.txt under CFS's key names. NeoForge reads the file again
+     * Keys bound under this mod's previous id, or while the mascon belonged to CFS, are saved in options.txt under those names. NeoForge reads the file again
      * after mod loading, so copying those lines to this mod's names here keeps the player's bindings.
      */
     static void legacyKeys(java.nio.file.Path options) {
-        String old = "key_key." + net.createtraincontrol.registry.LegacyIds.FRONTIER + ".mascon.", now = "key_key." + CreateTrainControl.MOD_ID + ".mascon.";
+        legacyKeys(options, net.createtraincontrol.registry.LegacyIds.PREVIOUS);
+        legacyKeys(options, net.createtraincontrol.registry.LegacyIds.FRONTIER);
+    }
+
+    private static void legacyKeys(java.nio.file.Path options, String namespace) {
+        String old = "key_key." + namespace + ".mascon.", now = "key_key." + CreateTrainControl.MOD_ID + ".mascon.";
         try {
             if (!java.nio.file.Files.isRegularFile(options)) return;
             var lines = new java.util.ArrayList<>(java.nio.file.Files.readAllLines(options));
@@ -676,7 +681,7 @@ public final class MasconClient {
     }
 
     private static void commands(RegisterClientCommandsEvent event) {
-        event.getDispatcher().register(net.minecraft.commands.Commands.literal("cfsmascon")
+        var command = event.getDispatcher().register(net.minecraft.commands.Commands.literal("crtmascon")
             .then(net.minecraft.commands.Commands.literal("devices").executes(context -> {
                 boolean found = false;
                 for (int id = 0; id <= GLFW.GLFW_JOYSTICK_LAST; id++) {
@@ -739,5 +744,6 @@ public final class MasconClient {
                 Minecraft.getInstance().player.displayClientMessage(text("calibration_cancelled"), false);
                 return 1;
             })));
+        net.createtraincontrol.registry.LegacyIds.command(event.getDispatcher(), command, "cfsmascon");
     }
 }

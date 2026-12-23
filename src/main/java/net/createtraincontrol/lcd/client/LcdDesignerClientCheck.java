@@ -88,7 +88,7 @@ public final class LcdDesignerClientCheck {
     private static void width(LcdScreen editor, String value) {
         for (var widget : editor.children()) {
             if (widget instanceof EditBox box && box.getMessage().getContents() instanceof TranslatableContents label
-                    && label.getKey().equals("create_train_controlling_systems.lcd.layout.width")) {
+                    && label.getKey().equals("create_real_trains.lcd.layout.width")) {
                 box.setValue(value);
                 return;
             }
@@ -116,6 +116,7 @@ public final class LcdDesignerClientCheck {
         if (mc.level == null || mc.player == null || !(mc.level.getBlockEntity(POS) instanceof LcdBlockEntity lcd)) {
             return;
         }
+        mc.getToasts().clear();
         if (!opened && mc.screen == null) {
             editor();
             opened = true;
@@ -207,12 +208,12 @@ public final class LcdDesignerClientCheck {
         var editor = editor();
         var screen = new LcdPresetScreen(editor, storage);
         mc.setScreen(screen);
-        if (saved) pressPreset(screen, Component.translatable("create_train_controlling_systems.lcd.preset.saved_tab").getString());
-        String label = saved ? name.substring(6) : Component.translatable("create_train_controlling_systems.lcd.preset.builtin." + name).getString();
+        if (saved) pressPreset(screen, Component.translatable("create_real_trains.lcd.preset.saved_tab").getString());
+        String label = saved ? name.substring(6) : Component.translatable("create_real_trains.lcd.preset.builtin." + name).getString();
         for (int page = 0; page < 8 && screen.children().stream().noneMatch(widget -> widget instanceof Button button && button.visible
                 && button.getMessage().getString().replace("> ", "").equals(label)); page++) pressPreset(screen, ">");
         pressPreset(screen, label);
-        pressPreset(screen, Component.translatable("create_train_controlling_systems.lcd.preset.load").getString());
+        pressPreset(screen, Component.translatable("create_real_trains.lcd.preset.load").getString());
         if (!(mc.screen instanceof LcdScreen loaded)) throw new IllegalStateException("Preset " + name + " status=" + status(mc.screen));
         presetExpected = List.copyOf(loaded.panels());
         LogUtils.getLogger().info("LCD PRESET STATE {}: error={} failure={} panels={}", name, field(loaded, "error"), field(loaded, "applyFailure"), presetExpected);

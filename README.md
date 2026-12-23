@@ -1,19 +1,19 @@
 <p align="center">
   <picture>
     <source media="(prefers-color-scheme: dark)" srcset="docs/images/logo-white.png">
-    <img src="docs/images/logo.png" alt="Create: Train Controlling Systems" width="420">
+    <img src="docs/images/logo.png" alt="Create: Real Trains" width="420">
   </picture>
 </p>
 
-# Create: Train Controlling Systems
+# Create: Real Trains
 
 Createの列車に、電車らしい動力・運転・保安・案内・運行管理を加えるMODです。床下機器で走る列車、CEEの架線から受ける電力、VVVFの音、マスコンと運転HUD、ATSと速度制限標識、列車用LCDの車内案内と発車標、共通制御コンピュータで動かす運行管理を扱います。
 
 動力の機器は後から載せられます。何も載せていない列車はCreate標準の動きのまま運転でき、電気か軽油を供給した列車だけが、[専用の運転HUD・車内の案内表示・車内放送](docs/train-traction.md#動力がある列車とない列車)を使えます。
 
-必須の前提はCreateとCreate: Electro Energetics（CEE）だけです。材料は、CTCSが追加するシリコン鉱石とCreateの工程で作れます。
+必須の前提はCreateとCreate: Electro Energetics（CEE）だけです。材料は、CRTが追加するシリコン鉱石とCreateの工程で作れます。
 
-- [配布案内](dist/README.md)：最新JAR（0.2.2）のダウンロードと必要なMOD。クライアントとサーバーの両方に入れる
+- [配布案内](dist/README.md)：最新JAR（0.2.3）のダウンロードと必要なMOD。クライアントとサーバーの両方に入れる
 - [文書案内](docs/README.md)：機能別の操作・製法・設定値
 - [変更履歴](CHANGELOG.md)
 - [開発規約](AGENTS.md) · [デザイン指針](DESIGN.md)
@@ -65,9 +65,20 @@ Createの列車に、電車らしい動力・運転・保安・案内・運行�
 
 ## 以前の版から移るとき
 
+### MOD名とIDの変更（0.2.3）
+
+0.2.2までの名前はCreate: Train Controlling Systems（CTCS）、IDは `create_train_controlling_systems` でした。旧版のJARを `mods` から取り除き、新しいJARを入れてワールドを開くと、ブロック・アイテム・列車・時刻表・画面を新しいIDへ読み替えます。サーバーとクライアントは同時に入れ替えてください。
+
+- 設定ファイルとワールドの保存データは、以前の名前のファイルを引き続き使います。列車用LCDのプリセットとマスコンのキー割り当ては、新しい名前へ写します。放送用音源フォルダは、以前のフォルダーがあればそのまま使います。
+- リソースパックやデータパックで `create_train_controlling_systems` のアセット・タグ・レシピを置き換えている場合は、フォルダーとタグの名前を `create_real_trains` へ変えてください。
+- 旧IDを必須MODに指定しているアドオンは、アドオン側の対応が必要です。
+- CTCSの進捗とレシピ帳の記録は引き継がず、取り直しになります。
+
+### CFSとRnRを外すとき
+
 0.2.1以前で前提だったCreate: Frontier Science（CFS）とCreate: Refinery 'n' Reactors（RnR）は不要になりました。
 
-- CTCSだけのためにCFSを入れていたワールドは、CFSとRnRを外して開きます。CFSのサーバーラック・液晶・部品は、[CTCSの同じ機器](docs/control-computer.md#以前の版からの移行)として読み込みます。CFSのほかの設備はワールドから消えるので、先にバックアップを取ってください。
+- CRTだけのためにCFSを入れていたワールドは、CFSとRnRを外して開きます。CFSのサーバーラック・液晶・部品は、[CRTの同じ機器](docs/control-computer.md#以前の版からの移行)として読み込みます。CFSのほかの設備はワールドから消えるので、先にバックアップを取ってください。
 - CFSを使い続けるワールドでは、両方を入れられます。このとき、CFSの機器はCFSのものとして残ります。
 - CFS 0.23.x以前の鉄道ブロックや編成のデータも、これまでどおり読み替えて引き継ぎます。
 

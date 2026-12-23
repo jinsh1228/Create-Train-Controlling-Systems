@@ -4,7 +4,7 @@ import com.george_vi.electroenergetics.content.railway_electrification.sound_eff
 import com.george_vi.electroenergetics.content.railway_electrification.sound_effects.sound_types.IGBTElectricTrainSoundBehaviour;
 import com.george_vi.electroenergetics.content.railway_electrification.sound_effects.sound_types.ModernElectricTrainSoundBehaviour;
 
-/** Only CFS's registered sound types use this behaviour. CEE still owns wind and contact effects. */
+/** Only CRT's registered sound types use this behaviour. CEE still owns wind and contact effects. */
 public final class SynthTrainSoundBehaviour extends ElectricTrainSoundBehaviour {
     private final ElectricTrainSoundBehaviour legacy;
 

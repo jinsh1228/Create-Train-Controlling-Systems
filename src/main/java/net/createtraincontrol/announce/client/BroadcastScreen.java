@@ -309,8 +309,8 @@ public final class BroadcastScreen extends net.createtraincontrol.client.ScrollF
     private static String speaker(String entry) {
         String[] f = entry.split("\t", -1);
         String platform = f.length > 1 ? f[1] : "";
-        String name = f[0].isEmpty() ? Component.translatable("create_train_controlling_systems.speaker.nearest_short", platform).getString()
-            : f[0] + " " + (platform.isEmpty() ? Component.translatable("create_train_controlling_systems.speaker.all").getString() : platform);
+        String name = f[0].isEmpty() ? Component.translatable("create_real_trains.speaker.nearest_short", platform).getString()
+            : f[0] + " " + (platform.isEmpty() ? Component.translatable("create_real_trains.speaker.all").getString() : platform);
         return name + (f.length > 2 && !f[2].equals("1") ? " ×" + f[2] : "");
     }
 

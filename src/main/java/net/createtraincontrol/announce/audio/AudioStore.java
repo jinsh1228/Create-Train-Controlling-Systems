@@ -130,9 +130,9 @@ public final class AudioStore {
 
     static Path folder(MinecraftServer server) {
         Path data = server.getWorldPath(LevelResource.ROOT).resolve("data");
-        Path folder = data.resolve("create_train_controlling_systems").resolve("audio");
+        Path folder = data.resolve(net.createtraincontrol.registry.LegacyIds.PREVIOUS).resolve("audio");
         Path legacy = data.resolve("create_media_systems").resolve("audio");
-        // Worlds from CTCS 0.1.36-0.1.41 kept their files where the Create: Media Systems fork stored them: copy them once.
+        // Worlds from CRT 0.1.36-0.1.41 kept their files where the Create: Media Systems fork stored them: copy them once.
         if (!Files.exists(folder) && Files.isDirectory(legacy)) {
             try (Stream<Path> files = Files.list(legacy)) {
                 Files.createDirectories(folder);

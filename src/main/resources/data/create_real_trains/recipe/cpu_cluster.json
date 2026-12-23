@@ -1,0 +1,26 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "RPR",
+    "SBS"
+  ],
+  "key": {
+    "R": {
+      "item": "create_real_trains:ram_module"
+    },
+    "P": {
+      "item": "create_real_trains:microprocessor"
+    },
+    "S": {
+      "item": "create:iron_sheet"
+    },
+    "B": {
+      "item": "create_real_trains:electronic_control_board"
+    }
+  },
+  "result": {
+    "id": "create_real_trains:cpu_cluster",
+    "count": 1
+  }
+}

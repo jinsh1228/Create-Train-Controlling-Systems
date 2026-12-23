@@ -170,7 +170,7 @@ public class TrainDecorationGameTests {
             try {
                 change(custom);
                 h.assertTrue(Math.abs(material(h, state) - custom * TractionConfig.MASS_UNIT_KG.get()) < .001,
-                    "Changing Sable's real registered mass is reflected by CFS; the fallback constants are not being used");
+                    "Changing Sable's real registered mass is reflected by CRT; the fallback constants are not being used");
             } finally {
                 change(old);
             }

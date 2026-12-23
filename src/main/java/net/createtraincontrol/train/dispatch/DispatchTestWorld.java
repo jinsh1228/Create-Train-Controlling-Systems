@@ -64,7 +64,7 @@ import net.neoforged.neoforge.fluids.capability.IFluidHandler;
 /**
  * Opt-in builder of the distributable dispatch test world ({@code -PdispatchTestWorld}, from the client in a fresh flat
  * creative world). A double-track main line of ten stations with passing tracks at two of them and a single-track
- * eastern end with one passing station, and a single-track branch with one passing station, both registered as CFS
+ * eastern end with one passing station, and a single-track branch with one passing station, both registered as CRT
  * physical routes with local and rapid services. Two control rooms show each route's line monitor and control panel.
  * Never runs in ordinary saves.
  */
@@ -488,7 +488,7 @@ public final class DispatchTestWorld {
         return pattern;
     }
 
-    /** The whole route as CFS sections and stopping patterns; anchors sit on straight track between switches. */
+    /** The whole route as CRT sections and stopping patterns; anchors sit on straight track between switches. */
     static String config() {
         var root = new JsonObject();
         var routes = new JsonObject();
@@ -716,7 +716,7 @@ public final class DispatchTestWorld {
     // ---- control rooms ----
 
     /**
-     * CFS 1.0.10 racks are water cooled and only water cools them: the test keeps each rack's inlet full of water at 20 °C and empties
+     * The racks are water cooled and only water cools them: the test keeps each rack's inlet full of water at 20 °C and empties
      * its warm water outlet, as a pump and a drain would.
      */
     private static void cool(ServerLevel level) {
@@ -831,7 +831,7 @@ public final class DispatchTestWorld {
         }
     }
 
-    /** Registers a board with the rack as the info link tool does (CFS 1.0.3 and later; Display Links no longer connect screens). */
+    /** Registers a board with the rack as the info link tool does. */
     private static void register(ServerLevel level, BlockPos terminal, BlockPos board) {
         if (level.getBlockEntity(terminal) instanceof ControlComputerEntity computer
                 && level.getBlockEntity(board) instanceof DisplayBoardBlockEntity panel) {

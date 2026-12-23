@@ -611,7 +611,7 @@ public final class StationBoards {
     }
 
     private static void report(Throwable error) {
-        if (!reportedError) LogUtils.getLogger().warn("CTCS LCD could not read Navigator station boards", error);
+        if (!reportedError) LogUtils.getLogger().warn("CRT LCD could not read Navigator station boards", error);
         reportedError = true;
     }
 

@@ -1,6 +1,6 @@
 {
  "guiScale": 2,
  "shots": [
-  {"name": "monorail-feed-ponder", "output": "docs/images/monorail-feed-ponder.png", "ponder": {"id": "create_train_controlling_systems:monorail_feed", "scene": 0, "time": 300}}
+  {"name": "monorail-feed-ponder", "output": "docs/images/monorail-feed-ponder.png", "ponder": {"id": "create_real_trains:monorail_feed", "scene": 0, "time": 300}}
  ]
 }

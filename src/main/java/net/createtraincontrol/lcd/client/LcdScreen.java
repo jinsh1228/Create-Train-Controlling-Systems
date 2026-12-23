@@ -187,7 +187,7 @@ public final class LcdScreen extends Screen {
     }
 
     private static Component label(String key) {
-        return Component.translatable("create_train_controlling_systems.lcd.layout." + key);
+        return Component.translatable("create_real_trains.lcd.layout." + key);
     }
 
     @Override
@@ -199,7 +199,7 @@ public final class LcdScreen extends Screen {
         tabs.clear();
         for (int i = 0; i < DisplayPanel.MAX_PANELS; i++) {
             int index = i;
-            var name = Component.translatable("create_train_controlling_systems.lcd.layout.panel", Character.toString('A' + i));
+            var name = Component.translatable("create_real_trains.lcd.layout.panel", Character.toString('A' + i));
             tabs.add(addRenderableWidget(Button.builder(name, button -> {
                 mountSelected = false;
                 select(index);
@@ -246,7 +246,7 @@ public final class LcdScreen extends Screen {
         catalog = addRenderableWidget(Button.builder(ScreenCatalog.label("open"), button ->
                 minecraft.setScreen(new ScreenCatalogScreen(this))).bounds(inspector + 75, 25, 44, 13)
                 .tooltip(Tooltip.create(ScreenCatalog.label("title"))).build());
-        screenId = field(inspector, 41, 119, Component.translatable("create_train_controlling_systems.lcd.screen_id"), DisplayContent.MAX_ID);
+        screenId = field(inspector, 41, 119, Component.translatable("create_real_trains.lcd.screen_id"), DisplayContent.MAX_ID);
         for (int i = 0; i < FIELDS.length; i++) {
             values[i] = field(inspector + (i % 2) * 61, 63 + (i / 2) * 22, 57, label(FIELDS[i]), 14);
         }
@@ -269,7 +269,7 @@ public final class LcdScreen extends Screen {
 
             @Override
             protected void updateMessage() {
-                setMessage(Component.translatable("create_train_controlling_systems.lcd.layout.brightness", (int) Math.round(value * 100)));
+                setMessage(Component.translatable("create_real_trains.lcd.layout.brightness", (int) Math.round(value * 100)));
             }
 
             @Override
@@ -365,7 +365,7 @@ public final class LcdScreen extends Screen {
         screenId.setVisible(present);
         for (EditBox value : values) value.setVisible(present);
         printed.visible = present;
-        printed.setMessage(Component.translatable("create_train_controlling_systems.lcd.layout.printed",
+        printed.setMessage(Component.translatable("create_real_trains.lcd.layout.printed",
                 present && panels.get(index).printed() ? CommonComponents.OPTION_ON : CommonComponents.OPTION_OFF));
         if (present) {
             DisplayPanel panel = panels.get(index);
@@ -442,7 +442,7 @@ public final class LcdScreen extends Screen {
         if (editor.applyFailure == null) editor.onClose();
         else {
             editor.reopenRequired = editor.applyFailure.getContents() instanceof TranslatableContents message
-                    && message.getKey().equals("create_train_controlling_systems.lcd.layout_changed");
+                    && message.getKey().equals("create_real_trains.lcd.layout_changed");
             editor.updateButtons(null);
         }
     }
@@ -837,7 +837,7 @@ public final class LcdScreen extends Screen {
         graphics.drawString(font, label("top_thickness"), topThicknessField.getX(), topThicknessField.getY() - 9, MUTED);
         graphics.drawString(font, label("bottom_thickness"), baseThicknessField.getX(), baseThicknessField.getY() - 9, MUTED);
         if (selected >= 0) {
-            graphics.drawString(font, Component.translatable("create_train_controlling_systems.lcd.screen_id"), inspector, 28, MUTED);
+            graphics.drawString(font, Component.translatable("create_real_trains.lcd.screen_id"), inspector, 28, MUTED);
             for (int i = 0; i < FIELDS.length; i++) {
                 graphics.drawString(font, label(FIELDS[i]), values[i].getX(), values[i].getY() - 9, MUTED);
             }
@@ -856,7 +856,7 @@ public final class LcdScreen extends Screen {
         } else if (pendingRequest != 0) {
             graphics.drawString(font, label("applying"), 10, height - 18, INK);
         } else if (cost > 0 && !minecraft.player.getAbilities().instabuild) {
-            graphics.drawString(font, Component.translatable("create_train_controlling_systems.lcd.layout.cost", cost), 10, height - 18, INK);
+            graphics.drawString(font, Component.translatable("create_real_trains.lcd.layout.cost", cost), 10, height - 18, INK);
         }
     }
 

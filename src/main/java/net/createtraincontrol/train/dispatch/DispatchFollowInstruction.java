@@ -42,7 +42,7 @@ public final class DispatchFollowInstruction extends ScheduleInstruction {
 
     @Override
     public Pair<ItemStack, Component> getSummary() {
-        return Pair.of(new ItemStack(Items.COMPASS), Component.translatable("create_train_controlling_systems.schedule.instruction.follow_dispatch"));
+        return Pair.of(new ItemStack(Items.COMPASS), Component.translatable("create_real_trains.schedule.instruction.follow_dispatch"));
     }
 
     @Override

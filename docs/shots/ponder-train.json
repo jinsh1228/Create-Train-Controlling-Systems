@@ -1,17 +1,17 @@
 {
  "guiScale": 2,
  "shots": [
-  {"name": "speed-limit-ponder", "output": "docs/images/speed-limit-ponder.png", "ponder": {"id": "create_train_controlling_systems:speed_limit_sign", "scene": 0, "time": 900}},
-  {"name": "train-ats-ponder", "output": "docs/images/train-ats-ponder.png", "ponder": {"id": "create_train_controlling_systems:underfloor_ats", "scene": 0, "time": 900}},
-  {"name": "train-accumulator-ponder", "output": "docs/images/train-accumulator-ponder.png", "ponder": {"id": "create_train_controlling_systems:underfloor_accumulator", "scene": 0, "time": 900}},
-  {"name": "train-monitor-ponder", "output": "docs/images/zuiki-mascon-ponder.png", "ponder": {"id": "create_train_controlling_systems:train_monitor", "scene": 0, "time": 900}},
-  {"name": "train-dynamics-ponder", "output": "docs/images/train-dynamics-ponder.png", "ponder": {"id": "create_train_controlling_systems:underfloor_diesel_engine", "scene": 0, "time": 900}},
-  {"name": "train-high-capacity-ponder", "output": "docs/images/train-high-capacity-ponder.png", "ponder": {"id": "create_train_controlling_systems:high_capacity_wire", "scene": 0, "time": 900}},
-  {"name": "train-power-ponder", "ponder": {"id": "create_train_controlling_systems:underfloor_diesel_engine", "scene": 1, "time": 920}, "output": "docs/images/train-power-ponder.png"},
-  {"name": "diesel-fuel-economy-ponder", "output": "docs/images/diesel-fuel-economy-ponder.jpg", "ponder": {"id": "create_train_controlling_systems:underfloor_fuel_tank", "scene": 0, "time": 270}},
-  {"name": "jei-speed-limit-sign", "output": "docs/images/jei-speed-limit-sign-recipe.png", "jei": "create_train_controlling_systems:speed_limit_sign", "wait": 40, "crop": [400, 40, 440, 260]},
-  {"name": "jei-train-monitor", "output": "docs/images/jei-train-monitor-recipe.png", "jei": "create_train_controlling_systems:train_monitor", "wait": 40, "crop": [400, 40, 440, 260]},
-  {"name": "jei-underfloor-diesel-engine", "output": "docs/images/jei-underfloor-diesel-engine-recipe.png", "jei": "create_train_controlling_systems:underfloor_diesel_engine", "wait": 40, "crop": [400, 40, 440, 260]},
-  {"name": "jei-rail-dispatch-computer", "output": "docs/images/jei-rail-dispatch-computer-recipe.png", "jei": "create_train_controlling_systems:rail_dispatch_computer", "wait": 40, "crop": [400, 40, 440, 260]}
+  {"name": "speed-limit-ponder", "output": "docs/images/speed-limit-ponder.png", "ponder": {"id": "create_real_trains:speed_limit_sign", "scene": 0, "time": 900}},
+  {"name": "train-ats-ponder", "output": "docs/images/train-ats-ponder.png", "ponder": {"id": "create_real_trains:underfloor_ats", "scene": 0, "time": 900}},
+  {"name": "train-accumulator-ponder", "output": "docs/images/train-accumulator-ponder.png", "ponder": {"id": "create_real_trains:underfloor_accumulator", "scene": 0, "time": 900}},
+  {"name": "train-monitor-ponder", "output": "docs/images/zuiki-mascon-ponder.png", "ponder": {"id": "create_real_trains:train_monitor", "scene": 0, "time": 900}},
+  {"name": "train-dynamics-ponder", "output": "docs/images/train-dynamics-ponder.png", "ponder": {"id": "create_real_trains:underfloor_diesel_engine", "scene": 0, "time": 900}},
+  {"name": "train-high-capacity-ponder", "output": "docs/images/train-high-capacity-ponder.png", "ponder": {"id": "create_real_trains:high_capacity_wire", "scene": 0, "time": 900}},
+  {"name": "train-power-ponder", "ponder": {"id": "create_real_trains:underfloor_diesel_engine", "scene": 1, "time": 920}, "output": "docs/images/train-power-ponder.png"},
+  {"name": "diesel-fuel-economy-ponder", "output": "docs/images/diesel-fuel-economy-ponder.jpg", "ponder": {"id": "create_real_trains:underfloor_fuel_tank", "scene": 0, "time": 270}},
+  {"name": "jei-speed-limit-sign", "output": "docs/images/jei-speed-limit-sign-recipe.png", "jei": "create_real_trains:speed_limit_sign", "wait": 40, "crop": [400, 40, 440, 260]},
+  {"name": "jei-train-monitor", "output": "docs/images/jei-train-monitor-recipe.png", "jei": "create_real_trains:train_monitor", "wait": 40, "crop": [400, 40, 440, 260]},
+  {"name": "jei-underfloor-diesel-engine", "output": "docs/images/jei-underfloor-diesel-engine-recipe.png", "jei": "create_real_trains:underfloor_diesel_engine", "wait": 40, "crop": [400, 40, 440, 260]},
+  {"name": "jei-rail-dispatch-computer", "output": "docs/images/jei-rail-dispatch-computer-recipe.png", "jei": "create_real_trains:rail_dispatch_computer", "wait": 40, "crop": [400, 40, 440, 260]}
  ]
 }

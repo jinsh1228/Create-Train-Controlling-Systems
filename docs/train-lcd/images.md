@@ -1,6 +1,6 @@
 # 画像を表示する
 
-LCDの画面IDを `create_train_controlling_systems:images` にすると、静止画・アニメーション画像・CSS背景・CSSアニメーションのサンプルを表示できます。ソースは [web/screens/images](../../web/screens/images/main.jsx) です。
+LCDの画面IDを `create_real_trains:images` にすると、静止画・アニメーション画像・CSS背景・CSSアニメーションのサンプルを表示できます。ソースは [web/screens/images](../../web/screens/images/main.jsx) です。
 
 ![同梱エンジンによる画像サンプルの描画](images/image-demo.png)
 
@@ -95,4 +95,4 @@ HTMLは画像を含めて4 MiB、ビットマップは各辺2048pxまで、1画�
 
 外部HTTP URLやローカルファイルをゲームから直接読む機能はありません。画像は `web/` 配下から同梱するか、data URLを使用してください。SVGからのファイル参照も無効です。壊れたビットマップや上限を超えた画像はLCDの読み込みエラーになります。SVGはUTF-8で保存してください。SVGの構文エラーはログへ出力され、その画像は表示されません。ビルドエラー時は最後に成功した画面を保持します。
 
-Blitz/Boaは完全なブラウザーではありません。未対応の機能を含むSVGは静止画へ書き出すか、動きをCSS・JavaScriptへ移してください。ブラウザー上の見え方だけで判断せず、`create_train_controlling_systems:images` と同様にゲーム内でも確認してください。
+Blitz/Boaは完全なブラウザーではありません。未対応の機能を含むSVGは静止画へ書き出すか、動きをCSS・JavaScriptへ移してください。ブラウザー上の見え方だけで判断せず、`create_real_trains:images` と同様にゲーム内でも確認してください。

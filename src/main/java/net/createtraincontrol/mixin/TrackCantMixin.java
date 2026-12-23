@@ -12,7 +12,7 @@ import java.util.Iterator;
 public abstract class TrackCantMixin {
     @Redirect(method = "<init>", at = @At(value = "INVOKE",
         target = "Lcom/simibubi/create/content/trains/track/BezierConnection;iterator()Ljava/util/Iterator;"))
-    private Iterator<BezierConnection.Segment> ctcs$bankTrack(BezierConnection curve) {
+    private Iterator<BezierConnection.Segment> crt$bankTrack(BezierConnection curve) {
         return TrackCant.forRendering(curve);
     }
 }

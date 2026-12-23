@@ -14,7 +14,7 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 @Mixin(value = DestinationInstruction.class, remap = false)
 public class DispatchDestinationInstructionMixin {
     @Inject(method = "start", at = @At("HEAD"), cancellable = true)
-    private void frontier$exactDispatchPlatform(ScheduleRuntime runtime, Level level, CallbackInfoReturnable<DiscoveredPath> callback) {
+    private void crt$exactDispatchPlatform(ScheduleRuntime runtime, Level level, CallbackInfoReturnable<DiscoveredPath> callback) {
         if (level instanceof ServerLevel) {
             var station = DispatchPlans.stopAt(runtime.train, runtime.currentEntry);
             if (station != null) {

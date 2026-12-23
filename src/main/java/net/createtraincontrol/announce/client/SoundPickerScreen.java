@@ -54,7 +54,7 @@ final class SoundPickerScreen extends Screen {
             if (result.error().isEmpty()) {
                 minecraft.player.displayClientMessage(Component.translatable(KEY + "uploaded"), true);
             } else {
-                minecraft.player.displayClientMessage(Component.translatable("create_train_controlling_systems.audio.error." + result.error())
+                minecraft.player.displayClientMessage(Component.translatable("create_real_trains.audio.error." + result.error())
                     .withStyle(ChatFormatting.RED), false);
             }
         });
@@ -157,7 +157,7 @@ final class SoundPickerScreen extends Screen {
             } catch (java.io.IOException e) {
                 // an MP3 that does not decode or is too long even at a low rate
                 String reason = "size".equals(e.getMessage()) ? "size" : "format";
-                minecraft.player.displayClientMessage(Component.translatable("create_train_controlling_systems.audio.error." + reason)
+                minecraft.player.displayClientMessage(Component.translatable("create_real_trains.audio.error." + reason)
                     .withStyle(net.minecraft.ChatFormatting.RED), false);
                 return;
             }
@@ -178,7 +178,7 @@ final class SoundPickerScreen extends Screen {
             filter = "";
             rebuildWidgets();
         } catch (IOException e) {
-            minecraft.player.displayClientMessage(Component.translatable("create_train_controlling_systems.audio.error.io").withStyle(ChatFormatting.RED), false);
+            minecraft.player.displayClientMessage(Component.translatable("create_real_trains.audio.error.io").withStyle(ChatFormatting.RED), false);
         }
     }
 

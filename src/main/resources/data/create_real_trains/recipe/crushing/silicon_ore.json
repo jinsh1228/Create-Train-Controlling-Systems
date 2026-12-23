@@ -1,0 +1,26 @@
+{
+  "type": "create:crushing",
+  "ingredients": [
+    {
+      "item": "create_real_trains:silicon_ore"
+    }
+  ],
+  "processing_time": 250,
+  "results": [
+    {
+      "id": "create_real_trains:raw_silicon"
+    },
+    {
+      "chance": 0.75,
+      "id": "create_real_trains:raw_silicon"
+    },
+    {
+      "chance": 0.75,
+      "id": "create:experience_nugget"
+    },
+    {
+      "chance": 0.12,
+      "id": "minecraft:cobblestone"
+    }
+  ]
+}

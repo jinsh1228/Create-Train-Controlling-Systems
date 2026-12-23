@@ -1,0 +1,16 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    {
+      "item": "create_real_trains:train_lcd_base"
+    },
+    {
+      "item": "create_real_trains:train_lcd_screen"
+    }
+  ],
+  "result": {
+    "id": "create_real_trains:train_lcd",
+    "count": 1
+  }
+}

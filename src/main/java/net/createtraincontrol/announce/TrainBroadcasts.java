@@ -248,7 +248,7 @@ public final class TrainBroadcasts {
     static void preview(ServerPlayer player, BroadcastRule rule) {
         MinecraftServer server = player.server;
         if (!PREVIEWING.add(player.getUUID())) {
-            player.displayClientMessage(Component.translatable("create_train_controlling_systems.broadcast.preview.busy"), true);
+            player.displayClientMessage(Component.translatable("create_real_trains.broadcast.preview.busy"), true);
             return;
         }
         Var.Values values = previewValues(server, rule);
@@ -265,7 +265,7 @@ public final class TrainBroadcasts {
             return clip;
         });
         if (!making.isEmpty()) {
-            player.displayClientMessage(Component.translatable("create_train_controlling_systems.broadcast.preview.making", making.size()), true);
+            player.displayClientMessage(Component.translatable("create_real_trains.broadcast.preview.making", making.size()), true);
         }
         CompletableFuture.allOf(making.toArray(CompletableFuture[]::new)).whenComplete((done, error) -> server.execute(() -> {
             PREVIEWING.remove(player.getUUID());
@@ -281,15 +281,15 @@ public final class TrainBroadcasts {
             if (!unspoken.isEmpty()) {
                 TtsFailure why = Tts.disabled().or(() -> unspoken.stream().map(Tts::failure).flatMap(Optional::stream).findFirst())
                     .orElse(new TtsFailure("unknown", ""));
-                player.sendSystemMessage(Component.translatable("create_train_controlling_systems.broadcast.preview.failed",
+                player.sendSystemMessage(Component.translatable("create_real_trains.broadcast.preview.failed",
                     unspoken.size(), why.message()).withStyle(net.minecraft.ChatFormatting.RED));
             }
             if (script.isEmpty()) {
-                player.displayClientMessage(Component.translatable("create_train_controlling_systems.broadcast.preview.empty"), true);
+                player.displayClientMessage(Component.translatable("create_real_trains.broadcast.preview.empty"), true);
                 return;
             }
             ServerAudio.playSequence(self, BroadcastRules.PREVIEW_KEY, script.parts(), rule.volume() / 100f, 16, new Anchor.Listener());
-            player.displayClientMessage(Component.translatable("create_train_controlling_systems.broadcast.preview.playing",
+            player.displayClientMessage(Component.translatable("create_real_trains.broadcast.preview.playing",
                 values.station(), values.platform(), values.category(), values.destination()), true);
         }));
     }
@@ -787,7 +787,7 @@ public final class TrainBroadcasts {
             if (!rule.kind().platform || PlatformSpeakerBlock.Entity.says(assigned, rule)) {
                 continue;
             }
-            ServerAudio.stop(players, "ctcs/" + rule.id() + "/" + pos.asLong());
+            ServerAudio.stop(players, "crt/" + rule.id() + "/" + pos.asLong());
             if (rule.kind().onTheWay()) {
                 STATES.keySet().forEach(train -> ServerAudio.stop(players, approachKey(train, rule) + "/" + pos.asLong()));
             }
@@ -795,7 +795,7 @@ public final class TrainBroadcasts {
     }
 
     private static String approachKey(UUID train, BroadcastRule rule) {
-        return "ctcs/approach/" + train + "/" + rule.id();
+        return "crt/approach/" + train + "/" + rule.id();
     }
 
     /**
@@ -1207,8 +1207,8 @@ public final class TrainBroadcasts {
         }
         var players = server.getPlayerList().getPlayers();
         for (Mouth mouth : mouths(server, station)) {
-            departing.rules.forEach(rule -> ServerAudio.stop(players, "ctcs/" + rule.id() + "/" + mouth.pos().asLong()));
-            departing.arrivals.forEach(rule -> ServerAudio.stop(players, "ctcs/" + rule.id() + "/" + mouth.pos().asLong()));
+            departing.rules.forEach(rule -> ServerAudio.stop(players, "crt/" + rule.id() + "/" + mouth.pos().asLong()));
+            departing.arrivals.forEach(rule -> ServerAudio.stop(players, "crt/" + rule.id() + "/" + mouth.pos().asLong()));
         }
     }
 
@@ -1223,7 +1223,7 @@ public final class TrainBroadcasts {
 
     private static double playOrMeasure(MinecraftServer server, List<Mouth> mouths, GlobalStation station, String[] labels, BroadcastRule rule,
                                         boolean play) {
-        return playOrMeasure(server, mouths, station, labels, rule, play, "ctcs/" + rule.id());
+        return playOrMeasure(server, mouths, station, labels, rule, play, "crt/" + rule.id());
     }
 
     /** Plays {@code rule} as the clips {@code key}/speaker; an approach's closing melody loops until it is stopped. */
@@ -1384,7 +1384,7 @@ public final class TrainBroadcasts {
                 }
             }
         }
-        ServerAudio.playSequence(passengers, "ctcs/train/" + train.id + "/" + rule.id(), script.parts(), rule.gain() * volume, rule.range(),
+        ServerAudio.playSequence(passengers, "crt/train/" + train.id + "/" + rule.id(), script.parts(), rule.gain() * volume, rule.range(),
             new Anchor.Carriages(carriages));
     }
 }

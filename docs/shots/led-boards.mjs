@@ -20,7 +20,7 @@ for (const preset of ['jre-led','jrw-led','jrw-led-notices','jrw-led-leaving','j
   const frame = split ? `Material:{Name:"minecraft:${color}_concrete"},Item:{id:"minecraft:${color}_concrete",count:1},` : '';
   const name = preset.replace('jrw-led-approach','jrw-approach');
   shots.push({ name, output: 'docs/train-lcd/images/'+name+'.png',
-    commands: ['setblock 0 -57 3 air', `setblock 0 -57 3 create_train_controlling_systems:train_lcd_base[facing=north]{${frame}Panels:[${panels}]}`],
+    commands: ['setblock 0 -57 3 air', `setblock 0 -57 3 create_real_trains:train_lcd_base[facing=north]{${frame}Panels:[${panels}]}`],
     camera: [0.5,-58.12,east || split ? 2.20 : 2.61,0,0], wait: preset === 'jrw-led-notices' ? 70 : shots.length ? 50 : 115 });
 }
 console.log(JSON.stringify({setup:['fill -5 -60 4 5 -52 4 minecraft:smooth_stone','clear @p'],shots},null,2));

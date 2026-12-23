@@ -118,7 +118,7 @@ public final class AudioPackets {
         }
     }
 
-    /** Server → client: how an upload ended. {@code error} is a key of {@code create_train_controlling_systems.audio.error.*}, or empty. */
+    /** Server → client: how an upload ended. {@code error} is a key of {@code create_real_trains.audio.error.*}, or empty. */
     public record UploadResult(String id, String error) implements CustomPacketPayload {
         public static final Type<UploadResult> TYPE = new Type<>(CreateTrainControl.location("audio_upload_result"));
         public static final StreamCodec<ByteBuf, UploadResult> CODEC = StreamCodec.composite(

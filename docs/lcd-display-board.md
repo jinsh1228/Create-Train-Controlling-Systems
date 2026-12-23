@@ -1,6 +1,6 @@
 # 液晶ディスプレイボード
 
-[共通制御コンピュータ](control-computer.md)と[マイクロコンピュータ](control-computer.md#マイクロコンピュータ)の画面になる、据置の液晶です。CEEの電力で点灯します。IDの名前空間は `create_train_controlling_systems:` です。列車や駅に貼る液晶は[列車用LCD](train-lcd.md)で、別の機器です。
+[共通制御コンピュータ](control-computer.md)と[マイクロコンピュータ](control-computer.md#マイクロコンピュータ)の画面になる、据置の液晶です。CEEの電力で点灯します。IDの名前空間は `create_real_trains:` です。列車や駅に貼る液晶は[列車用LCD](train-lcd.md)で、別の機器です。
 
 | ブロック | 日本語名 | 役割 |
 | --- | --- | --- |
@@ -8,9 +8,9 @@
 | `lcd_power_board` | 給電用液晶ディスプレイボード | 背面にCEEの端子を2つ持つパネル。つながった画面全体へ給電します |
 | `micro_lcd_power_board` | マイクロコンピュータ付き給電用ディスプレイボード | 給電用ボードにマイクロコンピュータを内蔵したもの。単体で動きます |
 
-![コンピュータに登録していない、通電中の液晶。CTCSのロゴだけを表示](images/lcd-board-logo.png)
+![コンピュータに登録していない、通電中の液晶。CRTのロゴだけを表示](images/lcd-board-logo.png)
 
-*通電中で、コンピュータに登録していない液晶にはCTCSのロゴが出ます。*
+*通電中で、コンピュータに登録していない液晶にはCRTのロゴが出ます。*
 
 ## 製作
 
@@ -78,7 +78,7 @@
 | --- | --- |
 | 画像 | PNG・JPEG・GIF・BMP。8 MiB・各辺2,048 pxまで。GIFは先頭の1枚を表示します |
 | 動画 | 対応サイトと再生環境はCMSの仕様に従います。必要に応じて[CMS-API](https://github.com/haruyq/CMS-API)を用意し、CMSの `apiUrl` を設定します。Linuxでは、CMSが使うVLC 3も必要です |
-| 許可するホスト | CMSの `allowedHosts`。CTCSはこの設定を迂回しません |
+| 許可するホスト | CMSの `allowedHosts`。CRTはこの設定を迂回しません |
 | 表示 | 縦横比を保ち、余白は黒です。動画は最大512×288・毎秒20コマです |
 | 音 | 液晶から最大64ブロックまで届き、離れるほど小さくなります |
 
