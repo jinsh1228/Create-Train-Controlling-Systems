@@ -29,7 +29,6 @@ import com.simibubi.create.content.trains.graph.TrackGraph;
 import com.simibubi.create.content.trains.graph.TrackGraphHelper;
 import com.simibubi.create.content.trains.track.TrackBlock;
 import com.simibubi.create.content.trains.track.TrackShape;
-import net.createfrontier.registry.FSBlocks;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.nbt.CompoundTag;
@@ -254,7 +253,7 @@ public final class MonorailPower {
     }
 
     private static Poles railPoles(int id) {
-        return new Poles(new AttachedNode(id, "CFSMonorailSupply"), new AttachedNode(id, "CFSMonorailReturn"));
+        return new Poles(new AttachedNode(id, "CTCSMonorailSupply"), new AttachedNode(id, "CTCSMonorailReturn"));
     }
 
     private static double resistance(double length) {
@@ -287,7 +286,7 @@ public final class MonorailPower {
                 if (position == null) {
                     continue;
                 }
-                var id = "CFSMonorailTrain/" + train.id;
+                var id = "CTCSMonorailTrain/" + train.id;
                 data.trainNode = new AttachedNode(0, id);
                 data.groundNode = new AttachedNode(1, id);
                 data.connectedWireState = event.sd.wireSimulationState;

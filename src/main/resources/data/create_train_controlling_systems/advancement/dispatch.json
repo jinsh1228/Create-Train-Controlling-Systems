@@ -28,5 +28,11 @@
       "rail_dispatch_computer"
     ]
   ],
-  "parent": "create_train_controlling_systems:ats"
+  "parent": "create_train_controlling_systems:ats",
+  "neoforge:conditions": [
+    {
+      "type": "neoforge:mod_loaded",
+      "modid": "createrailwaysnavigator"
+    }
+  ]
 }

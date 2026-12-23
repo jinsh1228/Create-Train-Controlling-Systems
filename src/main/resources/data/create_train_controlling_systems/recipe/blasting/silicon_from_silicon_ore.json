@@ -1,0 +1,13 @@
+{
+  "type": "minecraft:blasting",
+  "category": "misc",
+  "group": "silicon",
+  "ingredient": {
+    "item": "create_train_controlling_systems:silicon_ore"
+  },
+  "result": {
+    "id": "create_train_controlling_systems:silicon"
+  },
+  "experience": 0.7,
+  "cookingtime": 100
+}

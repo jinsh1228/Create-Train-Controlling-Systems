@@ -1,6 +1,6 @@
 package net.createtraincontrol.lcd.client;
 
-import net.createfrontier.screen.client.ScreenClient;
+import net.createtraincontrol.screen.client.ScreenClient;
 
 import net.createtraincontrol.lcd.ScreenCatalog;
 import net.createtraincontrol.lcd.StationSign;
@@ -10,8 +10,8 @@ import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.components.Tooltip;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.network.chat.Component;
-import net.createfrontier.screen.DisplayContent;
-import net.createfrontier.screen.client.NativeRenderer;
+import net.createtraincontrol.screen.DisplayContent;
+import net.createtraincontrol.screen.client.NativeRenderer;
 
 import java.util.ArrayList;
 import java.util.List;

@@ -26,13 +26,10 @@ import com.simibubi.create.content.trains.graph.TrackGraphLocation;
 import com.simibubi.create.content.trains.station.GlobalStation;
 import com.simibubi.create.content.trains.track.TrackBlock;
 import com.simibubi.create.content.trains.track.TrackShape;
-import net.createfrontier.CreateFrontier;
 import net.createtraincontrol.train.dispatch.DispatchPlanPayload.Status;
 import net.createtraincontrol.gametest.TrainTractionGameTests;
-import net.createfrontier.registry.FSBlocks;
 import net.createtraincontrol.train.MonorailPower;
 import net.createtraincontrol.train.TrainTraction;
-import net.createplant.gametest.ExplicitGameTest;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.registries.BuiltInRegistries;
@@ -48,12 +45,15 @@ import net.neoforged.neoforge.gametest.GameTestHolder;
 import net.neoforged.neoforge.gametest.PrefixGameTestTemplate;
 import net.neoforged.neoforge.common.util.FakePlayerFactory;
 
-@ExplicitGameTest
 @GameTestHolder(CreateTrainControl.MOD_ID)
 @PrefixGameTestTemplate(false)
 public final class MonorailGameTests {
     @GameTest(template = "test_monorail", timeoutTicks = 130)
     public static void contactUsesLiveMonorailCircuitEvenWithoutTrains(GameTestHelper h) {
+        if (net.createtraincontrol.registry.CTBlocks.MONORAIL_FEED == null) {
+            h.succeed(); // only with Create: Steam 'n' Rails (-PwithSteamNRails)
+            return;
+        }
         var level = h.getLevel();
         var regular = block("railways", "track_monorail").defaultBlockState().setValue(TrackBlock.SHAPE, TrackShape.XO);
         var feed = new BlockPos(5, 3, 5);
@@ -109,6 +109,10 @@ public final class MonorailGameTests {
 
     @GameTest(template = "test_monorail", timeoutTicks = 180)
     public static void nativeMonorailStationsAndBothElectricalFaces(GameTestHelper helper) {
+        if (net.createtraincontrol.registry.CTBlocks.MONORAIL_FEED == null) {
+            helper.succeed(); // only with Create: Steam 'n' Rails (-PwithSteamNRails)
+            return;
+        }
         Block regular = block("railways", "track_monorail");
         Block feeder = CTBlocks.MONORAIL_FEED.get();
         BlockPos feederBlock = new BlockPos(5, 2, 5);

@@ -4,7 +4,6 @@ import net.createtraincontrol.registry.CTBlocks;
 import net.createtraincontrol.registry.CTWires;
 
 import net.createtraincontrol.block.entity.UnderfloorBlockEntity;
-import net.createfrontier.registry.FSBlocks;
 import com.george_vi.electroenergetics.CEEWireTypes;
 import com.george_vi.electroenergetics.foundation.nodes.InWorldNode;
 import com.george_vi.electroenergetics.ponder.WireConnectionInstructions;
@@ -93,7 +92,7 @@ public final class RailwayPowerPonderScenes {
         scene.overlay().showText(160).text("Volts describe voltage, amps describe current. Electrical input is volts times amps: 3000 V times 100 A is 300 kW. A voltage reading alone does not prove that enough power is available.")
             .pointAt(util.vector().topOf(7, 3, 7)).placeNearTarget().attachKeyFrame();
         scene.idle(170);
-        scene.overlay().showText(160).text("Assemble the carriage at a Create station. Manual controls and schedules use the same power limits; fuel or electricity is required, while braking still works after power is lost.")
+        scene.overlay().showText(160).text("Assemble the carriage at a Create station. Manual controls and schedules use the same power limits. Five seconds after the power is lost the train runs as an ordinary Create train, without the driving HUD, LCDs and announcements.")
             .pointAt(util.vector().topOf(5, 2, 7)).placeNearTarget().attachKeyFrame();
         scene.idle(170);
         scene.markAsFinished();
@@ -128,7 +127,7 @@ public final class RailwayPowerPonderScenes {
         scene.overlay().showText(170).text("Higher efficiency saves electricity for equal output. A higher-rated drive at full power can still draw more. At an equal 300 kW output, traction input would be 375, 326.1 and 306.1 kW.")
             .pointAt(util.vector().centerOf(6, 2, 7)).placeNearTarget().attachKeyFrame();
         scene.idle(180);
-        scene.overlay().showText(170).text("CFS requests only the work needed for acceleration or powered cruising. Stronger acceleration adds losses; coasting and parking remove traction demand. Auxiliaries and battery charging remain separate.")
+        scene.overlay().showText(170).text("CTCS requests only the work needed for acceleration or powered cruising. Stronger acceleration adds losses; coasting and parking remove traction demand. Auxiliaries and battery charging remain separate.")
             .pointAt(util.vector().topOf(7, 3, 7)).placeNearTarget().attachKeyFrame();
         scene.idle(180);
         scene.overlay().showText(170).text("These are ideal examples at the train terminals, before feeder losses. More time at a given power uses more energy; 377 kW for ten seconds is 3.77 MJ.")
@@ -143,7 +142,7 @@ public final class RailwayPowerPonderScenes {
         scene.overlay().showText(180).text("Aim for 3.0 km/h per second. More motors and VVVF capacity can accelerate the same mass faster, up to 5.0 km/h per second.")
             .pointAt(util.vector().centerOf(6, 2, 7)).placeNearTarget().attachKeyFrame();
         scene.idle(190);
-        scene.overlay().showText(180).text("Faster acceleration costs more electricity per unit of acceleration. CFS stores mass and performance tables at assembly; it does not rescan the moving train.")
+        scene.overlay().showText(180).text("Faster acceleration costs more electricity per unit of acceleration. CTCS stores mass and performance tables at assembly; it does not rescan the moving train.")
             .pointAt(util.vector().topOf(8, 2, 7)).placeNearTarget().attachKeyFrame();
         scene.idle(190);
         scene.overlay().showText(180).text("Schedules brake at up to 4.0 km/h per second. An overloaded train or rain weakens the brake, a descent lengthens the stop and a climb shortens it. Manual mascon control has eight service steps of the same brake, plus a separate emergency brake. Braking still works without traction power.")
@@ -206,7 +205,7 @@ public final class RailwayPowerPonderScenes {
         scene.overlay().showText(160).text("A second train on the same feeder adds another load. The shared wire carries both currents, so both trains can lose voltage. A separate, independent supply is not penalized by the global train count.")
             .pointAt(util.vector().topOf(7, 3, 11)).placeNearTarget().attachKeyFrame();
         scene.idle(170);
-        scene.overlay().showText(180).text("CFS uses a resistive load: at 2400 V instead of 3000 V, available electric output is 0.8 squared, or 64 percent. A 300 kW GTO drive then permits about 192 kW, so acceleration and the attainable speed fall.")
+        scene.overlay().showText(180).text("CTCS uses a resistive load: at 2400 V instead of 3000 V, available electric output is 0.8 squared, or 64 percent. A 300 kW GTO drive then permits about 192 kW, so acceleration and the attainable speed fall.")
             .pointAt(util.vector().centerOf(6, 2, 7)).placeNearTarget().attachKeyFrame();
         scene.idle(190);
         scene.overlay().showText(170).text("At or below CEE's minimum train voltage, normally 1900 V, catenary traction cuts out. Diesel or a charged CEE onboard accumulator can provide backup. The accumulator uses CEE's timed charge system, not an unlimited source.")
@@ -220,7 +219,7 @@ public final class RailwayPowerPonderScenes {
         scene.overlay().showText(170).text("Add a powered substation near the busy section, with matching voltage and polarity. Improve generation, transformer cooling and feeder wiring as needed. An unpowered transformer cannot restore voltage.")
             .pointAt(util.vector().topOf(13, 1, 13)).placeNearTarget().attachKeyFrame();
         scene.idle(180);
-        scene.overlay().showText(180).text("Read CEE train voltage and current under load. Right-click an assembled CFS unit for electrical input and the current speed limit. Stationary unit goggles and display links show rated output, not live train consumption.")
+        scene.overlay().showText(180).text("Read CEE train voltage and current under load. Right-click an assembled CTCS unit for electrical input and the current speed limit. Stationary unit goggles and display links show rated output, not live train consumption.")
             .pointAt(util.vector().centerOf(6, 2, 7)).placeNearTarget().attachKeyFrame();
         scene.idle(190);
         scene.overlay().showText(170).text("Mass and design performance stay saved from assembly; live supply changes usable power. Reassemble after structural changes. Stagger departures or lighten trains to reduce demand; increasing drive rating alone does not strengthen the grid.")

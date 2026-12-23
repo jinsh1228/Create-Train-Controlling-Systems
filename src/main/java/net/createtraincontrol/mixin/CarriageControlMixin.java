@@ -27,7 +27,7 @@ public class CarriageControlMixin {
     @WrapOperation(method = "control", at = @At(value = "INVOKE", target = "Lcom/simibubi/create/content/trains/entity/Train;maxTurnSpeed()F"), require = 0)
     private float frontier$manualCurveSpeed(com.simibubi.create.content.trains.entity.Train train, Operation<Float> original) {
         float limit = original.call(train);
-        return net.createtraincontrol.train.TrainTraction.enabled()
+        return net.createtraincontrol.train.TrainTraction.managed(train)
             ? limit * com.simibubi.create.infrastructure.config.AllConfigs.server().trains.manualTrainSpeedModifier.getF() : limit;
     }
 

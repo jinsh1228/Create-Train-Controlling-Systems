@@ -28,5 +28,5 @@
       "train_lcd"
     ]
   ],
-  "parent": "create_frontier_science:lcd"
+  "parent": "create:display_link"
 }

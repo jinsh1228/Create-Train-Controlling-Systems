@@ -7,9 +7,8 @@ import com.simibubi.create.api.equipment.goggles.IHaveGoggleInformation;
 import com.simibubi.create.content.trains.station.StationBlockEntity;
 import com.simibubi.create.foundation.blockEntity.SmartBlockEntity;
 import com.simibubi.create.foundation.blockEntity.behaviour.BlockEntityBehaviour;
-import net.createfrontier.compat.display.MachineReadings;
-import net.createfrontier.process.Reading;
-import net.createfrontier.registry.FSBlocks;
+import net.createtraincontrol.compat.display.Reading;
+import net.createtraincontrol.compat.display.TrainReadings;
 import net.createtraincontrol.train.TrainTraction;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -18,7 +17,7 @@ import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.level.block.state.BlockState;
 
-public class TrainMonitorBlockEntity extends SmartBlockEntity implements IHaveGoggleInformation, MachineReadings {
+public class TrainMonitorBlockEntity extends SmartBlockEntity implements IHaveGoggleInformation, TrainReadings {
     private TrainTraction.View view;
     private boolean preview;
 
@@ -71,7 +70,7 @@ public class TrainMonitorBlockEntity extends SmartBlockEntity implements IHaveGo
     }
 
     @Override
-    public Reading reading(String metric) {
+    public Reading read(String metric) {
         if (view == null || !view.powered()) {
             return null;
         }
@@ -98,7 +97,7 @@ public class TrainMonitorBlockEntity extends SmartBlockEntity implements IHaveGo
             return Component.literal("--");
         }
         return Component.translatable("machine.create_train_controlling_systems.monitor."
-            + (!view.powered() ? "off" : view.usingBattery() ? "battery" : view.gridAvailable() ? "grid" : "standby"));
+            + (view.powered() ? view.supply() : "off"));
     }
 
     @Override

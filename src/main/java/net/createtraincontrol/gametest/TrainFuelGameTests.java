@@ -10,20 +10,16 @@ import com.simibubi.create.api.contraption.storage.fluid.MountedFluidStorageWrap
 import com.simibubi.create.content.contraptions.minecart.TrainCargoManager;
 import com.simibubi.create.content.fluids.tank.FluidTankBlockEntity;
 import com.simibubi.create.content.fluids.tank.storage.FluidTankMountedStorage;
-import net.createfrontier.CreateFrontier;
 import net.createtraincontrol.block.entity.UnderfloorBlockEntity;
-import net.createfrontier.registry.FSBlocks;
 import net.createtraincontrol.train.TrainAssemblyData;
 import net.createtraincontrol.train.TrainDieselFuel;
 import net.createtraincontrol.train.TrainTraction;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
-import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.gametest.framework.GameTest;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.NbtOps;
-import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.level.material.Fluids;
 import net.neoforged.neoforge.capabilities.Capabilities;
 import net.neoforged.neoforge.fluids.FluidStack;
@@ -35,7 +31,7 @@ import net.neoforged.neoforge.gametest.PrefixGameTestTemplate;
 @PrefixGameTestTemplate(false)
 public class TrainFuelGameTests {
     private static FluidStack diesel(int amount) {
-        return new FluidStack(BuiltInRegistries.FLUID.get(ResourceLocation.parse("createdieselgenerators:diesel")), amount);
+        return TrainTractionGameTests.diesel(amount);
     }
 
     private static final class AddonTank extends FluidTankMountedStorage {

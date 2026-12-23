@@ -10,7 +10,6 @@ import com.george_vi.electroenergetics.simulation.infrastructure.WireLifetimeMod
 import com.llamalad7.mixinextras.injector.ModifyExpressionValue;
 import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
 import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
-import net.createfrontier.registry.FSItems;
 import net.createtraincontrol.train.HighCapacityCatenary;
 import net.createtraincontrol.train.TractionWireLifetime;
 import net.minecraft.core.HolderLookup;

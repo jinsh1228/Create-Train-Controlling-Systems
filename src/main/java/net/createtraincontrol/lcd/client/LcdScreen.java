@@ -1,6 +1,6 @@
 package net.createtraincontrol.lcd.client;
 
-import net.createfrontier.screen.client.ScreenClient;
+import net.createtraincontrol.screen.client.ScreenClient;
 import net.createtraincontrol.lcd.ScreenCatalog;
 import net.createtraincontrol.lcd.StationSign;
 import net.createtraincontrol.registry.CTBlocks;
@@ -35,7 +35,7 @@ import net.minecraft.world.level.block.RenderShape;
 import net.minecraft.world.level.block.state.BlockState;
 import net.neoforged.neoforge.network.PacketDistributor;
 import net.neoforged.neoforge.client.model.data.ModelData;
-import net.createfrontier.screen.DisplayContent;
+import net.createtraincontrol.screen.DisplayContent;
 import net.createtraincontrol.lcd.DisplayPanel;
 import net.createtraincontrol.lcd.LcdMountBounds;
 import net.createtraincontrol.lcd.MaterialDesign;

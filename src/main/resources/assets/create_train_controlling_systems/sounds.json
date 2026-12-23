@@ -344,5 +344,60 @@
         "stream": true
       }
     ]
+  },
+  "computer_rack_startup": {
+    "sounds": [
+      "create_train_controlling_systems:computer/rack_startup"
+    ]
+  },
+  "computer_rack_idle": {
+    "sounds": [
+      "create_train_controlling_systems:computer/rack_idle"
+    ]
+  },
+  "computer_rack_medium": {
+    "sounds": [
+      "create_train_controlling_systems:computer/rack_medium"
+    ]
+  },
+  "computer_rack_high": {
+    "sounds": [
+      "create_train_controlling_systems:computer/rack_high"
+    ]
+  },
+  "computer_rack_shutdown": {
+    "sounds": [
+      "create_train_controlling_systems:computer/rack_shutdown"
+    ]
+  },
+  "computer_rack_idle_to_medium": {
+    "sounds": [
+      "create_train_controlling_systems:computer/rack_idle_to_medium"
+    ]
+  },
+  "computer_rack_idle_to_high": {
+    "sounds": [
+      "create_train_controlling_systems:computer/rack_idle_to_high"
+    ]
+  },
+  "computer_rack_medium_to_idle": {
+    "sounds": [
+      "create_train_controlling_systems:computer/rack_medium_to_idle"
+    ]
+  },
+  "computer_rack_medium_to_high": {
+    "sounds": [
+      "create_train_controlling_systems:computer/rack_medium_to_high"
+    ]
+  },
+  "computer_rack_high_to_idle": {
+    "sounds": [
+      "create_train_controlling_systems:computer/rack_high_to_idle"
+    ]
+  },
+  "computer_rack_high_to_medium": {
+    "sounds": [
+      "create_train_controlling_systems:computer/rack_high_to_medium"
+    ]
   }
 }

@@ -3,7 +3,6 @@ package net.createtraincontrol.train;
 import net.createtraincontrol.CreateTrainControl;
 
 import java.util.UUID;
-import net.createfrontier.CreateFrontier;
 import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
@@ -35,11 +34,13 @@ public record TrainDrivePacket(UUID train, TrainTraction.View view) implements C
             buffer.writeDouble(packet.view.mainReservoirKpa());
             buffer.writeDouble(packet.view.brakeCylinderKpa());
             buffer.writeBoolean(packet.view.compressorRunning());
+            buffer.writeBoolean(packet.view.dieselAvailable());
+            buffer.writeBoolean(packet.view.managed());
         }, buffer -> new TrainDrivePacket(buffer.readUUID(), new TrainTraction.View(
             buffer.readDouble(), buffer.readDouble(), buffer.readDouble(), buffer.readDouble(), buffer.readDouble(), buffer.readBoolean(),
             buffer.readDouble(), buffer.readDouble(), buffer.readDouble(), buffer.readDouble(), buffer.readDouble(),
             buffer.readVarInt(), buffer.readBoolean(), buffer.readBoolean(), buffer.readVarInt(), buffer.readBoolean(), buffer.readBoolean(), buffer.readDouble(),
-            buffer.readDouble(), buffer.readDouble(), buffer.readBoolean())));
+            buffer.readDouble(), buffer.readDouble(), buffer.readBoolean(), buffer.readBoolean(), buffer.readBoolean())));
 
     @Override
     public Type<? extends CustomPacketPayload> type() {

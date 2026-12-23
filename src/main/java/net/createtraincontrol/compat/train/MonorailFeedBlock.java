@@ -9,7 +9,6 @@ import com.george_vi.electroenergetics.foundation.device.ElectricalDeviceBlock;
 import com.railwayteam.railways.content.custom_tracks.monorail.MonorailTrackBlock;
 import com.railwayteam.railways.registry.CRTrackMaterials;
 import com.simibubi.create.content.trains.track.TrackShape;
-import net.createfrontier.registry.FSDevices;
 import net.createtraincontrol.train.MonorailPower;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;

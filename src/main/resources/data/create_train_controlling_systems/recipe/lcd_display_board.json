@@ -1,0 +1,30 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "SLS",
+    "LDM",
+    "SCS"
+  ],
+  "key": {
+    "S": {
+      "item": "create:iron_sheet"
+    },
+    "L": {
+      "item": "create_train_controlling_systems:lcd_module"
+    },
+    "D": {
+      "item": "create:display_board"
+    },
+    "M": {
+      "item": "minecraft:redstone"
+    },
+    "C": {
+      "item": "minecraft:copper_ingot"
+    }
+  },
+  "result": {
+    "id": "create_train_controlling_systems:lcd_display_board",
+    "count": 1
+  }
+}

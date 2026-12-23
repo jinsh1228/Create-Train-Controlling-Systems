@@ -1,0 +1,21 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "W",
+    "B",
+    "W"
+  ],
+  "key": {
+    "W": {
+      "item": "electroenergetics:copper_wire"
+    },
+    "B": {
+      "item": "create_train_controlling_systems:lcd_display_board"
+    }
+  },
+  "result": {
+    "id": "create_train_controlling_systems:lcd_power_board",
+    "count": 1
+  }
+}

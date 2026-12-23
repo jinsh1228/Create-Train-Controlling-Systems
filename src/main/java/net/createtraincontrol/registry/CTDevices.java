@@ -4,6 +4,7 @@ import com.george_vi.electroenergetics.CEERegistries;
 import com.george_vi.electroenergetics.devices.device.SimulatedDeviceType;
 
 import net.createtraincontrol.CreateTrainControl;
+import net.createtraincontrol.compat.electro.ResistiveLoadDevice;
 import net.createtraincontrol.train.MonorailPower;
 import net.neoforged.bus.api.IEventBus;
 import net.neoforged.neoforge.registries.DeferredHolder;
@@ -15,8 +16,13 @@ public final class CTDevices {
     public static final DeferredHolder<SimulatedDeviceType<?>, SimulatedDeviceType<MonorailPower.Feeder>> MONORAIL_FEED = DEVICES.register("monorail_feed",
         () -> new SimulatedDeviceType<>(CreateTrainControl.location("monorail_feed"), (type, level, pos, data) -> new MonorailPower.Feeder(level, pos, data, type)));
 
+    /** Computers and boards: a plain resistance across their two terminals. */
+    public static final DeferredHolder<SimulatedDeviceType<?>, SimulatedDeviceType<ResistiveLoadDevice>> RESISTIVE_LOAD = DEVICES.register("resistive_load",
+        () -> new SimulatedDeviceType<>(CreateTrainControl.location("resistive_load"), (type, level, pos, data) -> new ResistiveLoadDevice(level, pos, data, type)));
+
     static {
         LegacyIds.moved(DEVICES, "monorail_feed");
+        LegacyIds.ported(DEVICES, "resistive_load", "resistive_load");
     }
 
     private CTDevices() { }

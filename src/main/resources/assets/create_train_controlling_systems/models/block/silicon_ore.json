@@ -1,0 +1,6 @@
+{
+  "parent": "create_train_controlling_systems:block/silicon_ore_overlay",
+  "textures": {
+    "stone": "minecraft:block/stone"
+  }
+}

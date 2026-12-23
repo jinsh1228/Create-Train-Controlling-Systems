@@ -13,13 +13,20 @@
     "create_train_controlling_systems:underfloor_resistance_controller",
     "create_train_controlling_systems:train_monitor",
     "create_train_controlling_systems:speed_limit_sign",
-    "create_train_controlling_systems:rail_dispatch_computer",
+    {
+      "id": "create_train_controlling_systems:rail_dispatch_computer",
+      "required": false
+    },
     "create_train_controlling_systems:train_lcd",
     "create_train_controlling_systems:train_lcd_base",
     "create_train_controlling_systems:station_sign",
     {
       "id": "create_train_controlling_systems:monorail_feed",
       "required": false
-    }
+    },
+    "create_train_controlling_systems:lcd_display_board",
+    "create_train_controlling_systems:lcd_power_board",
+    "create_train_controlling_systems:micro_lcd_power_board",
+    "create_train_controlling_systems:microcomputer"
   ]
 }

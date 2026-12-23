@@ -146,7 +146,7 @@ public final class TrainMass {
                 throw new IllegalArgumentException("Non-finite or negative Sable block mass");
             } catch (RuntimeException | LinkageError failure) {
                 if (!warnedSable) {
-                    org.slf4j.LoggerFactory.getLogger(TrainMass.class).warn("Sable mass API unavailable; using CFS assembly mass estimates", failure);
+                    org.slf4j.LoggerFactory.getLogger(TrainMass.class).warn("Sable mass API unavailable; using CTCS assembly mass estimates", failure);
                     warnedSable = true;
                 }
             }

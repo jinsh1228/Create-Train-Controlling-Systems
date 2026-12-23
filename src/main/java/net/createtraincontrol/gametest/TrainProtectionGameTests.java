@@ -4,8 +4,6 @@ import net.createtraincontrol.CreateTrainControl;
 import net.createtraincontrol.registry.CTBlocks;
 
 import java.util.UUID;
-import net.createfrontier.CreateFrontier;
-import net.createfrontier.registry.FSBlocks;
 import net.createtraincontrol.train.SpeedLimitPoint;
 import net.createtraincontrol.train.TrainAssembly;
 import net.createtraincontrol.train.TrainAssemblyData;

@@ -1,0 +1,8 @@
+{
+  "blitz-MIT": "https://raw.githubusercontent.com/pathscale/ps-blitz/5f35cabf7a35d5b3a2eb2ad8138d24f3d3571481/LICENSE-MIT",
+  "anyrender-MIT": "https://raw.githubusercontent.com/pathscale/ps-anyrender/c9fca2430eb8aaf576e95ed70914cb9cce5c3af2/LICENSE-MIT",
+  "boa-MIT": "https://raw.githubusercontent.com/boa-dev/boa/main/LICENSE-MIT",
+  "taffy-MIT": "https://raw.githubusercontent.com/DioxusLabs/taffy/main/LICENSE",
+  "MPL-2.0": "https://www.mozilla.org/media/MPL/2.0/index.txt",
+  "void-MIT": "https://raw.githubusercontent.com/reem/rust-void/master/LICENSE-MIT"
+}

@@ -20,8 +20,7 @@ public class CarriageSteamSoundMixin {
     @Shadow CarriageContraptionEntity entity;
 
     private boolean frontier$customTraction() {
-        var view = entity.getCarriage() == null ? null : TrainTraction.monitorView(entity.getCarriage().train.id);
-        return TrainTraction.enabled() && view != null && view.enabled();
+        return entity.getCarriage() != null && TrainTraction.managed(entity.getCarriage().train);
     }
 
     @WrapOperation(method = "tick", at = @At(value = "INVOKE", target = "Lcom/simibubi/create/AllSoundEvents$SoundEntry;playAt(Lnet/minecraft/world/level/Level;Lnet/minecraft/world/phys/Vec3;FFZ)V"))

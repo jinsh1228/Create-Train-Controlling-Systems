@@ -1,0 +1,23 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "NIN",
+    " B "
+  ],
+  "key": {
+    "N": {
+      "item": "minecraft:gold_nugget"
+    },
+    "I": {
+      "item": "create_train_controlling_systems:basic_ic"
+    },
+    "B": {
+      "item": "create_train_controlling_systems:electronic_control_board"
+    }
+  },
+  "result": {
+    "id": "create_train_controlling_systems:microcontroller",
+    "count": 1
+  }
+}

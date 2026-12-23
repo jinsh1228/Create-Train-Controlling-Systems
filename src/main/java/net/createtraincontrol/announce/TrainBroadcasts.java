@@ -1078,7 +1078,8 @@ public final class TrainBroadcasts {
     }
 
     private static boolean passengerCall(Train train, int index, String name) {
-        return !DispatchPlans.technicalStop(train, index) && !GlobalSettings.getInstance().isStationBlacklisted(name);
+        return !DispatchPlans.technicalStop(train, index)
+            && !(net.createtraincontrol.compat.Mods.NAVIGATOR && GlobalSettings.getInstance().isStationBlacklisted(name));
     }
 
     private static GlobalStation passengerStop(Train train, GlobalStation heading) {
@@ -1351,6 +1352,10 @@ public final class TrainBroadcasts {
 
     /** Plays {@code rule} to those aboard {@code train}, from the train speakers of the carriage each is on. */
     private static void playInterior(MinecraftServer server, Train train, String[] labels, GlobalStation target, BroadcastRule rule) {
+        if (!net.createtraincontrol.train.TrainTraction.supplied(train)) {
+            // The train speakers run on the train's own electricity or its diesel.
+            return;
+        }
         Script.Resolved script = resolve(server, rule, interiorValues(server, labels, target));
         if (script.isEmpty()) {
             return;

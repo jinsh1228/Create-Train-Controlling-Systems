@@ -1,13 +1,12 @@
 package net.createtraincontrol.train.dispatch.client;
 
-import net.createfrontier.displayboard.client.BoardCanvas;
+import net.createtraincontrol.displayboard.client.BoardCanvas;
 
-import net.createfrontier.displayboard.BoardBox;
+import net.createtraincontrol.displayboard.BoardBox;
 
 import java.util.HashSet;
 import java.util.Set;
 
-import net.createfrontier.CreateFrontier;
 import net.createtraincontrol.train.dispatch.DispatchDiagram;
 import net.createtraincontrol.train.dispatch.DispatchLayout;
 import net.createtraincontrol.train.dispatch.DispatchPanel;

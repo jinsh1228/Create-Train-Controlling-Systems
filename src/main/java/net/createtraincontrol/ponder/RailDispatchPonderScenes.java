@@ -5,7 +5,7 @@ import com.george_vi.electroenergetics.foundation.nodes.InWorldNode;
 import com.george_vi.electroenergetics.ponder.WireConnectionInstructions;
 import net.createmod.ponder.api.scene.SceneBuilder;
 import net.createmod.ponder.api.scene.SceneBuildingUtil;
-import net.createfrontier.displayboard.DisplayBoardBlockEntity;
+import net.createtraincontrol.displayboard.DisplayBoardBlockEntity;
 import net.createtraincontrol.train.dispatch.DispatchLayout;
 import net.createtraincontrol.train.dispatch.DispatchPanel;
 import net.createtraincontrol.train.dispatch.RailDesktopApps;

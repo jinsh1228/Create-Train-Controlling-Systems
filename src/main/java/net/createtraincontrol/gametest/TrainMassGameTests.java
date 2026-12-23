@@ -7,8 +7,6 @@ import java.lang.ref.WeakReference;
 import java.util.ArrayList;
 import java.util.List;
 import com.simibubi.create.Create;
-import net.createfrontier.CreateFrontier;
-import net.createfrontier.registry.FSBlocks;
 import net.createtraincontrol.train.TrainAssemblyData;
 import net.createtraincontrol.train.TractionConfig;
 import net.createtraincontrol.train.TrainTraction;
@@ -46,7 +44,7 @@ public class TrainMassGameTests {
         while (iron.train().speed < target && accelerationTicks < maximumTicks) {
             // Hold fuel supply constant while comparing the nominal acceleration model.
             if (testFuel.available() < 1000) {
-                testFuel.fill(new net.neoforged.neoforge.fluids.FluidStack(BuiltInRegistries.FLUID.get(ResourceLocation.fromNamespaceAndPath("createdieselgenerators", "diesel")), 1000),
+                testFuel.fill(TrainTractionGameTests.diesel(1000),
                     net.neoforged.neoforge.fluids.capability.IFluidHandler.FluidAction.EXECUTE);
             }
             iron.train().approachTargetSpeed(1);

@@ -9,7 +9,7 @@ import java.util.UUID;
 
 import net.createtraincontrol.train.dispatch.DispatchDiagram;
 import net.createtraincontrol.train.dispatch.DispatchLayout;
-import net.createfrontier.displayboard.BoardBox;
+import net.createtraincontrol.displayboard.BoardBox;
 import net.createtraincontrol.train.dispatch.DispatchPanel;
 
 import org.junit.jupiter.api.Test;
@@ -64,7 +64,7 @@ final class DispatchPainterTest {
     private record Line(float x0, float y0, float x1, float y1, int color) { }
     private record Circle(float x, float y) { }
 
-    private static final class RecordingCanvas implements net.createfrontier.displayboard.client.BoardCanvas {
+    private static final class RecordingCanvas implements net.createtraincontrol.displayboard.client.BoardCanvas {
         private final List<Line> lines = new ArrayList<>();
         private final List<Circle> caps = new ArrayList<>();
 
@@ -75,6 +75,6 @@ final class DispatchPainterTest {
         @Override public void line(float x0, float y0, float x1, float y1, float thickness, int argb) {
             lines.add(new Line(x0, y0, x1, y1, argb));
         }
-        @Override public void text(String value, int argb, BoardBox box, net.createfrontier.displayboard.client.BoardCanvas.Align align, float em) { }
+        @Override public void text(String value, int argb, BoardBox box, net.createtraincontrol.displayboard.client.BoardCanvas.Align align, float em) { }
     }
 }

@@ -8,7 +8,7 @@
   ],
   "key": {
     "S": {
-      "item": "create_refinery_n_reactors:stainless_steel_sheet"
+      "item": "create:iron_sheet"
     },
     "C": {
       "item": "create:copper_sheet"

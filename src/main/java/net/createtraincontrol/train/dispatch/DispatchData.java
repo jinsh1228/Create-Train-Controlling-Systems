@@ -87,7 +87,7 @@ final class DispatchData extends SavedData {
         final Map<String, Integer> dwell = new HashMap<>();
         final Set<UUID> held = new HashSet<>();
         final Set<UUID> suspended = new HashSet<>();
-        /** Trains released one by one while the whole line is held (D24); cleared when the whole line is released. */
+        /** Trains released one by one while the whole line is held; cleared when the whole line is released. */
         final Set<UUID> released = new HashSet<>();
         final Set<UUID> closedBlocks = new HashSet<>();
 

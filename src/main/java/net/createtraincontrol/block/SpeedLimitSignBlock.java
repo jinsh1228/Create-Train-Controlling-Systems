@@ -5,7 +5,6 @@ import net.createtraincontrol.registry.CTBlocks;
 import com.simibubi.create.content.equipment.wrench.IWrenchable;
 import com.simibubi.create.foundation.block.IBE;
 import net.createtraincontrol.block.entity.SpeedLimitSignBlockEntity;
-import net.createfrontier.registry.FSBlocks;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.world.item.context.BlockPlaceContext;

@@ -5,7 +5,6 @@ import net.createtraincontrol.registry.CTBlocks;
 import com.simibubi.create.content.decoration.copycat.CopycatBlock;
 import com.simibubi.create.content.decoration.copycat.CopycatBlockEntity;
 import net.createtraincontrol.block.entity.UnderfloorBlockEntity;
-import net.createfrontier.registry.FSBlocks;
 import net.createtraincontrol.train.UnderfloorKind;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;

@@ -1,6 +1,6 @@
 package net.createtraincontrol.lcd.design;
 
-import net.createfrontier.screen.ScreenDocument;
+import net.createtraincontrol.screen.ScreenDocument;
 
 import com.mojang.logging.LogUtils;
 import net.minecraft.core.HolderLookup;
@@ -10,7 +10,7 @@ import net.minecraft.nbt.Tag;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.world.level.saveddata.SavedData;
-import net.createfrontier.screen.DisplayContent;
+import net.createtraincontrol.screen.DisplayContent;
 
 import java.nio.charset.StandardCharsets;
 import java.util.LinkedHashMap;
@@ -63,7 +63,7 @@ public final class DesignLibrary extends SavedData {
                 throw new IllegalArgumentException("create_train_controlling_systems.lcd.designs.conflict");
             }
         }
-        if (size <= 0 || size > ScreenDocument.MAX_BYTES) throw new IllegalArgumentException("create_frontier_science.lcd.designs.size");
+        if (size <= 0 || size > ScreenDocument.MAX_BYTES) throw new IllegalArgumentException("create_train_controlling_systems.lcd.designs.size");
         UUID owner = previous == null ? player : previous.owner();
         long ownerCount = designs.values().stream().filter(design -> design.owner().equals(owner)).count();
         long total = designs.values().stream().mapToLong(design -> design.document().size()).sum();
@@ -120,7 +120,7 @@ public final class DesignLibrary extends SavedData {
                 library.publish(entry.getUUID("Owner"), entry.getString("OwnerName"), entry.getString("Source"), "", "",
                         new ScreenDocument(entry.getByteArray("Html")), false);
             } catch (IllegalArgumentException exception) {
-                LogUtils.getLogger().warn("Ignoring invalid saved CFS LCD design: {}", exception.getMessage());
+                LogUtils.getLogger().warn("Ignoring invalid saved CTCS LCD design: {}", exception.getMessage());
             }
         }
         library.setDirty(false);

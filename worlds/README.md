@@ -21,9 +21,9 @@
 
 ## 必要MOD
 
-Java 21、Minecraft 1.21.1、NeoForge 21.1.x、Create 6.0.10以降、Create: Frontier Science（CFS）1.0.20以降、CTCS 0.1.42以降と、CTCSの[依存MOD](../README.md#依存mod)を導入します。このワールドはCFSに鉄道機能があった0.22.1で作ったもので、CFS時代のID・保存データはCTCSが読み替えます。JARはワールドZIPに含みません。
+Java 21、Minecraft 1.21.1、NeoForge 21.1.x、CTCS 0.2.2以降と、CTCSの[必須MOD](../dist/README.md#必須mod)・[任意MOD](../dist/README.md#任意連携)のうちCreate Diesel GeneratorsとCreate Railways Navigatorを導入します。このワールドはCFSに鉄道機能があった0.22.1で作ったもので、CFS時代のID・保存データはCTCSが読み替えます。JARはワールドZIPに含みません。
 
-クライアント・サーバーとも同じ版のCFSとCTCSにそろえます。組立はSableなしの推定質量・保存性能Version 3です。Sableや貼付素材を変えて再組立すると、実際の構成で重量・性能が変わります。
+クライアント・サーバーとも同じ版のCTCSにそろえます。組立はSableなしの推定質量・保存性能Version 3です。Sableや貼付素材を変えて再組立すると、実際の構成で重量・性能が変わります。
 
 ![鉄道路線の概略図](railway-0.22.1-map.svg)
 

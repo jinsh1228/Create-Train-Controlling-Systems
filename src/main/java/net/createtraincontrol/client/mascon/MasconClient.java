@@ -11,7 +11,6 @@ import java.util.UUID;
 import com.simibubi.create.content.contraptions.actors.trainControls.ControlsHandler;
 import com.simibubi.create.content.trains.entity.CarriageContraptionEntity;
 import com.simibubi.create.content.trains.entity.Train;
-import net.createfrontier.CreateFrontier;
 import net.createtraincontrol.train.MasconInputPacket;
 import net.createtraincontrol.train.MasconClientConfig;
 import net.createtraincontrol.train.MasconNotch;
@@ -88,6 +87,9 @@ public final class MasconClient {
             double signalDistance) {
         static final Ahead NONE = new Ahead("", Double.NaN, Double.NaN, 0, Double.POSITIVE_INFINITY, Double.NaN, Double.NaN, 0, 0, Double.NaN);
     }
+
+    /** The cab whose driver has been told that Create's own controls drive it. */
+    private static CarriageContraptionEntity nativeCab;
 
     private MasconClient() { }
 
@@ -274,6 +276,7 @@ public final class MasconClient {
         ahead = Ahead.NONE;
         cutOut = false;
         controlled = null;
+        nativeCab = null;
         controls = null;
         trainId = null;
         desired = acknowledged = 0;
@@ -329,7 +332,16 @@ public final class MasconClient {
             return;
         }
         var entity = ControlsHandler.getContraption();
-        if (!(entity instanceof CarriageContraptionEntity carriage) || carriage.getCarriage() == null || ControlsHandler.getControlsPos() == null) {
+        boolean cab = entity instanceof CarriageContraptionEntity && ((CarriageContraptionEntity)entity).getCarriage() != null
+            && ControlsHandler.getControlsPos() != null;
+        if (!cab) {
+            nativeCab = null;
+        }
+        if (!cab || !(entity instanceof CarriageContraptionEntity carriage) || !TrainTraction.managed(carriage.getCarriage().train)) {
+            // No cab, or a train without this mod's power: Create's own controls and display serve it.
+            if (cab) {
+                explain((CarriageContraptionEntity)entity);
+            }
             release();
             controlled = null;
             controls = null;
@@ -507,6 +519,16 @@ public final class MasconClient {
             sentSequence = ++sequence;
             PacketDistributor.sendToServer(new MasconInputPacket(controlled.getId(), controls, outgoing, reverser, false, sentSequence, cutOut));
         }
+    }
+
+    /** Tells the driver of a train that has this mod's equipment but no power for it why the handle is not there. */
+    private static void explain(CarriageContraptionEntity entity) {
+        var view = TrainTraction.monitorView(entity.getCarriage().train.id);
+        if (nativeCab == entity || view == null || !view.enabled() || view.powered() || view.nominalSpeed() <= 0) {
+            return;
+        }
+        nativeCab = entity;
+        Minecraft.getInstance().player.displayClientMessage(text("native_drive"), true);
     }
 
     private static void requestNeutral() {

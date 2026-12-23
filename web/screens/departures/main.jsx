@@ -35,7 +35,7 @@ function Departures() {
           <div class="platform">{row.platform}</div><div class="status">{STATUS[row.state]}</div>
         </div>)}</div>}
     </main>
-    <footer><span>発車時刻は予測です / Estimated times</span><span>Create Railways Navigator</span></footer>
+    <footer><span>発車時刻は予測です / Estimated times</span><span>{clock?.source === 'minecraft' ? 'Create' : 'Create Railways Navigator'}</span></footer>
   </>;
 }
 

@@ -1,0 +1,7 @@
+{
+  "variants": {
+    "": {
+      "model": "create_train_controlling_systems:block/silicon_ore"
+    }
+  }
+}

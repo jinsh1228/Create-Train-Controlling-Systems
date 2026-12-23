@@ -262,7 +262,7 @@ public final class LineDispatch {
             RailServices.update(server, tick);
         } catch (LinkageError | RuntimeException error) {
             if (!reported) {
-                LogUtils.getLogger().warn("CFS could not update registered railway services", error);
+                LogUtils.getLogger().warn("CTCS could not update registered railway services", error);
                 reported = true;
             }
         }
@@ -293,7 +293,7 @@ public final class LineDispatch {
             previous.putAll(savedStops(saved, tick));
             directives = Map.copyOf(previous);
             if (!reported) {
-                LogUtils.getLogger().warn("CFS dispatch could not read the Railways Navigator backend", error);
+                LogUtils.getLogger().warn("CTCS dispatch could not read the Railways Navigator backend", error);
                 reported = true;
             }
         }
@@ -807,7 +807,7 @@ public final class LineDispatch {
         return saved.spacing.getOrDefault(train.id, 0d);
     }
 
-    /** Navigator supplies arrivals. The managed departure also includes CFS dwell and the current departure hold. */
+    /** Navigator supplies arrivals. The managed departure also includes this mod's dwell and the current departure hold. */
     public static long boardDeparture(Train train, int entry, long arrival, long published, boolean realtime, long boardNow) {
         if (arrival < 0 || train == null) {
             return published;
@@ -835,7 +835,7 @@ public final class LineDispatch {
             if (visit.priorityRelease != UNKNOWN) {
                 remaining = Math.max(remaining, visit.priorityRelease - control.gameTick());
             }
-            // Navigator may already have rolled the raw departure to the next cycle while CFS still holds this stop.
+            // Navigator may already have rolled the raw departure to the next cycle while this mod still holds this stop.
             return boardNow + remaining;
         }
         if (realtime && visit != null && visit.matches(control, train)) {

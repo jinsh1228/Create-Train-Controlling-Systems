@@ -13,7 +13,7 @@ public final class ZuikiPonderScenes {
         scene.scaleSceneView(.8f);
         scene.showBasePlate();
         scene.world().showSection(util.select().fromTo(0, 1, 0, 8, 4, 8), Direction.DOWN);
-        scene.overlay().showText(170).text("Put the handle in Neutral before connecting USB. Check that the operating system recognises a game controller, then start Minecraft. CFS reads GLFW joystick axes directly.").pointAt(util.vector().topOf(3, 2, 4)).placeNearTarget().attachKeyFrame();
+        scene.overlay().showText(170).text("Put the handle in Neutral before connecting USB. Check that the operating system recognises a game controller, then start Minecraft. CTCS reads GLFW joystick axes directly.").pointAt(util.vector().topOf(3, 2, 4)).placeNearTarget().attachKeyFrame();
         scene.idle(180);
         scene.overlay().showText(170).text("Outside the cab, run /cfsmascon devices. Move the handle and run it again: note the device ID and the axis whose raw value changes. Recheck after reconnecting USB.").pointAt(util.vector().topOf(3, 2, 4)).placeNearTarget().attachKeyFrame();
         scene.idle(180);
@@ -35,7 +35,7 @@ public final class ZuikiPonderScenes {
         scene.idle(180);
         scene.overlay().showText(170).text("Default keys are Q for braking, Z for power, E for EB and Escape to leave. All bindings, including calibration and exit, can be changed in the normal Controls menu.").pointAt(util.vector().topOf(3, 2, 4)).placeNearTarget().attachKeyFrame();
         scene.idle(180);
-        scene.overlay().showText(170).text("While driving, CFS captures ordinary keyboard hotkeys so inventory and other gameplay actions do not compete with the handle. Leave the cab to use them again. T toggles TASC; hold the Create jump key for assisted stopping.").pointAt(util.vector().topOf(3, 2, 4)).placeNearTarget().attachKeyFrame();
+        scene.overlay().showText(170).text("While driving, CTCS captures ordinary keyboard hotkeys so inventory and other gameplay actions do not compete with the handle. Leave the cab to use them again. T toggles TASC; hold the Create jump key for assisted stopping.").pointAt(util.vector().topOf(3, 2, 4)).placeNearTarget().attachKeyFrame();
         scene.idle(180);
         scene.markAsFinished();
     }

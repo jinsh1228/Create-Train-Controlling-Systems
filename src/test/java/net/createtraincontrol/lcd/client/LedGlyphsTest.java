@@ -3,8 +3,8 @@ package net.createtraincontrol.lcd.client;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertSame;
 
-import net.createfrontier.screen.DisplayContent;
-import net.createfrontier.screen.client.ScreenContext;
+import net.createtraincontrol.screen.DisplayContent;
+import net.createtraincontrol.screen.client.ScreenContext;
 import org.junit.jupiter.api.Test;
 
 class LedGlyphsTest {

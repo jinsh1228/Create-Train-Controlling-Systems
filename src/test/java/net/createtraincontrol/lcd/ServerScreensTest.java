@@ -4,7 +4,7 @@ import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
 import net.createtraincontrol.lcd.client.web.ServerScreens;
 import net.createtraincontrol.lcd.design.DesignLibrary;
 import net.createtraincontrol.lcd.design.DesignTransfer;
-import net.createfrontier.screen.ScreenDocument;
+import net.createtraincontrol.screen.ScreenDocument;
 import net.createtraincontrol.lcd.network.DesignPayloads;
 import org.junit.jupiter.api.Test;
 

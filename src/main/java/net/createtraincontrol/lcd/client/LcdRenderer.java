@@ -1,7 +1,7 @@
 package net.createtraincontrol.lcd.client;
 
-import net.createfrontier.screen.client.ScreenContext;
-import net.createfrontier.screen.client.ScreenClient;
+import net.createtraincontrol.screen.client.ScreenContext;
+import net.createtraincontrol.screen.client.ScreenClient;
 import com.mojang.blaze3d.systems.RenderSystem;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
@@ -21,7 +21,7 @@ import net.neoforged.neoforge.client.NeoForgeRenderTypes;
 import net.createtraincontrol.lcd.DisplayPanel;
 import net.createtraincontrol.lcd.block.LcdBlock;
 import net.createtraincontrol.lcd.block.LcdBlockEntity;
-import net.createfrontier.screen.client.ScreenCache;
+import net.createtraincontrol.screen.client.ScreenCache;
 import org.joml.Matrix4f;
 import org.joml.Quaternionf;
 import org.joml.Vector3f;

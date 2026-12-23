@@ -53,7 +53,7 @@ public final class TrainLcdPonderScenes {
             .pointAt(util.vector().of(1.5, 2.5, 2.75)).placeNearTarget().attachKeyFrame();
         scene.idle(110);
         scene.overlay().showText(100)
-            .text("On a train the LCD runs on that train's CEE auxiliaries: without catenary supply or battery charge it goes dark. To show a departure board, select a station name, or select a Navigator tag and enter its platform. A Display Link can supply the station name.")
+            .text("On a train the LCD needs catenary supply, battery charge or a fuelled underfloor diesel engine; without them it goes dark. To show a departure board, select a station name, or select a Navigator tag and enter its platform. A Display Link can supply the station name.")
             .pointAt(util.vector().of(3.5, 2.5, 2.75)).placeNearTarget().attachKeyFrame();
         scene.idle(110);
         scene.markAsFinished();

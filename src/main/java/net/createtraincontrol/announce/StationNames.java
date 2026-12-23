@@ -11,6 +11,7 @@ import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
+import net.createtraincontrol.compat.Mods;
 
 /**
  * The station and platform a Create station block stands for: with Navigator, its station group and that block's
@@ -24,7 +25,7 @@ final class StationNames {
     /** Navigator's names, by the Create station name they cover. */
     static Map<String, Name> navigator() {
         Map<String, Name> out = new HashMap<>();
-        if (RailwayBackendApi.isActive()) {
+        if (Mods.NAVIGATOR && RailwayBackendApi.isActive()) {
             RailwayBackendApi.getAllStationTags().stream().sorted(Comparator.comparing(tag -> tag.getId())).forEach(tag ->
                 tag.getAllStations().forEach((raw, info) -> out.putIfAbsent(raw,
                     new Name(tag.getTagName().get(), info == null || info.platform() == null ? "" : info.platform().strip()))));

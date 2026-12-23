@@ -62,5 +62,9 @@
   "create_train_controlling_systems:nankai_station_sign": {
     "entry": "screens/nankai-station-sign/main.jsx",
     "template": "screens/flexible.html"
+  },
+  "create_train_controlling_systems:display_list": {
+    "entry": "screens/display-list/main.jsx",
+    "template": "screens/flexible.html"
   }
 }

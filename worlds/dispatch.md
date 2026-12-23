@@ -14,8 +14,8 @@ CTCSの物理路線・種別・待避・単線運行と、在線モニタの配�
 
 ## 始め方
 
-1. Minecraft 1.21.1、Java 21と、NeoForge 21.1.x、Create 6.0.10以降、Create: Frontier Science（CFS）1.0.20以降、CTCS 0.1.42以降と、CTCSの[依存MOD](../README.md#依存mod)を用意します。このワールドにある大学前・福祉大前の待避線は、CFS 0.22.37以降の在線モニタ（現在のCTCSを含む）で正しく本線につながります。
-   このZIPはCFS 0.22.36で作ったままです。CFSは1.0.3で液晶の接続を情報接続ツールへ、1.0.12でサーバーラックの液晶にGPUカードを必須にしたため、制御室の液晶は組み直しが必要になる場合があります（組み方は[運行管理コンピュータ](../docs/railway-line-control.md)）。
+1. Minecraft 1.21.1、Java 21と、NeoForge 21.1.x、CTCS 0.2.2以降と、CTCSの[必須MOD](../dist/README.md#必須mod)・[任意MOD](../dist/README.md#任意連携)のうちCreate Diesel GeneratorsとCreate Railways Navigatorを用意します。このワールドにある大学前・福祉大前の待避線は、CFS 0.22.37以降の在線モニタ（現在のCTCSを含む）で正しく本線につながります。
+   このZIPはCFS 0.22.36で作ったままです。制御室のコンピュータと液晶は、現在の[共通制御コンピュータ](../docs/control-computer.md)と[液晶ディスプレイボード](../docs/lcd-display-board.md)で組み直してください（サーバーラック・GPUカード・給電用ボードと、情報接続ツールでの登録が必要です）。
 2. ZIPを展開し、`saves/cfs-dispatch-test-0.22.36/level.dat` となるように置きます。シングルプレイで **CFS 運行管理テスト 0.22.36** を開きます。
 3. 初回の読み込みでMinecraftが実験的な設定の確認を出した場合は、「バックアップを作成して読み込む」か「危険性を理解したうえで読み込む」を選びます。
 4. スポーン地点の北に本線の制御室、その東にいずみ線の制御室があります。液晶を素手で右クリックして操作します。[盤面の操作](../docs/railway-line-control.md#盤面の操作)

@@ -1,6 +1,6 @@
 package net.createtraincontrol.lcd;
 
-import net.createfrontier.screen.DisplayContent;
+import net.createtraincontrol.screen.DisplayContent;
 
 import java.util.List;
 import java.util.Objects;

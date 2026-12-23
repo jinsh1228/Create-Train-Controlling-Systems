@@ -30,7 +30,6 @@ import net.createtraincontrol.lcd.train.StationNames;
 import net.createtraincontrol.train.CeeVoltageSettings;
 import net.createtraincontrol.train.HighCapacityCatenary;
 import net.createtraincontrol.train.TractionConfig;
-import net.createfrontier.registry.FSWires;
 import net.createmod.catnip.data.Couple;
 import net.minecraft.commands.arguments.blocks.BlockStateParser;
 import net.minecraft.core.BlockPos;

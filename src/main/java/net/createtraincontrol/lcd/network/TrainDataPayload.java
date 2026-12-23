@@ -2,7 +2,6 @@ package net.createtraincontrol.lcd.network;
 
 import net.createtraincontrol.CreateTrainControl;
 
-import net.createfrontier.CreateFrontier;
 import io.netty.buffer.ByteBuf;
 import net.minecraft.network.codec.ByteBufCodecs;
 import net.minecraft.network.codec.StreamCodec;

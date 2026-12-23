@@ -7,7 +7,6 @@ import com.george_vi.electroenergetics.content.railway_electrification.catenary.
 import com.george_vi.electroenergetics.simulation.WireType;
 import com.george_vi.electroenergetics.simulation.infrastructure.CatenaryConnectionData;
 import com.george_vi.electroenergetics.simulation.infrastructure.InfrastructureSavedData;
-import net.createfrontier.registry.FSWires;
 import net.minecraft.core.BlockPos;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.Tag;

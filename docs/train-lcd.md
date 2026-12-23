@@ -1,8 +1,8 @@
 # 列車用LCD
 
-HTML・CSS・JavaScriptで作った画面を、列車・からくり・駅に取り付けたLCDへ表示します。[Create: TrainLCD](https://github.com/Chemi-Create-Team/Create-TrainLCD) 0.3.2の主要機能を移行したものです。表示部にはCFSの[液晶製造](https://github.com/Chemi-Create-Team/Create-Frontier-Science/blob/main/docs/lcd-manufacturing.md)で作る液晶表示モジュールを使い、列車に載せたLCDはその編成のCEE車上補助電源で動きます。行先・種別・路線色・発車標はCreate Railways Navigatorの運行情報から取得するため、**Create Railways Navigator 0.10.0-C6以上とDragonLibが必須**です。
+HTML・CSS・JavaScriptで作った画面を、列車・からくり・駅に取り付けたLCDへ表示します。[Create: TrainLCD](https://github.com/Chemi-Create-Team/Create-TrainLCD) 0.3.2の主要機能を移行したものです。列車に載せたLCDは、その編成の電気か軽油で動きます。行先・種別・路線色・発車標はCreate Railways Navigator（0.10.0-C6以上とDragonLib）の運行情報から取得します。Navigatorは任意で、[無いときはCreateの時刻表を使います](#navigatorが無いとき)。
 
-描画はCFSの画面基盤（`net.createfrontier.screen`）が行います。Rust製の別プロセス（BlitzとBoa）がHTMLを描き、Minecraftへ画像を渡します。CTCSはその画面基盤を使い、描画エンジンは持ちません。Chromium・CEF・ブラウザーのインストールは不要で、専用サーバーは描画プロセスを起動しません。モデル・PNGは生成した仮素材です。
+描画はCTCSの画面基盤（`net.createtraincontrol.screen`）が行います。Rust製の別プロセス（BlitzとBoa）がHTMLを描き、Minecraftへ画像を渡します。Chromium・CEF・ブラウザーのインストールは不要で、専用サーバーは描画プロセスを起動しません。モデル・PNGは生成した仮素材です。
 
 ![設置したLCD。下段左から画像サンプル・車両情報・京浜東北線風（銅の外装）・時計（オークの外装）・車内案内、上段はワイドな発車標](train-lcd/images/screens.png)
 
@@ -23,12 +23,12 @@ IDの名前空間は `create_train_controlling_systems:`。CFS時代の `create_
 
 | 製品 | レシピ | 材料 |
 | --- | --- | --- |
-| LCD画面×1 | 定形 `SMS` | S：`create_refinery_n_reactors:stainless_steel_sheet`×2、M：CFSの[液晶表示モジュール](https://github.com/Chemi-Create-Team/Create-Frontier-Science/blob/main/docs/lcd-manufacturing.md) `lcd_module`×1 |
-| LCD土台×2 | 定形 `SSS / SBS / SSS` | S：ステンレス板×8、B：CFSの`microcontroller`（マイコン）×1 |
+| LCD画面×1 | 定形 `SMS` | S：`create:iron_sheet`×2、M：[液晶モジュール](materials.md) `lcd_module`×1 |
+| LCD土台×2 | 定形 `SSS / SBS / SSS` | S：`create:iron_sheet`×8、B：[マイコン](materials.md) `microcontroller`×1 |
 | 列車用LCD×1 | 不定形 | LCD土台×1＋LCD画面×1 |
 | 駅名標×1 | 不定形 | LCD土台×1＋紙×1＋黒色の染料×1 |
 
-作業台のレシピで、クリーンルームは不要です（液晶表示モジュールの製造には必要）。レシピは `src/main/resources/data/create_train_controlling_systems/recipe/train_lcd*.json` です。壊すと本体と外装素材、追加した画面の枚数分のLCD画面を返します。
+作業台で作ります。レシピは `src/main/resources/data/create_train_controlling_systems/recipe/train_lcd*.json` です。壊すと本体と外装素材、追加した画面の枚数分のLCD画面を返します。
 
 ## 設置と操作
 
@@ -206,12 +206,12 @@ IDの名前空間は `create_train_controlling_systems:`。CFS時代の `create_
 
 | 設置場所 | 動作 |
 | --- | --- |
-| 列車（Createの車両） | その編成のCEE車上補助電源を使います。有効なCEE給電か蓄電残量が必要で、[列車情報モニター](train-battery-and-monitor.md)と同じ条件です。ディーゼルだけでは点灯しません |
+| 列車（Createの車両） | その編成に**CEEの給電・蓄電池の残量・軽油のあるディーゼル**のどれかがあると点灯します。[列車情報モニター](train-battery-and-monitor.md)と同じ条件です。どれもない列車では消灯します |
 | 地上への設置、列車以外のからくり | 常に点灯します。CEEの配線・消費電力は要求しません |
 
 車上のLCDは従来の1車両あたり2 kWの補助負荷に含め、LCDごとの負荷を追加しません。電源がない間は画面を黒く表示し、その画面の描画更新も止めます。[印刷の画面](#印刷の画面)は電源がなくても表示します。3秒を超えて更新されない列車情報では点灯しません。CTCSの動力制御が無効な構成（設定で無効、または `create_train_physics` 導入時）では電源を判定せず、常に点灯します。
 
-| 架線給電中の電車 | ディーゼル車（補助電源なし） |
+| 架線給電中の電車 | 軽油が切れた気動車 |
 | --- | --- |
 | ![点灯した車上LCD](train-lcd/images/train-powered.png) | ![消灯した車上LCD](train-lcd/images/train-diesel.png) |
 
@@ -308,7 +308,7 @@ IDの名前空間は `create_train_controlling_systems:`。CFS時代の `create_
 
 **フォント**：描画エンジンが端末のフォントから選ぶと、日本語が中国語の字形で表示されることがあるため、この画面はフォントを埋め込んでいます。文字はすべてNoto Sans JP Bold（SIL OFL 1.1。ASCII・ラテン文字・JIS X 0208の範囲だけに縮小）で、範囲外の文字は端末のフォントで表示します。種別のロゴはロールズの「西日本方向幕ロゴ」（JRW-LOGO、ロールズ・フリーフォントライセンス）を改変せずに使います。Navigatorの種別名に「新快速」「普通」「快速」「関空快速」「直通快速」などの対応名をそのまま指定すると、ロゴを表示します。文字列全体で照合し、独自の種別名はNoto Sans JPで表示します。管理者が時刻表のない列車向けに指定する `type` も同じです。英語表示中は英語の種別名を使います。
 
-フォントのファイルと出典は `web/screens/shared/fonts/`（日本語フォントは発車標風の2画面と共用）、ライセンスはCFSの `licenses/fonts/`（Noto Sans JPとJRW-LOGO）にあります。Noto Sans JPの縮小版は、CFSの `python3 tools/build_lcd_fonts.py <NotoSansJP[wght].ttf>` で作り直せます。同梱HTMLは約3.5 MBです。
+フォントのファイルと出典は `web/screens/shared/fonts/`（日本語フォントは発車標風の2画面と共用）、ライセンスは `licenses/fonts/`（Noto Sans JPとJRW-LOGO）にあります。Noto Sans JPの縮小版は、`python3 tools/build_lcd_fonts.py <NotoSansJP[wght].ttf>` で作り直せます。同梱HTMLは約3.5 MBです。
 
 路線図の向きは、LCDが取り付けられた側から決めます。進行方向の右側の壁のLCD（`train.display.travelSide` が `right`）では、見る人から見て列車は左へ進むので、現在駅を右端に置いて左へ並べます。左側の壁なら逆です。停車中は到着時の側を保ち、側が分からないときは左向き（実物の写真と同じ向き）にします。
 
@@ -467,9 +467,22 @@ Createの時刻表とNavigatorが駅を駅名で指すため、駅ブロック�
 
 ## 連携と共有
 
-- **Create Railways Navigator（必須）**：0.10.0-C6以上とDragonLibをサーバー・クライアント双方へ導入します。CTCSのJARには同梱しません。[駅の発車標](train-lcd/departure-boards.md)、列車の種別・路線・行先、Navigatorの時計に使います。
+- **Create Railways Navigator（任意）**：使うときは0.10.0-C6以上とDragonLibをサーバー・クライアント双方へ導入します。CTCSのJARには同梱しません。[駅の発車標](train-lcd/departure-boards.md)、列車の種別・路線・行先、Navigatorの時計に使います。
 - **サーバーへのアップロード**：デザイナーの「サーバー画面」、または `/cfslcdscreens upload` でHTML・ZIP、`/cfslcdscreens upload folder` でフォルダーを選んで登録すると、参加者全員が `/cfslcd screen` で使えます。リソースパックは不要です。1デザイン4 MiB、1所有者16件・16 MiB、1ワールド128件・64 MiBまで。[操作と保存先](train-lcd/server-designs.md)。
 - **画面の開発**：`npm run dev` と `runClient -PlcdDev` で、保存したHTML・CSS・JSXをゲーム内へ即時反映します。[開発手順](train-lcd/development.md)、[画像の扱い](train-lcd/images.md)。
+
+### Navigatorが無いとき
+
+| 項目 | 動作 |
+| --- | --- |
+| 発車標 | 「駅名で指定」でCreateの駅名を選ぶ。Createが時刻表から予測する到着時刻を発車時刻として、近い順に最大20本を表示する。1列車につき次の1回だけを載せる |
+| 行先 | 時刻表の「行先」（Createのタイトル変更）、無ければその列車が折り返す駅。環状の時刻表は一周の最後の駅 |
+| 経由駅 | 行先までの停車駅。最大8駅 |
+| 種別・路線・路線色・のりば・遅れ・運休・接近中の駅の帯 | 表示しない（手入力した路線名・番線などの掲示はそのまま出る） |
+| 「駅タグで指定」 | 使えない。「運行情報を利用できません」と表示する |
+| 時計 | ワールドの時刻（1日24,000 tick、0 tickが6:00） |
+| 列車内のLCD | 次駅・行先・速度・停車駅はCreateから取る。種別と路線は表示しない |
+| 駅名標の「路線から自動入力」 | 路線の代わりに、各列車の時刻表の停車順から選ぶ。路線名は空欄のままなので手入力する |
 
 画面側のJavaScript API名はTrainLCDと同じです（`window.trainlcd`、`trainlcd:train` 等のイベント、`<meta name="trainlcd-viewport">`、`@trainlcd/sdk`）。既存の自作画面はそのまま読み込めます。
 
@@ -477,13 +490,13 @@ Createの時刻表とNavigatorが駅を駅名で指すため、駅ブロック�
 
 責務・通信・キャッシュは[描画とCreate連携](train-lcd/architecture.md)を参照してください。
 
-- 描画エンジン（Rust）はCFSにあります。CTCSのJARには描画エンジンを入れません。実行時にCFS 1.0.20以上が必要です。CTCSをソースからビルドすると隣のCFSのソースも一緒にビルドされるため、CFSと同じRust（cargo）が必要です。
-- クライアントはCFSのJARから実行ファイルをゲームフォルダーの `create_frontier_science/lcd_renderer/` へ展開して起動します。JNIではなく標準入出力で通信し、描画の異常終了をJVMへ持ち込みません。ビルドしたOS・CPU用の実行ファイルだけを含むCFSのJARは、そのOS・CPUのクライアントでだけLCDを描画できます。描画エンジンのビルドはCFSのリポジトリで行います。
+- 描画エンジンはRust製で、ソースは `native/` にあります。圧縮済みの実行ファイル（Windows・Linuxのx86-64）を `src/main/resources/create_train_controlling_systems/native/` に置いているので、通常のMODビルドにRustは不要です。エンジンを変えたときは `native/` で `cargo build --release --locked`（Rust 1.95以降）を実行し、xzで圧縮して置き換えます。
+- クライアントはCTCSのJARから実行ファイルをゲームフォルダーの `create_train_controlling_systems/lcd_renderer/` へ展開して起動します。JNIではなく標準入出力で通信し、描画の異常終了をJVMへ持ち込みません。JARに入っていないOS・CPUのクライアントでは、LCDは描画されません。
 - 同梱画面のHTMLは `web/` から `npm run build:mod` で生成し、`src/main/resources/assets/create_train_controlling_systems/screens/` へ書きます。生成済みのHTMLをリポジトリに含めているため、通常のModビルドにNode.jsは不要です。
 - 依存ライブラリ（Preact）の通知は `licenses/web/` にあります。
 
 ```bash
-./gradlew build            # 単体テスト（同梱画面の描画テストはCFSの描画エンジンを起動する）
+./gradlew build            # 単体テスト（同梱画面の描画テストは描画エンジンを起動する）
 npm ci && npm test         # 画面SDK・バンドル処理
 ./gradlew runClient -PlcdCheck   # LCDを設置し、GPU画面のスクリーンショットを保存して終了
 ./gradlew runClient -PlcdCheck -PlcdCheckScreen=create_train_controlling_systems:west_vision
@@ -496,9 +509,9 @@ npm ci && npm test         # 画面SDK・バンドル処理
 | --- | --- | --- |
 | ブロック・アイテムID | `trainlcd:lcd` / `lcd_base` / `display` | `create_train_controlling_systems:train_lcd` / `train_lcd_base` / `train_lcd_screen` |
 | 同梱画面ID | `trainlcd:welcome` 等 | `create_train_controlling_systems:welcome` 等 |
-| レシピ | ガラス板・電子管・安山岩合金・真鍮板 | 液晶表示モジュール・ステンレス板・マイコン |
-| 電源 | 不要 | 車上はCEE補助電源が必要、据置は不要 |
-| Navigator | 必須 | 必須（変更なし） |
+| レシピ | ガラス板・電子管・安山岩合金・真鍮板 | 液晶モジュール・鉄板・マイコン |
+| 電源 | 不要 | 車上は編成の電気か軽油が必要、据置は不要 |
+| Navigator | 必須 | 任意（無いときはCreateの時刻表） |
 | 行先・種別・路線色 | 「表示設定」で手入力、または自動 | 行先と種別は[運行操作盤](railway-line-control.md#運行設定と時刻表)で登録。従来の時刻表の編成はNavigatorの運行情報を使用し、行先と方面は[時刻表の指示](#時刻表での方面と行先)で補足。「表示設定」は管理者が時刻表のない編成用に指定 |
 | 設定方法 | デザイナー・画面カタログ・駅設定・サーバー画面・プリセットの各画面 | 元の6種類の独自UIを復元し、デザイナーのビューを立体表示へ作り直した。貼付・クリップボード・ディスプレイリンク・コマンドも維持。レンチのValue Settingsは廃止 |
 | コマンド | `/trainlcd` | `/cfslcd`、`/cfslcdscreens` |
@@ -510,7 +523,7 @@ npm ci && npm test         # 画面SDK・バンドル処理
 
 ## 親規約との関係
 
-CTCSの方針（独自GUI禁止）に対し、**列車用LCDの独自UIはユーザーが明示した例外**です。TrainLCDの過去コミットにあるデザイナー・画面一覧・表示設定・駅設定・サーバー画面・プリセットを復元しました。RnR本体は変更していません。
+CTCSの方針（独自GUI禁止）に対し、**列車用LCDの独自UIはユーザーが明示した例外**です。TrainLCDの過去コミットにあるデザイナー・画面一覧・表示設定・駅設定・サーバー画面・プリセットを復元しました。
 
 [駅名の表記](#駅名の表記)の入力欄も、ユーザーが明示した例外です。新しい画面は作らず、Createの駅ブロックの画面 `StationScreen` へ入力欄を3つ足しました。Mixinの対象はこの画面だけで、列車の組立画面とCreateのほかの画面は変えていません。
 

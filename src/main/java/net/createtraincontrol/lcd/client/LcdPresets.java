@@ -1,7 +1,7 @@
 package net.createtraincontrol.lcd.client;
 
 import com.google.gson.Gson;
-import net.createfrontier.screen.DisplayContent;
+import net.createtraincontrol.screen.DisplayContent;
 import net.createtraincontrol.lcd.DisplayPanel;
 import net.createtraincontrol.lcd.StationSign;
 import net.createtraincontrol.lcd.LcdMountBounds;

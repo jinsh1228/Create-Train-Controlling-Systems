@@ -1,6 +1,6 @@
 package net.createtraincontrol.lcd;
 
-import net.createfrontier.screen.DisplayContent;
+import net.createtraincontrol.screen.DisplayContent;
 
 import net.minecraft.core.Direction;
 import net.minecraft.world.item.ItemStack;

@@ -1,0 +1,24 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "  W",
+    "IBW",
+    "I  "
+  ],
+  "key": {
+    "W": {
+      "item": "electroenergetics:copper_wire"
+    },
+    "B": {
+      "item": "create_train_controlling_systems:electronic_control_board"
+    },
+    "I": {
+      "item": "minecraft:iron_ingot"
+    }
+  },
+  "result": {
+    "id": "create_train_controlling_systems:info_link_tool",
+    "count": 1
+  }
+}

@@ -22,7 +22,7 @@ import net.minecraft.core.Direction;
 import net.minecraft.world.phys.Vec3;
 
 /**
- * Builds the line monitor's track diagram of one CFS physical route. Stations become columns in the order the route's
+ * Builds the line monitor's track diagram of one physical route. Stations become columns in the order the route's
  * stopping patterns first visit them; each registered section is drawn between the columns of the stops it connects,
  * at its share of that leg's track length. The layout is kept until the configuration or the resolved track changes;
  * block occupancy, routes and signal aspects are read from Create on every call, on the server thread.

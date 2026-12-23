@@ -2,7 +2,6 @@ package net.createtraincontrol.train;
 
 import net.createtraincontrol.CreateTrainControl;
 
-import net.createfrontier.CreateFrontier;
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.network.codec.StreamCodec;

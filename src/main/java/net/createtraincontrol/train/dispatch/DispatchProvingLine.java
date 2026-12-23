@@ -28,7 +28,6 @@ import com.mojang.logging.LogUtils;
 import de.mrjulsen.crn.data.schedule.instruction.TravelSectionInstruction;
 import de.mrjulsen.crn.data.settings.GlobalSettings;
 import net.createtraincontrol.block.entity.UnderfloorBlockEntity;
-import net.createfrontier.registry.FSBlocks;
 import net.createmod.catnip.data.Couple;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;

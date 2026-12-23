@@ -1,6 +1,6 @@
 package net.createtraincontrol.train.dispatch;
 
-import net.createfrontier.displayboard.BoardBox;
+import net.createtraincontrol.displayboard.BoardBox;
 
 import java.util.ArrayList;
 import java.util.Comparator;

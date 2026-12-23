@@ -7,8 +7,6 @@ import java.util.UUID;
 import com.mojang.authlib.GameProfile;
 import com.simibubi.create.AllBlocks;
 import com.simibubi.create.content.contraptions.actors.trainControls.ControlsBlock;
-import net.createfrontier.CreateFrontier;
-import net.createfrontier.registry.FSBlocks;
 import net.createtraincontrol.train.MasconInputPacket;
 import net.createtraincontrol.train.MasconNotch;
 import net.createtraincontrol.train.TrainMascon;

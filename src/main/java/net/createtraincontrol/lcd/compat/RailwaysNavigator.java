@@ -7,7 +7,8 @@ import de.mrjulsen.crn.api.core.RailwayBackendApi;
 import de.mrjulsen.mcdragonlib.util.time.DLTime;
 import de.mrjulsen.mcdragonlib.util.time.DLTimeOfDay;
 import de.mrjulsen.mcdragonlib.util.time.VanillaTimeSystem;
-import net.createfrontier.screen.ClockSnapshot;
+import net.createtraincontrol.compat.Mods;
+import net.createtraincontrol.screen.ClockSnapshot;
 
 import java.util.HashMap;
 import java.util.Locale;
@@ -23,12 +24,14 @@ public final class RailwaysNavigator {
     private RailwaysNavigator() {}
 
     public static ClockSnapshot clock() {
-        if (incompatibleClock) return null;
+        if (!Mods.NAVIGATOR || incompatibleClock) {
+            return null;
+        }
         try {
             return Access.clock();
         } catch (LinkageError error) {
             incompatibleClock = true;
-            LogUtils.getLogger().warn("CFS LCD cannot read the Navigator clock; using PC time", error);
+            LogUtils.getLogger().warn("CTCS LCD cannot read the Navigator clock; using PC time", error);
             return null;
         }
     }
@@ -40,20 +43,20 @@ public final class RailwaysNavigator {
      * Each member is JSON null while Navigator has no value, for example on a train without a schedule.
      */
     public static JsonObject train(UUID trainId) {
-        if (!incompatible) {
+        if (Mods.NAVIGATOR && !incompatible) {
             try {
                 return Access.train(trainId);
             } catch (LinkageError error) {
                 incompatible = true;
-                LogUtils.getLogger().warn("CFS LCD needs the Create Railways Navigator 0.10 API for train lines and categories", error);
+                LogUtils.getLogger().warn("CTCS LCD needs the Create Railways Navigator 0.10 API for train lines and categories", error);
             }
         }
-        return Access.unknown();
+        return unknown();
     }
 
     /** For through schedules authored in Navigator, keyed by Create schedule entry, not station name. */
     public static Map<Integer, Integer> sectionColors(UUID trainId) {
-        if (!incompatibleSections) {
+        if (Mods.NAVIGATOR && !incompatibleSections) {
             try {
                 return Access.sectionColors(trainId);
             } catch (LinkageError error) {
@@ -73,6 +76,14 @@ public final class RailwaysNavigator {
         return argb >>> 24 == 0 ? null : String.format(Locale.ROOT, "#%08x", (argb << 8) | (argb >>> 24));
     }
 
+    private static JsonObject unknown() {
+        JsonObject result = new JsonObject();
+        result.add("service", JsonNull.INSTANCE);
+        result.add("line", JsonNull.INSTANCE);
+        result.add("destination", JsonNull.INSTANCE);
+        return result;
+    }
+
     private static final class Access {
         private static ClockSnapshot clock() {
             long ticks = RailwayBackendApi.getCurrentTime();
@@ -80,14 +91,6 @@ public final class RailwaysNavigator {
             var time = new DLTimeOfDay(DLTime.fromGameTicks(ticks, VanillaTimeSystem.INSTANCE), system);
             return new ClockSnapshot("createrailwaysnavigator", (int) time.getHourOfDay(system),
                     (int) time.getMinuteOfHour(system), (int) time.getSecondOfMinute(system), ticks, null);
-        }
-
-        private static JsonObject unknown() {
-            JsonObject result = new JsonObject();
-            result.add("service", JsonNull.INSTANCE);
-            result.add("line", JsonNull.INSTANCE);
-            result.add("destination", JsonNull.INSTANCE);
-            return result;
         }
 
         private static Map<Integer, Integer> sectionColors(UUID trainId) {

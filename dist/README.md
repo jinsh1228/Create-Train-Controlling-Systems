@@ -1,10 +1,10 @@
-# Create: Train Controlling Systems 0.2.1
+# Create: Train Controlling Systems 0.2.2
 
-**[最新の配布JAR（0.2.1）をダウンロード](create-train-controlling-systems-0.2.1.jar)** · [SHA-256](SHA256SUMS) · [変更履歴](../CHANGELOG.md) · [文書案内](../docs/README.md)
+**[最新の配布JAR（0.2.2）をダウンロード](create-train-controlling-systems-0.2.2.jar)** · [SHA-256](SHA256SUMS) · [変更履歴](../CHANGELOG.md) · [文書案内](../docs/README.md)
 
-SHA-256 `49deb73adf38a0cf8bd1b730ffb5f9c9f6fc49cc916dd34ac966640ea420b5a1`
+SHA-256 `83e01725c4be82503edd67ffcce4c3fb16e7c626ffb18fcf463ea9ec7525e6ff`
 
-クライアントとサーバーの両方に同じ版を入れ、旧CTCS JARをmodsから取り除いてください。CTCSは [Create: Frontier Science](https://github.com/Chemi-Create-Team/Create-Frontier-Science)（CFS）のアドオンなので、CFSも必要です（CFSの導入は[CFSの配布案内](https://github.com/Chemi-Create-Team/Create-Frontier-Science/blob/main/dist/README.md)）。
+クライアントとサーバーの両方に同じ版を入れ、旧CTCS JARをmodsから取り除いてください。0.2.2から、Create: Frontier Science（CFS）とCreate: Refinery 'n' Reactors（RnR）は不要です。以前の版から移るときは[移行の説明](../README.md#以前の版から移るとき)を参照してください。
 
 ## 対応環境
 
@@ -22,13 +22,8 @@ SHA-256 `49deb73adf38a0cf8bd1b730ffb5f9c9f6fc49cc916dd34ac966640ea420b5a1`
 
 | MOD | 版 | 用途 |
 | --- | --- | --- |
-| Create | 6.0.10以降 | 列車・線路・駅 |
-| Create: Frontier Science（CFS） | 1.0.44以降 | 共通制御コンピュータ、液晶ディスプレイボード、画面基盤、パワー半導体・液晶モジュールなどの材料 |
-| Create: Refinery 'n' Reactors（RnR） | 0.52.99以降（CFS 1.0.44の前提） | 材料と流体 |
+| Create | 6.0.10以降 | 列車・線路・駅、部品の加工 |
 | Create: Electro Energetics（CEE） | 1.21.1-1.1.4以降 | 架線・パンタグラフ・電動機・蓄電池・変圧器 |
-| Create Diesel Generators | 1.21.1-1.3.15以降 | 床下ディーゼルエンジンの燃料と音 |
-| Create Railways Navigator | 1.21.1-beta-0.10.0-C6以降 | 列車用LCDと運行管理が使う路線・種別・行先・発車案内 |
-| DragonLib | Navigatorの依存（検証版 1.21.1-beta-3.0.28） | Navigatorの前提 |
 
 ## 任意連携
 
@@ -36,10 +31,13 @@ SHA-256 `49deb73adf38a0cf8bd1b730ffb5f9c9f6fc49cc916dd34ac966640ea420b5a1`
 
 | MOD | 版 | 使用機能 |
 | --- | --- | --- |
-| Create: Media Systems（CMS） | 1.7.1以降 | 入れなくても放送は使えます（音声の配信・つなぎ再生・音声合成はCTCSに内蔵）。入れても並べて動きます |
+| Create Railways Navigator | 1.21.1-beta-0.10.0-C6以降 | 運行管理（在線モニタ・運行操作盤）に必要。列車用LCDと放送も、路線・種別・発車案内をここから取る（無いときはCreateの時刻表） |
+| DragonLib | Navigatorの依存（検証版 1.21.1-beta-3.0.28） | Navigatorの前提 |
+| Create: Media Systems（CMS） | 1.7.1以降 | 鉄道用・ホーム用スピーカーの材料、液晶の画像ビューアと動画プレーヤー |
+| Create Diesel Generators（CDG） | 1.21.1-1.3.15以降 | 軽油、床下ディーゼルエンジンの材料と専用の音 |
 | Create: Steam 'n' Rails | 0.2.1以降 | 給電用モノレール線路と、その進捗 |
 | Sable | 検証版 2.0.6 | 船体の質量を編成の重量に含める |
 | FramedBlocks・Copycats+ | 任意の版 | 貼付素材の重量と、床下機器の天板 |
 | Create Train Physics | 任意の版 | 入れると列車の動きはそちらが受け持ち、CTCSの牽引は止まる（床下機器は使える） |
 
-CTCSを前提とするアドオンに [Create Real Train](https://github.com/hayabusa255/CreateRealTrain)（0.4.5以降。CTCS 0.1.90以降、CMS 1.7.0以降、CFS 1.0.19以降が必要）があります。
+CTCSを前提とするアドオンに [Create Real Train](https://github.com/hayabusa255/CreateRealTrain)（0.4.5以降）があります。このアドオンはCFS 1.0.19以降とCMS 1.7.0以降も必要とします。CTCS 0.2.2と組み合わせた動作は確認していません。

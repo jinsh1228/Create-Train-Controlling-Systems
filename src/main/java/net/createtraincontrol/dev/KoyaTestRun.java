@@ -29,7 +29,6 @@ import com.simibubi.create.content.trains.schedule.condition.ScheduledDelay;
 import com.simibubi.create.content.trains.schedule.destination.DestinationInstruction;
 import com.simibubi.create.content.trains.station.StationBlockEntity;
 import net.createtraincontrol.block.entity.UnderfloorBlockEntity;
-import net.createfrontier.registry.FSBlocks;
 import net.createtraincontrol.train.TrainTraction;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;

@@ -2,7 +2,6 @@ package net.createtraincontrol.lcd.client;
 
 import net.createtraincontrol.CreateTrainControl;
 
-import net.createfrontier.CreateFrontier;
 import com.simibubi.create.AllBlocks;
 import com.simibubi.create.content.decoration.copycat.CopycatModel;
 import com.simibubi.create.foundation.model.BakedModelHelper;

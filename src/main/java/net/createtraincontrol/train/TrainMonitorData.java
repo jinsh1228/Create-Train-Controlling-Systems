@@ -28,6 +28,8 @@ public final class TrainMonitorData {
         tag.putDouble("MainReservoir", view.mainReservoirKpa());
         tag.putDouble("BrakeCylinder", view.brakeCylinderKpa());
         tag.putBoolean("Compressor", view.compressorRunning());
+        tag.putBoolean("DieselAvailable", view.dieselAvailable());
+        tag.putBoolean("Managed", view.managed());
         return tag;
     }
 
@@ -37,6 +39,7 @@ public final class TrainMonitorData {
             tag.getDouble("Acceleration"), tag.getDouble("Speed"), tag.getDouble("Charge"), tag.getInt("Batteries"),
             tag.getBoolean("Battery"), tag.getBoolean("Auto"), tag.getInt("Coaches"), tag.getBoolean("Braking"), tag.getBoolean("Grid"), tag.getDouble("Regeneration"),
             tag.contains("MainReservoir") ? tag.getDouble("MainReservoir") : Double.NaN,
-            tag.contains("BrakeCylinder") ? tag.getDouble("BrakeCylinder") : Double.NaN, tag.getBoolean("Compressor"));
+            tag.contains("BrakeCylinder") ? tag.getDouble("BrakeCylinder") : Double.NaN, tag.getBoolean("Compressor"),
+            tag.getBoolean("DieselAvailable"), tag.getBoolean("Managed"));
     }
 }

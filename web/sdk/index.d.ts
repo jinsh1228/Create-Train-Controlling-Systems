@@ -96,7 +96,7 @@ export interface Train {
 }
 
 export interface Clock {
-  source: 'createrailwaysnavigator' | 'pc';
+  source: 'createrailwaysnavigator' | 'minecraft' | 'pc';
   hour: number;
   minute: number;
   second: number;

@@ -61,5 +61,5 @@
       "underfloor_sic_vvvf"
     ]
   ],
-  "parent": "create_frontier_science:power_module"
+  "parent": "create:train"
 }

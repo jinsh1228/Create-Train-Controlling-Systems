@@ -9,8 +9,6 @@ import java.util.Arrays;
 import java.util.UUID;
 import com.george_vi.electroenergetics.config.CEEConfigs;
 import com.george_vi.electroenergetics.mixin_interfaces.ICEETrainExtension;
-import net.createfrontier.CreateFrontier;
-import net.createfrontier.registry.FSBlocks;
 import net.createtraincontrol.train.TrainBraking;
 import net.createtraincontrol.train.TrainMonitorData;
 import net.createtraincontrol.train.TrainTraction;

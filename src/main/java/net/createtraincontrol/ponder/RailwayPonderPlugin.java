@@ -41,8 +41,26 @@ public class RailwayPonderPlugin implements PonderPlugin {
         helper.forComponents(ids("underfloor_ats"))
                 .addStoryBoard("train_ats", TrainProtectionPonderScenes::ats)
                 .addStoryBoard("speed_limit_sign", TrainProtectionPonderScenes::signs);
-        helper.forComponents(CreateTrainControl.location("rail_dispatch_computer"), frontier("lcd_display_board"))
-                .addStoryBoard("rail_dispatch_computer", RailDispatchPonderScenes::control);
+        if (net.createtraincontrol.compat.Mods.NAVIGATOR) {
+            helper.forComponents(ids("rail_dispatch_computer", "lcd_display_board"))
+                    .addStoryBoard("rail_dispatch_computer", RailDispatchPonderScenes::control);
+        }
+        helper.forComponents(ids("lcd_display_board", "lcd_power_board", "micro_lcd_power_board"))
+                .addStoryBoard("lcd_display_board", DisplayBoardPonderScenes::board);
+        helper.forComponents(ids("lcd_power_board", "micro_lcd_power_board"))
+                .addStoryBoard("lcd_power_board", DisplayBoardPonderScenes::powerBoard);
+        helper.forComponents(ids("micro_lcd_power_board"))
+                .addStoryBoard("micro_lcd_power_board", DisplayBoardPonderScenes::microPowerBoard);
+        helper.forComponents(ids("microcomputer", "simple_gpu", "info_link_tool", "lcd_display_board", "micro_lcd_power_board"))
+                .addStoryBoard("microcomputer", MicrocomputerPonderScenes::micro);
+        helper.forComponents(ids("server_rack", "cpu_cluster", "info_link_tool", "lcd_display_board"))
+                .addStoryBoard("control_computer", ControlComputerPonderScenes::computer);
+        helper.forComponents(ids("gpu_card", "server_rack"))
+                .addStoryBoard("gpu_card", ControlComputerPonderScenes::gpu);
+        helper.forComponents(ids("server_rack", "optical_fiber"))
+                .addStoryBoard("computer_platform", ControlComputerPonderScenes::platform);
+        helper.forComponents(ids("server_rack"))
+                .addStoryBoard("rack_cooling", ControlComputerPonderScenes::cooling);
         helper.forComponents(ids("station_sign"))
                 .addStoryBoard("station_sign", TrainLcdPonderScenes::stationSign);
         helper.forComponents(ids("train_lcd", "train_lcd_base", "train_lcd_screen"))
@@ -64,10 +82,6 @@ public class RailwayPonderPlugin implements PonderPlugin {
         helper.forComponents(ids("underfloor_diesel_engine", "underfloor_gto_vvvf", "underfloor_igbt_vvvf", "underfloor_sic_vvvf",
                         "underfloor_fuel_tank", "underfloor_motor"))
                 .addStoryBoard("underfloor_traction", TrainPonderScenes::traction);
-    }
-
-    private static ResourceLocation frontier(String name) {
-        return ResourceLocation.fromNamespaceAndPath(net.createtraincontrol.registry.LegacyIds.FRONTIER, name);
     }
 
     private static ResourceLocation[] ids(String... names) {

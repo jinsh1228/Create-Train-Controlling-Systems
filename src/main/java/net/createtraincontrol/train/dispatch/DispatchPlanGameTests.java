@@ -28,7 +28,6 @@ import de.mrjulsen.crn.data.settings.GlobalSettings;
 import de.mrjulsen.crn.data.settings.StationTag;
 import de.mrjulsen.crn.data.settings.TagName;
 import net.createmod.catnip.data.Couple;
-import net.createfrontier.CreateFrontier;
 import net.createtraincontrol.train.dispatch.DispatchPlanPayload.Status;
 import net.createtraincontrol.lcd.train.StationBoards;
 import net.createtraincontrol.lcd.train.StationDoors;

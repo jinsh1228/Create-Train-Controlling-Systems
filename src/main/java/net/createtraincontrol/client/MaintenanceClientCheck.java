@@ -6,7 +6,6 @@ import com.mojang.blaze3d.platform.InputConstants;
 import com.simibubi.create.content.contraptions.actors.trainControls.ControlsHandler;
 import com.simibubi.create.content.contraptions.actors.trainControls.ControlsInteractionBehaviour;
 import com.simibubi.create.content.trains.entity.CarriageContraptionEntity;
-import net.createfrontier.CreateFrontier;
 import net.createtraincontrol.client.mascon.MasconClient;
 import net.minecraft.client.KeyMapping;
 import net.minecraft.client.Minecraft;
@@ -84,7 +83,7 @@ public final class MaintenanceClientCheck {
             KeyMapping.resetMapping();
             LoggerFactory.getLogger(MaintenanceClientCheck.class).info("MAINTENANCE REMAP: {}", remapped ? "power K / exit L / colliding K" : "defaults restored");
         } else if (event.getKey() == GLFW.GLFW_KEY_F6) {
-            mc.setScreen(net.createmod.ponder.foundation.ui.PonderUI.of(CreateFrontier.location("water_purifier_controller")));
+            mc.setScreen(net.createmod.ponder.foundation.ui.PonderUI.of(CreateTrainControl.location("water_purifier_controller")));
         } else if (event.getKey() == GLFW.GLFW_KEY_F7) {
             mc.setScreen(net.createmod.ponder.foundation.ui.PonderUI.of(net.minecraft.resources.ResourceLocation.parse("create:controls")));
         } else if (event.getKey() == GLFW.GLFW_KEY_F12 && mc.getSingleplayerServer() != null) {

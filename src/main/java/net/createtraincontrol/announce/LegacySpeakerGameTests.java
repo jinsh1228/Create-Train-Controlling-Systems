@@ -20,6 +20,11 @@ public class LegacySpeakerGameTests {
     /** A Train Speaker placed with Create: Media Systems (which no longer has one) is read as ours, facing kept. */
     @GameTest(template = "test_empty")
     public static void mediaSystemsTrainSpeakerBecomesOurs(GameTestHelper helper) {
+        if (net.createtraincontrol.compat.Mods.loaded("create_media_systems")) {
+            // a version that has its own keeps it
+            helper.succeed();
+            return;
+        }
         CompoundTag saved = new CompoundTag();
         saved.putString("Name", "create_media_systems:train_speaker");
         CompoundTag properties = new CompoundTag();

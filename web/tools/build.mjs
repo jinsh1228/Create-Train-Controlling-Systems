@@ -20,7 +20,7 @@ if (!mod) {
   await mkdir(directory, { recursive: true });
   await copyFile(path.join(root, 'licenses/web/preact.txt'), path.join(directory, 'PREACT-LICENSE.txt'));
   await writeFile(path.join(directory, 'pack.mcmeta'), JSON.stringify({
-    pack: { pack_format: 34, description: 'Create: Frontier Science LCD screens' },
+    pack: { pack_format: 34, description: 'Create: Train Controlling Systems LCD screens' },
   }, null, 2) + '\n');
 }
 console.log(`Screens written to ${directory}`);

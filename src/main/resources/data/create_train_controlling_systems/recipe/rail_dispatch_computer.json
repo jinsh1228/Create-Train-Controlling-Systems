@@ -8,16 +8,16 @@
   ],
   "key": {
     "S": {
-      "item": "create_refinery_n_reactors:stainless_steel_sheet"
+      "item": "create:iron_sheet"
     },
     "L": {
-      "item": "create_frontier_science:lcd_module"
+      "item": "create_train_controlling_systems:lcd_module"
     },
     "R": {
       "item": "minecraft:redstone"
     },
     "M": {
-      "item": "create_frontier_science:microprocessor"
+      "item": "create_train_controlling_systems:microprocessor"
     },
     "C": {
       "item": "minecraft:copper_ingot"
@@ -26,5 +26,11 @@
   "result": {
     "id": "create_train_controlling_systems:rail_dispatch_computer",
     "count": 1
-  }
+  },
+  "neoforge:conditions": [
+    {
+      "type": "neoforge:mod_loaded",
+      "modid": "createrailwaysnavigator"
+    }
+  ]
 }

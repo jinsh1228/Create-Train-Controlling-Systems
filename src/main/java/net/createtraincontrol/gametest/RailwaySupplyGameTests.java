@@ -20,7 +20,6 @@ import com.george_vi.electroenergetics.simulation.infrastructure.WireSimulationS
 import com.simibubi.create.foundation.blockEntity.SmartBlockEntity;
 import com.simibubi.create.foundation.blockEntity.behaviour.scrollValue.ScrollValueBehaviour;
 import it.unimi.dsi.fastutil.objects.Object2DoubleOpenHashMap;
-import net.createfrontier.CreateFrontier;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.gametest.framework.GameTest;

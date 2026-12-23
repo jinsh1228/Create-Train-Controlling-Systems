@@ -8,7 +8,7 @@
 
 ## 始め方
 
-1. Minecraft 1.21.1、Java 21と、NeoForge 21.1.x、Create 6.0.10以降、Create: Frontier Science（CFS）1.0.20以降、CTCS 0.1.42以降と、CTCSの[依存MOD](../README.md#依存mod)、FramedBlocks 10.6.3を用意します。このワールドはCFSに鉄道機能があった0.22.11で作ったもので、CFS時代のID・保存データはCTCSが読み替えます。
+1. Minecraft 1.21.1、Java 21と、NeoForge 21.1.x、CTCS 0.2.2以降と、CTCSの[必須MOD](../dist/README.md#必須mod)・[任意MOD](../dist/README.md#任意連携)のうちCreate Diesel GeneratorsとCreate Railways Navigator、FramedBlocks 10.6.3を用意します。このワールドはCFSに鉄道機能があった0.22.11で作ったもので、CFS時代のID・保存データはCTCSが読み替えます。
 2. ZIPを展開し、`saves/cfs-negishi-railway-0.22.11/level.dat` となるように置きます。シングルプレイで **CFS 京浜東北・根岸線** を開きます。
 3. 横浜のホームからドアへは、すき間をジャンプして乗ります。大船行きを自動運転する場合は編成端の運転台の隣にあるブレイズバーナーを、素手で右クリックします。車両は横浜を発車し、各駅に停車して大船から折り返します。手動運転では運転台を右クリックし、Zで力行、Qで制動、Fで停車中のドアを開閉します。 [マスコンの操作](../docs/mascon.md)
 

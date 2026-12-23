@@ -1,8 +1,9 @@
 package net.createtraincontrol.train.dispatch;
 
 import net.createtraincontrol.registry.CTBlocks;
+import net.createtraincontrol.registry.CTItems;
 
-import net.createfrontier.computer.ControlComputerEntity;
+import net.createtraincontrol.computer.ControlComputerEntity;
 import java.io.IOException;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
@@ -35,13 +36,12 @@ import com.simibubi.create.content.trains.track.TrackShape;
 
 import de.mrjulsen.crn.data.schedule.instruction.TravelSectionInstruction;
 import de.mrjulsen.crn.data.settings.GlobalSettings;
-import net.createfrontier.block.RackStructure;
+import net.createtraincontrol.computer.RackStructure;
 import net.createtraincontrol.block.entity.UnderfloorBlockEntity;
-import net.createfrontier.displayboard.BoardStructure;
-import net.createfrontier.displayboard.ComputerApp;
-import net.createfrontier.displayboard.DisplayBoardBlock;
-import net.createfrontier.displayboard.DisplayBoardBlockEntity;
-import net.createfrontier.registry.FSBlocks;
+import net.createtraincontrol.displayboard.BoardStructure;
+import net.createtraincontrol.displayboard.ComputerApp;
+import net.createtraincontrol.displayboard.DisplayBoardBlock;
+import net.createtraincontrol.displayboard.DisplayBoardBlockEntity;
 import net.createmod.catnip.data.Couple;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -725,8 +725,8 @@ public final class DispatchTestWorld {
             if (level.isLoaded(terminal) && level.getBlockEntity(terminal) instanceof ControlComputerEntity computer && computer.isRack()) {
                 var cooling = computer.cooling();
                 cooling.inlet.fill(new net.neoforged.neoforge.fluids.FluidStack(net.minecraft.world.level.material.Fluids.WATER,
-                    net.createfrontier.computer.RackCooling.TANK), net.neoforged.neoforge.fluids.capability.IFluidHandler.FluidAction.EXECUTE);
-                cooling.outlet.drain(net.createfrontier.computer.RackCooling.TANK,
+                    net.createtraincontrol.computer.RackCooling.TANK), net.neoforged.neoforge.fluids.capability.IFluidHandler.FluidAction.EXECUTE);
+                cooling.outlet.drain(net.createtraincontrol.computer.RackCooling.TANK,
                     net.neoforged.neoforge.fluids.capability.IFluidHandler.FluidAction.EXECUTE);
             }
         }
@@ -743,14 +743,12 @@ public final class DispatchTestWorld {
                 if (!RackStructure.placeCabinet(level, room.rack(), Direction.SOUTH, player)) {
                     throw new IllegalStateException("No room for the server rack at " + room.rack());
                 }
-                // CFS 1.0.8: every cluster carries the CPU design it was made from; the learning design stands in here.
-                var chip = net.createfrontier.cpu.CpuChip.of(net.createfrontier.cpu.CpuDesign.tutorial(), false);
                 for (int tray = 0; tray < RackStructure.CAPACITY; tray++) {
-                    RackStructure.addCluster(level, room.rack(), Direction.SOUTH, player, true, chip);
+                    RackStructure.addCluster(level, room.rack(), Direction.SOUTH, player, true);
                 }
-                // CFS 1.0.12: a rack without a GPU card drives no screens (D35); a card of the learning GPU (four screens) gives the two rooms their screens.
+                // a rack without a GPU card drives no screens
                 if (level.getBlockEntity(terminal) instanceof ControlComputerEntity placed) {
-                    placed.installGpuCard(net.createfrontier.item.GpuCardItem.learning());
+                    placed.installGpuCard(CTItems.GPU_CARD.get().getDefaultInstance());
                 }
                 var monitorFeed = board(level, room.monitor(), room.monitorWidth(), room.monitorHeight());
                 var controlFeed = board(level, room.control(), room.controlWidth(), room.controlHeight());
@@ -768,10 +766,10 @@ public final class DispatchTestWorld {
                 .findFirst().orElse(null);
             var computer = (ControlComputerEntity) level.getBlockEntity(terminal);
             if (computer.gpuCard().isEmpty()) {
-                computer.installGpuCard(net.createfrontier.item.GpuCardItem.learning());
+                computer.installGpuCard(CTItems.GPU_CARD.get().getDefaultInstance());
             }
             if (!computer.powerRequested()) {
-                computer.bootNow();  // CFS 1.0.5 racks never start on their own (D21).
+                computer.bootNow();  // racks never start on their own
             }
             if (line == null || route == null || !computer.powered()) {
                 if (level.getGameTime() % 200 == 0) {
@@ -802,7 +800,7 @@ public final class DispatchTestWorld {
         for (int x = 0; x < width; x++) {
             for (int y = 0; y < height; y++) {
                 // The power board is the terminal corner (back, bottom, far end); it feeds the whole board.
-                var block = x == width - 1 && y == 0 ? FSBlocks.POWER_BOARD : FSBlocks.DISPLAY_BOARD;
+                var block = x == width - 1 && y == 0 ? CTBlocks.POWER_BOARD : CTBlocks.DISPLAY_BOARD;
                 level.setBlock(root.relative(right, x).above(y),
                     block.get().defaultBlockState().setValue(DisplayBoardBlock.FACING, Direction.SOUTH), 3);
             }

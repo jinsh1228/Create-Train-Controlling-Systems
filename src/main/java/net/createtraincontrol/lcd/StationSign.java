@@ -2,7 +2,7 @@ package net.createtraincontrol.lcd;
 
 import com.google.gson.JsonObject;
 import java.util.List;
-import net.createfrontier.screen.DisplayContent;
+import net.createtraincontrol.screen.DisplayContent;
 
 /** Station sign designs share a draft so changing the artwork keeps all three stations. */
 public final class StationSign {

@@ -11,9 +11,13 @@ import net.createtraincontrol.block.entity.UnderfloorBlockEntity;
 import net.createtraincontrol.registry.CTTrains;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.core.registries.Registries;
+import net.minecraft.resources.ResourceLocation;
+import net.minecraft.tags.TagKey;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.material.Fluid;
 import net.neoforged.neoforge.fluids.FluidStack;
 import net.neoforged.neoforge.fluids.capability.templates.FluidTank;
 
@@ -24,6 +28,8 @@ public class UnderfloorTankStorage extends WrapperMountedFluidStorage<FluidTank>
         Codec.doubleRange(0, 1).optionalFieldOf("credit", 0d).forGetter(UnderfloorTankStorage::credit)
     ).apply(i, UnderfloorTankStorage::new));
 
+    private static final TagKey<Fluid> DIESEL = TagKey.create(Registries.FLUID, ResourceLocation.fromNamespaceAndPath("c", "diesel"));
+
     private boolean dirty;
     private double credit;
 
@@ -33,10 +39,11 @@ public class UnderfloorTankStorage extends WrapperMountedFluidStorage<FluidTank>
         this.credit = Double.isFinite(credit) ? Math.clamp(credit, 0, 1) : 0;
     }
 
+    /** Diesel of Refinery 'n' Reactors or Create Diesel Generators, or any other mod's fluid tagged {@code #c:diesel}. */
     public static boolean isDiesel(FluidStack stack) {
         var id = BuiltInRegistries.FLUID.getKey(stack.getFluid());
-        return id != null && (id.getNamespace().equals("create_refinery_n_reactors") || id.getNamespace().equals("createdieselgenerators"))
-            && id.getPath().equals("diesel");
+        return id.getNamespace().equals("create_refinery_n_reactors") || id.getNamespace().equals("createdieselgenerators")
+            ? id.getPath().equals("diesel") : stack.is(DIESEL);
     }
 
     public FluidStack fluid() {

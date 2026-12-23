@@ -19,8 +19,6 @@ import com.george_vi.electroenergetics.simulation.electrical_properties.Electric
 import com.george_vi.electroenergetics.simulation.infrastructure.InfrastructureSavedData;
 import com.george_vi.electroenergetics.simulation.infrastructure.WireData;
 import com.simibubi.create.Create;
-import net.createfrontier.CreateFrontier;
-import net.createfrontier.registry.FSBlocks;
 import net.createtraincontrol.train.TrainTraction;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.registries.BuiltInRegistries;
@@ -80,7 +78,7 @@ public class SubstationGameTests {
             try {
                 before[0] = TrainTraction.state(rigs.getFirst().train()).voltage;
                 before[1] = rigs.getFirst().train().maxSpeed();
-                h.assertTrue(before[0] > 1000 && before[0] < 2800, "A distant station sags under four real CFS train loads: " + before[0]);
+                h.assertTrue(before[0] > 1000 && before[0] < 2800, "A distant station sags under four real train loads: " + before[0]);
                 connect(wires, sourcePos, primaryB);
             } catch (RuntimeException | Error failure) { probe.close(); throw failure; }
         });
@@ -113,8 +111,9 @@ public class SubstationGameTests {
         });
         h.runAfterDelay(275, () -> {
             try {
-                h.assertTrue(TrainTraction.state(rigs.getFirst().train()).voltage < 1 && rigs.getFirst().train().maxSpeed() == 0,
-                    "Passive transformers cannot power a train after all incoming feeds are disconnected");
+                h.assertTrue(TrainTraction.state(rigs.getFirst().train()).voltage < 1 && !TrainTraction.supplied(rigs.getFirst().train())
+                        && !TrainTraction.managed(rigs.getFirst().train()),
+                    "Passive transformers cannot power a train after all incoming feeds are disconnected, and Create runs it then");
                 connect(wires, sourcePos, primaryB);
             } catch (RuntimeException | Error failure) { probe.close(); throw failure; }
         });

@@ -12,7 +12,6 @@ import com.simibubi.create.content.trains.graph.TrackGraph;
 import com.simibubi.create.content.trains.graph.TrackNodeLocation;
 import com.simibubi.create.content.trains.track.TrackMaterial;
 
-import net.createfrontier.CreateFrontier;
 import net.minecraft.core.BlockPos;
 import net.minecraft.gametest.framework.GameTest;
 import net.minecraft.gametest.framework.GameTestHelper;
@@ -32,6 +31,10 @@ public final class DispatchDiagramGameTests {
      */
     @GameTest(template = "test_empty")
     public static void passingTrackIsDrawnBesideTheMainTrackWithItsTrain(GameTestHelper helper) {
+        if (!net.createtraincontrol.compat.Mods.NAVIGATOR) {
+            helper.succeed();
+            return;
+        }
         passingTrack(helper, false);
     }
 
@@ -206,6 +209,10 @@ public final class DispatchDiagramGameTests {
     /** Example boards keep their diagrams through the board's data packet, with one mark for each train. */
     @GameTest(template = "test_empty")
     public static void exampleDiagramSurvivesTheBoardPacket(GameTestHelper helper) {
+        if (!net.createtraincontrol.compat.Mods.NAVIGATOR) {
+            helper.succeed();
+            return;
+        }
         var panel = DispatchPanel.diagramExample(true, true);
         var loaded = DispatchPanel.load(panel.save());
         helper.assertTrue(loaded.equals(panel), "Every diagram element, train name and service colour reaches the board");

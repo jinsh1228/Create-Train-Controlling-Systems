@@ -7,7 +7,7 @@ import java.util.concurrent.CompletableFuture;
 import com.mojang.logging.LogUtils;
 import net.createtraincontrol.lcd.design.DesignLibrary;
 import net.createtraincontrol.lcd.design.DesignPackage;
-import net.createfrontier.screen.ScreenDocument;
+import net.createtraincontrol.screen.ScreenDocument;
 import net.createtraincontrol.lcd.network.DesignPayloads;
 import net.minecraft.ChatFormatting;
 import net.minecraft.client.Minecraft;

@@ -46,8 +46,8 @@ public class TrainMonitorRenderer implements BlockEntityRenderer<TrainMonitorBlo
         pose.scale(-14f / 16 / 160, -10f / 16 / 112, 1);
         rectangle(pose, buffers, 0, 0, 160, 112, 0xff0b151c, 0);
         rectangle(pose, buffers, 1, 1, 159, 15, 0xff25343c);
-        text(pose, buffers, "CFS", 5, 4, WHITE, .8f);
-        String supply = view.usingBattery() ? "battery" : view.gridAvailable() ? "grid" : "standby";
+        text(pose, buffers, "CTCS", 5, 4, WHITE, .8f);
+        String supply = view.supply();
         text(pose, buffers, label(supply), 35, 4, view.usingBattery() ? RED : GREEN, .8f);
         text(pose, buffers, label(view.automatic() ? "auto" : "manual"), 119, 4, CYAN, .7f);
         double range = Math.max(160, Math.ceil(view.nominalSpeed() * 72 / 40) * 40);

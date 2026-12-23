@@ -1,0 +1,15 @@
+{
+  "type": "create:cutting",
+  "ingredients": [
+    {
+      "tag": "c:silicon"
+    }
+  ],
+  "processing_time": 100,
+  "results": [
+    {
+      "id": "create_train_controlling_systems:silicon_wafer",
+      "count": 2
+    }
+  ]
+}

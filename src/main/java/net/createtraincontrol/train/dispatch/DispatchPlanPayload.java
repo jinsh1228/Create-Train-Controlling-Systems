@@ -10,8 +10,7 @@ import java.util.function.Consumer;
 
 import com.google.gson.JsonParser;
 import io.netty.buffer.ByteBuf;
-import net.createfrontier.CreateFrontier;
-import net.createfrontier.displayboard.DisplayBoardBlockEntity;
+import net.createtraincontrol.displayboard.DisplayBoardBlockEntity;
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.codec.ByteBufCodecs;
 import net.minecraft.network.codec.StreamCodec;

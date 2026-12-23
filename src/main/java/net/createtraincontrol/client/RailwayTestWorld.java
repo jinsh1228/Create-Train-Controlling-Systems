@@ -23,7 +23,6 @@ import com.simibubi.create.content.trains.station.StationBlockEntity;
 import com.simibubi.create.content.trains.track.TrackBlock;
 import com.simibubi.create.content.trains.track.TrackShape;
 import net.createtraincontrol.block.entity.UnderfloorBlockEntity;
-import net.createfrontier.registry.FSBlocks;
 import net.createtraincontrol.train.TrainTraction;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -275,7 +274,7 @@ public final class RailwayTestWorld {
             level.setBlock(lcdPos, CTBlocks.TRAIN_LCD.get().defaultBlockState(), 3);
             String screen = System.getProperty("createtraincontrol.lcdCheck.screen");
             if (screen != null && level.getBlockEntity(lcdPos) instanceof net.createtraincontrol.lcd.block.LcdBlockEntity lcd) {
-                lcd.setContent(new net.createfrontier.screen.DisplayContent(screen, lcdCheckStations(lane)));
+                lcd.setContent(new net.createtraincontrol.screen.DisplayContent(screen, lcdCheckStations(lane)));
             }
         }
         var conductor = AllBlocks.BLAZE_BURNER.getDefaultState().setValue(BlazeBurnerBlock.HEAT_LEVEL, BlazeBurnerBlock.HeatLevel.SMOULDERING);

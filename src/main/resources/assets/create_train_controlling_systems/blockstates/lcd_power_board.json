@@ -1,0 +1,34 @@
+{
+  "variants": {
+    "facing=north,terminals=true": {
+      "model": "create_train_controlling_systems:block/lcd_display_board"
+    },
+    "facing=north,terminals=false": {
+      "model": "create_train_controlling_systems:block/lcd_display_board_panel"
+    },
+    "facing=east,terminals=true": {
+      "model": "create_train_controlling_systems:block/lcd_display_board",
+      "y": 90
+    },
+    "facing=east,terminals=false": {
+      "model": "create_train_controlling_systems:block/lcd_display_board_panel",
+      "y": 90
+    },
+    "facing=south,terminals=true": {
+      "model": "create_train_controlling_systems:block/lcd_display_board",
+      "y": 180
+    },
+    "facing=south,terminals=false": {
+      "model": "create_train_controlling_systems:block/lcd_display_board_panel",
+      "y": 180
+    },
+    "facing=west,terminals=true": {
+      "model": "create_train_controlling_systems:block/lcd_display_board",
+      "y": 270
+    },
+    "facing=west,terminals=false": {
+      "model": "create_train_controlling_systems:block/lcd_display_board_panel",
+      "y": 270
+    }
+  }
+}

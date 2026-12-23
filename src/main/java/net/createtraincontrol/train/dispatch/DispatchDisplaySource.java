@@ -1,6 +1,6 @@
 package net.createtraincontrol.train.dispatch;
 
-import net.createfrontier.computer.ControlComputerEntity;
+import net.createtraincontrol.computer.ControlComputerEntity;
 import java.util.List;
 
 import com.simibubi.create.content.redstone.displayLink.DisplayLinkContext;

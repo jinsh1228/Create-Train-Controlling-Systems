@@ -111,7 +111,7 @@ public record VvvfProfile(double hzPerMps, double slipHz, double attackSeconds, 
         JsonObject object = json.getAsJsonObject();
         double format = object.get("format").getAsDouble();
         if ((format != 1 && format != 2) || !java.util.Set.of("three_phase_pwm", "spectral_pwm").contains(object.get("model").getAsString())) {
-            throw new IllegalArgumentException("Unsupported CFS sound profile format");
+            throw new IllegalArgumentException("Unsupported sound profile format");
         }
         var bands = readBands(object, "bands");
         return new VvvfProfile(value(object, "hz_per_mps"), value(object, "slip_hz"), value(object, "attack_seconds"),

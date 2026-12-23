@@ -16,8 +16,8 @@ function localFile(file) {
 
 export async function loadScreens() {
   const screens = JSON.parse(await readFile(path.join(web, 'screens.json'), 'utf8'));
-  if (!screens || Array.isArray(screens) || typeof screens !== 'object' || Object.keys(screens).length > 16) {
-    throw new Error('screens.json must contain at most 16 screens');
+  if (!screens || Array.isArray(screens) || typeof screens !== 'object' || Object.keys(screens).length > 32) {
+    throw new Error('screens.json must contain at most 32 screens');
   }
   return Object.entries(screens).map(([id, screen]) => {
     if (!/^[a-z0-9_.-]+:[a-z0-9_./-]+$/.test(id) || id.includes('..') || id.split(':')[1].startsWith('/')) {

@@ -51,7 +51,7 @@ public final class TrainMascon {
     }
 
     public static boolean tascEnabled(CarriageContraptionEntity entity) {
-        if (!TrainTraction.enabled() || entity.getCarriage() == null) {
+        if (entity.getCarriage() == null || !TrainTraction.managed(entity.getCarriage().train)) {
             return true;
         }
         var choice = TASC.get(entity.getCarriage().train.id);
@@ -102,8 +102,9 @@ public final class TrainMascon {
     private TrainMascon() { }
 
     public static boolean authorized(Player player, CarriageContraptionEntity entity, BlockPos controls) {
-        if (!TrainTraction.enabled() || !player.isAlive() || player.isSpectator() || entity.isRemoved()
+        if (!player.isAlive() || player.isSpectator() || entity.isRemoved()
             || player.level() != entity.level() || entity.getCarriage() == null || entity.getContraption() == null
+            || !TrainTraction.managed(entity.getCarriage().train)
             || !entity.getControllingPlayer().filter(player.getUUID()::equals).isPresent()
             || !entity.canInteractWithBlock(player, controls, 8)) {
             return false;
@@ -260,7 +261,8 @@ public final class TrainMascon {
         if (session == null) {
             return;
         }
-        if (automatic(train) || train.navigation.destination != null || train.derailed) {
+        // Without this mod's power the handle does nothing, and Create's own controls drive the train again.
+        if (automatic(train) || train.navigation.destination != null || train.derailed || !TrainTraction.managed(train)) {
             SESSIONS.remove(train.id);
             acknowledge(train, session, false);
             return;

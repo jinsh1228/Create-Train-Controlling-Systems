@@ -42,16 +42,22 @@ public final class TrainTraction {
     public record View(double maxSpeed, double mechanicalWatts, double dieselWatts, double electricWatts, double voltage,
         boolean enabled, double kilograms, double nominalSpeed, double secondsTo95,
         double currentSpeed, double batteryCharge, int batteries, boolean usingBattery, boolean automatic, int coaches, boolean braking, boolean gridAvailable, double regenerationWatts,
-        double mainReservoirKpa, double brakeCylinderKpa, boolean compressorRunning) {
+        double mainReservoirKpa, double brakeCylinderKpa, boolean compressorRunning, boolean dieselAvailable, boolean managed) {
         /** A view without air readings: they are unknown (NaN). */
         public View(double maxSpeed, double mechanicalWatts, double dieselWatts, double electricWatts, double voltage,
             boolean enabled, double kilograms, double nominalSpeed, double secondsTo95,
             double currentSpeed, double batteryCharge, int batteries, boolean usingBattery, boolean automatic, int coaches, boolean braking, boolean gridAvailable, double regenerationWatts) {
             this(maxSpeed, mechanicalWatts, dieselWatts, electricWatts, voltage, enabled, kilograms, nominalSpeed, secondsTo95, currentSpeed, batteryCharge,
-                batteries, usingBattery, automatic, coaches, braking, gridAvailable, regenerationWatts, Double.NaN, Double.NaN, false);
+                batteries, usingBattery, automatic, coaches, braking, gridAvailable, regenerationWatts, Double.NaN, Double.NaN, false, false, enabled);
         }
+        /** Whether the train carries electricity or a fuelled diesel: what its LCDs, its monitors and its speakers run on. */
         public boolean powered() {
-            return enabled && (gridAvailable || batteryCharge > .001);
+            return enabled && (gridAvailable || batteryCharge > .001 || dieselAvailable);
+        }
+
+        /** What the monitor names as the supply of a powered train: the line, the batteries in use or in reserve, or the diesel engines. */
+        public String supply() {
+            return usingBattery ? "battery" : gridAvailable ? "grid" : batteryCharge > .001 ? "standby" : "diesel";
         }
     }
     private record ClientReading(View view, long receivedAt) { }
@@ -76,6 +82,11 @@ public final class TrainTraction {
         public double potentialWatts;
         /** Whether the train has any supply for its control circuits (line, battery, creative source or a fuelled diesel), even with traction cut. */
         public boolean controlPower;
+        /** Whether this mod drives the train now; without its power the train runs as Create runs it. See {@link TrainTraction#managed}. */
+        public volatile boolean managed;
+        /** The last tick this mod keeps driving the train without power. */
+        public long managedUntil = -100;
+        public boolean dieselAvailable;
         public double maximumSpeed;
         public double voltage;
         public double electricalWatts;
@@ -117,6 +128,45 @@ public final class TrainTraction {
         return STATES.get(train.id);
     }
 
+    /** Ticks a train stays under this mod's drive after its power is gone, so a gap in the catenary changes nothing. */
+    public static final int POWER_GRACE = 100;
+
+    /**
+     * Whether this mod drives the train: it has motors with electricity or a fuelled diesel. Every other train runs exactly
+     * as Create runs it, solid fuel, controls and doors included.
+     */
+    public static boolean managed(Train train) {
+        if (!enabled()) {
+            return false;
+        }
+        if (clientSide(train)) {
+            var reading = CLIENT.get(train.id);
+            return reading != null && reading.view().managed();
+        }
+        var state = state(train);
+        return state != null && state.managed;
+    }
+
+    /** Whether the train has electricity or a fuelled diesel for its announcements; always without the traction system. */
+    public static boolean supplied(Train train) {
+        if (!enabled()) {
+            return true;
+        }
+        var state = state(train);
+        return state != null && state.controlPower;
+    }
+
+    /**
+     * Power lost for longer than the grace hands the train to Create at any speed. Power that comes back takes effect once the
+     * train stands: the two brake at different rates, and a stop planned with one must not be made with the other.
+     */
+    static void manage(Train train, State state, boolean driven) {
+        if (driven && (state.managed || Math.abs(train.speed) < 1e-4)) {
+            state.managedUntil = tick + POWER_GRACE;
+        }
+        state.managed = tick <= state.managedUntil;
+    }
+
     public static long currentTick() {
         return tick;
     }
@@ -141,18 +191,18 @@ public final class TrainTraction {
         }
         var state = state(train);
         if (state == null || state.assembly == null) {
-            return new View(0, 0, 0, 0, 0, enabled(), 0, 0, -1, 0, 0, 0, false, false, 0, false, false, 0, Double.NaN, Double.NaN, false);
+            return new View(0, 0, 0, 0, 0, enabled(), 0, 0, -1, 0, 0, 0, false, false, 0, false, false, 0, Double.NaN, Double.NaN, false, false, false);
         }
         var performance = state.assembly.performance();
         var electric = ((ICEETrainExtension)train).getElectricTrainData();
-        return new View(state.maximumSpeed, state.mechanicalWatts, state.dieselWatts,
+        return new View(state.managed ? state.maximumSpeed : train.maxSpeed(), state.mechanicalWatts, state.dieselWatts,
             state.electricalWatts, state.voltage, enabled() && state.assembly.valid() && state.assembly.cars().size() == train.carriages.size(),
             performance.kilograms(), performance.nominalSpeed(), performance.secondsTo95(),
             Math.abs(train.speed), electric.accumulatorCharge, electric.accumulators, state.usingBattery || state.batteryAssistWatts > 0,
             train.runtime.getSchedule() != null && !train.runtime.paused, train.carriages.size(),
             state.brakes.sounding() || TrainBraking.reducing(train.speed, train.targetSpeed),
             electric.hasCreativeSource || state.voltage > CEEConfigs.server().voltageValues.trainMinVoltage.get(), state.brakes.recoveredWatts(),
-            state.air.mainReservoir(), state.air.brakeCylinder(), state.air.compressorRunning());
+            state.air.mainReservoir(), state.air.brakeCylinder(), state.air.compressorRunning(), state.dieselAvailable, managed(train));
     }
 
     public static View monitorView(UUID id) {
@@ -179,7 +229,7 @@ public final class TrainTraction {
     }
 
     public static float speed(Train train, float original) {
-        if (!enabled()) {
+        if (!managed(train)) {
             return original;
         }
         if (clientSide(train)) {
@@ -191,10 +241,10 @@ public final class TrainTraction {
     }
 
     public static float accelerationFactor(Train train, float original) {
-        if (!enabled() || clientSide(train)) {
+        if (!managed(train) || clientSide(train)) {
             return original;
         }
-        var state = STATES.computeIfAbsent(train.id, id -> new State());
+        var state = state(train);
         // Create steps by the rate it planned the stop with; brake by what the train gets here and now.
         double planned = Math.max(1e-8, train.acceleration());
         // Create's own stop is braked by the distance left to it, if the train has power to crawl in on.
@@ -247,7 +297,7 @@ public final class TrainTraction {
     }
 
     public static float brakingAcceleration(Train train, float original) {
-        if (!enabled()) {
+        if (!managed(train)) {
             return original;
         }
         double planned = TrainBraking.planned(train);
@@ -276,14 +326,14 @@ public final class TrainTraction {
     }
 
     public static void guardNavigationMotion(Train train, double previousSpeed, long previousControl) {
-        if (!enabled() || clientSide(train) || train.derailed) {
+        if (!managed(train) || clientSide(train) || train.derailed) {
             return;
         }
         if (previousSpeed != 0 && train.speed != 0 && Math.signum(previousSpeed) != Math.signum(train.speed)) {
             train.speed = 0;
             return;
         }
-        var state = STATES.computeIfAbsent(train.id, id -> new State());
+        var state = state(train);
         if (Math.abs(train.speed) < Math.abs(previousSpeed)) {
             // Navigation has its own final-station assignments. Leave cancellations and
             // emergency stops alone; normal approaches share the stopping-distance brake.
@@ -390,6 +440,11 @@ public final class TrainTraction {
             state.activeDiesels = new int[state.assembly.cars().size()];
             java.util.Arrays.fill(state.activeDiesels, -1);
             state.dieselUnloaded = new boolean[state.activeDiesels.length];
+            if (state.assembly.ratedElectric() > 0 || state.assembly.cars().stream().anyMatch(car -> car.diesels() > 0)) {
+                // The line voltage of a train that was just loaded or assembled is known only after CEE's next solve.
+                state.managed = true;
+                state.managedUntil = tick + POWER_GRACE;
+            }
         }
         if (state.batteries == null) {
             state.batteries = TrainBatteryStorage.bind(train);
@@ -488,7 +543,7 @@ public final class TrainTraction {
         boolean valid = state.assembly.valid() && state.assembly.cars().size() == train.carriages.size();
         // Low main reservoir pressure cuts the drive like a lost power supply.
         boolean cut = state.air.powerCut();
-        demand &= !cut;
+        demand &= !cut && state.managed;
         state.brakes.condition(level, train, valid ? state.assembly.performance().kilograms() : 0);
         double fuel = TrainDieselFuel.available(level, train);
         for (int i = 0; valid && i < train.carriages.size(); i++) {
@@ -564,16 +619,21 @@ public final class TrainTraction {
             state.dieselWatts = 0;
         }
         state.potentialWatts = train.derailed || !valid ? 0 : cut ? 0 : state.ratedDiesel + electricPotential;
-        state.controlPower = !train.derailed && valid && (line || creative || cells || state.ratedDiesel > 0 && fuel > 0);
+        // The part of a millibucket left over from the last tick is not fuel to run on.
+        state.dieselAvailable = state.ratedDiesel > 0 && fuel >= 1;
+        state.controlPower = !train.derailed && valid && (line || creative || cells || state.dieselAvailable);
+        manage(train, state, valid && (state.dieselAvailable || state.ratedElectric > 0 && (line || creative || cells)));
         state.mechanicalWatts = train.derailed ? 0 : state.dieselWatts + electricDrive;
-        state.soundCode = DriveSoundState.code(!train.derailed && valid && electricPotential > 0, demand,
+        state.soundCode = DriveSoundState.code(state.managed && !train.derailed && valid && electricPotential > 0, demand,
             state.ratedElectric > 0 ? electricDrive / state.ratedElectric : 0,
             state.ratedElectric > 0 ? Math.sqrt(electricPotential / state.ratedElectric) : 0);
         if (state.brakes.sounding() && Math.abs(train.speed) > 1e-4) {
             state.soundCode = state.brakes.soundCode(state.ratedElectric);
         }
         state.maximumSpeed = state.assembly.performance().maximumSpeed(state.potentialWatts);
-        suppressSolidFuel(train);
+        if (state.managed) {
+            suppressSolidFuel(train);
+        }
     }
 
     private static final double SUPPLY_STEP = .1;

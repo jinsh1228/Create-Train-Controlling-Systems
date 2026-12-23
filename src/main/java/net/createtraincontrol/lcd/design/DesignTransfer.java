@@ -1,6 +1,6 @@
 package net.createtraincontrol.lcd.design;
 
-import net.createfrontier.screen.ScreenDocument;
+import net.createtraincontrol.screen.ScreenDocument;
 
 import java.io.ByteArrayOutputStream;
 
@@ -11,7 +11,7 @@ public final class DesignTransfer {
 
     public DesignTransfer(int size, String hash) {
         if (size <= 0 || size > ScreenDocument.MAX_BYTES || !hash.matches("[0-9a-f]{64}")) {
-            throw new IllegalArgumentException("create_frontier_science.lcd.designs.size");
+            throw new IllegalArgumentException("create_train_controlling_systems.lcd.designs.size");
         }
         this.size = size;
         this.hash = hash;

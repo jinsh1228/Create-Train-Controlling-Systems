@@ -1,0 +1,27 @@
+{
+  "type": "create:crushing",
+  "ingredients": [
+    {
+      "item": "create_train_controlling_systems:deepslate_silicon_ore"
+    }
+  ],
+  "processing_time": 350,
+  "results": [
+    {
+      "id": "create_train_controlling_systems:raw_silicon",
+      "count": 2
+    },
+    {
+      "chance": 0.25,
+      "id": "create_train_controlling_systems:raw_silicon"
+    },
+    {
+      "chance": 0.75,
+      "id": "create:experience_nugget"
+    },
+    {
+      "chance": 0.12,
+      "id": "minecraft:cobbled_deepslate"
+    }
+  ]
+}

@@ -14,7 +14,6 @@ import com.simibubi.create.foundation.blockEntity.behaviour.ValueSettingsBoard;
 import com.simibubi.create.foundation.blockEntity.behaviour.ValueSettingsFormatter;
 import com.simibubi.create.foundation.blockEntity.behaviour.scrollValue.ScrollValueBehaviour;
 import net.createtraincontrol.block.SpeedLimitSignBlock;
-import net.createfrontier.registry.FSBlocks;
 import net.createtraincontrol.registry.CTTrains;
 import net.createtraincontrol.train.SpeedLimitPoint;
 import net.createmod.catnip.math.VecHelper;

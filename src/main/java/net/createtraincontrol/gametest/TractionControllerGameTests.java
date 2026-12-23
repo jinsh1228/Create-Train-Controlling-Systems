@@ -5,8 +5,6 @@ import net.createtraincontrol.registry.CTBlocks;
 
 import java.util.List;
 
-import net.createfrontier.CreateFrontier;
-import net.createfrontier.registry.FSBlocks;
 import net.createtraincontrol.train.TrainAssembly;
 import net.createtraincontrol.train.TrainPerformance;
 import net.createtraincontrol.train.TrainTraction;

@@ -6,13 +6,10 @@ import net.createtraincontrol.registry.CTItems;
 
 import net.createtraincontrol.lcd.DisplayPanel;
 
-import net.createfrontier.screen.DisplayContent;
+import net.createtraincontrol.screen.DisplayContent;
 
 import net.createtraincontrol.lcd.*;
 
-import net.createfrontier.registry.FSItems;
-import net.createfrontier.registry.FSBlocks;
-import net.createfrontier.CreateFrontier;
 import com.mojang.authlib.GameProfile;
 import com.simibubi.create.content.contraptions.bearing.BearingContraption;
 import com.simibubi.create.AllBlocks;

@@ -2,8 +2,7 @@ package net.createtraincontrol.train.dispatch;
 
 import net.createtraincontrol.registry.CTBlocks;
 
-import net.createfrontier.computer.ControlComputerEntity;
-import net.createfrontier.registry.FSBlocks;
+import net.createtraincontrol.computer.ControlComputerEntity;
 import net.minecraft.core.BlockPos;
 import net.minecraft.world.level.block.state.BlockState;
 

@@ -1,9 +1,9 @@
 package net.createtraincontrol.train.dispatch.client;
 
-import net.createfrontier.screen.client.ScreenClient;
-import net.createfrontier.screen.client.ScreenContext;
+import net.createtraincontrol.screen.client.ScreenClient;
+import net.createtraincontrol.screen.client.ScreenContext;
 
-import net.createfrontier.displayboard.client.BoardCanvas;
+import net.createtraincontrol.displayboard.client.BoardCanvas;
 
 import java.util.Locale;
 import java.util.Map;
@@ -14,12 +14,12 @@ import com.google.gson.JsonObject;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
 
-import net.createfrontier.displayboard.DisplayBoardBlockEntity;
-import net.createfrontier.screen.DisplayContent;
+import net.createtraincontrol.displayboard.DisplayBoardBlockEntity;
+import net.createtraincontrol.screen.DisplayContent;
 import net.createtraincontrol.lcd.client.TrainDataClient;
 import net.createtraincontrol.lcd.client.TrainLcdClient;
-import net.createfrontier.screen.client.NativeRenderer;
-import net.createfrontier.screen.client.ScreenCache;
+import net.createtraincontrol.screen.client.NativeRenderer;
+import net.createtraincontrol.screen.client.ScreenCache;
 import net.createtraincontrol.train.dispatch.DispatchLayout;
 import net.createtraincontrol.train.dispatch.DispatchPanel;
 import net.createtraincontrol.train.dispatch.RailDesktopApps;
@@ -38,7 +38,7 @@ import net.minecraft.network.chat.Component;
  * bottom-left corner of the board, Y up.
  */
 final class DispatchBoardRenderer {
-    private static final DisplayContent PAGE = new DisplayContent("create_frontier_science:display_list", "{}");
+    private static final DisplayContent PAGE = new DisplayContent("create_train_controlling_systems:display_list", "{}");
     /** The frame around the screen that the board renderer leaves. */
     private static final float INSET = .035f;
     private static final Map<DisplayBoardBlockEntity, Cached> CACHE = new WeakHashMap<>();

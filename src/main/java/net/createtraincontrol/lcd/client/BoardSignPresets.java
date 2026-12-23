@@ -87,7 +87,7 @@ public final class BoardSignPresets {
     /** Signage an ordinary player could write on a board: the same check the server makes. An empty preset is allowed. */
     static boolean valid(JsonObject signage) {
         try {
-            return signage.isEmpty() || ScreenSettings.valid(new net.createfrontier.screen.DisplayContent(
+            return signage.isEmpty() || ScreenSettings.valid(new net.createtraincontrol.screen.DisplayContent(
                     "create_train_controlling_systems:jre_lcd_departures", signage.toString()));
         } catch (IllegalArgumentException tooLarge) {
             return false;

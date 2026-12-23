@@ -20,8 +20,6 @@ import com.george_vi.electroenergetics.simulation.infrastructure.InfrastructureS
 import com.george_vi.electroenergetics.simulation.infrastructure.WireData;
 import com.george_vi.electroenergetics.simulation.infrastructure.WireSimulationState;
 import it.unimi.dsi.fastutil.objects.Object2DoubleOpenHashMap;
-import net.createfrontier.CreateFrontier;
-import net.createfrontier.registry.FSWires;
 import net.createtraincontrol.train.HighCapacityCatenary;
 import net.createtraincontrol.train.TractionWireLifetime;
 import net.minecraft.core.BlockPos;

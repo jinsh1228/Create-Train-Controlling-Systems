@@ -2,6 +2,7 @@ package net.createtraincontrol.train.dispatch;
 
 import com.google.gson.JsonObject;
 import com.simibubi.create.Create;
+import com.simibubi.create.content.trains.schedule.destination.DestinationInstruction;
 import com.simibubi.create.content.trains.station.GlobalStation;
 import de.mrjulsen.crn.api.core.RailwayBackendApi;
 import de.mrjulsen.crn.data.settings.GlobalSettings;
@@ -13,6 +14,7 @@ import java.util.Locale;
 import java.util.Map;
 import java.util.UUID;
 import java.util.regex.Pattern;
+import net.createtraincontrol.compat.Mods;
 import net.createtraincontrol.lcd.train.StationNames;
 import net.minecraft.server.MinecraftServer;
 
@@ -34,6 +36,10 @@ public final class SignRoutes {
     private SignRoutes(MinecraftServer server) {
         names = StationNames.get(server);
         stations = RailServices.stationIndex();
+        if (!Mods.NAVIGATOR) {
+            timetables();
+            return;
+        }
         var saved = DispatchData.get(server);
         var plans = DispatchPlans.get(server);
         var config = RailServices.signConfiguration();
@@ -104,8 +110,33 @@ public final class SignRoutes {
         }
     }
 
+    /** Without Navigator there are no lines: the stops of the trains' Create timetables, for a line name to be typed in. */
+    private void timetables() {
+        for (var train : Create.RAILWAYS.trains.values()) {
+            var schedule = train.runtime.getSchedule();
+            if (schedule == null || schedule.entries.size() > 512) {
+                continue;
+            }
+            var stops = new ArrayList<Stop>();
+            for (int i = 0; i < schedule.entries.size(); i++) {
+                if (schedule.entries.get(i).instruction instanceof DestinationInstruction destination
+                        && !destination.getFilter().contains("*") && !DispatchPlans.technicalStop(train, i)) {
+                    add(stops, destination.getFilter(), destination.getFilter());
+                }
+            }
+            if (schedule.cyclic && stops.size() > 1 && stops.getFirst().equals(stops.getLast())) {
+                stops.removeLast();
+            }
+            if (!stops.isEmpty()) {
+                String label = train.name.getString() + "  " + stops.getFirst().name() + " → " + stops.getLast().name();
+                lines.putIfAbsent(new PatternKey(null, stops, schedule.cyclic),
+                        new Line("create:" + train.id, "", clean(label, 160), 0x36dcae, stops, schedule.cyclic));
+            }
+        }
+    }
+
     private static boolean hidden(String raw) {
-        return raw != null && RailwayBackendApi.isActive() && GlobalSettings.getInstance().isStationBlacklisted(raw);
+        return raw != null && Mods.NAVIGATOR && RailwayBackendApi.isActive() && GlobalSettings.getInstance().isStationBlacklisted(raw);
     }
 
     private void add(List<Stop> stops, UUID id) {

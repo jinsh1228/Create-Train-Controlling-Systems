@@ -1,0 +1,27 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "GFG",
+    "RPR",
+    "GFG"
+  ],
+  "key": {
+    "G": {
+      "item": "minecraft:glass"
+    },
+    "F": {
+      "item": "minecraft:glass_pane"
+    },
+    "R": {
+      "item": "minecraft:copper_ingot"
+    },
+    "P": {
+      "item": "create_train_controlling_systems:basic_ic"
+    }
+  },
+  "result": {
+    "id": "create_train_controlling_systems:optical_fiber",
+    "count": 8
+  }
+}

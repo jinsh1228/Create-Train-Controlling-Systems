@@ -1,13 +1,12 @@
 package net.createtraincontrol.lcd;
 
-import net.createfrontier.screen.ClockSnapshot;
+import net.createtraincontrol.screen.ClockSnapshot;
 
 import static org.junit.jupiter.api.Assertions.*;
 
-import net.createfrontier.screen.client.LcdFonts;
-import net.createfrontier.screen.client.NativeRenderer;
-import net.createfrontier.screen.client.ScreenCache.Viewport;
-import net.createfrontier.screen.ScreenDocument;
+import net.createtraincontrol.screen.client.LcdFonts;
+import net.createtraincontrol.screen.client.NativeRenderer;
+import net.createtraincontrol.screen.ScreenDocument;
 
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
@@ -186,13 +185,13 @@ class BundledScreensTest {
     @Test
     void bundledScreensFillWideAndTallPanels() throws IOException {
         var pages = new java.util.HashMap<String, String>();
-        for (String screen : new String[] {"welcome", "telemetry", "images", "keihin_tohoku", "west_vision", "departures", "clock"}) {
+        for (String screen : new String[] {"welcome", "telemetry", "images", "keihin_tohoku", "west_vision", "departures", "clock", "display_list"}) {
             try (var resource = getClass().getResourceAsStream("/assets/create_train_controlling_systems/screens/" + screen + ".html")) {
                 assertNotNull(resource, screen);
                 pages.put(screen, LcdFonts.withBundledFont(new ScreenDocument(resource.readAllBytes())));
             }
-            // Train screens fill any panel shape. (CFS's accelerator management app keeps the fixed viewport; CFS tests it.)
-            assertTrue(net.createfrontier.screen.client.ScreenCache.flexible(pages.get(screen)), screen);
+            // Train screens and the boards of line operation fill any panel shape.
+            assertTrue(net.createtraincontrol.screen.client.ScreenCache.flexible(pages.get(screen)), screen);
         }
         try (var renderer = new NativeRenderer(cache)) {
             String welcome = pages.get("welcome");

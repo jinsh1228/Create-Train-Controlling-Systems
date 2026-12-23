@@ -1,8 +1,8 @@
 # Create: Train Controlling Systems 開発規約
 
-Create: Train Controlling Systems（CTCS）は [Create: Frontier Science](https://github.com/Chemi-Create-Team/Create-Frontier-Science)（CFS）のアドオンです。CFSは [Create: Refinery 'n' Reactors](https://github.com/Chemi-Create-Team/chemicreate-sub)（RnR、リポジトリ名Create-Plant）のアドオンなので、機能変更前に隣の `../Create-Frontier-Science/AGENTS.md`、この `DESIGN.md`、`../Create-Plant/DESIGN.md` を読みます。ユーザー指定を優先し、親規約から外れる場合は該当する設計記録へ理由を残します。
+Create: Train Controlling Systems（CTCS）は、CreateとCreate: Electro Energetics（CEE）を前提とする独立したMODです。ユーザー指定（0.2.2）により、Create: Frontier Science（CFS）とCreate: Refinery 'n' Reactors（RnR）への依存を完全になくしました。両MODのクラス・アイテム・タグ・ビルドへ、依存を戻しません。機能変更前に、この `AGENTS.md` と [DESIGN.md](DESIGN.md)、関係する機能別文書を読みます。
 
-鉄道の機能は、ユーザー指定によりCFS 0.24.0からこのMODへ移しました。CFS時代の記録（CHANGELOG、`docs/archive/` のうち鉄道以外）はCFSに残っています。
+鉄道の機能はCFS 0.24.0から、共通制御コンピュータと液晶ディスプレイボードはCFS 1.0.47から取り込みました。CFS時代の記録（CHANGELOG、`docs/archive/` のうち鉄道以外）はCFSに残っています。
 
 ## 正本と作業範囲
 
@@ -11,13 +11,15 @@ Create: Train Controlling Systems（CTCS）は [Create: Frontier Science](https:
 | 現行仕様 | [文書案内](docs/README.md)から機能別の文書へ進む |
 | 履歴・引き継ぎ | [CHANGELOG.md](CHANGELOG.md)、`docs/archive/`。当時の未実装・旧数値を現行仕様と混同しない。CFS時代の版番号はCFSの版 |
 | ID・版 | `gradle.properties` と `CreateTrainControl.MOD_ID`。mod ID `create_train_controlling_systems`、Java `net.createtraincontrol`。[版の管理](#版の管理) |
-| 親MOD | CFS（mod ID `create_frontier_science`、座標 `net.createfrontier:create-frontier-science`、Java `net.createfrontier`）は必須。下限は `gradle.properties` の `frontier_version`。RnR・CEE・Create Diesel Generators・Create Railways Navigator・DragonLibも必須。Steam 'n' Rails・Sable・FramedBlocks・Copycats+は任意で、無くても起動・動作すること |
-| 親の取り込み | `../Create-Frontier-Science` と `../Create-Plant` の複合ビルド（`settings.gradle`、`-PfrontierDir`・`-PcreatePlantDir` で変更可）。CFSの公開API（`ControlComputerEntity.Extension`、`DesktopApps`、`DesktopAppRenderers`、`MicroDisplaySources`、`MachineReadings`、`BoardCanvas`、`net.createfrontier.screen`）を使い、CFSの内部クラスへ依存を増やさない。CFSに受け口が無いときはCFS側へ汎用のAPIとして追加する |
-| 旧ID | CFS時代のブロック・アイテム・ブロックエンティティ・音・電線・線路上の点・画面のIDは `registry/LegacyIds` と各登録の別名で新IDへ読み替える。既存ワールドを壊さないため、別名を消さない。サーバーSavedDataの名前（`create_frontier_science_train_assemblies` 等）と設定ファイル名（`create_frontier_science-server.toml`・`-client.toml`・`-mascon.toml`、`CreateTrainControl.LEGACY_CONFIG`）は互換のためCFS時代のまま維持する |
+| 前提MOD | 必須はCreateとCEEだけ。Create: Media Systems（CMS）・Create Railways Navigator（DragonLib）・Create Diesel Generators（CDG）との連携はユーザー指定により維持し、任意依存とする。Steam 'n' Rails・Sable・FramedBlocks・Copycats+も任意。任意MODが1つも無くても起動・動作すること |
+| 任意MODの扱い | 任意MODのクラスは `compat/` の下と、そのMODがあるときだけ読み込むMixinから使う。有無は `compat/Mods` で判定する。レシピは `neoforge:mod_loaded` の条件で切り替える |
+| 材料 | ユーザー指定により、追加する鉱石はシリコンだけ。部品はCreateの工程か作業台で作り、専用の製造装置を追加しない。[部品の一覧](docs/materials.md) |
+| 旧ID | CFS時代のブロック・アイテム・ブロックエンティティ・音・電線・線路上の点・画面のIDは `registry/LegacyIds` と各登録の別名で新IDへ読み替える。0.2.2でCFSから取り込んだコンピュータ・液晶・材料は `LegacyIds.ported` で読み替え、CFSが入っているときは読み替えない（CFSの機器を奪わない）。既存ワールドを壊さないため、別名を消さない。サーバーSavedDataの名前（`create_frontier_science_train_assemblies` 等）と設定ファイル名（`create_frontier_science-server.toml`・`-client.toml`・`-mascon.toml`、`CreateTrainControl.LEGACY_CONFIG`）は互換のためCFS時代のまま維持する |
 | 登録・整形 | `registry/CT*`。通常の整形、1文1行、波括弧を省略しない。JPMSの分割パッケージを避けるため、クラスは `net.createtraincontrol` の下だけに置く |
-| 生成物 | 言語ファイルは `tools/lang.py` が正本（`python3 tools/lang.py` で生成、JSONを手で直さない）。それ以外のアセット・データは `src/main/resources` のファイルが正本。CFS時代の生成スクリプトは参照用に `tools/cfs-generators/` へ残す。同梱画面のHTMLは `web/` から `npm run build:mod` で生成する |
+| ロゴ | ユーザー指定により、CTCSのロゴ（`docs/images/logo*.png`・`logo.png`）は変えない。コンピュータと液晶の画面にも同じロゴを使う |
+| 生成物 | 言語ファイルは `tools/lang.py` が正本（`python3 tools/lang.py` で生成、JSONを手で直さない）。それ以外のアセット・データは `src/main/resources` のファイルが正本。CFS時代の生成スクリプトは参照用に `tools/cfs-generators/` へ残す。同梱画面のHTMLは `web/` から `npm run build:mod` で生成する。描画エンジン（Rust）のソースは `native/`、圧縮済みの実行ファイルは `src/main/resources/create_train_controlling_systems/native/` |
 
-ユーザーの継続指定（CFSと同じ）により、必要な確認後にコミットし、**特に理由がない限り、必ず `main` へプッシュします**（理由があって別ブランチにする場合は、その理由を明記する）（作業ブランチで作業した場合も、`origin/main` を取り込んでから `main` へ反映する）。毎回の確認やPR作成は不要。プッシュ前にリモート更新を確認し、強制プッシュしません。大きな仕様変更はユーザーへ確認します。計画・文書整理だけの依頼でゲームの機能を追加しません。
+ユーザーの継続指定により、必要な確認後にコミットし、**特に理由がない限り、必ず `main` へプッシュします**（理由があって別ブランチにする場合は、その理由を明記する）（作業ブランチで作業した場合も、`origin/main` を取り込んでから `main` へ反映する）。毎回の確認やPR作成は不要。プッシュ前にリモート更新を確認し、強制プッシュしません。大きな仕様変更はユーザーへ確認します。計画・文書整理だけの依頼でゲームの機能を追加しません。
 
 **全MOD共通（ユーザー指定、2026-12）：作業完了後は、特に指示がない限りビルドをしてGitHubへプッシュする。**
 
@@ -27,7 +29,7 @@ Create: Train Controlling Systems（CTCS）は [Create: Frontier Science](https:
 
 ## 版の管理
 
-ユーザーが版を指定した場合はその指定を使います。指定がない場合は、ゲーム内の機能・挙動・表示などを変更するコミットごとに `gradle.properties` の `mod_version` のパッチ番号を1増やします。ゲーム内に変更を伴わない文書・計画書だけの更新では版を据え置きます。CFSの新しいAPIを使うときは `frontier_version` も上げ、CFS側の版と揃えます。公開済みのタグや履歴は書き換えません。
+ユーザーが版を指定した場合はその指定を使います。指定がない場合は、ゲーム内の機能・挙動・表示などを変更するコミットごとに `gradle.properties` の `mod_version` のパッチ番号を1増やします。ゲーム内に変更を伴わない文書・計画書だけの更新では版を据え置きます。公開済みのタグや履歴は書き換えません。
 
 版を上げたら、配布JARを `dist/` に置き、旧版のJARを消して（distのJARは最新版のみ）`dist/SHA256SUMS` を最新版の行だけにし、`dist/README.md`（配布案内）の見出しの版とダウンロードリンク、`README.md` の最新版の表記を新しい版にする（ユーザー指定、2026-12）。
 
@@ -37,10 +39,10 @@ Create: Train Controlling Systems（CTCS）は [Create: Frontier Science](https:
 
 - 電気を使う装置はCEEの電力を使い、モデル・実装・Ponderの接続点を一致させる。搬送はCreate標準、操作は物理操作・Value Settings・既存表示を使う。独自UIはユーザーが明示した例外（列車用LCD、運転HUD、運行管理、放送設定器）だけ。
 - 接近・発車メロディ、放送、車内放送は、CTCSに取り込んだ音声API（`net.createtraincontrol.announce.audio`、旧CMSフォーク版のAPI）で鳴らす。ユーザー指定（0.1.42）によりCMS本家に合わせ、CMSへの依存とMixinは持たない（CMS本家1.7.0以降と共存できること）。放送設定器は、ユーザー指定により放送（パーツの並び）・録音した単語・場所とタイミングの設定のために画面を持つ。ホーム用スピーカーの番線名は素手の右クリックの入力欄で設定する（ユーザー指定）。音声合成は外部のVOICEVOX互換エンジンまたはTTS Media Server（ユーザー指定、0.1.47）に頼み、CTCSに合成エンジンを持たない。放送の長さは実際のパーツから計り、発車の放送の間は扉を開けたままにする（上限60秒）。発車メロディはドアを開けたまま `TrainBrakeRelease` の発車手順を延ばし、働くのはCTCSの牽引制御が有効な列車だけ。アナウンススケジュールは廃止済みで復活させない。[仕様](docs/train-announcements.md)。
-- 鉄道向けの電線はCTCSの高性能線（`high_capacity`、銅抵抗×0.5・2,000 A・30 kV）。CFSの大電力ケーブル（`heavy_power_cable`）は別の汎用電線で、互いに置き換えない。
-- 共通制御コンピュータのアプリ（鉄道・在線モニタ／鉄道・運行操作盤）はCFSの `DesktopApps` へ登録し、運行管理の保存データはCFSの `ControlComputerEntity.Extension` で持つ。マイクロコンピュータ搭載液晶には `MicroDisplaySources.exclude` で路線運行管理のDisplay Linkを出さない。
+- 鉄道向けの電線はCTCSの高性能線（`high_capacity`、銅抵抗×0.5・2,000 A・30 kV）。CFSの大電力ケーブル（`heavy_power_cable`）は別の汎用電線で、置き換えない。
+- 共通制御コンピュータのアプリ（鉄道・在線モニタ／鉄道・運行操作盤）は `computer/DesktopApps` へ登録し、運行管理の保存データは `ControlComputerEntity.Extension` で持つ。どちらのアプリもNavigatorがあるときだけ使える。ユーザー指定（0.2.2）により、起動と再起動は5秒。自動では起動しない。[仕様](docs/control-computer.md)。
 - 床下電動機とCEE標準モーターは合算する。ディーゼルは全車両のCTCS専用タンク・Createおよび互換Mounted Fluid Storageから燃料を共有し、実消費と端数の保存を維持する。
-- 列車は電気または燃料付きエンジンを要求する。石炭だけの動力へ戻さない。Createの経路・信号・時刻表を維持し、Mixinは対象を絞る。
+- ユーザー指定（0.2.2）により、CTCSの動力（電気、または燃料付きディーゼル）がない列車はCreate標準の動きで運転できるようにし、固形燃料も標準どおり使う。運転HUDとマスコン・車上LCD・列車情報モニター・車内放送・ATS・速度制限標識は、動力がある列車だけで働かせ、機器を載せる理由にする。判定は `TrainTraction.managed`（走り。切れて100 tickの猶予、戻るのは停止後）と `TrainTraction.supplied`（表示と放送。即時）。[仕様](docs/train-traction.md#動力がある列車とない列車)。Createの経路・信号・時刻表を維持し、Mixinは対象を絞る。
 - マスコンは既存Create運転台とユーザー指定の運転HUDを使う。初期設定Q＝制動側、Z＝力行側、X＝直接N、E＝非常、ESC＝離脱、T＝TASC、P＝ATS開放、F＝ドア開閉。Z・Qの長押しは連続で進め、Nで止め、EBへは入れず、EBも解除しない。離脱を含む全キーを標準操作設定で変更可能にする。運転中だけ通常の移動・攻撃・使用・ドロップ・GUIを抑止し、離脱後は戻す。Nから取得し、EBは走行中も明示B8で解除し、緩解音を鳴らす。EBは空気制動のみで回生しない。ZUIKIはGLFWの直接入力と15段校正を使い、切断・入力期限切れはB8。自動運転を上書きせず、手動ノッチはサーバーで検証する。時刻表は既存の信号確認後にドアを閉め、40 tick後の緩解音と20 tickの発車待機を使い、駅の在席を保持する。ユーザー指定により、駅のドアは止まってから30 tick後に開け、発車の前に閉める。Createのドアの判定を変えるのはCTCSの牽引制御が有効な列車だけで、エレベーターのドアは変えない。ユーザー指定により、手動運転はドア開閉キーとZUIKIのボタンで止まっている列車のドアを開閉する。キーで開けたドアが開いている間は力行させず、キーの状態は列車が動くと消し、保存しない。キーを押さない手動運転の発車は変えない。TASCはCreateの長押し接近支援をそのまま使い、OFFで自動運転まで止めない。新規GUI設定画面へ例外を広げない。[仕様](docs/mascon.md)。
 - 重量・定格最高速度・加速表はブロックと貼付素材から組立時に決定し、サーバーSavedDataへ保存。Sable質量APIとCopycats+・FramedBlocksへ対応。走行中の全走査・定期再測定・速度方程式の反復を増やさない。燃料・電圧・稼働状態はライブで反映する。
 - 加速は参考3.0・最大5.0 km/h/s、強い加速ほど加速度あたりの消費増。減速の基準は自動運転4.0、手動マスコンは常用8段0.5～4.0・EB 6.0 km/h/s。ユーザー指定（実物らしさの追求）により、制動・惰行・力行のすべてへ勾配（重力の1/16）・カーブ抵抗・粘着（速度と雨・雪で変わる上限）を適用し、制動力は台車あたりの重量で変える。自動運転の停止距離は、停止位置までの高低差と速度域を通した減速度で見積もる（固定8区間の合計。反復して解かない）。ユーザー指定により、自動運転の停車は余裕を持たせ、停止位置の手前で1 km/hまで落としてから着く。そのための値として、停車をその減速度の90％で計画し、残りの距離に合わせた強さで制動する。自動運転の計画は、降水中のディメンションでは屋根・トンネルの下でも全車両が濡れた扱いで見積もる（実際の粘着と、手動運転のATSのパターンは車両ごとの判定のまま）。手動ではNや弱い制動段の転動・力行不足の後退・ハンドルへの1秒の応答遅れがあり、自動運転は後退せず瞬時に制動する。登れない勾配で自動運転の編成が止まるのは仕様。高性能線は銅抵抗×0.5・2,000 A・30 kV。最高速度は重量に依存せずVVVF・モーターの対応容量で決め、CFS旧160 km/h上限やCreate固定上限で切り詰めない。保存表Version 3の旧表移行も保存質量と機器定格を使う。[現行仕様](docs/railway-performance.md)。
@@ -53,14 +55,14 @@ Create: Train Controlling Systems（CTCS）は [Create: Frontier Science](https:
 - CEE架線の安全描画設定 `safeWireRendering` は既定true。クライアント専用の通常描画選択だけに限定し、全体のFlywheelやCEEの電力・熱・保存を変更しない。[記録](docs/archive/railway.md#cee-wire-rendering-fix-016)。
 - 物理路線は線路の向きと区間をCTCSに登録し、Navigatorの路線・種別とCreate時刻表を照合する。単線は双方の進路・閉そくの空きを駅で確認して発車順を調整し、Createの信号・在線・予約は読み取りに限る。行先変更は承認済み時刻表のパターンIDと列車UUIDを照合し、新しい時刻表の停車条件と発車制御を確認してから発車させる。読取りが競合したtickは前回の在線と発車確保を保持する。[現行仕様](docs/railway-service-operation.md)。
 - ユーザー指定により、路線運行管理の盤面は運行指令所の表示盤（ユーザー提示の画像）の構成を基に、シンプルな画面とする。ユーザー指定（0.22.36）により、在線モニタは提示された配線図の画像のように簡素に描く。灰色の地に閉そくごとに区切った白い線路、在線の赤と予約された進路の黄、灰色の枠のホームに駅名、線路の脇に信号の点（進行は水色、注意は黄、停止は赤）、列車は小さな印と「列車名 種別 行先」の札で描く。CTCSの物理路線は登録した区間とCreateの信号閉そくから本線・待避線・単線を描き、Navigatorだけの路線は停車順の路線図を同じ見た目で描く。文字は列車用LCDと同じHTML描画（`rail_dispatch` 画面、Javaで配置した描画リストを渡す）で滑らかに描く（描画できない間だけMinecraftの文字）。ユーザー指定により、表示する列車・駅の情報は原則Railways Navigatorから取れるものだけとし、ユーザー指定（0.22.36）により在線モニタの列車札にはCreateの列車名を列車番号として表示し、両数はNavigatorから取得する。CTCSの物理路線では、操作盤の列車詳細に種別・行先・区間の本数と単線で待つ理由を表示する。ユーザー指定（0.22.39）により、駅グループと番線はNavigatorの駅タグを読み、停止位置は個別のCreate駅を保存する。運行設定で折返しと編成の割当一覧、単線・複線・通過線・待避線を設定できるようにする。運行設定の停車順と区間からCreateの線路グラフ・信号閉そくを読み、時刻表配布前にも在線モニタの配線図を表示する。折返しを登録した種別の行先は、現在の進行方向で次に着く折返し駅にする（折返しの無い循環の種別は運行設定の行先、未入力なら次の停車駅）。運行管理の目標・抑止・実測間隔と、列車詳細のATS・CTCS速度制限・Createの信号現示および信号までの距離も表示する。ユーザー指定により、在線モニタ（路線図と列車）と操作盤（全体の操作＝運行制御と、在線モニタで右クリックして選んだ列車または駅だけの操作）を2つのボードに分け、どちらを表示するかは共通制御コンピュータのアプリ（鉄道・在線モニタ／鉄道・運行操作盤）で選ぶ。幅の広い操作盤ではアラート・駅の状況・到着間隔の監視を加え、在線モニタは横6枚×縦2枚未満、操作盤は横5枚×縦2枚未満のボードでは必要な大きさだけを表示して操作を受け付けない。ユーザー指定により、制御する目標は到着間隔・全駅の停車時間・駅独自の停車時間・1列車の抑止・全線停止で、コンピュータは目標に合わせて駅の停車を延ばし駅間の速度を落とす（通常より速くはしない）。変更したら `-PdispatchProving` の実測で確かめる。[盤面](docs/railway-line-control.md#盤面の操作)。
-- 列車用LCDの画面はCFSの画面基盤（`net.createfrontier.screen`、Rustの別プロセスでHTMLを描画）を使う。CTCSのビルドにcargoは不要。車上はCEE車上補助電源で点灯し、据置は常時点灯。Create Railways Navigatorは必須。ユーザー指定（0.22.38）により、発車標の運行情報には駅名またはNavigatorの駅タグと番線の両方を必須とする。運行操作盤の「運行設定」で種別・行先・停車順を編成に割り当て、Createの時刻表の「運行管理システムに任せる」で適用する。運行設定のない編成ではNavigatorと既存の方面・行先の時刻表指示を引き続き使う。[設定と時刻表](docs/railway-line-control.md#運行設定と時刻表)。画面側のAPI名（`trainlcd`）と同梱画面の生成元 `web/`（`npm run build:mod`）を維持する。ユーザー指定により、同梱画面は可変サイズとし、どの縦横比のパネルでも全体に表示する。512×256の固定表示へ戻さない。**ユーザー明示の例外として、列車用LCDにはデザイナー・画面一覧・駅設定・表示設定・サーバー画面・プリセットの独自UIを認める。** ユーザー指定により、JR東日本風・JR西日本風の発車標の案内設定もデザイナーの画面として認める。ユーザー指定により、画面は土台へ印刷した画面にもできる。印刷の画面は周りの明るさで照らされ、縁と光る背景を持たず、電源とLCD画面のアイテムを使わない。発車標の書体は、リソースパックの `lcd_fonts` に入れたTTF・OTFから案内設定で選ぶ。[印刷の画面](docs/train-lcd.md#印刷の画面)。Navigatorから取れる列車の情報（時刻・種別・行先・のりば・両数・列車の路線と色・位置）はNavigatorから取り、取れない掲示（ホームの路線名・英語名・路線記号・路線色、方面、駅の英語名と駅番号、種別の英語名、乗り入れ路線の記号）だけを建築できる通常プレイヤーが手入力でき、クライアントのプリセットへ保存できる。JR西日本風発車標は種別・時刻・行先・遅れの4列とし、行先を広く取る。ユーザー指定（0.22.38）により、運行操作盤から共通制御コンピュータの運行設定も開ける。ユーザー指定により、Createの駅ブロックの画面（`StationScreen`）へ駅名の漢字・ひらがな・英語の入力欄を追加する。新しい画面は開かず、Mixinの対象をこの画面だけに限り、組立画面とCreateのほかの画面へ広げない。表記はCreateの駅名ごとにサーバーSavedDataへ保存し、画面側へは `trainlcd` の `stationNames` で渡す。駅ブロックのNBTとCreateの駅のデータへは書かない。[駅名の表記](docs/train-lcd.md#駅名の表記)。既存の貼付・取外し、クリップボード、ディスプレイリンクも維持する。ユーザー指定により、列車用LCDのレンチのValue Settings（画面・表示・配置・土台・明るさ）は廃止し、復活させない。配置・土台の奥行き・土台の幅と高さ・明るさはデザイナーだけで設定する。土台の幅と高さは任意の保存データで、無い間は画面に合わせた自動の大きさにする。画面を貼る面は高さ13と高さ3の位置での奥行きだけで決め、土台の幅と高さからは変えない。デザイナーのビューは土台・画面・背面の壁1層を立体で描き、左ドラッグで移動と大きさの変更、右ドラッグで回転を行う。UIの確定はサーバーで権限・距離・材料・競合を検証する。[仕様](docs/train-lcd.md)。
+- 列車用LCDの画面は画面基盤（`net.createtraincontrol.screen`、Rustの別プロセスでHTMLを描画）を使う。通常のビルドにcargoは不要。車上は編成の電気か軽油のあるディーゼルで点灯し、据置は常時点灯。Create Railways Navigatorは任意で、無いときはCreateの時刻表を使う。ユーザー指定（0.22.38）により、発車標の運行情報には駅名またはNavigatorの駅タグと番線の両方を必須とする。運行操作盤の「運行設定」で種別・行先・停車順を編成に割り当て、Createの時刻表の「運行管理システムに任せる」で適用する。運行設定のない編成ではNavigatorと既存の方面・行先の時刻表指示を引き続き使う。[設定と時刻表](docs/railway-line-control.md#運行設定と時刻表)。画面側のAPI名（`trainlcd`）と同梱画面の生成元 `web/`（`npm run build:mod`）を維持する。ユーザー指定により、同梱画面は可変サイズとし、どの縦横比のパネルでも全体に表示する。512×256の固定表示へ戻さない。**ユーザー明示の例外として、列車用LCDにはデザイナー・画面一覧・駅設定・表示設定・サーバー画面・プリセットの独自UIを認める。** ユーザー指定により、JR東日本風・JR西日本風の発車標の案内設定もデザイナーの画面として認める。ユーザー指定により、画面は土台へ印刷した画面にもできる。印刷の画面は周りの明るさで照らされ、縁と光る背景を持たず、電源とLCD画面のアイテムを使わない。発車標の書体は、リソースパックの `lcd_fonts` に入れたTTF・OTFから案内設定で選ぶ。[印刷の画面](docs/train-lcd.md#印刷の画面)。Navigatorから取れる列車の情報（時刻・種別・行先・のりば・両数・列車の路線と色・位置）はNavigatorから取り、取れない掲示（ホームの路線名・英語名・路線記号・路線色、方面、駅の英語名と駅番号、種別の英語名、乗り入れ路線の記号）だけを建築できる通常プレイヤーが手入力でき、クライアントのプリセットへ保存できる。JR西日本風発車標は種別・時刻・行先・遅れの4列とし、行先を広く取る。ユーザー指定（0.22.38）により、運行操作盤から共通制御コンピュータの運行設定も開ける。ユーザー指定により、Createの駅ブロックの画面（`StationScreen`）へ駅名の漢字・ひらがな・英語の入力欄を追加する。新しい画面は開かず、Mixinの対象をこの画面だけに限り、組立画面とCreateのほかの画面へ広げない。表記はCreateの駅名ごとにサーバーSavedDataへ保存し、画面側へは `trainlcd` の `stationNames` で渡す。駅ブロックのNBTとCreateの駅のデータへは書かない。[駅名の表記](docs/train-lcd.md#駅名の表記)。既存の貼付・取外し、クリップボード、ディスプレイリンクも維持する。ユーザー指定により、列車用LCDのレンチのValue Settings（画面・表示・配置・土台・明るさ）は廃止し、復活させない。配置・土台の奥行き・土台の幅と高さ・明るさはデザイナーだけで設定する。土台の幅と高さは任意の保存データで、無い間は画面に合わせた自動の大きさにする。画面を貼る面は高さ13と高さ3の位置での奥行きだけで決め、土台の幅と高さからは変えない。デザイナーのビューは土台・画面・背面の壁1層を立体で描き、左ドラッグで移動と大きさの変更、右ドラッグで回転を行う。UIの確定はサーバーで権限・距離・材料・競合を検証する。[仕様](docs/train-lcd.md)。
 
 ## 文書と検証
 
 1. 新しい装置・レシピ・操作を追加・変更したら、同じ作業で機能別の現行仕様を更新する。ID・数量・時間・電力・速度・消耗・置換対象を省略しない。未確定値を推測で埋めない。
 2. 現行仕様へバージョン順の追記を積まない。変更箇所を書き換え、[文書案内](docs/README.md)の役割分担を維持する。検証・経緯は `docs/archive/` の対応節へまとめる。
 3. 実装・レシピ・言語の値を照合し、変更に合う確認だけを実行する。文書のみならリンク・アンカーを確認し、Gradle・ゲームは不要。
-4. Java変更はビルド、保存・搬送等は必要な自動テスト、新装置・操作はPonderも確認する。CFSを変えたときはCFS単体のGameTestも通す（CTCSが無くてもCFSが動くこと）。
+4. Java変更はビルド、保存・搬送等は必要な自動テスト、新装置・操作はPonderも確認する。依存に関わる変更では、任意MODの組み合わせを変えたGameTestも通す（下のコマンド）。
 5. Ponderの英語原文はJavaと `tools/lang.py` で同じ順に書く。
 6. 列車用LCDの画面を新規制作したり表示デザインを変えたりした場合は、実ゲームで撮影して `docs/images/` に収録し、該当する機能別文書に埋め込む。
 
@@ -69,7 +71,10 @@ Create: Train Controlling Systems（CTCS）は [Create: Frontier Science](https:
 python3 tools/lang.py
 npm ci && npm test && npm run build:mod
 ./gradlew test
-./gradlew runGameTestServer          # -PwithFrontierTests でCFSのGameTestも同時に実行
+./gradlew runGameTestServer          # 任意MODをすべて入れた構成
+./gradlew runGameTestServer -Pstandalone                      # CreateとCEEだけ
+./gradlew runGameTestServer -Pstandalone -PwithMediaSystems   # CMSを追加
+./gradlew runGameTestServer -Pstandalone -PwithNavigator      # Navigatorを追加
 ./gradlew vvvfAudioCheck             # VVVF合成音の書き出し
 ```
 

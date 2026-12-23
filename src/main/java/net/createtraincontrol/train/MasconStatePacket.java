@@ -3,7 +3,6 @@ package net.createtraincontrol.train;
 import net.createtraincontrol.CreateTrainControl;
 
 import java.util.UUID;
-import net.createfrontier.CreateFrontier;
 import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.network.protocol.common.custom.CustomPacketPayload;

@@ -3,7 +3,6 @@ package net.createtraincontrol.client;
 import net.createtraincontrol.registry.CTBlocks;
 
 import net.createtraincontrol.block.entity.UnderfloorBlockEntity;
-import net.createfrontier.registry.FSBlocks;
 import net.minecraft.core.BlockPos;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.level.block.Block;

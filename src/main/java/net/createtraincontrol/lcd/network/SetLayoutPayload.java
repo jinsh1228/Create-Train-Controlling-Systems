@@ -19,12 +19,10 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.state.BlockState;
 import net.neoforged.neoforge.network.event.RegisterPayloadHandlersEvent;
-import net.createfrontier.screen.DisplayContent;
+import net.createtraincontrol.screen.DisplayContent;
 import net.createtraincontrol.lcd.DisplayPanel;
 import net.createtraincontrol.lcd.LcdMountBounds;
 import net.createtraincontrol.lcd.ScreenSettings;
-import net.createfrontier.CreateFrontier;
-import net.createfrontier.registry.FSItems;
 import net.createtraincontrol.lcd.block.LcdBlock;
 import net.createtraincontrol.lcd.block.LcdBlockEntity;
 

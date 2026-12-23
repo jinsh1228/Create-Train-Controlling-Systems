@@ -13,26 +13,24 @@
 
 蓄電池の天板は他のCTCS床下機器と同じCreateのCopycat Panel描画を使います。上面から建材を貼り、Create標準の操作で変更・回収できます。Copycats+は追加必須依存にしません。木材・ガラス等の実素材はアセンブル時の重量計算へ反映します。蓄電池自体を電動機として数えず、設計最高速度・加速表の実行中の再計算は増やしません。
 
-この2種の機器に加え、モニターの表示部には[液晶製造](https://github.com/Chemi-Create-Team/Create-Frontier-Science/blob/main/docs/lcd-manufacturing.md)で作るモジュールを使用します。電池セルはCEE既存の蓄電池を材料として再利用します。列車機器の役割を分ける部材であり、1ブロックだけで発電・牽引を完結する装置ではありません。モニターは既存のCreate計器では得られないCTCSのライブ速度上限・組立性能・補助電源状態を同時に表示する目的で追加しました。
+この2種の機器に加え、モニターの表示部には[液晶モジュール](materials.md)を使用します。電池セルはCEE既存の蓄電池を材料として再利用します。列車機器の役割を分ける部材であり、1ブロックだけで発電・牽引を完結する装置ではありません。モニターは既存のCreate計器では得られないCTCSのライブ速度上限・組立性能・補助電源状態を同時に表示する目的で追加しました。
 
 ## 製作レシピ
 
-いずれも作業台、出力1個、処理時間・温度・回転・電力の条件なし。完成済み部材からの機器組立なのでクリーンルーム外で作れます。材料となる半導体の精密加工は従来のクリーンルーム制約を維持します。全入力を消費し、再利用部品はありません。
+どちらも作業台で作り、出力は1個です。電子部品の作り方は[シリコンと電子部品](materials.md)にあります。
 
-![JEIの「列車モニター」のレシピ。ステンレス鋼板・液晶モジュール・基本ICなどを使う作業台の配合](images/jei-train-monitor-recipe.png)
+![JEIの「列車モニター」のレシピ。鉄板・液晶モジュール・基本ICなどを使う作業台の配合](images/jei-train-monitor-recipe.png)
 
 | 出力 | パターン | 入力のIDと数量 |
 | --- | --- | --- |
-| 床下蓄電池×1 | `SSS / CAC / CBC` | S：`create_refinery_n_reactors:stainless_steel_sheet`×3、C：`create:copper_sheet`×4、A：`electroenergetics:accumulator`×1、B：`create_train_controlling_systems:electronic_control_board`×1 |
-| 列車情報モニター×1 | `SGS / EBE / SPS` | S：ステンレス板×4、G：[液晶表示モジュール](https://github.com/Chemi-Create-Team/Create-Frontier-Science/blob/main/docs/lcd-manufacturing.md) `create_train_controlling_systems:lcd_module`×1、E：電子制御基板×2、B：`create_train_controlling_systems:basic_ic`×1、P：`create:precision_mechanism`×1 |
-
-モニターは同じレシピIDのガラス板を液晶モジュールへ更新しています。生成元は `tools/cfs-generators/trains.py`、実行用は `data/create_train_controlling_systems/recipe/underfloor_accumulator.json` と `train_monitor.json`。
+| 床下蓄電池×1 | `SSS / CAC / CBC` | S：`create:iron_sheet`×3、C：`create:copper_sheet`×4、A：`electroenergetics:accumulator`×1、B：`electronic_control_board`×1 |
+| 列車情報モニター×1 | `SGS / EBE / SPS` | S：`create:iron_sheet`×4、G：`lcd_module`×1、E：`electronic_control_board`×2、B：`basic_ic`×1、P：`create:precision_mechanism`×1 |
 
 ## 蓄電・放電
 
 製作直後は空です。CEEの `train_accumulator` ブロックタグで認識され、組立時に1個分の容量を追加します。充電には、CEEが集電可能と判定するパンタグラフと電動機を備え、CEE最低運転電圧より高い給電を得る組立済み列車を使います。静置した蓄電池には充電用端子を設けていません。単体の箱へCEEケーブルを差す方式ではありません。
 
-架線から有効な電動牽引を得られないと、充電済みの車上蓄電池を自動で使います。電動出力の上限は `搭載電動定格` と `蓄電池数×500 kW` の小さい方です。1個の電池でSiCの1,000 kW全出力は出せず、2個なら電動機数などの条件の範囲で出せます。GTO/IGBT/SiCの性能・効率は従来値を維持します。空になると電動牽引が使えず、制動と燃料付きディーゼルのバックアップは残ります。
+架線から有効な電動牽引を得られないと、充電済みの車上蓄電池を自動で使います。電動出力の上限は `搭載電動定格` と `蓄電池数×500 kW` の小さい方です。1個の電池でSiCの1,000 kW全出力は出せず、2個なら電動機数などの条件の範囲で出せます。GTO/IGBT/SiCの性能・効率は従来値を維持します。空になると、燃料付きディーゼルがなければ[動力がない列車](train-traction.md#動力がある列車とない列車)になり、Create標準の動きで走ります。
 
 <a id="架線の補助"></a>
 ### 架線の補助
@@ -70,13 +68,13 @@ CTCSとCEE純正の蓄電池は列車全体の残量を共有します。CTCS電
 | 上段 | CEE給電／蓄電池牽引／蓄電待機、自動／手動（自動は時刻表の実行中） |
 | 下段 | MAX、組立時の編成重量(t)、停車／力行／惰行／減速／回生。ATSや空気圧の代用表示はしない |
 
-モニターはCEEの車上補助電源の一部です。従来の1車両あたり2 kWの補助負荷に含め、表示器ごとに同じ負荷を重複加算しません。有効なCEE給電か蓄電残量が必要で、ディーゼルだけで新たな発電機を作ったことにはしません。[列車用LCD](train-lcd.md)も同じ条件で点灯し、この補助負荷に含めます。電源なし・列車なしでは画面は消灯し、3秒を超えて更新されないクライアント情報も表示しません。サーバーからの表示用同期は従来と同じ10 tick間隔で、描画の毎フレームを通信しません。
+モニターはCEEの車上補助電源の一部です。従来の1車両あたり2 kWの補助負荷に含め、表示器ごとに同じ負荷を重複加算しません。有効なCEE給電・蓄電残量・軽油のあるディーゼルのどれかがあれば点灯します。ディーゼルで点灯している間の表示は「DIESEL」で、軽油の追加の消費はありません。[列車用LCD](train-lcd.md)も同じ条件で点灯します。動力なし・列車なしでは画面は消灯し、3秒を超えて更新されないクライアント情報も表示しません。サーバーからの表示用同期は従来と同じ10 tick間隔で、描画の毎フレームを通信しません。
 
 ホーム用にはCreate駅へ直接隣接して置くと、その駅に停車した列車だけを測ります。移動中の別列車や、世界で最後に触った列車を勝手に表示しません。ここへCreate標準Display Linkを付けると、速度(km/h)、架線電圧(V)、受電電力(kW)、架線電流(A)、残量（数値／％／バー）、現在速度上限、設計速度、設計95%加速時間(s)、重量(t)、機械出力(kW)、両数を選べます。1リンク1項目、既存の測定インデックスは維持して末尾に追加しました。未取得・消灯時の測定項目は `--` です。ゴーグルは最大4行の概要に留めます。
 
 ## モデルの編集とPonder
 
-Codex制作の画像埋込み `.bbmodel`、MinecraftモデルJSON、PNGは [編集フォルダー](https://github.com/Chemi-Create-Team/Create-Frontier-Science/blob/main/art/claude-workspace/work/codex-railway/README.md)、正本は同作業フォルダーの `delivery/`。共有進捗の作成者もCodexです。旧部材を再制作したことにはしません。画面の文字・針・バーは `TrainMonitorRenderer` が描画するため、PNGへ固定速度を描き込みません。
+画面の文字・針・バーは `TrainMonitorRenderer` が描画するため、PNGへ固定速度を描き込みません。
 
 Ponderは「床下蓄電池」と「列車情報モニター」の2編。部品・充電・停電・残量・数値・駅表示を解説します。画面内の数値は例示で、充電時間を短縮して説明することを明示しています。通常プレイの充電を高速化する処理ではありません。
 
@@ -130,4 +128,4 @@ Display Linkに「蓄電池への回生電力(kW)」を末尾へ追加。受電�
 
 ## 蓄電池の外観
 
-1×1×1、上部Y=14〜16/16はCopycat天板。筐体は40キューブで、凹んだ整備蓋・U字取っ手・補強リブ・保護枠を持ちます。[編集元と確認画像](https://github.com/Chemi-Create-Team/Create-Frontier-Science/blob/main/art/claude-workspace/work/codex-railway/README.md)。
+1×1×1、上部Y=14〜16/16はCopycat天板。筐体は40キューブで、凹んだ整備蓋・U字取っ手・補強リブ・保護枠を持ちます。

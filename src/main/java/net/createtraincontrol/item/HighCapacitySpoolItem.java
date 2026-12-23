@@ -12,7 +12,6 @@ import com.george_vi.electroenergetics.content.wire_spool.WireSpoolItem;
 import com.george_vi.electroenergetics.foundation.nodes.InWorldNode;
 import com.george_vi.electroenergetics.simulation.infrastructure.InfrastructureSavedData;
 import com.simibubi.create.AllSoundEvents;
-import net.createfrontier.registry.FSWires;
 import net.createtraincontrol.train.HighCapacityCatenary;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.InteractionResult;

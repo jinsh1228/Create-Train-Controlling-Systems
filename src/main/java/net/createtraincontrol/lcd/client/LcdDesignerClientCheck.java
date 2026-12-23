@@ -7,11 +7,9 @@ import net.createtraincontrol.registry.CTBlocks;
 import java.util.List;
 
 import com.mojang.logging.LogUtils;
-import net.createfrontier.CreateFrontier;
-import net.createfrontier.screen.DisplayContent;
+import net.createtraincontrol.screen.DisplayContent;
 import net.createtraincontrol.lcd.DisplayPanel;
 import net.createtraincontrol.lcd.block.LcdBlockEntity;
-import net.createfrontier.registry.FSBlocks;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.components.EditBox;
@@ -219,7 +217,7 @@ public final class LcdDesignerClientCheck {
         presetExpected = List.copyOf(loaded.panels());
         LogUtils.getLogger().info("LCD PRESET STATE {}: error={} failure={} panels={}", name, field(loaded, "error"), field(loaded, "applyFailure"), presetExpected);
         for (var panel : presetExpected) {
-            String error = net.createfrontier.screen.client.ScreenClient.SCREENS.error(panel.content(), StationDataClient.context(panel.content()),
+            String error = net.createtraincontrol.screen.client.ScreenClient.SCREENS.error(panel.content(), StationDataClient.context(panel.content()),
                     panel.width(), panel.height());
             if (error != null) LogUtils.getLogger().error("LCD PRESET PREVIEW ERROR {} {}: {}", name, panel.content(), error);
         }

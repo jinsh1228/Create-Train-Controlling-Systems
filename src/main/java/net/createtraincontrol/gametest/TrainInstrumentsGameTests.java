@@ -10,10 +10,8 @@ import com.george_vi.electroenergetics.mixin_interfaces.IPantographList;
 import com.simibubi.create.AllBlocks;
 import com.simibubi.create.content.trains.entity.CarriageContraption;
 import net.minecraft.nbt.NbtOps;
-import net.createfrontier.CreateFrontier;
 import net.createtraincontrol.block.entity.UnderfloorBlockEntity;
 import net.createtraincontrol.block.entity.TrainMonitorBlockEntity;
-import net.createfrontier.registry.FSBlocks;
 import net.createtraincontrol.train.TrainBatteryStorage;
 import net.createtraincontrol.train.TrainDrivePacket;
 import net.createtraincontrol.train.TrainMonitorData;
@@ -39,11 +37,11 @@ public class TrainInstrumentsGameTests {
             18562.5, 120d / 72, 25, speed / 72, charge, 1, battery, true, 1, false, grid, 0);
     }
 
-    /** The monitor is crafted from the LCD module that Create: Frontier Science manufactures, not from glass. */
+    /** The monitor is crafted from a manufactured LCD module, not from glass. */
     @GameTest(template = "test_empty")
     public static void monitorRecipeUsesTheManufacturedLcdModule(GameTestHelper h) {
         var monitor = h.getLevel().getRecipeManager().byKey(CreateTrainControl.location("train_monitor")).orElseThrow().value();
-        h.assertTrue(monitor.getIngredients().stream().anyMatch(ingredient -> ingredient.test(net.createfrontier.registry.FSItems.LCD_MODULE.get().getDefaultInstance()))
+        h.assertTrue(monitor.getIngredients().stream().anyMatch(ingredient -> ingredient.test(net.createtraincontrol.registry.CTItems.LCD_MODULE.get().getDefaultInstance()))
             && monitor.getIngredients().stream().noneMatch(ingredient -> ingredient.test(net.minecraft.world.item.Items.GLASS_PANE.getDefaultInstance())),
             "The monitor requires a manufactured LCD module");
         h.succeed();
@@ -200,10 +198,10 @@ public class TrainInstrumentsGameTests {
         h.setBlock(new BlockPos(4, 2, 4), CTBlocks.TRAIN_MONITOR.get());
         var monitor = (TrainMonitorBlockEntity)h.getBlockEntity(new BlockPos(4, 2, 4));
         monitor.lazyTick();
-        h.assertTrue(monitor.view() == null && monitor.reading("speed") == null, "Missing station or train is unavailable, rather than a measured zero");
+        h.assertTrue(monitor.view() == null && monitor.read("speed") == null, "Missing station or train is unavailable, rather than a measured zero");
         monitor.preview(view);
-        h.assertTrue(monitor.reading("speed").value() == 72 && monitor.reading("power").value() == 377
-            && monitor.reading("train_max_speed").value() == 120, "Station metrics convert ticks to km/h and W to kW exactly once");
+        h.assertTrue(monitor.read("speed").value() == 72 && monitor.read("power").value() == 377
+            && monitor.read("train_max_speed").value() == 120, "Station metrics convert ticks to km/h and W to kW exactly once");
         var off = example(false, 0, 0, false);
         h.assertTrue(!off.powered() && example(false, .5, 0, false).powered(),
             "The monitor needs actual CEE supply or charge, including while parked");
@@ -236,11 +234,11 @@ public class TrainInstrumentsGameTests {
             TrainTraction.update(h.getLevel(), rig.train());
             var monitor = (TrainMonitorBlockEntity)h.getBlockEntity(monitorPos);
             monitor.lazyTick();
-            h.assertTrue(monitor.view() != null && monitor.reading("speed").value() == 0,
+            h.assertTrue(monitor.view() != null && monitor.read("speed").value() == 0,
                 "The real adjacent station supplies a measured zero for this stopped train, without a synthetic preview");
             rig.train().speed = .25;
             monitor.lazyTick();
-            h.assertTrue(monitor.view() == null && monitor.reading("speed") == null,
+            h.assertTrue(monitor.view() == null && monitor.read("speed") == null,
                 "Departure clears the display even before the station reservation is removed");
             point.cancelReservation(rig.train());
             h.succeed();

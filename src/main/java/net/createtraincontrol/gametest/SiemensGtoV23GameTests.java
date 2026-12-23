@@ -5,7 +5,6 @@ import net.createtraincontrol.CreateTrainControl;
 import java.nio.ByteBuffer;
 import java.nio.ByteOrder;
 import java.util.Arrays;
-import net.createfrontier.CreateFrontier;
 import net.createtraincontrol.client.sound.SiemensGtoV23Audio;
 import net.createtraincontrol.train.sound.VvvfSynth;
 import net.minecraft.gametest.framework.GameTest;

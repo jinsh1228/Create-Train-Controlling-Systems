@@ -9,9 +9,11 @@
 
 Createの列車に、電車らしい動力・運転・保安・案内・運行管理を加えるMODです。床下機器で走る列車、CEEの架線から受ける電力、VVVFの音、マスコンと運転HUD、ATSと速度制限標識、列車用LCDの車内案内と発車標、共通制御コンピュータで動かす運行管理を扱います。
 
-Create: Train Controlling Systems（CTCS）は [Create: Frontier Science](https://github.com/Chemi-Create-Team/Create-Frontier-Science)（CFS）のアドオンです。鉄道の機能はCFS 0.24.0でCFSからこのMODへ移しました。
+動力の機器は後から載せられます。何も載せていない列車はCreate標準の動きのまま運転でき、電気か軽油を供給した列車だけが、[専用の運転HUD・車内の案内表示・車内放送](docs/train-traction.md#動力がある列車とない列車)を使えます。
 
-- [配布案内](dist/README.md)：最新JAR（0.2.1）のダウンロードと必要なMOD。クライアントとサーバーの両方に入れる
+必須の前提はCreateとCreate: Electro Energetics（CEE）だけです。材料は、CTCSが追加するシリコン鉱石とCreateの工程で作れます。
+
+- [配布案内](dist/README.md)：最新JAR（0.2.2）のダウンロードと必要なMOD。クライアントとサーバーの両方に入れる
 - [文書案内](docs/README.md)：機能別の操作・製法・設定値
 - [変更履歴](CHANGELOG.md)
 - [開発規約](AGENTS.md) · [デザイン指針](DESIGN.md)
@@ -40,6 +42,9 @@ Create: Train Controlling Systems（CTCS）は [Create: Frontier Science](https:
 | 空気ブレーキ・コンプレッサー・ブレーキ緩解音 | [床下コンプレッサー](docs/train-air-brake.md) |
 | VVVF・走行音・線路脇で聞く走行音 | [音響仕様](docs/train-vvvf-synthesis.md) |
 | 接近・発車メロディ、放送、車内放送、列車検知器 | [放送と検知器](docs/train-announcements.md) |
+| シリコン鉱石・電子部品の作り方 | [シリコンと電子部品](docs/materials.md) |
+| サーバーラック・マイクロコンピュータ・情報接続ツール | [共通制御コンピュータ](docs/control-computer.md) |
+| 据置の液晶・画像と動画の再生 | [液晶ディスプレイボード](docs/lcd-display-board.md) |
 | 路線の監視・間隔調整・遠隔停止 | [運行管理コンピュータ](docs/railway-line-control.md) |
 | 種別・区間別の本数・単線・待避・折返し・直通 | [物理路線・種別・区間別運行](docs/railway-service-operation.md) |
 | Steam 'n' Railsのモノレールの運行管理と給電 | [モノレール](docs/railway-monorail.md) |
@@ -49,15 +54,26 @@ Create: Train Controlling Systems（CTCS）は [Create: Frontier Science](https:
 
 ## 依存MOD
 
-必須・任意のMODと版は[配布案内](dist/README.md#必須mod)にあります。CFS（1.0.44以降）・Create・CEE・Create Diesel Generators・Create Railways Navigatorが必須です。
+| MOD | 必要か | 無いときに使えない機能 |
+| --- | --- | --- |
+| Create、Create: Electro Energetics（CEE） | 必須 | — |
+| Create Railways Navigatorと前提のDragonLib | 任意 | 運行管理（在線モニタ・運行操作盤）。列車用LCDと放送はCreateの時刻表から情報を取る |
+| Create: Media Systems（CMS） | 任意 | 鉄道用・ホーム用スピーカーのレシピ、液晶での画像・動画の再生 |
+| Create Diesel Generators（CDG） | 任意 | 軽油と専用のエンジン音。床下ディーゼルのレシピは蒸気機関を使うものに替わる |
 
-## CFSの旧版から移るとき
+版とそのほかの任意連携は[配布案内](dist/README.md#必須mod)にあります。
 
-CFS 0.23.x以前で作ったワールドは、CFS 0.24.0とCTCSを一緒に入れて開きます。CFS時代の鉄道ブロック・アイテム・音・電線・線路上の速度制限点・同梱画面のIDは、CTCSが新しいIDへ読み替えます。編成の組立データ・駅名の表記・列車用LCDの画面などのサーバー保存データは、CFS時代と同じ名前のまま引き継ぎます。
+## 以前の版から移るとき
+
+0.2.1以前で前提だったCreate: Frontier Science（CFS）とCreate: Refinery 'n' Reactors（RnR）は不要になりました。
+
+- CTCSだけのためにCFSを入れていたワールドは、CFSとRnRを外して開きます。CFSのサーバーラック・液晶・部品は、[CTCSの同じ機器](docs/control-computer.md#以前の版からの移行)として読み込みます。CFSのほかの設備はワールドから消えるので、先にバックアップを取ってください。
+- CFSを使い続けるワールドでは、両方を入れられます。このとき、CFSの機器はCFSのものとして残ります。
+- CFS 0.23.x以前の鉄道ブロックや編成のデータも、これまでどおり読み替えて引き継ぎます。
 
 ## ビルド
 
-隣に `Create-Frontier-Science` と `Create-Plant`（RnR）を置いて、複合ビルドで作ります。
+このリポジトリだけでビルドできます。
 
 ```bash
 ./gradlew build
@@ -65,5 +81,3 @@ CFS 0.23.x以前で作ったワールドは、CFS 0.24.0とCTCSを一緒に入�
 npm ci && npm run build:mod   # 同梱画面（web/）を src/main/resources へ書き出す
 python3 tools/lang.py         # 言語ファイルを生成する
 ```
-
-場所が違うときは `-PfrontierDir=<CFSのパス>`、`-PcreatePlantDir=<RnRのパス>` で指定します。

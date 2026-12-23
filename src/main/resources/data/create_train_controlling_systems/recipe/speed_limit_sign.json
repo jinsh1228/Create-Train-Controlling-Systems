@@ -8,10 +8,10 @@
   ],
   "key": {
     "S": {
-      "item": "create_refinery_n_reactors:stainless_steel_sheet"
+      "item": "create:iron_sheet"
     },
     "I": {
-      "item": "create_frontier_science:basic_ic"
+      "item": "create_train_controlling_systems:basic_ic"
     },
     "A": {
       "item": "create:andesite_alloy"

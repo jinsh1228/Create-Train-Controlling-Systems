@@ -3,8 +3,6 @@ package net.createtraincontrol.gametest;
 import net.createtraincontrol.CreateTrainControl;
 
 import net.createtraincontrol.lcd.*;
-import net.createfrontier.CreateFrontier;
-import net.createfrontier.registry.FSBlocks;
 
 import com.simibubi.create.Create;
 import com.simibubi.create.content.trains.entity.Train;

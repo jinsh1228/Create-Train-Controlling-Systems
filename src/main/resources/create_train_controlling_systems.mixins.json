@@ -6,6 +6,7 @@
   "mixins": [
     "TrainTractionMixin",
     "CatenaryInfrastructureMixin",
+    "WireSimulationStateAccessor",
     "TrainDepartureMixin",
     "TrainDisassemblyMixin",
     "TrainDispatchScheduleMixin",

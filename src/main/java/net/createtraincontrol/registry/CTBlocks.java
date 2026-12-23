@@ -1,5 +1,7 @@
 package net.createtraincontrol.registry;
 
+import java.util.function.BiFunction;
+import java.util.function.Function;
 import java.util.function.Supplier;
 
 import net.createtraincontrol.CreateTrainControl;
@@ -9,16 +11,33 @@ import net.createtraincontrol.block.UnderfloorBlock;
 import net.createtraincontrol.block.entity.SpeedLimitSignBlockEntity;
 import net.createtraincontrol.block.entity.TrainMonitorBlockEntity;
 import net.createtraincontrol.block.entity.UnderfloorBlockEntity;
+import net.createtraincontrol.compat.Mods;
+import net.createtraincontrol.computer.ControlComputerEntity;
+import net.createtraincontrol.computer.ControlRackBlock;
+import net.createtraincontrol.computer.MicrocomputerBlock;
+import net.createtraincontrol.computer.MicrocomputerEntity;
+import net.createtraincontrol.computer.OpticalFiberBlock;
+import net.createtraincontrol.computer.RackMemberBlock;
+import net.createtraincontrol.computer.RackPortEntity;
+import net.createtraincontrol.displayboard.BoardMedia;
+import net.createtraincontrol.displayboard.DisplayBoardBlock;
+import net.createtraincontrol.displayboard.DisplayBoardBlockEntity;
+import net.createtraincontrol.item.ServerRackItem;
 import net.createtraincontrol.lcd.block.LcdBlock;
 import net.createtraincontrol.lcd.block.LcdBlockEntity;
 import net.createtraincontrol.train.UnderfloorKind;
 import net.createtraincontrol.train.dispatch.DispatchComputerBlock;
 import net.createtraincontrol.train.dispatch.DispatchComputerEntity;
 import net.minecraft.core.registries.Registries;
+import net.minecraft.util.valueproviders.UniformInt;
+import net.minecraft.world.item.BlockItem;
+import net.minecraft.world.item.Item;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.DropExperienceBlock;
 import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.level.block.state.BlockBehaviour;
+import net.minecraft.world.level.material.PushReaction;
 import net.neoforged.bus.api.IEventBus;
 import net.neoforged.neoforge.registries.DeferredBlock;
 import net.neoforged.neoforge.registries.DeferredRegister;
@@ -26,6 +45,35 @@ import net.neoforged.neoforge.registries.DeferredRegister;
 public final class CTBlocks {
     private static final DeferredRegister.Blocks BLOCKS = DeferredRegister.createBlocks(CreateTrainControl.MOD_ID);
     private static final DeferredRegister<BlockEntityType<?>> TYPES = DeferredRegister.create(Registries.BLOCK_ENTITY_TYPE, CreateTrainControl.MOD_ID);
+
+    public static final DeferredBlock<Block> SILICON_ORE = ore("silicon_ore", Blocks.IRON_ORE);
+    public static final DeferredBlock<Block> DEEPSLATE_SILICON_ORE = ore("deepslate_silicon_ore", Blocks.DEEPSLATE_IRON_ORE);
+
+    /** The plain LCD board has no terminals; it gets its power from the power board of its screen. */
+    public static final DeferredBlock<DisplayBoardBlock> DISPLAY_BOARD = board("lcd_display_board", DisplayBoardBlock.Kind.PLAIN);
+    /** The power board carries the two terminals for every board of its screen. */
+    public static final DeferredBlock<DisplayBoardBlock> POWER_BOARD = board("lcd_power_board", DisplayBoardBlock.Kind.POWER);
+    /** A power board with a microcomputer built in: a screen that runs on its own. */
+    public static final DeferredBlock<DisplayBoardBlock> MICRO_POWER_BOARD = board("micro_lcd_power_board", DisplayBoardBlock.Kind.MICRO);
+    public static final Supplier<BlockEntityType<DisplayBoardBlockEntity>> DISPLAY_BOARD_ENTITY = portedType("lcd_display_board",
+        () -> BlockEntityType.Builder.of(BoardMedia::create, DISPLAY_BOARD.get(), POWER_BOARD.get(), MICRO_POWER_BOARD.get()).build(null));
+
+    /** The common control computer: a cabinet of eighteen cells; every cell but its rear terminal is a {@link #RACK_MEMBER}. */
+    public static final DeferredBlock<ControlRackBlock> SERVER_RACK = ported("server_rack", "server_rack",
+        properties -> new ControlRackBlock(properties, true), metal().noOcclusion().pushReaction(PushReaction.BLOCK), ServerRackItem::new);
+    public static final Supplier<BlockEntityType<ControlComputerEntity>> CONTROL_COMPUTER_ENTITY = portedType("control_computer",
+        () -> BlockEntityType.Builder.of(ControlComputerEntity::new, SERVER_RACK.get()).build(null));
+    public static final DeferredBlock<RackMemberBlock> RACK_MEMBER = BLOCKS.registerBlock("control_rack_member", RackMemberBlock::new,
+        metal().noOcclusion().pushReaction(PushReaction.BLOCK));
+    public static final Supplier<BlockEntityType<RackPortEntity>> RACK_PORT_ENTITY = portedType("rack_port",
+        () -> BlockEntityType.Builder.of(RackPortEntity::new, RACK_MEMBER.get()).build(null));
+    public static final DeferredBlock<MicrocomputerBlock> MICROCOMPUTER = ported("microcomputer", "microcomputer", MicrocomputerBlock::new,
+        metal().noOcclusion(), BlockItem::new);
+    /** The micro power board keeps a microcomputer inside its own block entity, so the type is valid for that board too. */
+    public static final Supplier<BlockEntityType<MicrocomputerEntity>> MICROCOMPUTER_ENTITY = portedType("microcomputer",
+        () -> BlockEntityType.Builder.of(MicrocomputerEntity::new, MICROCOMPUTER.get(), MICRO_POWER_BOARD.get()).build(null));
+    public static final DeferredBlock<OpticalFiberBlock> OPTICAL_FIBER = ported("optical_fiber", "me_optical_fiber", OpticalFiberBlock::new,
+        BlockBehaviour.Properties.ofFullCopy(Blocks.COPPER_BLOCK).noOcclusion(), BlockItem::new);
 
     public static final DeferredBlock<DispatchComputerBlock> DISPATCH_COMPUTER = block("rail_dispatch_computer", DispatchComputerBlock::new, metal());
     public static final Supplier<BlockEntityType<DispatchComputerEntity>> DISPATCH_ENTITY = type("rail_dispatch_computer",
@@ -46,7 +94,7 @@ public final class CTBlocks {
             UNDERFLOOR_DIESEL.get(), UNDERFLOOR_GTO.get(), UNDERFLOOR_IGBT.get(), UNDERFLOOR_SIC.get(), UNDERFLOOR_RESISTOR.get(), UNDERFLOOR_TANK.get(),
             UNDERFLOOR_BATTERY.get(), UNDERFLOOR_MOTOR.get(), UNDERFLOOR_ATS.get(), UNDERFLOOR_COMPRESSOR.get()).build(null));
     /** Only with Steam 'n' Rails, whose monorail track it feeds. */
-    public static final DeferredBlock<Block> MONORAIL_FEED = net.neoforged.fml.ModList.get().isLoaded("railways")
+    public static final DeferredBlock<Block> MONORAIL_FEED = Mods.loaded("railways")
         ? block("monorail_feed", net.createtraincontrol.compat.train.MonorailFeedBlock::new, metal().noOcclusion().forceSolidOff()) : null;
 
     /** Placed like a Create signal: its item first picks the point of track it is aimed at. */
@@ -64,7 +112,37 @@ public final class CTBlocks {
     public static final Supplier<BlockEntityType<LcdBlockEntity>> TRAIN_LCD_ENTITY = type("train_lcd",
         () -> BlockEntityType.Builder.of(LcdBlockEntity::new, TRAIN_LCD.get(), TRAIN_LCD_BASE.get(), STATION_SIGN.get()).build(null));
 
+    static {
+        LegacyIds.ported(BLOCKS, "control_rack_member", "control_rack_member");
+    }
+
     private CTBlocks() { }
+
+    private static DeferredBlock<Block> ore(String name, Block like) {
+        DeferredBlock<Block> block = BLOCKS.registerBlock(name,
+            properties -> new DropExperienceBlock(UniformInt.of(0, 2), properties), BlockBehaviour.Properties.ofFullCopy(like));
+        CTItems.ITEMS.registerSimpleBlockItem(block);
+        return block;
+    }
+
+    private static DeferredBlock<DisplayBoardBlock> board(String name, DisplayBoardBlock.Kind kind) {
+        return ported(name, name, properties -> new DisplayBoardBlock(properties, kind), metal().noOcclusion(), BlockItem::new);
+    }
+
+    /** A block taken over from Create: Frontier Science, which still has its own under the old id where it is installed. */
+    private static <T extends Block> DeferredBlock<T> ported(String name, String old, Function<BlockBehaviour.Properties, T> factory,
+            BlockBehaviour.Properties properties, BiFunction<T, Item.Properties, Item> item) {
+        DeferredBlock<T> block = BLOCKS.registerBlock(name, factory, properties);
+        CTItems.ITEMS.registerItem(name, itemProperties -> item.apply(block.get(), itemProperties));
+        LegacyIds.ported(BLOCKS, old, name);
+        LegacyIds.ported(CTItems.ITEMS, old, name);
+        return block;
+    }
+
+    private static <T extends BlockEntityType<?>> Supplier<T> portedType(String name, Supplier<T> factory) {
+        LegacyIds.ported(TYPES, name, name);
+        return TYPES.register(name, factory);
+    }
 
     private static BlockBehaviour.Properties metal() {
         return BlockBehaviour.Properties.ofFullCopy(Blocks.IRON_BLOCK);
@@ -74,7 +152,7 @@ public final class CTBlocks {
         return block(name, properties -> new UnderfloorBlock(properties, kind), metal().noOcclusion());
     }
 
-    private static <T extends Block> DeferredBlock<T> block(String name, java.util.function.Function<BlockBehaviour.Properties, T> factory, BlockBehaviour.Properties properties) {
+    private static <T extends Block> DeferredBlock<T> block(String name, Function<BlockBehaviour.Properties, T> factory, BlockBehaviour.Properties properties) {
         DeferredBlock<T> block = BLOCKS.registerBlock(name, factory, properties);
         CTItems.ITEMS.registerSimpleBlockItem(block);
         LegacyIds.moved(BLOCKS, name);
@@ -82,8 +160,8 @@ public final class CTBlocks {
         return block;
     }
 
-    private static <T extends Block> DeferredBlock<T> block(String name, java.util.function.Function<BlockBehaviour.Properties, T> factory,
-            BlockBehaviour.Properties properties, java.util.function.BiFunction<T, net.minecraft.world.item.Item.Properties, net.minecraft.world.item.Item> item) {
+    private static <T extends Block> DeferredBlock<T> block(String name, Function<BlockBehaviour.Properties, T> factory,
+            BlockBehaviour.Properties properties, BiFunction<T, Item.Properties, Item> item) {
         DeferredBlock<T> block = BLOCKS.registerBlock(name, factory, properties);
         CTItems.ITEMS.registerItem(name, itemProperties -> item.apply(block.get(), itemProperties));
         LegacyIds.moved(BLOCKS, name);

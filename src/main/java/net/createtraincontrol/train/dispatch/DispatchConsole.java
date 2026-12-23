@@ -7,7 +7,7 @@ import java.util.Map;
 import net.minecraft.core.BlockPos;
 import java.util.UUID;
 
-import net.createfrontier.computer.ControlComputerEntity;
+import net.createtraincontrol.computer.ControlComputerEntity;
 import net.createtraincontrol.train.dispatch.DispatchPlanPayload.Status;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.entity.player.Player;
@@ -95,7 +95,7 @@ public final class DispatchConsole {
         }
 
         @Override
-        public void stopped(ControlComputerEntity computer, net.createfrontier.api.computer.ComputerPower.Stop reason) {
+        public void stopped(ControlComputerEntity computer, net.createtraincontrol.computer.ComputerPower.Stop reason) {
             of(computer).each(DispatchConsole::holdAll);
         }
 
@@ -157,8 +157,8 @@ public final class DispatchConsole {
     }
 
     /**
-     * A stopped computer holds every train of its line where it is (D19). The trains stay held after the computer starts again, until
-     * the operator releases the whole line or one train at a time in the operation app (D24).
+     * A stopped computer holds every train of its line where it is. The trains stay held after the computer starts again, until
+     * the operator releases the whole line or one train at a time in the operation app.
      */
     private void holdAll() {
         if (line == null || !line.enabled || line.route == null || !(computer.getLevel() instanceof ServerLevel server)) {
@@ -177,14 +177,14 @@ public final class DispatchConsole {
         DispatchData.get(server.getServer()).setDirty();
     }
 
-    /** "Resume line": releases every train the line holds, including those held when the computer stopped (D24). */
+    /** "Resume line": releases every train the line holds, including those held when the computer stopped. */
     void releaseLine() {
         line.stopped = false;
         line.suspended.clear();
         line.released.clear();
     }
 
-    /** "Hold train" / "Resume train" for one train. While the whole line is held, it releases or holds that train alone (D24). */
+    /** "Hold train" / "Resume train" for one train. While the whole line is held, it releases or holds that train alone. */
     void toggleHold(UUID id) {
         if (line.stopped && !line.held.contains(id)) {
             if (line.released.remove(id)) {

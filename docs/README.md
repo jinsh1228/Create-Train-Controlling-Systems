@@ -2,9 +2,9 @@
 
 [導入と依存MOD](../README.md) · [変更履歴](../CHANGELOG.md) · [開発規約](../AGENTS.md) · [デザイン指針](../DESIGN.md)
 
-Create: Train Controlling Systems（CTCS）の操作、製法、設定値を機能別にまとめています。CTCSは [Create: Frontier Science](https://github.com/Chemi-Create-Team/Create-Frontier-Science/blob/main/README.md)（CFS）1.0.20以降が必須です（Create: Media Systemsは不要です）。共通制御コンピュータ・液晶ディスプレイボード・パワー半導体・液晶モジュールなど、CTCSの機器の材料や土台はCFSの文書を参照してください。
+Create: Train Controlling Systems（CTCS）の操作、製法、設定値を機能別にまとめています。必須MODと任意MODは[配布案内](../dist/README.md)にあります。
 
-- [曲線線路の自動カント](track-cant.md)
+最初に読むなら、[動力がある列車とない列車](train-traction.md#動力がある列車とない列車)と[シリコンと電子部品](materials.md)です。
 
 ## 設定ファイル
 
@@ -20,15 +20,19 @@ CTCSの設定は、ゲームを起動したまま書き換えて保存すると�
 
 | 知りたいこと | 文書 |
 | --- | --- |
-| ディーゼル・VVVF・電動機・燃料タンク | [列車の動力](train-traction.md) |
+| 動力の有無による違い、ディーゼル・VVVF・電動機・燃料タンク | [列車の動力](train-traction.md) |
+| シリコン鉱石・半導体・基板・液晶モジュール | [シリコンと電子部品](materials.md) |
 | 加減速・高性能架線・音色の選択 | [列車性能と架線](railway-performance.md) |
 | Sable質量・貼付素材・組立時の性能保存 | [重量と共通給電](train-mass-and-grid.md) |
 | CEE給電・電圧降下・変電所 | [給電ガイド](railway-power-guide.md) |
 | 車上電池・回生・モニター | [蓄電池と計器](train-battery-and-monitor.md) |
 | 運転HUD・マスコン・ドア・TASC・ZUIKI | [運転操作](mascon.md) |
+| サーバーラック・マイクロコンピュータ・情報接続ツール・冷却 | [共通制御コンピュータ](control-computer.md) |
+| 据置の液晶・情報表示・画像と動画の再生 | [液晶ディスプレイボード](lcd-display-board.md) |
 | 路線運行の監視・間隔調整・遠隔停止 | [運行管理コンピュータ](railway-line-control.md) |
 | Steam 'n' Railsのモノレール | [運行管理と線路給電](railway-monorail.md) |
 | 種別・区間別の本数・単線・待避・折返し・直通・行先予約 | [物理路線・種別・区間別運行](railway-service-operation.md) |
+| 曲線線路の自動カント | [自動カント](track-cant.md) |
 | 速度制限と停止信号 | [速度制限標識とATS](train-protection.md) |
 | 空気ブレーキの元空気とコンプレッサー | [床下コンプレッサー](train-air-brake.md) |
 | 車内案内・発車標・駅名標・時刻表の方面と行先 | [駅名標](train-lcd.md#駅名標) · [列車用LCD](train-lcd.md) · [駅の発車標](train-lcd/departure-boards.md) · [時刻表の設定](train-lcd.md#時刻表での方面と行先) |
@@ -36,15 +40,6 @@ CTCSの設定は、ゲームを起動したまま書き換えて保存すると�
 | HTML画面の制作と配布 | [画面の開発](train-lcd/development.md) · [描画構成](train-lcd/architecture.md) · [Web API](train-lcd/web-api.md) · [サーバー画面](train-lcd/server-designs.md) |
 | VVVF設定・走行音・試聴・利用条件 | [音響仕様](train-vvvf-synthesis.md) · [走行音・ジョイント音](train-vvvf-synthesis.md#走行音ジョイント音分岐器の通過音) · [試聴](audio/README.md) · [帰属](third-party-vvvf.md) |
 
-
-## CFSにある関連文書
-
-| 知りたいこと | 文書 |
-| --- | --- |
-| GTO・IGBT・SiCパワーモジュール（床下VVVFの材料） | [パワー半導体](https://github.com/Chemi-Create-Team/Create-Frontier-Science/blob/main/docs/power-semiconductors.md) |
-| 液晶モジュール（列車情報モニター・列車用LCDの材料） | [液晶製造](https://github.com/Chemi-Create-Team/Create-Frontier-Science/blob/main/docs/lcd-manufacturing.md) |
-| 共通制御コンピュータの組み立てとアプリ | [共通制御コンピュータ](https://github.com/Chemi-Create-Team/Create-Frontier-Science/blob/main/docs/control-computer.md) · [アプリAPI](https://github.com/Chemi-Create-Team/Create-Frontier-Science/blob/main/docs/api/control-computer.md) |
-| 液晶ディスプレイボード（在線モニタ・運行操作盤の表示先） | [液晶ディスプレイボード](https://github.com/Chemi-Create-Team/Create-Frontier-Science/blob/main/docs/lcd-display-board.md) |
 
 ## テストワールド
 

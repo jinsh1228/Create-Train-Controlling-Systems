@@ -8,15 +8,12 @@ import java.util.List;
 import java.util.UUID;
 
 import com.mojang.authlib.GameProfile;
-import net.createfrontier.CreateFrontier;
-import net.createfrontier.screen.DisplayContent;
+import net.createtraincontrol.screen.DisplayContent;
 import net.createtraincontrol.lcd.DisplayPanel;
 import net.createtraincontrol.lcd.LcdMountBounds;
 import net.createtraincontrol.lcd.block.LcdBlock;
 import net.createtraincontrol.lcd.block.LcdBlockEntity;
 import net.createtraincontrol.lcd.network.SetLayoutPayload;
-import net.createfrontier.registry.FSBlocks;
-import net.createfrontier.registry.FSItems;
 import net.minecraft.core.BlockPos;
 import net.minecraft.gametest.framework.GameTest;
 import net.minecraft.gametest.framework.GameTestHelper;

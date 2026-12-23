@@ -8,7 +8,7 @@
 
 ## 始め方
 
-1. Java 21、Minecraft 1.21.1と、NeoForge 21.1.x、Create 6.0.10以降、Create: Frontier Science（CFS）1.0.20以降、CTCS 0.1.42以降と、CTCSの[依存MOD](../README.md#依存mod)を用意します。
+1. Java 21、Minecraft 1.21.1と、NeoForge 21.1.x、CTCS 0.2.2以降と、CTCSの[必須MOD](../dist/README.md#必須mod)・[任意MOD](../dist/README.md#任意連携)のうちCreate Diesel GeneratorsとCreate Railways Navigatorを用意します。
 2. 必要なJARは各配布先から入手して `mods/` に入れます。ワールドZIPにJARは含みません。このワールドはCFSに鉄道機能があった0.22.1で作ったもので、CFS時代のID・保存データはCTCSが読み替えます。
 3. ZIPを展開し、`saves/cfs-hakone-railway-0.22.1/level.dat` となるように置きます。シングルプレイで **CFS 箱根登山電車** を開くと箱根湯本のホームから始まります。クリエイティブ・ピースフルです。持ち物にはレンチ、設定済み時刻表、エンジニアのゴーグルが入っています。
 

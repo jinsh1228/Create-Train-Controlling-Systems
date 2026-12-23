@@ -61,12 +61,12 @@ public final class TrainBrakeRelease {
     }
 
     /**
-     * What CFS says about the doors of a train: -1 they stay shut, 1 they open, 0 Create decides as it always has.
+     * What this mod says about the doors of a train: -1 they stay shut, 1 they open, 0 Create decides as it always has.
      * They stay shut while the train leaves a station, just after it has stopped at one, and after the driver's key
      * has closed them. The key opens them at once; at a station that still leaves the side to the station.
      */
     public static int doors(Train train) {
-        var state = train == null || !TrainTraction.enabled() ? null : TrainTraction.state(train);
+        var state = train == null || !TrainTraction.managed(train) ? null : TrainTraction.state(train);
         if (state == null) {
             return DispatchPlans.atTechnicalStop(train) ? -1 : 0;
         }
@@ -105,7 +105,7 @@ public final class TrainBrakeRelease {
 
     public static boolean beforeDeparture(Train train) {
         var state = TrainTraction.state(train);
-        if (!TrainTraction.enabled() || state == null || state.assembly == null || !state.assembly.valid()
+        if (!TrainTraction.managed(train) || state == null || state.assembly == null || !state.assembly.valid()
             || train.runtime.getSchedule() == null || train.runtime.paused || train.derailed
             || train.navigation.destination == null || train.getCurrentStation() == null || Math.abs(train.speed) > 1e-4) {
             return false;
@@ -116,7 +116,7 @@ public final class TrainBrakeRelease {
     /** Countdown the dispatcher can budget before Create has started navigation. */
     public static int dispatchDelay(Train train, int dwellTicks) {
         var state = TrainTraction.state(train);
-        if (!TrainTraction.enabled() || state == null || state.assembly == null || !state.assembly.valid()) {
+        if (!TrainTraction.managed(train) || state == null || state.assembly == null || !state.assembly.valid()) {
             return 0;
         }
         int full = DOOR_CLOSE_TICKS + DEPARTURE_TICKS;
@@ -162,7 +162,7 @@ public final class TrainBrakeRelease {
 
     /** Ticks until a standing train leaves once its departure sequence has begun, or -1 before it has begun. */
     public static int sequenceLeft(Train train) {
-        var state = TrainTraction.enabled() ? TrainTraction.state(train) : null;
+        var state = TrainTraction.managed(train) ? TrainTraction.state(train) : null;
         if (state == null || !state.release.holding()) {
             return -1;
         }
@@ -172,7 +172,7 @@ public final class TrainBrakeRelease {
 
     /** Ticks the departure sequence of a standing train will take once it begins: the melody, the doors closing and the brake release. */
     public static int sequenceTicks(Train train) {
-        var state = TrainTraction.enabled() ? TrainTraction.state(train) : null;
+        var state = TrainTraction.managed(train) ? TrainTraction.state(train) : null;
         if (state == null || state.assembly == null || !state.assembly.valid()) {
             return 0;
         }
@@ -185,7 +185,7 @@ public final class TrainBrakeRelease {
 
     /** A departure forced from the operation panel: a melody that is playing ends now and the doors close. */
     public static void hurry(Train train) {
-        var state = TrainTraction.enabled() ? TrainTraction.state(train) : null;
+        var state = TrainTraction.managed(train) ? TrainTraction.state(train) : null;
         if (state == null) {
             return;
         }

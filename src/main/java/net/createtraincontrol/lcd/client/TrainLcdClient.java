@@ -5,17 +5,17 @@ import net.createtraincontrol.registry.CTBlocks;
 
 import com.simibubi.create.content.decoration.copycat.CopycatBlockEntity;
 
-import net.createfrontier.CreateFrontier;
 import net.createtraincontrol.lcd.compat.RailwaysNavigator;
 import net.createtraincontrol.lcd.design.DesignLibrary;
-import net.createfrontier.screen.client.DevScreens;
-import net.createfrontier.screen.client.ScreenClient;
+import net.createtraincontrol.compat.Mods;
+import net.createtraincontrol.screen.ClockSnapshot;
+import net.createtraincontrol.screen.client.DevScreens;
+import net.createtraincontrol.screen.client.ScreenClient;
 import net.createtraincontrol.lcd.client.web.ServerScreens;
 import net.createtraincontrol.lcd.network.DesignPayloads;
 import net.createtraincontrol.lcd.network.StationPayloads;
 import net.createtraincontrol.lcd.network.SignCatalog;
 import net.createtraincontrol.lcd.network.TrainDataPayload;
-import net.createfrontier.registry.FSBlocks;
 import net.minecraft.client.Minecraft;
 import net.minecraft.server.packs.resources.ResourceManagerReloadListener;
 import net.neoforged.bus.api.IEventBus;
@@ -28,11 +28,17 @@ import net.neoforged.neoforge.client.event.RegisterColorHandlersEvent;
 import net.neoforged.neoforge.common.NeoForge;
 import net.neoforged.neoforge.network.PacketDistributor;
 
-/** Client wiring of the train LCD; called once from FrontierClient. */
+/** Client wiring of the train LCD; called once from CreateTrainControlClient. */
 public final class TrainLcdClient {
     public static final ServerScreens DESIGNS = new ServerScreens(PacketDistributor::sendToServer);
 
     private TrainLcdClient() {}
+
+    /** Navigator's clock, or the time of day in the world: a departure board without Navigator lists its trains by that. */
+    private static ClockSnapshot clock() {
+        var level = Minecraft.getInstance().level;
+        return Mods.NAVIGATOR || level == null ? RailwaysNavigator.clock() : ClockSnapshot.world(level.getDayTime());
+    }
 
     public static void register(IEventBus bus) {
         ScreenClient.remotePages = new ScreenClient.RemotePages() {
@@ -51,7 +57,7 @@ public final class TrainLcdClient {
                 return DESIGNS.error(screen);
             }
         };
-        ScreenClient.clock = RailwaysNavigator::clock;
+        ScreenClient.clock = TrainLcdClient::clock;
         net.createtraincontrol.lcd.network.SetLayoutResultPayload.receiver = LcdScreen::receive;
         SignCatalog.receiver = StationSignPickerScreen::receive;
         StationPayloads.catalogReceiver = StationDataClient::receiveCatalog;

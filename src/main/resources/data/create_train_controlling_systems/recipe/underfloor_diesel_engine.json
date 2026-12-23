@@ -8,7 +8,7 @@
   ],
   "key": {
     "S": {
-      "item": "create_refinery_n_reactors:stainless_steel_sheet"
+      "item": "create:iron_sheet"
     },
     "M": {
       "item": "create:precision_mechanism"
@@ -23,5 +23,11 @@
   "result": {
     "id": "create_train_controlling_systems:underfloor_diesel_engine",
     "count": 1
-  }
+  },
+  "neoforge:conditions": [
+    {
+      "type": "neoforge:mod_loaded",
+      "modid": "createdieselgenerators"
+    }
+  ]
 }

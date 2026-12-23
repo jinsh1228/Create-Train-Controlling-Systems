@@ -67,7 +67,7 @@ Createの信号と同じ置き方です。
 - ほかのCTCS床下機器と同じ1×1×1ブロックで、列車の車体へ組み込んでから、駅で列車を組み立てます。上面はCopycatの天板で、建材を貼れます。
 - 1編成に1台あれば、編成全体に働きます。2台以上載せても効果は同じです。
 - 取り付け・取り外しは、列車を組み立て直したときに反映されます。
-- 独立した配線・搬入出・設定はありません。列車に動力（通電中の架線、残量のある蓄電池、燃料のあるディーゼル）がある間だけ働きます。動力がない列車では働かず、HUDのATSランプは消灯します。装置自体の消費電力は計算しません。
+- 独立した配線・搬入出・設定はありません。列車に動力（通電中の架線、残量のある蓄電池、燃料のあるディーゼル）がある間だけ働きます。[動力がない列車](train-traction.md#動力がある列車とない列車)では、ATSも速度制限標識も働きません。通過した標識の値は覚えていて、動力が戻ると再び働きます。装置自体の消費電力は計算しません。
 
 ### パターン
 
@@ -140,18 +140,18 @@ ATSがブレーキをかけたときと緩めたときに、運転台のベル�
 
 どちらも通常の作業台で作ります。
 
-![JEIの「速度制限標識」のレシピ。ステンレス鋼板・基本IC・安山岩合金を縦に並べて2個作る](images/jei-speed-limit-sign-recipe.png)
+![JEIの「速度制限標識」のレシピ。鉄板・基本IC・安山岩合金を縦に並べて2個作る](images/jei-speed-limit-sign-recipe.png)
 
 | 完成品 | 個数 | 配置（上段／中段／下段） |
 | --- | --- | --- |
-| 速度制限標識 | 2 | 縦1列：ステンレス鋼板／基本IC／安山岩合金 |
-| 床下ATS装置 | 1 | 鋼板・銅板・鋼板／制御基板・基本IC・制御基板／鋼板・精密機構・鋼板 |
+| 速度制限標識 | 2 | 縦1列：鉄板／基本IC／安山岩合金 |
+| 床下ATS装置 | 1 | 鉄板・銅板・鉄板／制御基板・基本IC・制御基板／鉄板・精密機構・鉄板 |
 
 | 材料 | ID |
 | --- | --- |
-| ステンレス鋼板（鋼板） | `create_refinery_n_reactors:stainless_steel_sheet` |
-| 基本IC | `create_train_controlling_systems:basic_ic` |
-| 電子制御基板（制御基板） | `create_train_controlling_systems:electronic_control_board` |
+| 鉄板 | `create:iron_sheet` |
+| 基本IC | `create_train_controlling_systems:basic_ic`（[作り方](materials.md)） |
+| 電子制御基板（制御基板） | `create_train_controlling_systems:electronic_control_board`（[作り方](materials.md)） |
 | 安山岩合金 | `create:andesite_alloy` |
 | 銅板 | `create:copper_sheet` |
 | 精密機構 | `create:precision_mechanism` |

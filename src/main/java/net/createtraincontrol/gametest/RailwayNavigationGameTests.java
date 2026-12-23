@@ -20,8 +20,6 @@ import com.simibubi.create.content.trains.signal.SignalBlockEntity.SignalState;
 import com.simibubi.create.content.trains.signal.SignalEdgeGroup;
 import com.simibubi.create.content.trains.station.GlobalStation;
 import com.simibubi.create.content.trains.track.TrackMaterial;
-import net.createfrontier.CreateFrontier;
-import net.createfrontier.registry.FSBlocks;
 import net.createtraincontrol.registry.CTTrains;
 import net.createtraincontrol.train.TrainBraking;
 import net.createtraincontrol.train.TrainProtection;
@@ -96,8 +94,9 @@ public class RailwayNavigationGameTests {
     }
 
     @GameTest(template = "test_empty")
-    public static void nativeStationCreepCannotStartWithoutAnEngine(GameTestHelper h) {
-        try (var fixture = track(h)) {
+    public static void nativeStationCreepCannotStartWithoutPower(GameTestHelper h) {
+        // An engine without fuel stays under this mod's drive for a while before Create takes the train over.
+        try (var fixture = track(h, CTBlocks.UNDERFLOOR_DIESEL.get().defaultBlockState())) {
             var train = fixture.rig().train();
             TrainTraction.update(h.getLevel(), train);
             train.carriages.getFirst().updateConductors();
@@ -317,7 +316,7 @@ public class RailwayNavigationGameTests {
     @GameTest(template = "test_empty")
     public static void gradeChangesTheBrakingRateAndWhereAScheduledStopBegins(GameTestHelper h) {
         double slope = 30 / Math.hypot(30, 120);
-        try (var fixture = track(h, 30)) {
+        try (var fixture = track(h, 30, CTBlocks.UNDERFLOOR_DIESEL.get().defaultBlockState())) {
             var train = fixture.rig().train();
             TrainTraction.update(h.getLevel(), train);
             train.speed = .5;
@@ -615,7 +614,7 @@ public class RailwayNavigationGameTests {
         });
     }
 
-    private static final class DisplayProbe extends net.createfrontier.compat.display.MachineDisplaySource {
+    private static final class DisplayProbe extends net.createtraincontrol.compat.display.TrainReadingSource {
         String value(com.simibubi.create.content.redstone.displayLink.DisplayLinkContext context) {
             return provideLine(context, null).getString();
         }
@@ -641,7 +640,7 @@ public class RailwayNavigationGameTests {
         floor.setMaterial(Blocks.IRON_BLOCK.defaultBlockState());
         floor.setConsumedItem(Blocks.IRON_BLOCK.asItem().getDefaultInstance());
         var tank = (net.createtraincontrol.block.entity.UnderfloorBlockEntity)h.getBlockEntity(tankPos);
-        tank.tank().fill(new net.neoforged.neoforge.fluids.FluidStack(BuiltInRegistries.FLUID.get(ResourceLocation.fromNamespaceAndPath("createdieselgenerators", "diesel")), 1000),
+        tank.tank().fill(TrainTractionGameTests.diesel(1000),
             net.neoforged.neoforge.fluids.capability.IFluidHandler.FluidAction.EXECUTE);
         var glue = new com.simibubi.create.content.contraptions.glue.SuperGlueEntity(h.getLevel(),
             com.simibubi.create.content.contraptions.glue.SuperGlueEntity.span(h.absolutePos(anchor), h.absolutePos(new BlockPos(6, 3, 2))));
@@ -680,9 +679,9 @@ public class RailwayNavigationGameTests {
         h.setBlock(unit, CTBlocks.UNDERFLOOR_GTO.get());
         h.setBlock(linkPos, AllBlocks.DISPLAY_LINK.getDefaultState().setValue(net.minecraft.world.level.block.state.properties.BlockStateProperties.FACING, Direction.NORTH));
         var link = (com.simibubi.create.content.redstone.displayLink.DisplayLinkBlockEntity)h.getBlockEntity(linkPos);
-        link.getSourceConfig().putInt("Metric", net.createfrontier.compat.display.MachineDisplaySource.KEYS.indexOf("power"));
         var context = new com.simibubi.create.content.redstone.displayLink.DisplayLinkContext(h.getLevel(), link);
         h.assertTrue(context.getSourcePos().equals(h.absolutePos(unit)), "The real display link targets the underfloor unit");
+        link.getSourceConfig().putInt("Metric", net.createtraincontrol.compat.display.TrainReadingSource.KEYS.indexOf("power"));
         h.assertTrue(new DisplayProbe().value(context).equals("300"), "The kW display must show 300, not 300000, for a 300 kW GTO unit");
         h.succeed();
     }

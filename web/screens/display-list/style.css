@@ -1,0 +1,8 @@
+@import "../shared/fonts.css";
+
+* { box-sizing: border-box; }
+html, body, #app { margin: 0; width: 100vw; height: 100vh; overflow: hidden; background: #000; }
+.screen { position: relative; width: 100vw; height: 100vh; background: #000; font-family: 'LCD Sans JP', 'Noto Sans CJK JP', sans-serif; }
+.shape { position: absolute; }
+.round { border-radius: 50%; }
+.text { position: absolute; display: flex; align-items: center; white-space: nowrap; line-height: 1; font-weight: 700; }

@@ -132,7 +132,10 @@ public final class CTTrains {
             for (var block : java.util.List.of(CTBlocks.UNDERFLOOR_DIESEL, CTBlocks.UNDERFLOOR_GTO, CTBlocks.UNDERFLOOR_IGBT, CTBlocks.UNDERFLOOR_SIC, CTBlocks.UNDERFLOOR_RESISTOR, CTBlocks.UNDERFLOOR_COMPRESSOR, CTBlocks.UNDERFLOOR_TANK, CTBlocks.UNDERFLOOR_BATTERY, CTBlocks.UNDERFLOOR_MOTOR, CTBlocks.UNDERFLOOR_ATS)) {
                 com.simibubi.create.api.behaviour.interaction.MovingInteractionBehaviour.REGISTRY.register(block.get(), interaction);
             }
-            com.simibubi.create.api.behaviour.movement.MovementBehaviour.REGISTRY.register(CTBlocks.UNDERFLOOR_DIESEL.get(), new net.createtraincontrol.train.UnderfloorMovement());
+            if (net.createtraincontrol.compat.Mods.DIESEL_GENERATORS) {
+                com.simibubi.create.api.behaviour.movement.MovementBehaviour.REGISTRY.register(CTBlocks.UNDERFLOOR_DIESEL.get(),
+                    new net.createtraincontrol.compat.diesel.UnderfloorMovement());
+            }
             if (net.neoforged.fml.ModList.get().isLoaded("create_train_physics")) {
                 org.slf4j.LoggerFactory.getLogger(CTTrains.class).warn("Train Controlling Systems traction is disabled: create_train_physics owns train movement. Underfloor blocks remain available.");
             }

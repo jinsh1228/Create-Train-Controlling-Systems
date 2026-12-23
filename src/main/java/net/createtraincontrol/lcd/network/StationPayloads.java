@@ -10,7 +10,6 @@ import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
 import net.minecraft.server.level.ServerPlayer;
 import net.neoforged.neoforge.network.event.RegisterPayloadHandlersEvent;
-import net.createfrontier.CreateFrontier;
 import net.createtraincontrol.lcd.train.StationBoards;
 import net.createtraincontrol.lcd.train.StationNames;
 import net.createtraincontrol.lcd.train.StationTarget;

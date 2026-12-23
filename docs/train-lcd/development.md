@@ -13,7 +13,7 @@ npm run dev
 .\gradlew.bat runClient -PlcdDev
 ```
 
-`-PlcdDev` を付けた `runClient` はローカル開発サーバーへの接続を有効にします。Create-Plantのソースが隣にない場合は `-PcreatePlantDir=<path>` も指定します。CTCSの `-PlcdDev` は `createtraincontrol.lcdDev` を設定するだけで、開発接続を読むのはCFSの画面基盤（`createfrontier.lcdDev`）です。接続しないときは、クライアントのJava起動引数に `-Dcreatefrontier.lcdDev=true` も追加してください。列車に設置済みの `create_train_controlling_systems:welcome` も、そのまま編集中の画面に切り替わります。**HTML・CSS・JS/JSX・依存モジュールを保存すると、ブラウザーとゲーム内LCDが自動更新されます。F3＋Tや再起動は不要です。** 通常、ビルド後1秒程度で反映します。
+`-PlcdDev` を付けた `runClient` はローカル開発サーバーへの接続を有効にします。列車に設置済みの `create_train_controlling_systems:welcome` も、そのまま編集中の画面に切り替わります。**HTML・CSS・JS/JSX・依存モジュールを保存すると、ブラウザーとゲーム内LCDが自動更新されます。F3＋Tや再起動は不要です。** 通常、ビルド後1秒程度で反映します。
 
 ソース変更時はWebドキュメント全体を読み直すため、コンポーネントのローカル状態やタイマーはリセットされます。列車情報だけの更新ではリセットされません。ブラウザーは編集できるモック情報、ゲームは実際の列車情報を使用します。ブラウザーのプレビューへ実列車情報を転送する機能はありません。
 
@@ -105,7 +105,7 @@ CTCSに同梱する液晶画面の新規制作・デザイン変更では、実�
 
 開発サーバーは `127.0.0.1:8450` だけで待ち受けます。ModのHTTP取得もこの宛先に固定します。外部サイトからの要求を拒否し、Minecraftの描画スレッドでは通信しません。
 
-通常の配布JARでは開発接続は無効です。配布JARでローカル開発する場合だけ、クライアントのJava起動引数に `-Dcreatefrontier.lcdDev=true` を追加します。`npm run dev` を止めた場合、クライアントは最後に成功した画面を保持します。
+通常の配布JARでは開発接続は無効です。配布JARでローカル開発する場合だけ、クライアントのJava起動引数に `-Dcreatetraincontrol.lcdDev=true` を追加します。`npm run dev` を止めた場合、クライアントは最後に成功した画面を保持します。
 
 ビルドエラーはターミナルとプレビューに表示し、最後に成功した画面を維持します。実行時エラーはMinecraftの `logs/latest.log` に出ます。画面を修正して保存すれば再読み込みできます。エンジンの描画失敗や同じ内容の再試行にはF3＋Tも使えます。
 

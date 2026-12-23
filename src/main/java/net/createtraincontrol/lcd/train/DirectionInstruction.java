@@ -7,7 +7,6 @@ import com.simibubi.create.content.trains.schedule.Schedule;
 import com.simibubi.create.content.trains.schedule.ScheduleRuntime;
 import com.simibubi.create.content.trains.schedule.destination.TextScheduleInstruction;
 import com.simibubi.create.foundation.utility.CreateLang;
-import net.createfrontier.CreateFrontier;
 import net.createmod.catnip.data.Pair;
 import net.minecraft.ChatFormatting;
 import net.minecraft.network.chat.Component;

@@ -6,9 +6,9 @@ import java.util.List;
 import com.simibubi.create.content.decoration.copycat.CopycatBlockEntity;
 import com.simibubi.create.api.equipment.goggles.IHaveGoggleInformation;
 import net.createtraincontrol.block.UnderfloorBlock;
-import net.createfrontier.compat.display.MachineReadings;
-import net.createfrontier.process.Reading;
-import net.createfrontier.registry.FSBlocks;
+import net.createtraincontrol.compat.Mods;
+import net.createtraincontrol.compat.display.Reading;
+import net.createtraincontrol.compat.display.TrainReadings;
 import net.createtraincontrol.train.UnderfloorKind;
 import net.createtraincontrol.train.UnderfloorTankStorage;
 import net.minecraft.core.BlockPos;
@@ -19,7 +19,7 @@ import net.minecraft.world.level.block.state.BlockState;
 import net.neoforged.neoforge.fluids.FluidStack;
 import net.neoforged.neoforge.fluids.capability.templates.FluidTank;
 
-public class UnderfloorBlockEntity extends CopycatBlockEntity implements IHaveGoggleInformation, MachineReadings {
+public class UnderfloorBlockEntity extends CopycatBlockEntity implements IHaveGoggleInformation, TrainReadings {
     public static final int CAPACITY = 16_000;
     private double fuelCredit;
     private double batteryCharge;
@@ -85,7 +85,7 @@ public class UnderfloorBlockEntity extends CopycatBlockEntity implements IHaveGo
     }
 
     @Override
-    public Reading reading(String metric) {
+    public Reading read(String metric) {
         var kind = kind();
         return switch (metric) {
             case "power" -> new Reading(kind.watts / 1000, kind.watts / 1000);
@@ -105,8 +105,7 @@ public class UnderfloorBlockEntity extends CopycatBlockEntity implements IHaveGo
         return key.equals("power") ? kind() == UnderfloorKind.BATTERY ? "battery_output_limit" : "traction_rating" : key;
     }
 
-    /** The power reading is the unit's rating. */
-    @Override
+    /** The power reading is the unit's rating, which has no trend to draw. */
     public boolean powerTrend() {
         return false;
     }
@@ -119,7 +118,7 @@ public class UnderfloorBlockEntity extends CopycatBlockEntity implements IHaveGo
         batteryCharge = Double.isFinite(charge) ? Math.clamp(charge, 0, 1) : 0;
         notifyUpdate();
     }
-    private final FluidTank tank = new net.createfrontier.process.GradeFluidTank(CAPACITY, UnderfloorTankStorage::isDiesel) {
+    private final FluidTank tank = new FluidTank(CAPACITY, UnderfloorTankStorage::isDiesel) {
         @Override
         protected void onContentsChanged() {
             if (level != null) {

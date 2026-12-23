@@ -27,14 +27,6 @@ versionRange = "[${minecraft_version}]"
 ordering = "NONE"
 side = "BOTH"
 
-# The control computer, LCD display board, native screen renderer, parts and recipes' materials come from CFS.
-[[dependencies."${mod_id}"]]
-modId = "create_frontier_science"
-type = "required"
-versionRange = "[${frontier_version},)"
-ordering = "AFTER"
-side = "BOTH"
-
 [[dependencies."${mod_id}"]]
 modId = "create"
 type = "required"
@@ -49,25 +41,25 @@ versionRange = "[1.21.1-1.1.4,)"
 ordering = "AFTER"
 side = "BOTH"
 
-# The underfloor diesel engine sounds and runs like a Create Diesel Generators engine.
+# The underfloor diesel engine sounds like a Create Diesel Generators engine and burns its fuel.
 [[dependencies."${mod_id}"]]
 modId = "createdieselgenerators"
-type = "required"
+type = "optional"
 versionRange = "[1.21.1-1.3.15,)"
 ordering = "AFTER"
 side = "BOTH"
 
-# The train LCD takes the line, category, destination and station departure boards from Create Railways Navigator.
+# Lines, categories, station tags and departures come from Create Railways Navigator; without it, from Create's timetables.
 [[dependencies."${mod_id}"]]
 modId = "createrailwaysnavigator"
-type = "required"
+type = "optional"
 versionRange = "[1.21.1-beta-0.10.0-C6,)"
 ordering = "AFTER"
 side = "BOTH"
 
 [[dependencies."${mod_id}"]]
 modId = "dragonlib"
-type = "required"
+type = "optional"
 versionRange = "[0,)"
 ordering = "AFTER"
 side = "BOTH"
@@ -99,5 +91,13 @@ side = "BOTH"
 modId = "copycats"
 type = "optional"
 versionRange = "[0,)"
+ordering = "AFTER"
+side = "BOTH"
+
+# The speakers are crafted from CMS's speaker, and display boards show pictures and videos through it.
+[[dependencies."${mod_id}"]]
+modId = "create_media_systems"
+type = "optional"
+versionRange = "[${media_systems_version},)"
 ordering = "AFTER"
 side = "BOTH"

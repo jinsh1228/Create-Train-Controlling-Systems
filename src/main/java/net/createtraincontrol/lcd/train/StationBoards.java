@@ -23,6 +23,7 @@ import net.minecraft.server.level.ServerPlayer;
 import net.neoforged.neoforge.event.server.ServerStoppedEvent;
 import net.neoforged.neoforge.event.tick.ServerTickEvent;
 import net.neoforged.neoforge.network.PacketDistributor;
+import net.createtraincontrol.compat.Mods;
 import net.createtraincontrol.lcd.network.StationPayloads;
 import net.createtraincontrol.train.dispatch.DispatchPlans;
 import net.createtraincontrol.train.dispatch.LineDispatch;
@@ -88,7 +89,15 @@ public final class StationBoards {
         var options = new ArrayList<StationPayloads.Option>();
         String filter = request.filter().strip().toLowerCase(Locale.ROOT);
         try {
-            if (request.byTag()) {
+            if (!Mods.NAVIGATOR) {
+                if (!request.byTag()) {
+                    for (String name : TimetableBoards.stations()) {
+                        if (name.toLowerCase(Locale.ROOT).contains(filter)) {
+                            options.add(new StationPayloads.Option(new StationTarget("name", name).key(), name));
+                        }
+                    }
+                }
+            } else if (request.byTag()) {
                 for (var tag : RailwayBackendApi.getAllStationTags()) {
                     String label = text(tag.getTagName().get());
                     if (label.toLowerCase(Locale.ROOT).contains(filter)) {
@@ -119,7 +128,10 @@ public final class StationBoards {
         long tick = player.getServer().overworld().getGameTime();
         var cached = CACHE.get(target.key());
         if (cached == null || tick - cached.tick() >= 20) {
-            cached = new Cached(tick, load(target, StationNames.get(player.getServer())).toString());
+            var names = StationNames.get(player.getServer());
+            var board = Mods.NAVIGATOR ? load(target, names)
+                : TimetableBoards.load(target, names, player.getServer().overworld().getDayTime());
+            cached = new Cached(tick, board.toString());
             if (CACHE.size() >= MAX_TARGETS) CACHE.remove(CACHE.keySet().iterator().next());
             CACHE.put(target.key(), cached);
         }
@@ -284,7 +296,7 @@ public final class StationBoards {
     /** The call of {@code train} at the station named {@code station} that is current or next; null when Navigator is inactive, incompatible, or has none. */
     public static Call call(Train train, String station) {
         try {
-            if (train == null || !RailwayBackendApi.isActive()) return null;
+            if (!Mods.NAVIGATOR || train == null || !RailwayBackendApi.isActive()) return null;
             long now = RailwayBackendApi.getCurrentTime();
             // From a while back so a train already standing (arrival past) is still listed.
             var query = BoardQuery.defaults().from(Math.max(0, now - 1200)).withDuplicates(true).withoutDivertedAway(true)
@@ -582,10 +594,16 @@ public final class StationBoards {
     }
 
     private static String time(long ticks) {
-        if (ticks < 0) return null;
-        var system = DLTime.defaultTimeSystem();
-        var time = new DLTimeOfDay(DLTime.fromGameTicks(ticks, VanillaTimeSystem.INSTANCE), system);
-        return String.format(Locale.ROOT, "%02d:%02d", (int) time.getHourOfDay(system), (int) time.getMinuteOfHour(system));
+        return ticks < 0 ? null : NavigatorTime.format(ticks);
+    }
+
+    /** On its own, as this class has to load without Navigator: the verifier looks DragonLib's time types up. */
+    private static final class NavigatorTime {
+        private static String format(long ticks) {
+            var system = DLTime.defaultTimeSystem();
+            var time = new DLTimeOfDay(DLTime.fromGameTicks(ticks, VanillaTimeSystem.INSTANCE), system);
+            return String.format(Locale.ROOT, "%02d:%02d", (int) time.getHourOfDay(system), (int) time.getMinuteOfHour(system));
+        }
     }
 
     private static String text(String value) {
@@ -593,7 +611,7 @@ public final class StationBoards {
     }
 
     private static void report(Throwable error) {
-        if (!reportedError) LogUtils.getLogger().warn("CFS LCD could not read Navigator station boards", error);
+        if (!reportedError) LogUtils.getLogger().warn("CTCS LCD could not read Navigator station boards", error);
         reportedError = true;
     }
 

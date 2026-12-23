@@ -1,0 +1,79 @@
+{
+  "type": "create:sequenced_assembly",
+  "ingredient": {
+    "item": "minecraft:glass_pane"
+  },
+  "transitional_item": {
+    "id": "create_train_controlling_systems:incomplete_lcd_module"
+  },
+  "sequence": [
+    {
+      "type": "create:deploying",
+      "ingredients": [
+        {
+          "item": "create_train_controlling_systems:incomplete_lcd_module"
+        },
+        {
+          "item": "create_train_controlling_systems:silicon_wafer"
+        }
+      ],
+      "results": [
+        {
+          "id": "create_train_controlling_systems:incomplete_lcd_module"
+        }
+      ]
+    },
+    {
+      "type": "create:deploying",
+      "ingredients": [
+        {
+          "item": "create_train_controlling_systems:incomplete_lcd_module"
+        },
+        {
+          "item": "minecraft:redstone"
+        }
+      ],
+      "results": [
+        {
+          "id": "create_train_controlling_systems:incomplete_lcd_module"
+        }
+      ]
+    },
+    {
+      "type": "create:deploying",
+      "ingredients": [
+        {
+          "item": "create_train_controlling_systems:incomplete_lcd_module"
+        },
+        {
+          "item": "minecraft:glass_pane"
+        }
+      ],
+      "results": [
+        {
+          "id": "create_train_controlling_systems:incomplete_lcd_module"
+        }
+      ]
+    },
+    {
+      "type": "create:pressing",
+      "ingredients": [
+        {
+          "item": "create_train_controlling_systems:incomplete_lcd_module"
+        }
+      ],
+      "results": [
+        {
+          "id": "create_train_controlling_systems:incomplete_lcd_module"
+        }
+      ]
+    }
+  ],
+  "loops": 1,
+  "results": [
+    {
+      "id": "create_train_controlling_systems:lcd_module",
+      "count": 2
+    }
+  ]
+}

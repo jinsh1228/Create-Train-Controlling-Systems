@@ -1,6 +1,6 @@
 # 駅の発車標
 
-Create Railways NavigatorとDragonLibはCTCSの必須依存で、サーバー・クライアント双方へ導入します。HTTP APIや外部ブラウザーの設定は不要です。
+運行情報は、任意MODのCreate Railways Navigator（とDragonLib）をサーバー・クライアント双方へ導入すると、そこから取得します。無いときは[Createの時刻表の予測](../train-lcd.md#navigatorが無いとき)を使い、下記のうちNavigatorから取る種別・路線・のりば・遅れは空欄になります。HTTP APIや外部ブラウザーの設定は不要です。
 
 1. LCDを素手で右クリックし、デザイナーの「画面一覧」で発車標を選びます。
 2. 「駅設定」の **駅名で指定** または **駅タグで指定** を選びます。駅名の候補はCreateの駅、タグの候補はRailways Navigatorの駅タグです。

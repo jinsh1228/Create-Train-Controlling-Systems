@@ -8,10 +8,10 @@
   ],
   "key": {
     "S": {
-      "item": "create_refinery_n_reactors:stainless_steel_sheet"
+      "item": "create:iron_sheet"
     },
     "B": {
-      "item": "create_frontier_science:microcontroller"
+      "item": "create_train_controlling_systems:microcontroller"
     }
   },
   "result": {

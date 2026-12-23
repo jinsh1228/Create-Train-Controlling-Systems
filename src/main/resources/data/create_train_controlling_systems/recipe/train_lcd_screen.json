@@ -6,10 +6,10 @@
   ],
   "key": {
     "S": {
-      "item": "create_refinery_n_reactors:stainless_steel_sheet"
+      "item": "create:iron_sheet"
     },
     "M": {
-      "item": "create_frontier_science:lcd_module"
+      "item": "create_train_controlling_systems:lcd_module"
     }
   },
   "result": {

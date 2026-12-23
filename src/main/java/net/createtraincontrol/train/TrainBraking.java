@@ -296,7 +296,7 @@ public final class TrainBraking {
     }
 
     public static void afterControl(Train train, double before, double target) {
-        if (!TrainTraction.enabled() || TrainTraction.clientSide(train)) {
+        if (!TrainTraction.managed(train) || TrainTraction.clientSide(train)) {
             return;
         }
         var state = TrainTraction.state(train);
@@ -334,7 +334,7 @@ public final class TrainBraking {
 
     /** Whether the drive can regenerate now: the conditions {@link #afterControl} measures under, before the speed has changed. */
     public static boolean regenAvailable(Train train, TrainTraction.State state) {
-        return TrainTraction.enabled() && state.ownVvvf && state.ratedElectric > 0 && state.assembly.valid()
+        return TrainTraction.managed(train) && state.ownVvvf && state.ratedElectric > 0 && state.assembly.valid()
             && state.assembly.cars().size() == train.carriages.size() && !train.derailed && train.carriageWaitingForChunks == -1
             && train.carriages.stream().noneMatch(car -> car.stalled) && powered(train, state);
     }

@@ -6,7 +6,6 @@ import java.util.HashMap;
 import java.util.Map;
 import com.google.gson.Gson;
 import com.google.gson.JsonElement;
-import net.createfrontier.CreateFrontier;
 import net.createtraincontrol.train.sound.VvvfProfile;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.packs.resources.ResourceManager;

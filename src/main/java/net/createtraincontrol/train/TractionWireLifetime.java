@@ -16,10 +16,9 @@ import com.george_vi.electroenergetics.simulation.infrastructure.ConnectionEntry
 import com.george_vi.electroenergetics.simulation.infrastructure.InfrastructureSavedData;
 import com.george_vi.electroenergetics.simulation.infrastructure.WireLifetimeModule;
 import com.george_vi.electroenergetics.simulation.infrastructure.WireSimulationState;
-import net.createfrontier.registry.FSWires;
 import net.minecraft.server.level.ServerLevel;
 
-/** Native thermal behavior for other mods' wires; rated-current heat for CFS wires only. */
+/** Native thermal behavior for other mods' wires; rated-current heat for this mod's wires only. */
 public final class TractionWireLifetime extends WireLifetimeModule {
     private final InfrastructureSavedData infrastructure;
     private final ServerLevel world;

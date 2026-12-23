@@ -2,7 +2,7 @@
 
 JR West LED boards draw their characters in single-dot strokes, far thinner than the Noto Sans JP Bold the other
 bundled screens embed. This instances Noto Sans JP (SIL OFL 1.1) at the regular weight and cuts it down to the same
-ASCII, Latin-1, typographic marks and JIS X 0208 subset as CFS's tools/build_lcd_fonts.py, so the board's HTML stays
+ASCII, Latin-1, typographic marks and JIS X 0208 subset as tools/build_lcd_fonts.py, so the board's HTML stays
 under the renderer's 4 MiB limit. The board embeds only this font.
 
 Source: https://raw.githubusercontent.com/google/fonts/main/ofl/notosansjp/NotoSansJP%5Bwght%5D.ttf

@@ -12,7 +12,6 @@ import java.util.concurrent.atomic.AtomicLong;
 import javax.sound.sampled.AudioFormat;
 import com.george_vi.electroenergetics.content.railway_electrification.sound_effects.ElectricTrainSounds;
 import com.simibubi.create.CreateClient;
-import net.createfrontier.CreateFrontier;
 import net.createtraincontrol.registry.CTTrains;
 import net.createtraincontrol.train.sound.DriveSoundState;
 import net.createtraincontrol.train.sound.TrainSoundConfig;

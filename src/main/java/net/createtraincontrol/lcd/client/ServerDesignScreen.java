@@ -1,6 +1,6 @@
 package net.createtraincontrol.lcd.client;
 
-import net.createfrontier.screen.client.ScreenClient;
+import net.createtraincontrol.screen.client.ScreenClient;
 
 import com.mojang.logging.LogUtils;
 import net.minecraft.client.gui.GuiGraphics;
@@ -10,10 +10,10 @@ import net.minecraft.client.gui.components.Tooltip;
 import net.minecraft.client.gui.screens.ConfirmScreen;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.network.chat.Component;
-import net.createfrontier.screen.DisplayContent;
+import net.createtraincontrol.screen.DisplayContent;
 import net.createtraincontrol.lcd.design.DesignLibrary;
 import net.createtraincontrol.lcd.design.DesignPackage;
-import net.createfrontier.screen.ScreenDocument;
+import net.createtraincontrol.screen.ScreenDocument;
 import net.createtraincontrol.lcd.network.DesignPayloads;
 
 import org.lwjgl.system.MemoryStack;

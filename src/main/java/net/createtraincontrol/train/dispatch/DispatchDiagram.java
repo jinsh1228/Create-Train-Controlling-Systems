@@ -9,7 +9,7 @@ import net.minecraft.nbt.ListTag;
 import net.minecraft.nbt.Tag;
 
 /**
- * Track diagram of a CFS physical route for the line monitor. Positions are schematic: {@code x} counts station
+ * Track diagram of a physical route for the line monitor. Positions are schematic: {@code x} counts station
  * columns from the first station (fractions lie between two stations, scaled by track length), and a lane is one
  * of the horizontal tracks below. Blocks follow Create's signal blocks along the registered sections.
  *

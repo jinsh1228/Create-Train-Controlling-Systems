@@ -60,9 +60,9 @@ neoForge {
                 systemProperty "createtraincontrol.${name}", value.isEmpty() ? "true" : value
                 if (quickPlay[name]) programArguments.addAll("--quickPlaySingleplayer", quickPlay[name])
             }
-            // Documentation screenshots through CFS's harness: -PdocShots=<file.json> (docs/screenshots.md).
+            // Documentation screenshots: -PdocShots=<file.json> (docs/screenshots.md).
             if (providers.gradleProperty("docShots").isPresent()) {
-                systemProperty "createfrontier.docShots", file(providers.gradleProperty("docShots").get()).absolutePath
+                systemProperty "createtraincontrol.docShots", file(providers.gradleProperty("docShots").get()).absolutePath
                 jvmArguments.add("-Xmx4G")
                 if (asked.isEmpty()) programArguments.addAll("--width", "1280", "--height", "720")
                 if (providers.gradleProperty("docShotsDir").isPresent()) gameDirectory = file(providers.gradleProperty("docShotsDir").get())
@@ -104,10 +104,7 @@ neoForge {
 
         gameTestServer {
             type = "gameTestServer"
-            // CFS GameTests can run beside these with -PwithFrontierTests.
-            systemProperty "neoforge.enabledGameTestNamespaces",
-                providers.gradleProperty("withFrontierTests").isPresent() ? "${mod_id},create_frontier_science" : mod_id
-            systemProperty "createaerospace.probeTargets", "minecraft:the_nether"
+            systemProperty "neoforge.enabledGameTestNamespaces", mod_id
         }
     }
 }
@@ -115,6 +112,16 @@ neoForge {
 repositories {
     maven { url = "https://maven.blamejared.com" }
     maven { url = "https://api.modrinth.com/maven" }
+    exclusiveContent {
+        forRepository {
+            ivy {
+                url = "https://github.com/haruyq/Create-Media-Systems/releases/download"
+                patternLayout { artifact "v[revision]/[artifact]-[revision].[ext]" }
+                metadataSources { artifact() }
+            }
+        }
+        filter { includeModule("org.haruyq", "create_media_systems") }
+    }
 }
 
 configurations {
@@ -123,28 +130,51 @@ configurations {
     implementation.extendsFrom(createDistribution)
 }
 
-def frontierDir = file(providers.gradleProperty("frontierDir").getOrElse("../Create-Frontier-Science"))
-def frontierBuild = gradle.includedBuilds.find { it.projectDir.canonicalFile == frontierDir.canonicalFile }
-def rnrDir = file(providers.gradleProperty("createPlantDir").getOrElse("${frontierDir}/../Create-Plant"))
-def rnrVersion = new Properties().with { p -> rnrDir.toPath().resolve("gradle.properties").withInputStream { p.load(it) }; p.getProperty("mod_version") }
-def rnrBuild = gradle.includedBuilds.find { it.projectDir.canonicalFile == rnrDir.canonicalFile }
-def rnrAtomicsJar = new File(rnrDir, "build/libs/create_rnr_atomics-${rnrVersion}.jar")
-def rnrApiJar = new File(rnrDir, "build/libs/create_refinery_n_reactors-api-${rnrVersion}.jar")
-tasks.withType(JavaCompile).configureEach { dependsOn rnrBuild.task(":atomicsJar"), rnrBuild.task(":apiJar") }
-tasks.matching { it.name.startsWith("prepare") || it.name.startsWith("run") }.configureEach { dependsOn rnrBuild.task(":atomicsJar") }
+// -Pstandalone runs the game with only what the mod requires: Create and Create: Electro Energetics.
+// -PwithMediaSystems and -PwithNavigator add one of the optional mods to it.
+def standalone = providers.gradleProperty("standalone").isPresent()
+if (standalone) {
+    // The game test loader reads every test class; those written against an absent mod cannot be loaded.
+    def names = ["com\\.jesz", "org\\.haruyq"]
+    def navigator = providers.gradleProperty("withNavigator").isPresent()
+    if (!navigator) {
+        names += "de\\.mrjulsen"
+    }
+    def absent = ~("(?m)^import (static )?(" + names.join("|") + ")\\.")
+    sourceSets.main.java.exclude { element ->
+        element.name.endsWith("GameTests.java") && (element.file.text =~ absent
+            // Line operation works only with Create Railways Navigator.
+            || !navigator && element.path.contains("/dispatch/") && !element.name.startsWith("Monorail"))
+    }
+}
 
 dependencies {
-    // Substituted by the included build of ../Create-Frontier-Science (settings.gradle).
-    implementation("net.createfrontier:create-frontier-science:${frontier_version}") { transitive = false }
-    // CFS's jar carries the xz decoder for its native screen renderer as jar-in-jar; FML loads it from there.
-    // Adding xz to the runtime classpath again makes two org.tukaani.xz modules.
-    implementation("net.createplant:create-refinery-n-reactors:${rnrVersion}") { transitive = false }
-    implementation(files(rnrAtomicsJar))
-    compileOnly(files(rnrApiJar))
+    // Mods the code integrates with when they are present: compiled against, and there in development unless -Pstandalone.
+    def optional = { notation ->
+        def dependency = notation instanceof String ? dependencies.create(notation) { transitive = false } : dependencies.create(notation)
+        compileOnly(dependency)
+        testCompileOnly(dependency)
+        if (!standalone) {
+            runtimeOnly(dependency)
+        }
+    }
+    // The decoder of the native screen renderer's archives.
+    compileOnly("org.tukaani:xz:${xz_version}")
+    jarJar("org.tukaani:xz:${xz_version}") {
+        version {
+            strictly "[${xz_version},2)"
+            prefer xz_version
+        }
+    }
+    additionalRuntimeClasspath("org.tukaani:xz:${xz_version}")
+    testRuntimeOnly("org.tukaani:xz:${xz_version}")
+    // The documentation screenshots open recipes.
+    compileOnly("mezz.jei:jei-1.21.1-neoforge-api:19.27.0.343")
+    compileOnly("mezz.jei:jei-1.21.1-common-api:19.27.0.343")
     if (providers.gradleProperty("docShots").isPresent()) {
         runtimeOnly("mezz.jei:jei-1.21.1-neoforge:19.27.0.343")
     }
-    implementation("maven.modrinth:create-diesel-generators:${cdg_version_id}") { transitive = false }
+    optional("maven.modrinth:create-diesel-generators:${cdg_version_id}".toString())
     createDistribution("maven.modrinth:create:${create_version_id}") { transitive = false }
     compileOnly(files(provider {
         zipTree(configurations.createDistribution.singleFile).matching { include "META-INF/jarjar/*.jar" }.files
@@ -166,10 +196,18 @@ dependencies {
     if (providers.gradleProperty("withSable").isPresent()) {
         runtimeOnly("maven.modrinth:sable:${sable_version_id}") { transitive = false }
     }
-    // Create Railways Navigator and its library DragonLib are required: the train LCD takes the line, category,
-    // destination and station departure boards from them.
-    implementation("maven.modrinth:create-railways-navigator:${navigator_version_id}") { transitive = false }
-    implementation("maven.modrinth:dragonlib:${dragonlib_version_id}") { transitive = false }
+    // Create Railways Navigator and its library DragonLib: line, category, destination and station departure boards.
+    optional("maven.modrinth:create-railways-navigator:${navigator_version_id}".toString())
+    optional("maven.modrinth:dragonlib:${dragonlib_version_id}".toString())
+    // Create: Media Systems: its speakers in recipes, and pictures and videos on the display boards.
+    optional("org.haruyq:create_media_systems:${media_systems_version}".toString())
+    if (standalone && providers.gradleProperty("withMediaSystems").isPresent()) {
+        runtimeOnly("org.haruyq:create_media_systems:${media_systems_version}") { transitive = false }
+    }
+    if (standalone && providers.gradleProperty("withNavigator").isPresent()) {
+        runtimeOnly("maven.modrinth:create-railways-navigator:${navigator_version_id}") { transitive = false }
+        runtimeOnly("maven.modrinth:dragonlib:${dragonlib_version_id}") { transitive = false }
+    }
     testCompileOnly(files(provider {
         zipTree(configurations.createDistribution.singleFile).matching { include "META-INF/jarjar/*.jar" }.files
     }))
@@ -180,7 +218,7 @@ dependencies {
 
 tasks.named("test", Test) {
     useJUnitPlatform()
-    // The bundled screen tests start CFS's native renderer.
+    // The bundled screen tests start the native renderer.
     maxHeapSize = "2g"
 }
 
@@ -194,7 +232,7 @@ tasks.named("processResources", ProcessResources).configure {
         mod_description: mod_description,
         minecraft_version: minecraft_version,
         neo_version: neo_version,
-        frontier_version: frontier_version
+        media_systems_version: media_systems_version
     ]
     inputs.properties replaceProperties
     filesMatching("META-INF/neoforge.mods.toml") {
@@ -202,6 +240,17 @@ tasks.named("processResources", ProcessResources).configure {
     }
     from("docs/third-party-vvvf.md") {
         into("META-INF")
+    }
+    if (providers.gradleProperty("standalone").isPresent()) {
+        // Nothing left there makes #c:diesel; the fuel tests take a stand-in.
+        from("src/standalone/resources")
+    }
+    from("web/screens/shared/fonts/noto-sans-jp-bold.ttf") {
+        into("assets/${mod_id}/font")
+    }
+    from("licenses") {
+        into("META-INF/licenses")
+        exclude "fonts/noto-sans-jp-OFL.txt"
     }
     // The JR West board embeds a light Noto Sans JP subset (tools/build_jrw_font.py).
     from("licenses/fonts/noto-sans-jp-OFL.txt") {

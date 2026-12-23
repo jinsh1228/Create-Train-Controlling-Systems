@@ -1,6 +1,6 @@
 package net.createtraincontrol.lcd.client;
 
-import net.createfrontier.screen.client.ScreenContext;
+import net.createtraincontrol.screen.client.ScreenContext;
 
 import com.google.gson.JsonParser;
 import com.simibubi.create.content.trains.entity.CarriageContraption;
@@ -91,8 +91,8 @@ public final class TrainDataClient {
     }
 
     /**
-     * An LCD on a train runs on that train's CEE auxiliaries, as the train monitor does: it is dark without catenary
-     * supply or battery charge. Placed LCDs and other contraptions are not metered and stay lit.
+     * An LCD on a train runs on that train's auxiliaries, as the train monitor does: it is dark without catenary supply,
+     * battery charge or a fuelled diesel. Placed LCDs and other contraptions are not metered and stay lit.
      */
     public static boolean powered(LcdBlockEntity lcd) {
         UUID train = MOUNTED.get(lcd);

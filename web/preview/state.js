@@ -1,4 +1,5 @@
 export const SCREEN_NAMES = {
+  'create_train_controlling_systems:display_list': '運行管理の盤面（表示一覧）',
   'create_train_controlling_systems:welcome': '標準車内案内', 'create_train_controlling_systems:keihin_tohoku': '京浜東北線 E233系',
   'create_train_controlling_systems:west_vision': 'JR西日本 WESTビジョン風',
   'create_train_controlling_systems:telemetry': '車両情報', 'create_train_controlling_systems:images': '画像サンプル',

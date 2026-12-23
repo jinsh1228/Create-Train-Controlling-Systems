@@ -24,7 +24,6 @@ import java.util.Map;
 import java.util.UUID;
 import com.mojang.blaze3d.platform.NativeImage;
 import com.mojang.blaze3d.systems.RenderSystem;
-import net.createfrontier.CreateFrontier;
 import net.createtraincontrol.train.MasconClientConfig;
 import net.createtraincontrol.train.MasconNotch;
 import net.createtraincontrol.train.TrainProtection;

@@ -553,12 +553,14 @@ final class DispatchOvertakes {
         var last = path.exit();
         double y0 = first.edge().getPosition(path.graph(), first.distance() / first.edge().getLength()).y;
         double y1 = last.edge().getPosition(path.graph(), last.distance() / last.edge().getLength()).y;
-        double grade = TrainBraking.GRADE * (y1 - y0) / path.length();
-        if (TrainTraction.enabled() && Math.abs(initialSpeed) > .01) {
+        // A train without this mod's power runs as Create runs it, which knows neither grades nor curves.
+        boolean managed = TrainTraction.managed(train);
+        double grade = managed ? TrainBraking.GRADE * (y1 - y0) / path.length() : 0;
+        if (managed && Math.abs(initialSpeed) > .01) {
             grade += TrainBraking.curveDrag(train, initialSpeed);
         }
-        double powered = TrainTraction.enabled() ? TrainTraction.drive(train, Math.min(cap, Math.abs(initialSpeed))) : train.acceleration();
-        if (TrainTraction.enabled() && powered <= 0) {
+        double powered = managed ? TrainTraction.drive(train, Math.min(cap, Math.abs(initialSpeed))) : train.acceleration();
+        if (managed && powered <= 0) {
             powered = Math.min(train.acceleration(), 3d / (LineDispatch.TICKS * 72));
         }
         double acceleration = Math.max(.0005, powered - grade);

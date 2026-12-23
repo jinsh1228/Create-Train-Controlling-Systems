@@ -185,6 +185,6 @@ CEEの公開 `ElectricTrainSounds.soundProperties` からCTCSのGTO/IGBT/SiC音�
 
 惰行・電力断は平滑化した通電負荷を振幅目標に残さず、設定済みの`release_seconds`で無音へ減衰する。GTO/IGBTの変調率も55 msで補間する。AudioStreamの開閉で音源状態は初期化しない。統合結果は[検証記録](https://github.com/Chemi-Create-Team/Create-Frontier-Science/blob/main/docs/archive/audio.md#vvvf-shared-speed-stutter-20261114)。
 
-保存済みの5駅鉄道テストワールドでクライアントJVMに `-Dcreatefrontier.soundCheck=true -Dcreatefrontier.liveSoundCheck=true` を指定する開発確認も用意しています。GTO・IGBT・SiCを順に時刻表で発車させ、プレイヤーを追従させながら実ネットワークの受信速度とPCM音源の基本周波数を記録し、中央駅への加速・制動・停車を検証します。列車とプレイヤーを移動させるため、配布ワールドのコピーだけに使用してください。
+保存済みの5駅鉄道テストワールドでクライアントJVMに `-Dcreatetraincontrol.soundCheck=true -Dcreatetraincontrol.liveSoundCheck=true` を指定する開発確認も用意しています。GTO・IGBT・SiCを順に時刻表で発車させ、プレイヤーを追従させながら実ネットワークの受信速度とPCM音源の基本周波数を記録し、中央駅への加速・制動・停車を検証します。列車とプレイヤーを移動させるため、配布ワールドのコピーだけに使用してください。
 
 実速度同期の原因・確認結果・未確認事項は[検証記録](https://github.com/Chemi-Create-Team/Create-Frontier-Science/blob/main/docs/archive/audio.md#authoritative-train-sound-speed-0183)を参照してください。

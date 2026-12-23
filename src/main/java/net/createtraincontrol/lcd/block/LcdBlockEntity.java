@@ -9,13 +9,11 @@ import com.mojang.logging.LogUtils;
 import com.simibubi.create.content.decoration.copycat.CopycatBlockEntity;
 import com.simibubi.create.content.equipment.clipboard.ClipboardCloneable;
 
-import net.createfrontier.screen.DisplayContent;
+import net.createtraincontrol.screen.DisplayContent;
 import net.createtraincontrol.lcd.DisplayPanel;
 import net.createtraincontrol.lcd.LcdMountBounds;
 import net.createtraincontrol.lcd.ScreenSettings;
 import net.createtraincontrol.lcd.train.StationTarget;
-import net.createfrontier.registry.FSBlocks;
-import net.createfrontier.registry.FSItems;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.HolderLookup;
@@ -283,7 +281,7 @@ public final class LcdBlockEntity extends CopycatBlockEntity implements Clipboar
             } catch (IllegalArgumentException exception) {
                 LogUtils.getLogger()
                         .warn(
-                                "Cannot bind the CFS LCD at {} to station {}: {}",
+                                "Cannot bind the CTCS LCD at {} to station {}: {}",
                                 worldPosition,
                                 name,
                                 exception.getMessage());
@@ -429,7 +427,7 @@ public final class LcdBlockEntity extends CopycatBlockEntity implements Clipboar
                                     panel.getBoolean("Printed")));
                 } catch (IllegalArgumentException exception) {
                     LogUtils.getLogger()
-                            .warn("Invalid CFS LCD display: {}", exception.getMessage());
+                            .warn("Invalid CTCS LCD display: {}", exception.getMessage());
                 }
             }
             return List.copyOf(loaded);
@@ -438,7 +436,7 @@ public final class LcdBlockEntity extends CopycatBlockEntity implements Clipboar
         try {
             return List.of(DisplayPanel.DEFAULT.withContent(readContent(tag)));
         } catch (IllegalArgumentException exception) {
-            LogUtils.getLogger().warn("Invalid CFS LCD content: {}", exception.getMessage());
+            LogUtils.getLogger().warn("Invalid CTCS LCD content: {}", exception.getMessage());
             return fallback;
         }
     }
@@ -450,7 +448,7 @@ public final class LcdBlockEntity extends CopycatBlockEntity implements Clipboar
         var saved = tag.getCompound("Frame");
         var frame = new LcdMountBounds(saved.getFloat("MinX"), saved.getFloat("MaxX"), saved.getFloat("MinY"), saved.getFloat("MaxY"));
         if (!frame.valid()) {
-            LogUtils.getLogger().warn("Invalid CFS LCD mount frame: {}", frame);
+            LogUtils.getLogger().warn("Invalid CTCS LCD mount frame: {}", frame);
             return null;
         }
         return frame;

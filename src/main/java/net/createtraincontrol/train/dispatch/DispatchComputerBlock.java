@@ -2,9 +2,8 @@ package net.createtraincontrol.train.dispatch;
 
 import net.createtraincontrol.registry.CTBlocks;
 
-import net.createfrontier.computer.ControlComputerBlock;
-import net.createfrontier.computer.ControlComputerEntity;
-import net.createfrontier.registry.FSBlocks;
+import net.createtraincontrol.computer.ControlComputerBlock;
+import net.createtraincontrol.computer.ControlComputerEntity;
 import net.minecraft.world.level.block.entity.BlockEntityType;
 
 public final class DispatchComputerBlock extends ControlComputerBlock {

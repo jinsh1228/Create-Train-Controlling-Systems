@@ -3,7 +3,7 @@ package net.createtraincontrol.train.dispatch;
 import net.createtraincontrol.CreateTrainControl;
 import net.createtraincontrol.registry.CTBlocks;
 
-import net.createfrontier.computer.ControlComputerEntity;
+import net.createtraincontrol.computer.ControlComputerEntity;
 import java.io.IOException;
 import java.nio.file.Files;
 import java.util.List;
@@ -23,9 +23,7 @@ import com.simibubi.create.content.trains.schedule.ScheduleRuntime;
 import com.simibubi.create.content.trains.schedule.destination.ChangeTitleInstruction;
 import com.simibubi.create.content.trains.track.TrackMaterial;
 
-import net.createfrontier.CreateFrontier;
 import net.createtraincontrol.gametest.TrainTractionGameTests;
-import net.createfrontier.registry.FSBlocks;
 import net.createtraincontrol.train.TrainAir;
 import net.createtraincontrol.train.TrainProtection;
 import net.createtraincontrol.train.TrainTraction;
@@ -218,7 +216,7 @@ public final class DispatchGameTests {
         helper.succeed();
     }
 
-    /** ⑮ (CFS computer platform, D19・D24): a stopped computer holds every train, and starting it again releases none of them. */
+    /** A stopped computer holds every train, and starting it again releases none of them. */
     @GameTest(template = "test_empty")
     public static void aStoppedComputerHoldsEveryTrainUntilTheOperatorReleasesThem(GameTestHelper helper) {
         var level = helper.getLevel();
@@ -239,7 +237,7 @@ public final class DispatchGameTests {
         station.blockEntityDimension = level.dimension();
 
         var player = net.neoforged.neoforge.common.util.FakePlayerFactory.getMinecraft(level);
-        var computer = net.createfrontier.gametest.ComputerFixtures.rack(helper, new BlockPos(4, 2, 3), Direction.SOUTH, player);
+        var computer = net.createtraincontrol.gametest.ComputerFixtures.rack(helper, new BlockPos(4, 2, 3), Direction.SOUTH, player);
         computer.tick();
         var console = DispatchConsole.of(computer);
         var line = console.line();
@@ -272,12 +270,12 @@ public final class DispatchGameTests {
                 LineDispatch.routes = List.of(new LineDispatch.Route(line.route, "Main", 0x2288bb),
                     new LineDispatch.Route(second, "Branch", 0xff5522));
                 var layout = new DispatchLayout(console.panel(), 6, 2, monitor);
-                var state = net.createfrontier.registry.FSBlocks.DISPLAY_BOARD.get().defaultBlockState();
-                var boardA = new net.createfrontier.displayboard.DisplayBoardBlockEntity(a, state);
-                var boardB = new net.createfrontier.displayboard.DisplayBoardBlockEntity(b, state);
-                var monitorApp = net.createfrontier.api.computer.DesktopApps.get(RailDesktopApps.MONITOR);
-                var controlApp = net.createfrontier.api.computer.DesktopApps.get(RailDesktopApps.CONTROL);
-                monitorApp.click(new net.createfrontier.api.computer.DesktopApps.Click(computer, boardA, player, a,
+                var state = net.createtraincontrol.registry.CTBlocks.DISPLAY_BOARD.get().defaultBlockState();
+                var boardA = new net.createtraincontrol.displayboard.DisplayBoardBlockEntity(a, state);
+                var boardB = new net.createtraincontrol.displayboard.DisplayBoardBlockEntity(b, state);
+                var monitorApp = net.createtraincontrol.computer.DesktopApps.get(RailDesktopApps.MONITOR);
+                var controlApp = net.createtraincontrol.computer.DesktopApps.get(RailDesktopApps.CONTROL);
+                monitorApp.click(new net.createtraincontrol.computer.DesktopApps.Click(computer, boardA, player, a,
                     layout.lineNext.centerX(), layout.lineNext.centerY(), 6, 2, monitorApp.snapshot(computer, boardA)));
                 helper.assertTrue(RailDesktopApps.panel(monitorApp.snapshot(computer, boardA)).line().equals("Branch")
                         && RailDesktopApps.panel(controlApp.snapshot(computer, boardA)).line().equals("Main")
@@ -287,7 +285,7 @@ public final class DispatchGameTests {
                         && console.display(a, control).line() == line && console.display(b, monitor).line() == line,
                     "Changing an enabled monitor only changes that board and app");
                 var panel = new DispatchLayout(console.panel(), 5, 2, control);
-                controlApp.click(new net.createfrontier.api.computer.DesktopApps.Click(computer, boardB, player, b,
+                controlApp.click(new net.createtraincontrol.computer.DesktopApps.Click(computer, boardB, player, b,
                     panel.lineNext.centerX(), panel.lineNext.centerY(), 5, 2, controlApp.snapshot(computer, boardB)));
                 var branch = console.display(b, control);
                 helper.assertTrue(branch == console.display(a, monitor), "Both views resolve the same route controller");
@@ -303,7 +301,7 @@ public final class DispatchGameTests {
                 LineDispatch.routes = priorRoutes;
             }
             var branchLine = console.display(a, monitor).line();
-            computer.stop(net.createfrontier.api.computer.ComputerPower.Stop.SHUTDOWN);
+            computer.stop(net.createtraincontrol.computer.ComputerPower.Stop.SHUTDOWN);
             helper.assertTrue(line.stopped && !line.powered && branchLine.stopped && !branchLine.powered,
                 "A shutdown holds all controlled lines");
             // The dispatcher adds every train of the route to the held line on its next pass; the test has no navigator.
@@ -317,7 +315,7 @@ public final class DispatchGameTests {
             computer.bootNow();
             computer.setVoltageSquared(14400);
             computer.tick();
-            helper.assertTrue(line.powered && line.stopped, "Starting the computer again releases no train (D24)");
+            helper.assertTrue(line.powered && line.stopped, "Starting the computer again releases no train");
             LineDispatch.started(started);
             for (var train : trains) {
                 train.runtime.tick(level);
@@ -338,14 +336,14 @@ public final class DispatchGameTests {
                 "The other line and its display assignment survive a reload");
             helper.assertTrue(reloaded != null && reloaded.stopped && !reloaded.holds(trains[0].id) && reloaded.holds(trains[1].id),
                 "A reload keeps the line held and the train released");
-            computer.stop(net.createfrontier.api.computer.ComputerPower.Stop.OUTAGE);
+            computer.stop(net.createtraincontrol.computer.ComputerPower.Stop.OUTAGE);
             helper.assertTrue(line.holds(trains[0].id), "Another stop holds the released train again");
             computer.bootNow();
             console.releaseLine();
             helper.assertTrue(!line.holds(trains[0].id) && !line.holds(trains[1].id) && branchLine.stopped,
                 "Resume line releases only the selected line");
             // CFS 1.0.10: a rack that overheats stops like an outage and holds every train.
-            computer.stop(net.createfrontier.api.computer.ComputerPower.Stop.OVERHEAT);
+            computer.stop(net.createtraincontrol.computer.ComputerPower.Stop.OVERHEAT);
             helper.assertTrue(line.holds(trains[0].id) && line.holds(trains[1].id), "An overheat stop holds every train");
             computer.bootNow();
             console.releaseLine();

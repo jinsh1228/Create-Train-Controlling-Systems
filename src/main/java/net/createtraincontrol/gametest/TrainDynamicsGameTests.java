@@ -3,8 +3,6 @@ package net.createtraincontrol.gametest;
 import net.createtraincontrol.CreateTrainControl;
 import net.createtraincontrol.registry.CTBlocks;
 
-import net.createfrontier.CreateFrontier;
-import net.createfrontier.registry.FSBlocks;
 import net.createtraincontrol.train.MasconNotch;
 import net.createtraincontrol.train.TrainBraking;
 import net.createtraincontrol.train.TrainPerformance;
@@ -261,6 +259,7 @@ public class TrainDynamicsGameTests {
     public static void manualReverseAndAutomaticBrakeUseTheSameSlowerStoppingRate(GameTestHelper h) {
         for (boolean reverse : new boolean[] {false, true}) {
             var train = TrainTractionGameTests.rig(h, 1, CTBlocks.UNDERFLOOR_DIESEL.get().defaultBlockState()).train();
+            TrainTraction.update(h.getLevel(), train);
             train.speed = reverse ? -80d / 72 : 80d / 72;
             train.targetSpeed = reverse ? 1 : 0;
             int ticks = 0;

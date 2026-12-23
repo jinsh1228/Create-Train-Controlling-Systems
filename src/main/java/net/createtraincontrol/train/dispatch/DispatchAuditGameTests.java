@@ -27,7 +27,6 @@ import de.mrjulsen.crn.core.timing.StopTimes;
 import de.mrjulsen.crn.core.TrainManager;
 import de.mrjulsen.crn.core.train.ServiceState;
 import de.mrjulsen.crn.data.settings.StationTag;
-import net.createfrontier.CreateFrontier;
 import net.createtraincontrol.lcd.compat.RailwaysNavigator;
 import net.createtraincontrol.lcd.train.StationBoards;
 import net.createtraincontrol.lcd.train.StationNames;

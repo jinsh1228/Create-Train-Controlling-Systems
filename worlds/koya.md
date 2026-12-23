@@ -10,7 +10,7 @@
 
 ## 始め方
 
-1. Java 21、Minecraft 1.21.1と、NeoForge 21.1.x、Create 6.0.10以降、Create: Frontier Science（CFS）1.0.20以降、CTCS 0.1.42以降と、CTCSの[依存MOD](../README.md#依存mod)を用意します。JARはZIPに含みません。
+1. Java 21、Minecraft 1.21.1と、NeoForge 21.1.x、CTCS 0.2.2以降と、CTCSの[必須MOD](../dist/README.md#必須mod)・[任意MOD](../dist/README.md#任意連携)のうちCreate Diesel GeneratorsとCreate Railways Navigatorを用意します。JARはZIPに含みません。
 2. ZIPを展開し、`saves/cfs-nankai-koya-semboku-0.3/level.dat` となるように置きます。**CFS 南海高野線・泉北線** を開くと、堺東の北側（`0, -46, -60`）から始まります。クリエイティブ・ピースフル、コマンド有効です。
 3. 初回にMinecraftが実験的設定の確認を表示したら、**バックアップを作成して読み込む**（または「I know what I'm doing!」）を選びます。
 4. 架線の公称電圧は10,000 Vです。ワールドの `serverconfig/create_frontier_science-server.toml` に `nominalVoltage = 10000.0` を同梱しています。起動環境が共通の `config/` を優先する場合は、同じ値（10000.0）を設定してください。

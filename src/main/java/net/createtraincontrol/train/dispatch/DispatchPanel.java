@@ -111,7 +111,7 @@ public record DispatchPanel(String line, int color, String status, String time, 
 
     /**
      * A train as Railways Navigator tracks it. The board names a train by its destination and its number of cars; train
-     * details may include the registered CFS service and section.
+     * details may include the registered service and section.
      *
      * @param position index along {@link #stops()}; fractions lie between two stops, {@link #OFF_MAP} is not drawn
      * @param stop the current station at a platform, otherwise the next stop; empty when unknown

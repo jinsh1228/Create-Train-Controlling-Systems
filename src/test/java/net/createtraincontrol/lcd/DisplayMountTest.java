@@ -53,7 +53,7 @@ class DisplayMountTest {
 
     @Test
     void separatesOppositeSidesWithoutChangingTheSharedCarriageData() {
-        var base = new net.createfrontier.screen.client.ScreenContext("carriage-1", "{\"signedSpeedMps\":7,\"service\":{\"name\":\"快速\"}}");
+        var base = new net.createtraincontrol.screen.client.ScreenContext("carriage-1", "{\"signedSpeedMps\":7,\"service\":{\"name\":\"快速\"}}");
         var left = TrainDataClient.forDisplay(base, "left");
         var right = TrainDataClient.forDisplay(base, "right");
         assertNotEquals(left.scope(), right.scope());
@@ -62,7 +62,7 @@ class DisplayMountTest {
         assertEquals("left", data.getAsJsonObject("display").get("side").getAsString());
         assertEquals("快速", data.getAsJsonObject("service").get("name").getAsString());
         assertFalse(JsonParser.parseString(base.json()).getAsJsonObject().has("display"));
-        var reversed = TrainDataClient.forDisplay(new net.createfrontier.screen.client.ScreenContext(base.scope(), base.json().replace(":7", ":-7")), "left");
+        var reversed = TrainDataClient.forDisplay(new net.createtraincontrol.screen.client.ScreenContext(base.scope(), base.json().replace(":7", ":-7")), "left");
         assertEquals(left.scope(), reversed.scope());
         assertEquals("right", JsonParser.parseString(reversed.json()).getAsJsonObject().getAsJsonObject("display").get("travelSide").getAsString());
     }

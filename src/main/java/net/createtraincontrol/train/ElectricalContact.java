@@ -14,8 +14,7 @@ import com.george_vi.electroenergetics.foundation.nodes.Node;
 import com.george_vi.electroenergetics.simulation.SimulationResults;
 import com.george_vi.electroenergetics.simulation.infrastructure.CatenaryConnectionData;
 import com.george_vi.electroenergetics.simulation.infrastructure.ConnectionEntry;
-import net.createfrontier.CreateFrontier;
-import net.createfrontier.mixin.WireSimulationStateAccessor;
+import net.createtraincontrol.mixin.WireSimulationStateAccessor;
 import net.minecraft.core.SectionPos;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.ResourceKey;
@@ -40,7 +39,7 @@ public final class ElectricalContact {
         var rails = MonorailContacts.forResult(event.level, event.results);
         var wires = event.sd.wireSimulationState;
         // The completed solve predates any wiring changes that occurred during the world tick.
-        if (((WireSimulationStateAccessor)wires).frontier$hasPendingWireChanges()) {
+        if (((WireSimulationStateAccessor)wires).createtraincontrol$hasPendingWireChanges()) {
             return;
         }
         if (rails == null && wires.getAllConnectionEntries().isEmpty()) {

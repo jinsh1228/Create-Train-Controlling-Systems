@@ -9,8 +9,6 @@ import java.util.Arrays;
 import java.util.UUID;
 import com.google.gson.JsonParser;
 import com.george_vi.electroenergetics.mixin_interfaces.ICEETrainExtension;
-import net.createfrontier.CreateFrontier;
-import net.createfrontier.registry.FSBlocks;
 import net.createtraincontrol.train.TrainTraction;
 import net.createtraincontrol.train.sound.DriveSoundState;
 import net.createtraincontrol.train.sound.TrainSoundPacket;

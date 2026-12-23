@@ -28,7 +28,6 @@ import com.simibubi.create.content.trains.track.TrackBlockEntity;
 import com.simibubi.create.content.trains.track.TrackMaterial;
 import com.simibubi.create.content.trains.track.TrackShape;
 import net.createmod.catnip.data.Couple;
-import net.createfrontier.registry.FSBlocks;
 import net.createtraincontrol.train.TractionConfig;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;

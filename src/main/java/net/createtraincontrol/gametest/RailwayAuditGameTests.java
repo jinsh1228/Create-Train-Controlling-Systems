@@ -6,8 +6,6 @@ import net.createtraincontrol.registry.CTBlocks;
 import java.lang.ref.WeakReference;
 import com.george_vi.electroenergetics.mixin_interfaces.ICEETrainExtension;
 import com.simibubi.create.content.trains.graph.DimensionPalette;
-import net.createfrontier.CreateFrontier;
-import net.createfrontier.registry.FSBlocks;
 import net.createtraincontrol.train.TrainTraction;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.gametest.framework.GameTest;
@@ -22,10 +20,14 @@ import net.neoforged.neoforge.gametest.PrefixGameTestTemplate;
 public class RailwayAuditGameTests {
     @GameTest(template = "test_empty")
     public static void dieselSoundCanRecoverFromAZeroSpeedLimit(GameTestHelper h) {
+        if (!net.createtraincontrol.compat.Mods.DIESEL_GENERATORS) {
+            h.succeed();
+            return;
+        }
         var data = new net.minecraft.nbt.CompoundTag();
         data.putDouble("TrainSpeed", Double.NaN);
         data.putFloat("Throttle", Float.NaN);
-        net.createtraincontrol.train.UnderfloorMovement.sanitizeSoundData(data);
+        net.createtraincontrol.compat.diesel.UnderfloorMovement.sanitizeSoundData(data);
         double nextAcceleration = 1 - data.getDouble("TrainSpeed");
         float nextThrottle = net.minecraft.util.Mth.lerp(.05f, data.getFloat("Throttle"), (float)nextAcceleration);
         h.assertTrue(Double.isFinite(nextAcceleration) && Float.isFinite(nextThrottle),
@@ -39,7 +41,7 @@ public class RailwayAuditGameTests {
 
     @GameTest(template = "test_empty")
     public static void reversingCannotCrossZeroWithoutTraction(GameTestHelper h) {
-        var rig = TrainTractionGameTests.rig(h, 1);
+        var rig = TrainTractionGameTests.rig(h, 1, CTBlocks.UNDERFLOOR_DIESEL.get().defaultBlockState());
         TrainTraction.update(h.getLevel(), rig.train());
         rig.train().speed = rig.train().acceleration() / 4;
         rig.train().targetSpeed = -1;
@@ -116,6 +118,10 @@ public class RailwayAuditGameTests {
 
     @GameTest(template = "test_empty")
     public static void cdgEngineControlsAlsoDisableCfsTraction(GameTestHelper h) {
+        if (!net.createtraincontrol.compat.Mods.DIESEL_GENERATORS) {
+            h.succeed();
+            return;
+        }
         var engine = BuiltInRegistries.BLOCK.get(ResourceLocation.fromNamespaceAndPath("createdieselgenerators", "diesel_engine"));
         var rig = TrainTractionGameTests.rig(h, 1, engine.defaultBlockState());
         var fuel = TrainTractionGameTests.mountTank(h, rig, 1000);

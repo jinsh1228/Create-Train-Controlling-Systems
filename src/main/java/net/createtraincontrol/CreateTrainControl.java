@@ -1,5 +1,6 @@
 package net.createtraincontrol;
 
+import net.createtraincontrol.compat.Mods;
 import net.createtraincontrol.registry.CTBlocks;
 import net.createtraincontrol.registry.CTCreativeTab;
 import net.createtraincontrol.registry.CTDevices;
@@ -16,7 +17,8 @@ import net.neoforged.neoforge.common.NeoForge;
 
 /**
  * Create: Train Controlling Systems. Train traction, underfloor equipment, cabs, train LCDs, rail dispatch and railway power,
- * taken over from Create: Frontier Science, which it requires for its control computer, screen renderer and parts.
+ * taken over from Create: Frontier Science. It needs Create and Create: Electro Energetics; what works with other mods is behind
+ * the flags of {@link Mods}. Rail dispatch runs on this mod's control computers with Railways Navigator's lines.
  */
 @Mod(CreateTrainControl.MOD_ID)
 public class CreateTrainControl {
@@ -33,6 +35,7 @@ public class CreateTrainControl {
         }
         CTBlocks.register(modEventBus);
         CTItems.register(modEventBus);
+        net.createtraincontrol.registry.LegacyIds.components(modEventBus);
         CTWires.register(modEventBus);
         NeoForge.EVENT_BUS.addListener(net.createtraincontrol.train.ElectricalContact::finishSimulation);
         NeoForge.EVENT_BUS.register(net.createtraincontrol.item.HighCapacitySpoolItem.class);
@@ -51,22 +54,15 @@ public class CreateTrainControl {
         CTCreativeTab.register(modEventBus);
         CTTrains.register(modEventBus);
         net.createtraincontrol.lcd.TrainLcd.register(modEventBus);
-        modEventBus.addListener(net.createtraincontrol.train.dispatch.DispatchDestinationPayload::register);
-        modEventBus.addListener(net.createtraincontrol.train.dispatch.DispatchPlanPayload::register);
-        net.createfrontier.computer.ControlComputerEntity.addExtension(net.createtraincontrol.train.dispatch.DispatchConsole.EXTENSION);
-        net.createtraincontrol.train.dispatch.RailDesktopApps.register();
-        NeoForge.EVENT_BUS.addListener(net.createtraincontrol.train.dispatch.RailServiceCommands::register);
-        NeoForge.EVENT_BUS.addListener(net.createtraincontrol.train.dispatch.LineDispatch::tick);
-        NeoForge.EVENT_BUS.addListener(net.createtraincontrol.train.dispatch.LineDispatch::started);
-        NeoForge.EVENT_BUS.addListener(net.createtraincontrol.train.dispatch.LineDispatch::stopped);
-        if (net.createtraincontrol.train.dispatch.DispatchTestWorld.enabled()) {
-            NeoForge.EVENT_BUS.addListener(net.createtraincontrol.train.dispatch.DispatchTestWorld::tick);
-        }
-        if (net.createtraincontrol.train.dispatch.DispatchProvingLine.enabled()) {
-            NeoForge.EVENT_BUS.addListener(net.createtraincontrol.train.dispatch.DispatchProvingLine::tick);
-        }
-        if (net.createtraincontrol.train.dispatch.DispatchPlanProving.enabled()) {
-            NeoForge.EVENT_BUS.addListener(net.createtraincontrol.train.dispatch.DispatchPlanProving::tick);
+        net.createtraincontrol.computer.ComputerSounds.register(modEventBus);
+        modEventBus.addListener(net.createtraincontrol.computer.RackCoolingPorts::registerCapabilities);
+        modEventBus.addListener(net.createtraincontrol.displayboard.MediaUrlPayload::register);
+        if (Mods.NAVIGATOR) {
+            NeoForge.EVENT_BUS.addListener(net.createtraincontrol.train.dispatch.RailServiceCommands::register);
+            NeoForge.EVENT_BUS.addListener(net.createtraincontrol.train.dispatch.LineDispatch::tick);
+            NeoForge.EVENT_BUS.addListener(net.createtraincontrol.train.dispatch.LineDispatch::started);
+            NeoForge.EVENT_BUS.addListener(net.createtraincontrol.train.dispatch.LineDispatch::stopped);
+            net.createtraincontrol.train.dispatch.RailDispatch.register(modEventBus);
         }
     }
 

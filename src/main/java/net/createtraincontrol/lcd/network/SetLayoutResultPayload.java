@@ -9,7 +9,6 @@ import net.minecraft.network.chat.ComponentSerialization;
 import net.minecraft.network.codec.ByteBufCodecs;
 import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
-import net.createfrontier.CreateFrontier;
 
 import java.util.Optional;
 import java.util.function.Consumer;

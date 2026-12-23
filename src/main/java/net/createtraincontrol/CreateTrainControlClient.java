@@ -1,6 +1,5 @@
 package net.createtraincontrol;
 
-import net.createtraincontrol.client.DispatchTestWorldClient;
 import net.createtraincontrol.client.KoyaShots;
 import net.createtraincontrol.client.LcdClientCheck;
 import net.createtraincontrol.client.MaintenanceClientCheck;
@@ -10,6 +9,7 @@ import net.createtraincontrol.client.SpeedLimitSignRenderer;
 import net.createtraincontrol.client.TrainMonitorRenderer;
 import net.createtraincontrol.client.TrainRegenerationCheck;
 import net.createtraincontrol.client.UnderfloorModel;
+import net.createtraincontrol.compat.Mods;
 import net.createtraincontrol.registry.CTBlocks;
 import net.minecraft.client.renderer.block.BlockModelShaper;
 import net.minecraft.world.level.block.Block;
@@ -24,26 +24,23 @@ import net.neoforged.neoforge.common.NeoForge;
 public class CreateTrainControlClient {
     public CreateTrainControlClient(IEventBus modEventBus) {
         net.createtraincontrol.client.mascon.MasconClient.register(modEventBus);
-        net.createtraincontrol.train.dispatch.client.RailDesktopRenderers.register();
+        net.createtraincontrol.screen.client.ScreenClient.register(modEventBus);
+        net.createtraincontrol.displayboard.client.BoardClient.register(modEventBus);
+        if (Mods.NAVIGATOR) {
+            net.createtraincontrol.train.dispatch.client.RailDispatchClient.register();
+        }
+        if (System.getProperty("createtraincontrol.docShots") != null) {
+            net.createtraincontrol.client.DocShots.register();
+        }
         if (Boolean.getBoolean("createtraincontrol.hudCheck")) {
             modEventBus.addListener((net.neoforged.neoforge.client.event.RegisterGuiLayersEvent event) ->
                 event.registerAboveAll(CreateTrainControl.location("mascon_check"), MasconHudCheck::render));
             NeoForge.EVENT_BUS.addListener(MasconHudCheck::tick);
         }
-        if (net.createtraincontrol.train.dispatch.DispatchTestWorld.enabled()) {
-            NeoForge.EVENT_BUS.addListener(DispatchTestWorldClient::tick);
-        }
-        if (Boolean.getBoolean("createtraincontrol.dispatchTestWorldShot")) {
-            NeoForge.EVENT_BUS.addListener(DispatchTestWorldClient::shot);
-        }
-        if (Boolean.getBoolean("createtraincontrol.dispatchBoardCheck")) {
-            NeoForge.EVENT_BUS.addListener(net.createtraincontrol.train.dispatch.client.DispatchBoardCheck::tick);
-        }
         net.createtraincontrol.lcd.client.TrainLcdClient.register(modEventBus);
         net.createtraincontrol.announce.client.TrainDetectorRenderer.register(modEventBus);
         net.createtraincontrol.announce.BroadcastRules.opener = net.createtraincontrol.announce.client.BroadcastScreen::open;
         net.createtraincontrol.announce.PlatformSpeakerBlock.opener = net.createtraincontrol.announce.client.SpeakerScreen::open;
-        net.createtraincontrol.train.dispatch.DispatchPlanPayload.receiver = net.createtraincontrol.train.dispatch.client.DispatchPlanScreen::accept;
         if (Boolean.getBoolean("createtraincontrol.lcdCheck")) {
             NeoForge.EVENT_BUS.addListener(LcdClientCheck::tick);
         }

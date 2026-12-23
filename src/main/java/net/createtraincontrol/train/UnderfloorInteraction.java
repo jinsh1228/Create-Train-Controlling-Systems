@@ -27,6 +27,8 @@ public class UnderfloorInteraction extends MovingInteractionBehaviour {
                 number(view.nominalSpeed() * 72), number(view.secondsTo95())), false);
             player.displayClientMessage(Component.translatable("machine.create_train_controlling_systems.train.running",
                 number(view.maxSpeed() * 72), number(view.electricWatts() / 1000), number(view.voltage())), false);
+            player.displayClientMessage(Component.translatable("machine.create_train_controlling_systems.train."
+                + (view.managed() ? "driven" : "native")), false);
             player.displayClientMessage(Component.translatable("machine.create_train_controlling_systems.train.frozen"), false);
         }
         return true;

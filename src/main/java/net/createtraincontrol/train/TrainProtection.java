@@ -234,7 +234,7 @@ public final class TrainProtection {
         boolean navigating = train.navigation.destination != null;
         // A schedule answers to Create's own signal logic; everything else is driven.
         boolean driven = !navigating || train.runtime.paused || train.runtime.getSchedule() == null;
-        boolean guard = state.ats && state.controlPower && !train.derailed;
+        boolean guard = state.ats && state.controlPower && state.managed && !train.derailed;
         double found = limit();
         var graph = train.graph;
         var lead = heading > 0 ? train.carriages.getFirst().getLeadingPoint() : train.carriages.getLast().getTrailingPoint();
@@ -441,7 +441,7 @@ public final class TrainProtection {
 
     /** The speed Create may steer for: the pattern while it navigates, and a stop while ATS brakes a driven train. */
     public static double target(Train train, double target) {
-        var state = TrainTraction.enabled() && !TrainTraction.clientSide(train) ? TrainTraction.state(train) : null;
+        var state = TrainTraction.managed(train) && !TrainTraction.clientSide(train) ? TrainTraction.state(train) : null;
         if (state == null) {
             return target;
         }

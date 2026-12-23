@@ -49,7 +49,7 @@ Navigatorのグローバル設定でカテゴリを作成し、列車スケジ�
 
 未追跡の列車やカテゴリ未設定では `service: null` です。未設定を「普通」に置き換えることはありません。
 
-連携先は [Minecraft 1.21.1 / NeoForge用Navigator 0.10.0-C6](https://modrinth.com/mod/create-railways-navigator/version/rlsRwxq3) の公開Java API `RailwayBackendApi` です。HTTP APIの有効化やポート設定は不要です。NavigatorとDragonLibは必須で、サーバー・クライアント双方へ導入します。CFSのJARには同梱しません。カテゴリのない列車は `service: null`、路線のない列車は `line: null`、スケジュールのない列車は `destination: null` です。
+連携先は [Minecraft 1.21.1 / NeoForge用Navigator 0.10.0-C6](https://modrinth.com/mod/create-railways-navigator/version/rlsRwxq3) の公開Java API `RailwayBackendApi` です。HTTP APIの有効化やポート設定は不要です。NavigatorとDragonLibは任意で、使うときはサーバーとクライアントの両方へ導入します。CTCSのJARには同梱しません。カテゴリのない列車は `service: null`、路線のない列車は `line: null`、スケジュールのない列車は `destination: null` です。
 
 ## 開発環境と検証
 
@@ -61,7 +61,7 @@ npm run dev
 .\gradlew.bat runClient -PlcdDev
 ```
 
-開発接続はクライアントのJava起動引数 `-Dcreatefrontier.lcdDev=true` で有効になります（[開発手順](development.md)）。API追加を起動済みのクライアントへ反映するには再起動が必要です。ブラウザープレビューの `mock.json` には取付側とカテゴリの例を含めています。
+開発接続はクライアントのJava起動引数 `-Dcreatetraincontrol.lcdDev=true` で有効になります（[開発手順](development.md)）。API追加を起動済みのクライアントへ反映するには再起動が必要です。ブラウザープレビューの `mock.json` には取付側とカテゴリの例を含めています。
 
 ```powershell
 .\gradlew.bat test --tests net.createtraincontrol.lcd.DisplayMountTest

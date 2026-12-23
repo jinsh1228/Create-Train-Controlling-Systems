@@ -54,7 +54,7 @@ public class TrainTractionMixin {
     /** Use the live straight-line limit for curves as well; retain all traction and signal limits. */
     @Inject(method = "maxTurnSpeed", at = @At("RETURN"), cancellable = true)
     private void frontier$noCurveSpeedCap(CallbackInfoReturnable<Float> callback) {
-        if (TrainTraction.enabled()) {
+        if (TrainTraction.managed((Train)(Object)this)) {
             callback.setReturnValue(((Train)(Object)this).maxSpeed());
         }
     }
@@ -80,7 +80,7 @@ public class TrainTractionMixin {
 
     @Inject(method = "burnFuel", at = @At("HEAD"), cancellable = true)
     private void frontier$useRealTraction(CallbackInfo callback) {
-        if (TrainTraction.enabled()) {
+        if (TrainTraction.managed((Train)(Object)this)) {
             TrainTraction.suppressSolidFuel((Train)(Object)this);
             callback.cancel();
         }

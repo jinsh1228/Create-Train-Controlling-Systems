@@ -5,8 +5,7 @@ import net.createtraincontrol.CreateTrainControl;
 import java.util.UUID;
 
 import io.netty.buffer.ByteBuf;
-import net.createfrontier.CreateFrontier;
-import net.createfrontier.displayboard.DisplayBoardBlockEntity;
+import net.createtraincontrol.displayboard.DisplayBoardBlockEntity;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.UUIDUtil;
 import net.minecraft.network.codec.ByteBufCodecs;

@@ -21,9 +21,7 @@ import com.simibubi.create.content.trains.entity.CarriageContraption;
 import com.simibubi.create.content.trains.entity.CarriageContraptionEntity;
 import com.simibubi.create.content.trains.entity.Train;
 import com.simibubi.create.content.trains.graph.DimensionPalette;
-import net.createfrontier.CreateFrontier;
 import net.createtraincontrol.block.entity.UnderfloorBlockEntity;
-import net.createfrontier.registry.FSBlocks;
 import net.createtraincontrol.registry.CTTrains;
 import net.createtraincontrol.train.TractionConfig;
 import net.createtraincontrol.train.TrainBraking;
@@ -120,8 +118,13 @@ public class TrainTractionGameTests {
         }
     }
 
-    private static FluidStack diesel(int amount) {
-        return new FluidStack(BuiltInRegistries.FLUID.get(ResourceLocation.fromNamespaceAndPath("createdieselgenerators", "diesel")), amount);
+    /** Create Diesel Generators' diesel, or whatever else the pack has for it (src/standalone without that mod). */
+    static FluidStack diesel(int amount) {
+        var id = ResourceLocation.fromNamespaceAndPath("createdieselgenerators", "diesel");
+        var tag = net.minecraft.tags.TagKey.create(net.minecraft.core.registries.Registries.FLUID, ResourceLocation.fromNamespaceAndPath("c", "diesel"));
+        var fluid = BuiltInRegistries.FLUID.getOptional(id)
+            .orElseGet(() -> BuiltInRegistries.FLUID.getTag(tag).orElseThrow().get(0).value());
+        return new FluidStack(fluid, amount);
     }
 
     /**
@@ -222,24 +225,21 @@ public class TrainTractionGameTests {
     }
 
     @GameTest(template = "test_empty")
-    public static void noEngineAndNoFuelCannotUseCreatesFallbackTraction(GameTestHelper h) {
-        var empty = rig(h, 1);
-        empty.train().fuelTicks = 1600;
-        TrainTraction.update(h.getLevel(), empty.train());
-        h.assertTrue(empty.train().maxSpeed() == 0 && empty.train().maxTurnSpeed() == 0 && empty.train().fuelTicks == 0,
-            "A solid-fuel timer does not make an engine-less train move");
-        empty.train().targetSpeed = 1;
-        empty.train().approachTargetSpeed(1);
-        h.assertTrue(empty.train().speed == 0, "The native Train acceleration call cannot create power");
+    public static void anEngineWithoutFuelDoesNotDrive(GameTestHelper h) {
         var diesel = rig(h, 1, CTBlocks.UNDERFLOOR_DIESEL.get().defaultBlockState());
+        diesel.train().fuelTicks = 1600;
         TrainTraction.update(h.getLevel(), diesel.train());
-        h.assertTrue(diesel.train().maxSpeed() == 0, "An engine without a dedicated fuel tank cannot start");
+        h.assertTrue(diesel.train().maxSpeed() == 0 && diesel.train().fuelTicks == 0, "An engine without a dedicated fuel tank cannot start");
+        diesel.train().targetSpeed = 1;
+        diesel.train().approachTargetSpeed(1);
+        h.assertTrue(diesel.train().speed == 0, "The native Train acceleration call cannot create power");
         diesel.train().speed = .5;
         diesel.train().targetSpeed = 0;
         diesel.train().approachTargetSpeed(1);
         h.assertTrue(diesel.train().speed < .5 && diesel.train().speed >= 0, "Braking is preserved without engine power");
         h.succeed();
     }
+
 
     @GameTest(template = "test_empty")
     public static void actualTrainAcceleratesWithDieselAndScalesWithConsist(GameTestHelper h) {

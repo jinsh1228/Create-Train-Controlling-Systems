@@ -11,12 +11,10 @@ import com.simibubi.create.content.redstone.displayLink.DisplayLinkBlockEntity;
 import com.simibubi.create.content.trains.graph.EdgePointType;
 import com.simibubi.create.content.trains.station.StationBlockEntity;
 import com.simibubi.create.content.trains.entity.CarriageContraptionEntity;
-import net.createfrontier.CreateFrontier;
 import net.createtraincontrol.lcd.LcdMountBounds;
 import net.createtraincontrol.lcd.block.LcdBlockEntity;
 import net.createtraincontrol.lcd.client.LcdScreen;
 import net.createtraincontrol.lcd.client.TrainDataClient;
-import net.createfrontier.registry.FSBlocks;
 import net.createmod.ponder.foundation.ui.PonderUI;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.Screenshot;
@@ -435,7 +433,7 @@ public final class LcdClientCheck {
                 server.execute(() -> {
                     // The JR West LED board with the platform signage a player writes in the designer.
                     if (server.overworld().getBlockEntity(EAST) instanceof LcdBlockEntity lcd) {
-                        lcd.setContent(new net.createfrontier.screen.DisplayContent(CreateTrainControl.MOD_ID + ":jrw_led_departures",
+                        lcd.setContent(new net.createtraincontrol.screen.DisplayContent(CreateTrainControl.MOD_ID + ":jrw_led_departures",
                                 "{\"line\":{\"name\":\"京浜東北線・根岸線\",\"en\":\"Keihin-Tōhoku・Negishi Line\",\"letter\":\"JK\",\"color\":\"#00b2e5\"},"
                                         + "\"direction\":\"川崎・横浜・大船方面\",\"directionEn\":\"for Kawasaki, Yokohama & Ōfuna\","
                                         + "\"stations\":[{\"name\":\"GTO FAR\",\"en\":\"GTO Far\",\"number\":\"02\"},"
@@ -481,7 +479,7 @@ public final class LcdClientCheck {
             }
         } else if (phase == 5) {
             if (next(20)) {
-                // The LCD display item has only the LCD scene; the LCD block opens the accelerator tutorial first.
+                // The LCD display item has only the LCD scene; the LCD block opens the board tutorial first.
                 PonderUI ui = PonderUI.of(CreateTrainControl.location("train_lcd_screen"));
                 mc.setScreen(ui);
                 ui.seekToTime(260);
@@ -519,31 +517,41 @@ public final class LcdClientCheck {
             }
             if (next(SCREEN == null ? 100 : 260)) {
                 shoot(mc, "train-powered");
+                lit(mc, true);
+                // Out of fuel, the diesel train has nothing left to light its LCD with.
+                var server = mc.getSingleplayerServer();
+                server.execute(() -> Create.RAILWAYS.trains.values().forEach(train -> train.carriages.forEach(carriage ->
+                    carriage.storage.getFluids().drain(Integer.MAX_VALUE, net.neoforged.neoforge.fluids.capability.IFluidHandler.FluidAction.EXECUTE))));
                 look(mc, true);
             }
         } else if (phase == 10) {
             if (next(100)) {
                 shoot(mc, "train-diesel");
-                int seen = 0;
-                for (var entity : mc.level.entitiesForRendering()) {
-                    if (entity instanceof CarriageContraptionEntity carriage && lcd(carriage) != null) {
-                        boolean lit = TrainDataClient.powered((LcdBlockEntity) carriage.getContraption().getBlockEntityClientSide(lcd(carriage)));
-                        seen++;
-                        LoggerFactory.getLogger(LcdClientCheck.class).info("LCD CHECK {}: lit={}", diesel(carriage) ? "diesel train" : "electric train", lit);
-                        if (lit == diesel(carriage)) {
-                            throw new IllegalStateException("Train LCD power does not follow the CEE auxiliaries");
-                        }
-                    }
-                }
-                if (seen != 4) {
-                    throw new IllegalStateException("Expected four train LCDs, saw " + seen);
-                }
+                lit(mc, false);
                 if (!clipboard || !linked || !designed) {
                     throw new IllegalStateException("Clipboard paste: " + clipboard + ", station Display Link: " + linked + ", designer: " + designed);
                 }
-                LoggerFactory.getLogger(LcdClientCheck.class).info("LCD CHECK PASSED: three electric trains lit, the diesel train dark");
+                LoggerFactory.getLogger(LcdClientCheck.class).info("LCD CHECK PASSED: three electric trains lit, the diesel train lit with fuel and dark without");
                 mc.stop();
             }
+        }
+    }
+
+    /** The LCDs of the three electric trains are lit, and that of the diesel train as long as it has fuel. */
+    private static void lit(Minecraft mc, boolean fuelled) {
+        int seen = 0;
+        for (var entity : mc.level.entitiesForRendering()) {
+            if (entity instanceof CarriageContraptionEntity carriage && lcd(carriage) != null) {
+                boolean lit = TrainDataClient.powered((LcdBlockEntity) carriage.getContraption().getBlockEntityClientSide(lcd(carriage)));
+                seen++;
+                LoggerFactory.getLogger(LcdClientCheck.class).info("LCD CHECK {}: lit={}", diesel(carriage) ? "diesel train" : "electric train", lit);
+                if (lit != (fuelled || !diesel(carriage))) {
+                    throw new IllegalStateException("Train LCD power does not follow the train's electricity and fuel");
+                }
+            }
+        }
+        if (seen != 4) {
+            throw new IllegalStateException("Expected four train LCDs, saw " + seen);
         }
     }
 

@@ -4,12 +4,11 @@ import net.createtraincontrol.CreateTrainControl;
 
 import java.util.UUID;
 
-import net.createfrontier.CreateFrontier;
-import net.createfrontier.api.computer.DesktopApps;
-import net.createfrontier.computer.ControlComputerEntity;
-import net.createfrontier.displayboard.ComputerApp;
+import net.createtraincontrol.computer.DesktopApps;
+import net.createtraincontrol.computer.ControlComputerEntity;
+import net.createtraincontrol.displayboard.ComputerApp;
 import net.createtraincontrol.train.dispatch.DispatchPlanPayload;
-import net.createfrontier.displayboard.DisplayBoardBlockEntity;
+import net.createtraincontrol.displayboard.DisplayBoardBlockEntity;
 import net.minecraft.core.BlockPos;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.chat.Component;

@@ -1,6 +1,6 @@
 # 列車性能・高性能架線・音色選択
 
-Minecraft 1.21.1向けです。Create・CEE・RnRの対応版は[配布案内](https://github.com/Chemi-Create-Team/Create-Frontier-Science/blob/main/dist/README.md)を参照してください。高性能発電機は**保留**、CEE・RnR本体の変更はない。[計画と保留対象](train-manufacturer-sound-plan.md)、[検証記録](archive/railway.md#equipment-top-speed-0183)、[配布ワールド](../worlds/README.md)。
+Minecraft 1.21.1向けです。対応版は[配布案内](../dist/README.md)を参照してください。この文書の加減速・制動・最高速度は、[動力がある列車](train-traction.md#動力がある列車とない列車)のものです。動力がない列車はCreate標準の動きをします。高性能発電機は**保留**、CEE本体の変更はない。[計画と保留対象](train-manufacturer-sound-plan.md)、[検証記録](archive/railway.md#equipment-top-speed-0183)、[配布ワールド](../worlds/README.md)。
 
 曲線専用のCreate速度上限を解除し、カーブでも直線と同じライブ上限を使います。信号・駅への制動は維持し、速度超過時の新挙動は保留です。
 
@@ -156,7 +156,7 @@ n = (v² − c²) ÷ (2 × (d − 0.25) + v − c)
 
 次の場合は上の制動を使わず、常用最大で減速する。
 
-- 出力のない編成。1 km/hで進むための電力・燃料がないため、従来どおりその場で止まる。
+- 動力が切れて5秒以内の編成。1 km/hで進むための電力・燃料がないため、その場で止まる。5秒を過ぎた編成はCreate標準の制動で駅に着く。
 - [床下ATS装置](train-protection.md#床下ats装置)を載せた列車をTASCで停車させていて、停止信号のパターンが0になったとき。信号の3ブロック手前で止まる。
 - 速度制限標識に向けた減速。
 
@@ -218,7 +218,7 @@ a = min(性能表の加速度, 粘着の上限) − 9.81/16 × (s + 0.8/R)
 
 制御容量の合計は `抵抗制御器数 × 300 kW + GTO数 × 300 kW + IGBT数 × 600 kW + SiC数 × 1,000 kW`。抵抗制御器（`underfloor_resistance_controller`、2,500 kg）は効率50％で、出力の2倍の線路電力を取り、半分を起動抵抗で熱にする。電動ブレーキ（回生）は持たず、その分の制動は空気のみ。VVVFと混載した編成の効率は、定格の合計÷入力の合計で求める。CTCS床下電動機とCEE標準モーターは混載して合算する。モーター1個の対応容量は500 kWなので、使える電動定格はこの合計と `モーター数 × 500 kW` の小さい方とする。VVVFなしのモーターだけの編成は200 kW/個の互換値を維持する。ディーゼルは既存の300 kW/基を合算する。組合せ・世代の定格差は維持し、車体の重さや編成両数は最高速度に掛けない。
 
-満出力の最高速度は、使える機械定格Pで `R(v) × max(v,6) = P` を満たす速度。定格が増えれば最高速度も上がる。CFS旧160 km/h上限とCreateの固定 `poweredTrainTopSpeed` で切り詰めず、CTCSが有効な列車は保存した性能上限を使う。Create標準の手動速度倍率・スロットル・後退倍率・信号・駅への制動は維持する。電力不足・電圧降下・蓄電池出力・燃料切れはライブ供給量から同じ保存表を補間して反映する。VVVFだけ増やしても、モーター容量が不足していれば不足分は最高速度へ加算しない。
+満出力の最高速度は、使える機械定格Pで `R(v) × max(v,6) = P` を満たす速度。定格が増えれば最高速度も上がる。旧160 km/h上限とCreateの固定 `poweredTrainTopSpeed` で切り詰めず、CTCSが有効な列車は保存した性能上限を使う。Create標準の手動速度倍率・スロットル・後退倍率・信号・駅への制動は維持する。電力不足・電圧降下・蓄電池出力・燃料切れはライブ供給量から同じ保存表を補間して反映する。VVVFだけ増やしても、モーター容量が不足していれば不足分は最高速度へ加算しない。
 
 満給電で、VVVF1台ごとにモーター2台を用意した例（km/h、概数）：
 
@@ -265,7 +265,7 @@ a = min(性能表の加速度, 粘着の上限) − 9.81/16 × (s + 0.8/R)
 
 ```
 CCC       C = electroenergetics:copper_wire ×8
-CSC       S = create_refinery_n_reactors:stainless_steel_sheet ×1
+CSC       S = create:iron_sheet ×1
 CCC       → create_train_controlling_systems:high_capacity_wire ×4
 
  W        W = create_train_controlling_systems:high_capacity_wire ×4
@@ -273,7 +273,7 @@ WSW       S = electroenergetics:empty_spool ×1
  W        → create_train_controlling_systems:high_capacity_wire_spool ×1
 ```
 
-線材・ステンレス板は消費する。標準CEE設定では1接続にリール1個を消費し空リール1個を返す。CEEの代替配置設定にも従う。空リールで両端を選ぶと高性能リールとして回収し、普通の銅リールへ変わらない。ホルダー破壊時は接続ごとにCEEの `wiresPerSpool` 数の高性能線材が落ちる。過熱・過電圧による断線は払い戻さない。空リール回収とホルダー破壊を二重払いにしない。
+線材・鉄板は消費する。標準CEE設定では1接続にリール1個を消費し空リール1個を返す。CEEの代替配置設定にも従う。空リールで両端を選ぶと高性能リールとして回収し、普通の銅リールへ変わらない。ホルダー破壊時は接続ごとにCEEの `wiresPerSpool` 数の高性能線材が落ちる。過熱・過電圧による断線は払い戻さない。空リール回収とホルダー破壊を二重払いにしない。
 
 ### 保存・互換層
 
@@ -310,7 +310,7 @@ E235/MT79の追加成分の参考：[山手線E235系0番台・三菱フルSiC�
 
 設定IDはBlockEntity・通常ドロップ・自機器のClone・設計図用NBT・組立データに保存。通常のCopycat素材ピックに設定を混入しない。ID不明・世代不一致は汎用音へ戻す。同じ世代なら指定音優先、世代混載ではSiC→IGBT→GTO。複数指定はID辞書順。1編成1声・全体最大4声を維持する。
 
-牽引・マスコン・運転HUD・音声は通信登録版 **17** を使用します。クライアントとサーバーのJARは[配布案内](https://github.com/Chemi-Create-Team/Create-Frontier-Science/blob/main/dist/README.md)に従ってそろえてください。音声パケットはサーバー実速度を含めIDなし36バイト、ID付き最大132バイト。PCMや任意の外部リソースを配信しない。
+牽引・マスコン・運転HUD・音声は通信登録版 **17** を使用します。クライアントとサーバーのJARは[配布案内](../dist/README.md)に従ってそろえてください。音声パケットはサーバー実速度を含めIDなし36バイト、ID付き最大132バイト。PCMや任意の外部リソースを配信しない。
 
 ## Ponderとワールド
 

@@ -2,8 +2,8 @@ package net.createtraincontrol.train.dispatch.client;
 
 import com.mojang.blaze3d.vertex.PoseStack;
 
-import net.createfrontier.api.computer.client.DesktopAppRenderers;
-import net.createfrontier.displayboard.DisplayBoardBlockEntity;
+import net.createtraincontrol.computer.client.DesktopAppRenderers;
+import net.createtraincontrol.displayboard.DisplayBoardBlockEntity;
 import net.createtraincontrol.train.dispatch.DispatchDestinationPayload;
 import net.createtraincontrol.train.dispatch.RailDesktopApps;
 import net.minecraft.client.renderer.MultiBufferSource;

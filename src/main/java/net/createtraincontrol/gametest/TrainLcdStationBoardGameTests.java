@@ -3,8 +3,6 @@ package net.createtraincontrol.gametest;
 import net.createtraincontrol.CreateTrainControl;
 
 import net.createtraincontrol.lcd.train.*;
-import net.createfrontier.CreateFrontier;
-import net.createfrontier.registry.FSBlocks;
 
 import de.mrjulsen.crn.api.core.StopVisitState;
 import de.mrjulsen.crn.api.core.ref.LineRef;

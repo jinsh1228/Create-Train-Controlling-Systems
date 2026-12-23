@@ -4,7 +4,7 @@ import com.google.gson.JsonArray;
 import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
 import com.google.gson.JsonParser;
-import net.createfrontier.screen.DisplayContent;
+import net.createtraincontrol.screen.DisplayContent;
 import net.createtraincontrol.lcd.ScreenSettings;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.components.Button;
@@ -187,7 +187,7 @@ public final class BoardSignScreen extends Screen {
     @Override
     protected void init() {
         panelWidth = Math.min(380, width - 12);
-        available = net.createfrontier.screen.client.LcdFonts.available().stream().map(Object::toString).toList();
+        available = net.createtraincontrol.screen.client.LcdFonts.available().stream().map(Object::toString).toList();
         left = (width - panelWidth) / 2;
         top = (height - HEIGHT) / 2;
         int tabWidth = (panelWidth - 24) / TABS.length;

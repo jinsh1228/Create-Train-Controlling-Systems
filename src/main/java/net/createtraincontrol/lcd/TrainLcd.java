@@ -15,15 +15,17 @@ public final class TrainLcd {
 
     public static void register(IEventBus bus) {
         // Ordinary players write the signage of these boards; their boarding positions need operator permission.
-        ScreenSettings.SIGNED_BOARDS.forEach(screen -> net.createfrontier.screen.DisplayContent.sanitize(screen, json -> json.remove("boarding")));
+        ScreenSettings.SIGNED_BOARDS.forEach(screen -> net.createtraincontrol.screen.DisplayContent.sanitize(screen, json -> json.remove("boarding")));
         bus.addListener(net.createtraincontrol.lcd.network.SetLayoutPayload::register);
         bus.addListener(TrainDataPayload::register);
         bus.addListener(StationPayloads::register);
         bus.addListener(DesignPayloads::register);
         bus.addListener((net.neoforged.fml.event.lifecycle.FMLCommonSetupEvent event) -> event.enqueueWork(() -> {
             net.createtraincontrol.lcd.train.DirectionInstruction.register();
-            net.createtraincontrol.train.dispatch.RailServiceInstruction.register();
-            net.createtraincontrol.train.dispatch.DispatchFollowInstruction.register();
+            if (net.createtraincontrol.compat.Mods.NAVIGATOR) {
+                net.createtraincontrol.train.dispatch.RailServiceInstruction.register();
+                net.createtraincontrol.train.dispatch.DispatchFollowInstruction.register();
+            }
         }));
         NeoForge.EVENT_BUS.addListener(LcdCommands::register);
         NeoForge.EVENT_BUS.addListener(TrainDataServer::tick);

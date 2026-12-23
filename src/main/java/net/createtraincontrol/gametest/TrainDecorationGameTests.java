@@ -6,8 +6,6 @@ import net.createtraincontrol.registry.CTBlocks;
 import java.util.Map;
 import com.simibubi.create.AllBlocks;
 import com.simibubi.create.content.decoration.copycat.CopycatBlockEntity;
-import net.createfrontier.CreateFrontier;
-import net.createfrontier.registry.FSBlocks;
 import net.createtraincontrol.train.TrainMass;
 import net.createtraincontrol.train.TractionConfig;
 import net.minecraft.core.BlockPos;

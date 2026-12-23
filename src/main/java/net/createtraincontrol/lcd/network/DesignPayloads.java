@@ -2,7 +2,6 @@ package net.createtraincontrol.lcd.network;
 
 import net.createtraincontrol.CreateTrainControl;
 
-import net.createfrontier.CreateFrontier;
 import io.netty.buffer.ByteBuf;
 import io.netty.handler.codec.DecoderException;
 import net.minecraft.core.UUIDUtil;
@@ -11,9 +10,9 @@ import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
 import net.minecraft.server.level.ServerPlayer;
 import net.neoforged.neoforge.network.event.RegisterPayloadHandlersEvent;
-import net.createfrontier.screen.DisplayContent;
+import net.createtraincontrol.screen.DisplayContent;
 import net.createtraincontrol.lcd.design.DesignLibrary;
-import net.createfrontier.screen.ScreenDocument;
+import net.createtraincontrol.screen.ScreenDocument;
 import net.createtraincontrol.lcd.design.ServerDesigns;
 
 import java.util.ArrayList;
@@ -95,7 +94,7 @@ public final class DesignPayloads {
             }
         }, buffer -> {
             int size = ByteBufCodecs.VAR_INT.decode(buffer);
-            if (size < 0 || size > DesignLibrary.MAX_DESIGNS) throw new DecoderException("Invalid CFS LCD catalog size");
+            if (size < 0 || size > DesignLibrary.MAX_DESIGNS) throw new DecoderException("Invalid CTCS LCD catalog size");
             var designs = new ArrayList<Info>();
             for (int i = 0; i < size; i++) designs.add(new Info(ID.decode(buffer), UUIDUtil.STREAM_CODEC.decode(buffer),
                     ByteBufCodecs.stringUtf8(64).decode(buffer), ID.decode(buffer), HASH.decode(buffer), ByteBufCodecs.VAR_INT.decode(buffer)));

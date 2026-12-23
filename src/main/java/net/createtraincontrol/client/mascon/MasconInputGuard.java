@@ -34,7 +34,8 @@ public final class MasconInputGuard {
     public static boolean driving() {
         var mc = Minecraft.getInstance();
         return mc.player != null && mc.level != null && mc.player.isAlive() && MasconClientConfig.ENABLED.get()
-            && TrainTraction.enabled() && ControlsHandler.getContraption() instanceof CarriageContraptionEntity;
+            && ControlsHandler.getContraption() instanceof CarriageContraptionEntity entity && entity.getCarriage() != null
+            && TrainTraction.managed(entity.getCarriage().train);
     }
 
     private static void suppressBindings() {

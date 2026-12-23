@@ -23,13 +23,38 @@ public class LegacySaveGameTests {
     @GameTest(template = "test_empty")
     public static void cfsScheduleInstructionsLoadAsThisModsInstructions(GameTestHelper h) {
         var registries = h.getLevel().registryAccess();
-        for (String path : java.util.List.of("direction", "follow_dispatch", "rail_service_pattern")) {
+        var paths = net.createtraincontrol.compat.Mods.NAVIGATOR ? java.util.List.of("direction", "follow_dispatch", "rail_service_pattern")
+            : java.util.List.of("direction");
+        for (String path : paths) {
             var tag = new CompoundTag();
             tag.putString("Id", "create_frontier_science:" + path);
             tag.put("Data", new CompoundTag());
             var instruction = ScheduleInstruction.fromTag(registries, tag);
             h.assertTrue(instruction.getId().equals(CreateTrainControl.location(path)), "create_frontier_science:" + path + " loaded as " + instruction.getId());
         }
+        h.succeed();
+    }
+
+    /** The computers, boards and materials moved here in 0.2.2; chips and clusters carried a CPU design. */
+    @GameTest(template = "test_empty")
+    public static void cfsComputerItemsLoadAsThisModsItems(GameTestHelper h) {
+        var registries = h.getLevel().registryAccess();
+        var items = java.util.Map.of("microprocessor", "microprocessor", "cpu_cluster", "cpu_cluster", "metallurgical_silicon", "silicon",
+            "me_optical_fiber", "optical_fiber", "lcd_display_board", "lcd_display_board");
+        items.forEach((old, now) -> {
+            var tag = new CompoundTag();
+            tag.putString("id", "create_frontier_science:" + old);
+            tag.putInt("count", 3);
+            var chip = new CompoundTag();
+            chip.put("design", new CompoundTag());
+            chip.putBoolean("simple", true);
+            var components = new CompoundTag();
+            components.put("create_frontier_science:cpu_chip", chip);
+            tag.put("components", components);
+            var stack = net.minecraft.world.item.ItemStack.parseOptional(registries, tag);
+            h.assertTrue(stack.getCount() == 3 && net.minecraft.core.registries.BuiltInRegistries.ITEM.getKey(stack.getItem())
+                .equals(CreateTrainControl.location(now)), old + " loaded as " + stack);
+        });
         h.succeed();
     }
 

@@ -2,6 +2,15 @@
 
 CFS時代（CFS 0.23.5まで）の鉄道機能の履歴は、[CFSの変更履歴](https://github.com/Chemi-Create-Team/Create-Frontier-Science/blob/main/CHANGELOG.md)を参照してください。
 
+## 0.2.2
+
+- **Create: Frontier Science（CFS）とCreate: Refinery 'n' Reactors（RnR）が不要になりました。** 必須の前提はCreateとCreate: Electro Energetics（CEE）だけです。CMS、Create Railways Navigator、Create Diesel Generatorsとの連携は残り、入れると使えます。[移行の説明](README.md#以前の版から移るとき)
+- **動力を載せていない列車を、Create標準の動きで運転できるようになりました。** 運転HUDとマスコン・列車用LCD・列車情報モニター・車内放送・ATSは、電気か軽油のある列車で使えます。[動力がある列車とない列車](docs/train-traction.md#動力がある列車とない列車)
+- 軽油のあるディーゼルエンジンだけでも、列車用LCDと列車情報モニターが点灯するようになりました。
+- CFSから、[共通制御コンピュータ・マイクロコンピュータ・情報接続ツール・光ファイバー](docs/control-computer.md)と[液晶ディスプレイボード](docs/lcd-display-board.md)を取り込みました。コンピュータの起動と再起動は5秒です。CPUクラスタとGPUカードは作業台で作れます。
+- [シリコン鉱石](docs/materials.md)を追加しました。半導体・基板・液晶モジュールは、Createの工程と作業台で作れます。鉄道機器のレシピは、ステンレス鋼板の代わりに鉄板を使います。
+- 運行操作盤で「強制発車」「発車時刻未定」などの文字が出ず、翻訳用の名前が表示されていた不具合を直しました。
+
 ## 0.2.1
 
 - Createの曲線線路に[自動カント](docs/track-cant.md)を追加。曲率に応じて外側のレールが高くなり、接続部では水平に戻ります。
