@@ -1,0 +1,15 @@
+{
+  "guiScale": 2,
+  "setup": [
+    "clear @p",
+    "fill -12 -60 -3 16 -60 25 minecraft:stone",
+    "fill -12 -59 0 -1 -59 0 create:track[shape=xo]",
+    "fill 13 -59 14 13 -59 25 create:track[shape=zo]",
+    "ctcs_cant_scene"
+  ],
+  "setupWait": 90,
+  "shots": [
+    {"name":"track-cant","camera":[6.8,-57.8,1.1,-51,12],"wait":50,"output":"docs/images/track-cant.png"},
+    {"name":"track-cant-entry","camera":[-1,-57.5,0.5,-75,9],"wait":40,"output":"docs/images/track-cant-entry.png"}
+  ]
+}

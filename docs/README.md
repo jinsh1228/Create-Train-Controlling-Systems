@@ -4,6 +4,8 @@
 
 Create: Train Controlling Systems（CTCS）の操作、製法、設定値を機能別にまとめています。CTCSは [Create: Frontier Science](https://github.com/Chemi-Create-Team/Create-Frontier-Science/blob/main/README.md)（CFS）1.0.20以降が必須です（Create: Media Systemsは不要です）。共通制御コンピュータ・液晶ディスプレイボード・パワー半導体・液晶モジュールなど、CTCSの機器の材料や土台はCFSの文書を参照してください。
 
+- [曲線線路の自動カント](track-cant.md)
+
 ## 設定ファイル
 
 CTCSの設定は、ゲームを起動したまま書き換えて保存すると、その場で読み込み直します（0.1.64）。シングルプレイでもマルチプレイでも同じです。

@@ -19,6 +19,7 @@
     "EntityWideCollisionMixin"
   ],
   "client": [
+    "TrackCantMixin",
     "MasconControlsHandlerMixin",
     "MasconKeyboardMixin",
     "CarriageSteamSoundMixin",

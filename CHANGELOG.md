@@ -2,6 +2,10 @@
 
 CFS時代（CFS 0.23.5まで）の鉄道機能の履歴は、[CFSの変更履歴](https://github.com/Chemi-Create-Team/Create-Frontier-Science/blob/main/CHANGELOG.md)を参照してください。
 
+## 0.2.1
+
+- Createの曲線線路に[自動カント](docs/track-cant.md)を追加。曲率に応じて外側のレールが高くなり、接続部では水平に戻ります。
+
 ## 0.2.0
 
 0.1.0〜0.1.120の変更をまとめた版です。版ごとの詳細な記録は[0.1系の変更履歴](docs/archive/changelog-0.1.md)にあります。
